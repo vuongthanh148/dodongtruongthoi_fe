@@ -249,7 +249,7 @@ export default function OrdersPage() {
               </button>
             </form>
             <div className="flex items-center gap-4 text-[14px]">
-              <button type="button" onClick={() => setPhoneInput('0899 012 288')} className="underline" style={{ color: 'var(--accent)', background: 'none', border: 'none', padding: 0 }}>
+              <button type="button" onClick={() => setPhoneInput('0912 015 596')} className="underline" style={{ color: 'var(--accent)', background: 'none', border: 'none', padding: 0 }}>
                 {ORDER_LOOKUP_COPY.sample}
               </button>
             </div>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useTransition } from 'react'
 import { IconStar } from '@/components/icons'
 import { ArtPiece } from '@/components/ui/ArtPiece'
 import { Card } from '@/components/ui/Card'
@@ -44,6 +44,9 @@ function getPrimaryImage(product: Product): string | null {
 // (CampCard in the handoff): −n% badge, sale price, struck original, end-date line.
 export function ProductCard({ product, compact = false, noInnerPadding = false, onOpen }: ProductCardProps) {
   const [bgTone, setBgTone] = useState(getDefaultBgTone(product))
+  // Product pages render on the server, so navigation takes seconds; show that the click registered.
+  const [opening, startOpening] = useTransition()
+  const open = () => startOpening(() => onOpen?.(bgTone))
   const { data: campaigns = [] } = useCampaigns()
   const sale = useMemo(() => resolveProductSale(product, campaigns), [product, campaigns])
   const bgToneValues = getBgToneValues(product)
@@ -55,11 +58,12 @@ export function ProductCard({ product, compact = false, noInnerPadding = false, 
       noPadding
       role="button"
       tabIndex={0}
-      onClick={() => onOpen?.(bgTone)}
+      aria-busy={opening}
+      onClick={open}
       onKeyDown={(event) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault()
-          onOpen?.(bgTone)
+          open()
         }
       }}
       onMouseDown={(event) => {
@@ -74,10 +78,11 @@ export function ProductCard({ product, compact = false, noInnerPadding = false, 
       style={{
         borderRadius: 10,
         overflow: 'hidden',
-        cursor: 'pointer',
+        cursor: opening ? 'progress' : 'pointer',
+        opacity: opening ? 0.55 : 1,
         display: 'flex',
         flexDirection: 'column',
-        transition: 'transform 180ms ease, box-shadow 180ms ease',
+        transition: 'transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease',
       }}
     >
       <div style={{ padding: noInnerPadding ? 0 : 8, background: 'var(--bg-surface-alt)', position: 'relative' }}>

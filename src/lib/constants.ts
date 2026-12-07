@@ -17,7 +17,7 @@ export const STORES = [
   {
     name: 'Xưởng sản xuất & Showroom',
     address: 'Làng Đại Bái, Gia Bình, Bắc Ninh',
-    phone: '0899012288',
+    phone: '0912015596',
     mapUrl: buildMapDirectionsUrl(MAP_COORDS),
     mapEmbedUrl: MAP_EMBED_SRC,
     hours: 'T2–CN: 7:30 – 18:00',
@@ -31,7 +31,7 @@ export const SHOP_ADDRESS = STORES[0].address
 export const HOTLINE_TEL = `tel:+84${HOTLINE.slice(1)}`
 
 export const SOCIAL_LINKS = {
-  zalo: 'https://zalo.me/0899012288',
+  zalo: `https://zalo.me/${HOTLINE}`,
   messenger: 'https://m.me/dodongtruongthoi',
   facebook: 'https://facebook.com/dodongtruongthoi',
   tiktok: 'https://tiktok.com/@dodongtruongthoi',

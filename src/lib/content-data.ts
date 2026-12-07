@@ -82,7 +82,7 @@ export const BLOG_COPY = {
 
 export const FAQ_COPY = {
   title: 'Câu hỏi thường gặp',
-  sub: 'Chưa thấy câu trả lời? Gọi 0899 012 288 hoặc nhắn Zalo.',
+  sub: 'Chưa thấy câu trả lời? Gọi 0912 015 596 hoặc nhắn Zalo.',
 }
 
 export const FAQ_ITEMS: { q: string; a: string }[] = [
