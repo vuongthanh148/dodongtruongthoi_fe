@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { AdminFrame } from '@/components/admin/AdminFrame'
+import { AdminLayout } from '@/components/admin/AdminLayout'
 import { AdminGuard } from '@/components/admin/AdminGuard'
 import { THEMES, type ThemeId } from '@/lib/themes'
 import { adminGet, adminPut } from '@/lib/admin-api'
@@ -375,7 +375,7 @@ export default function AdminSettingsPage() {
 
   return (
     <AdminGuard>
-      <AdminFrame title="Cài đặt" subtitle="Kiểm soát hành vi storefront toàn cục và chủ đề hoạt động">
+      <AdminLayout title="Cài đặt" subtitle="Kiểm soát hành vi storefront toàn cục và chủ đề hoạt động">
         <section style={{ background: 'var(--admin-surface)', border: '1px solid var(--admin-border)', borderRadius: 8, padding: 14, maxWidth: 900 }}>
           <h2 style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 700 }}>Bộ chuyển đổi chủ đề</h2>
           <p style={{ margin: '0 0 14px', color: 'var(--admin-muted)' }}>Chọn chủ đề mùa nào sẽ áp dụng cho storefront.</p>
@@ -480,7 +480,7 @@ export default function AdminSettingsPage() {
             {savingFrom === 'labels' ? 'Đang lưu...' : 'Lưu nhãn hiển thị'}
           </button>
         </section>
-      </AdminFrame>
+      </AdminLayout>
     </AdminGuard>
   )
 }
