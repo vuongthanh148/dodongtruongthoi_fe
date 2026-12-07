@@ -5,6 +5,7 @@ import { AdminFrame } from '@/components/admin/AdminFrame'
 import { AdminGuard } from '@/components/admin/AdminGuard'
 import { THEMES, type ThemeId } from '@/lib/themes'
 import { adminGet, adminPut } from '@/lib/admin-api'
+import { toast } from 'sonner'
 
 type LabelField = {
   key: string
@@ -81,8 +82,8 @@ export default function AdminSettingsPage() {
   const [bankName, setBankName] = useState('')
   const [bankAccountName, setBankAccountName] = useState('')
   const [bankAccountNumber, setBankAccountNumber] = useState('')
-  const [saving, setSaving] = useState(false)
-  const [message, setMessage] = useState('')
+  const [savingFrom, setSavingFrom] = useState<'theme' | 'bank' | 'labels' | null>(null)
+  const saving = savingFrom !== null
 
   useEffect(() => {
     async function loadSettings() {
@@ -324,9 +325,8 @@ export default function AdminSettingsPage() {
     )
   }
 
-  async function saveSettings() {
-    setSaving(true)
-    setMessage('')
+  async function saveSettings(from: 'theme' | 'bank' | 'labels') {
+    setSavingFrom(from)
 
     try {
       const normalizedLabels = Object.entries(displayLabels).reduce<Record<string, string>>((acc, [key, value]) => {
@@ -361,16 +361,16 @@ export default function AdminSettingsPage() {
 
       const saved = await adminPut<Record<string, string>>('/settings', payload)
       if (saved) {
-        setMessage('Đã lưu cài đặt')
-        setSaving(false)
+        toast.success('Đã lưu cài đặt')
+        setSavingFrom(null)
         return
       }
     } catch {
-      // Local fallback if backend is offline.
+      // Reported below, same as an empty response.
     }
 
-    setMessage('Đã lưu cục bộ (backend offline)')
-    setSaving(false)
+    toast.error('Lưu thất bại, chưa có gì được lưu. Vui lòng thử lại.')
+    setSavingFrom(null)
   }
 
   return (
@@ -399,14 +399,12 @@ export default function AdminSettingsPage() {
 
           <button
             type="button"
-            onClick={saveSettings}
+            onClick={() => saveSettings('theme')}
             disabled={saving}
             style={{ marginTop: 14, border: 'none', background: 'var(--admin-primary)', color: 'white', borderRadius: 6, padding: '9px 12px', cursor: 'pointer', opacity: saving ? 0.6 : 1 }}
           >
-            {saving ? 'Đang lưu...' : 'Lưu cài đặt'}
+            {savingFrom === 'theme' ? 'Đang lưu...' : 'Lưu cài đặt'}
           </button>
-
-          {message ? <p style={{ margin: '8px 0 0', color: 'var(--admin-ok)' }}>{message}</p> : null}
         </section>
 
         <section style={{ background: 'var(--admin-surface)', border: '1px solid var(--admin-border)', borderRadius: 8, padding: 14, maxWidth: 900, marginTop: 14 }}>
@@ -447,11 +445,11 @@ export default function AdminSettingsPage() {
 
           <button
             type="button"
-            onClick={saveSettings}
+            onClick={() => saveSettings('bank')}
             disabled={saving}
             style={{ marginTop: 14, border: 'none', background: 'var(--admin-primary)', color: 'white', borderRadius: 6, padding: '9px 12px', cursor: 'pointer', opacity: saving ? 0.6 : 1 }}
           >
-            {saving ? 'Đang lưu...' : 'Lưu tài khoản ngân hàng'}
+            {savingFrom === 'bank' ? 'Đang lưu...' : 'Lưu tài khoản ngân hàng'}
           </button>
         </section>
 
@@ -475,11 +473,11 @@ export default function AdminSettingsPage() {
 
           <button
             type="button"
-            onClick={saveSettings}
+            onClick={() => saveSettings('labels')}
             disabled={saving}
             style={{ marginTop: 14, border: 'none', background: 'var(--admin-primary)', color: 'white', borderRadius: 6, padding: '9px 12px', cursor: 'pointer', opacity: saving ? 0.6 : 1 }}
           >
-            {saving ? 'Đang lưu...' : 'Lưu nhãn hiển thị'}
+            {savingFrom === 'labels' ? 'Đang lưu...' : 'Lưu nhãn hiển thị'}
           </button>
         </section>
       </AdminFrame>
