@@ -858,7 +858,11 @@ function ProductDetailPageInner({
                       >
                         <span>{val}</span>
                         <span className={`text-[12px] font-normal ${on ? '' : 'text-[var(--text-muted-strong)]'}`}>
-                          {delta === 0 ? PDP_COPY.surchargeNone : `${delta > 0 ? '+' : '−'} ${formatVnd(Math.abs(delta))}`}
+                          {on
+                            ? PDP_COPY.optionChosen
+                            : delta === 0
+                              ? PDP_COPY.samePrice
+                              : `${delta > 0 ? '+' : '−'} ${formatVnd(Math.abs(delta))}`}
                         </span>
                       </button>
                     )
