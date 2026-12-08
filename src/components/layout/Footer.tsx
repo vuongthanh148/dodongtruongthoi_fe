@@ -84,6 +84,9 @@ export function Footer() {
         <Container className="flex flex-col gap-3 py-3.5 text-[12px] leading-[1.7] text-[var(--text-on-dark-subtle)] md:flex-row md:items-end md:justify-between">
           <div className="flex flex-col">
             <span className="font-semibold">{LEGAL_ENTITY.name}</span>
+            <span>
+              Đơn vị vận hành website dodong.store dưới thương hiệu {SITE_NAME}.
+            </span>
             <span>Mã số hộ kinh doanh: {LEGAL_ENTITY.taxCode}</span>
             <span>Mã số đăng ký hộ kinh doanh: {LEGAL_ENTITY.registrationNumber}</span>
             <span>Địa chỉ đăng ký: {LEGAL_ENTITY.registeredAddress}</span>
