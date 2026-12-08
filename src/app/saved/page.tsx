@@ -60,7 +60,7 @@ export default function SavedPage() {
 
   function unitPrice({ product, variant }: SavedEntry): number {
     const size = product.sizes.find((s) => s.id === variant.sizeId) ?? product.sizes[0]
-    const base = resolveSKUPrice(product.skus, size?.code, variant.attrs ?? {}, size?.price ?? product.price)
+    const base = resolveSKUPrice(product.skus, size?.code, variant.attrs ?? {}, size?.price || product.price)
     return variantSale(base, product, campaigns).price
   }
 

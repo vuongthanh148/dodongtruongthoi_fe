@@ -13,24 +13,14 @@ export function resolveSKUPrice(
   const exact = skus.find(
     (s) =>
       s.size_code === code &&
+      s.price > 0 &&
       Object.entries(s.attrs).every(([k, v]) => selectedAttrs[k] === v)
   )
   if (exact) return exact.price
 
   // Size-only match (ignore variant diff)
-  const sizeMatch = skus.find((s) => s.size_code === code)
+  const sizeMatch = skus.find((s) => s.size_code === code && s.price > 0)
   if (sizeMatch) return sizeMatch.price
 
   return fallback
-}
-
-// Returns cheapest SKU price for a given size (for display in size selectors)
-export function resolveSizeDisplayPrice(
-  skus: ProductSKU[],
-  sizeCode: string | null,
-  fallback: number
-): number {
-  const matches = skus.filter((s) => s.size_code === sizeCode)
-  if (matches.length === 0) return fallback
-  return Math.min(...matches.map((s) => s.price))
 }

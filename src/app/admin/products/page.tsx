@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from 'react'
 import Link from 'next/link'
 import { toast } from 'sonner'
-import { AdminFrame } from '@/components/admin/AdminFrame'
+import { AdminLayout } from '@/components/admin/AdminLayout'
 import { AdminGuard } from '@/components/admin/AdminGuard'
 import { adminGet, adminPutResult } from '@/lib/admin-api'
 import { formatVnd } from '@/lib/format'
@@ -216,7 +216,7 @@ export default function AdminProductsPage() {
 
   return (
     <AdminGuard>
-      <AdminFrame
+      <AdminLayout
         title="Sản phẩm"
         subtitle={`${products.length} sản phẩm · ${products.filter((p) => p.is_active_optimistic ?? p.is_active).length} đang bán`}
       >
@@ -721,7 +721,7 @@ export default function AdminProductsPage() {
             </button>
           </div>
         )}
-      </AdminFrame>
+      </AdminLayout>
     </AdminGuard>
   )
 }

@@ -91,6 +91,7 @@ interface AdminProduct {
     size_label: string
     size_code: string
     price: number
+    list_price?: number
     sort_order: number
   }>
   images: Array<{
@@ -241,14 +242,15 @@ function normalizeProduct(raw: AdminProduct): Product {
       id: size.id,
       name: size.size_label,
       code: size.size_code,
-      price: size.price,
+      price: size.list_price || size.price,
     })),
-    skus: (raw.skus || []).map((sku: { id: string; product_id: string; size_code: string | null; attrs: Record<string, string>; price: number; sort_order: number }) => ({
+    skus: (raw.skus || []).map((sku: { id: string; product_id: string; size_code: string | null; attrs: Record<string, string>; price: number; list_price?: number; sort_order: number }) => ({
       id: sku.id,
       product_id: sku.product_id,
       size_code: sku.size_code ?? null,
       attrs: sku.attrs || {},
-      price: sku.price,
+      // The page applies the campaign itself, so it needs the undiscounted price.
+      price: sku.list_price || sku.price,
       sort_order: sku.sort_order,
     })),
   }

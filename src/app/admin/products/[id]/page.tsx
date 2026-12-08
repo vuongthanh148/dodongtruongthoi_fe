@@ -1,17 +1,18 @@
 'use client'
 
-import { AdminFrame } from '@/components/admin/AdminFrame'
+import { AdminLayout } from '@/components/admin/AdminLayout'
 import { AdminGuard } from '@/components/admin/AdminGuard'
 import { Field } from '@/components/admin/Field'
 import {
   adminGet,
-  adminPost,
-  adminPut,
   adminUpload,
   imageApi,
   productImageApi,
   skuApi,
+  adminPostResult,
+  adminPutResult,
 } from '@/lib/admin-api'
+import { toast } from 'sonner'
 import { DEFAULT_PLACE_LABELS, ZODIAC } from '@/lib/data'
 import type {
   AdminCategory,
@@ -295,17 +296,19 @@ export default function AdminProductEditPage() {
     if (!payload.id || !payload.title || !payload.category_id) return
 
     setSaving(true)
-    const saved = isNew
-      ? await adminPost<AdminProduct>('/products', payload)
-      : await adminPut<AdminProduct>(`/products/${effectiveProductId}`, payload)
+    const result = isNew
+      ? await adminPostResult<AdminProduct>('/products', payload)
+      : await adminPutResult<AdminProduct>(`/products/${effectiveProductId}`, payload)
 
-    if (!saved) {
+    if ('error' in result) {
+      toast.error(`Không lưu được sản phẩm: ${result.error}`)
       setSaving(false)
       return
     }
+    const saved = result.data
 
     setSavedProductId(saved.id)
-    await adminPut(`/products/${saved.id}/sizes`, {
+    const sizesResult = await adminPutResult(`/products/${saved.id}/sizes`, {
       sizes: sizes.map((row, index) => ({
         id: row.id,
         product_id: saved.id,
@@ -316,15 +319,21 @@ export default function AdminProductEditPage() {
       })),
     })
 
-    await skuApi.set(
-      saved.id,
-      skus.map((row) => ({
+    const skusResult = await adminPutResult(`/products/${saved.id}/skus`, {
+      skus: skus.map((row) => ({
         size_code: row.size_code,
         attrs: row.attrs,
         price: Number(row.price) || 0,
         sort_order: 0,
-      }))
-    )
+      })),
+    })
+
+    const failed = [sizesResult, skusResult].find((r) => 'error' in r)
+    if (failed && 'error' in failed) {
+      toast.error(`Đã lưu sản phẩm, nhưng kích thước hoặc giá chưa lưu được: ${failed.error}`)
+    } else {
+      toast.success('Đã lưu sản phẩm')
+    }
 
     if (isNew) {
       router.replace(`/admin/products/${saved.id}`)
@@ -379,16 +388,16 @@ export default function AdminProductEditPage() {
   if (loading) {
     return (
       <AdminGuard>
-        <AdminFrame title="Product" subtitle="Loading product...">
+        <AdminLayout title="Product" subtitle="Loading product...">
           <p style={{ color: '#6b7280' }}>Loading...</p>
-        </AdminFrame>
+        </AdminLayout>
       </AdminGuard>
     )
   }
 
   return (
     <AdminGuard>
-      <AdminFrame
+      <AdminLayout
         title={isNew ? 'Add Product' : 'Edit Product'}
         subtitle="Update content and variant options"
       >
@@ -952,7 +961,7 @@ export default function AdminProductEditPage() {
             </button>
           </div>
         </form>
-      </AdminFrame>
+      </AdminLayout>
     </AdminGuard>
   )
 }
@@ -968,7 +977,7 @@ function joinList(items: string[] | null | undefined): string {
   return items?.join(', ') ?? ''
 }
 
-function parseSpecs(value: string): Record<string, string> | null {
+function parseSpecs(value: string): Record<string, string> {
   const entries = value
     .split('\n')
     .map((line) => line.trim())
@@ -976,7 +985,6 @@ function parseSpecs(value: string): Record<string, string> | null {
     .map((line) => line.split(':'))
     .map(([key, ...rest]) => [key?.trim(), rest.join(':').trim()])
     .filter(([key, specValue]) => Boolean(key) && Boolean(specValue)) as Array<[string, string]>
-  if (entries.length === 0) return null
   return Object.fromEntries(entries)
 }
 

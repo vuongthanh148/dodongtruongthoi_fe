@@ -29,7 +29,7 @@ export async function fetchLivePrices(items: CartItem[]): Promise<Record<number,
     if (!product) return
     const size = product.sizes.find((s) => s.id === item.sizeId)
     const sizeCode = size?.code ?? null
-    const listPrice = resolveSKUPrice(product.skus, sizeCode, item.selectedAttrs ?? {}, size?.price ?? product.price)
+    const listPrice = resolveSKUPrice(product.skus, sizeCode, item.selectedAttrs ?? {}, size?.price || product.price)
     const view = variantSale(listPrice, product, campaigns)
     // When there's no active campaign, always use listPrice (never fall back to stale discountPrice)
     const price = !view.campaign ? listPrice : view.price

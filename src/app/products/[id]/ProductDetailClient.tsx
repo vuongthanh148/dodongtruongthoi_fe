@@ -19,7 +19,7 @@ import { DEFAULT_PLACE_LABELS, DEFAULT_SPEC_LABELS, ZODIAC } from '@/lib/data'
 import { PDP_COPY } from '@/lib/content-data'
 import { pickVariantImage } from '@/lib/image'
 import { productPath } from '@/lib/product-links'
-import { resolveSKUPrice, resolveSizeDisplayPrice } from '@/lib/sku'
+import { resolveSKUPrice } from '@/lib/sku'
 import {
   addRecentlyViewed,
   getRecentlyViewedIds,
@@ -420,7 +420,7 @@ function ProductDetailPageInner({
 
   // List price for this size and these options, then the campaign that applies to it.
   const basePrice = product
-    ? resolveSKUPrice(product.skus, selectedSize?.code, resolvedAttrs, selectedSize?.price ?? product.discountPrice ?? product.price)
+    ? resolveSKUPrice(product.skus, selectedSize?.code, resolvedAttrs, selectedSize?.price || product.price)
     : 0
   const priceView = product ? variantSale(basePrice, product, campaigns) : null
   const campaign = priceView?.campaign ?? null
@@ -754,7 +754,7 @@ function ProductDetailPageInner({
               <div className="flex items-center gap-2 text-[13px] text-[var(--text-muted-strong)]">
                 <span className="flex gap-0.5 text-[var(--gold)]" aria-hidden="true">
                   {[1, 2, 3, 4, 5].map((i) => (
-                    <IconStar key={i} size={14} color="currentColor" />
+                    <IconStar key={i} size={14} color={i <= Math.round(product.rating) ? 'currentColor' : 'var(--border)'} />
                   ))}
                 </span>
                 <span>
@@ -803,7 +803,12 @@ function ProductDetailPageInner({
             <OptionRow label={PDP_COPY.sizeLabel} value={selectedSize?.name ?? '—'}>
               {product.sizes.map((size) => {
                 const on = size.id === resolvedSizeId
-                const displayPrice = resolveSizeDisplayPrice(product.skus, size.code, size.price)
+                // Price of this size with the options currently chosen, so it matches the total.
+                const displayPrice = variantSale(
+                  resolveSKUPrice(product.skus, size.code, resolvedAttrs, size.price || product.price),
+                  product,
+                  campaigns
+                ).price
                 return (
                   <button
                     key={size.id}

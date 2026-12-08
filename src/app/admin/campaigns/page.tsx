@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { AlertCircle } from 'lucide-react'
 import { toast } from 'sonner'
-import { AdminFrame } from '@/components/admin/AdminFrame'
+import { AdminLayout } from '@/components/admin/AdminLayout'
 import { AdminGuard } from '@/components/admin/AdminGuard'
 import { adminGet, adminPost, adminPut } from '@/lib/admin-api'
 import { discountPercent, salePrice } from '@/lib/campaign-price'
@@ -247,7 +247,7 @@ export default function AdminCampaignsPage() {
   if (loadError) {
     return (
       <AdminGuard>
-        <AdminFrame title="Khuyến mãi" subtitle="Tạo và quản lý chương trình khuyến mãi">
+        <AdminLayout title="Khuyến mãi" subtitle="Tạo và quản lý chương trình khuyến mãi">
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, paddingTop: 48, paddingBottom: 48, textAlign: 'center' }}>
             <div
               style={{
@@ -289,14 +289,14 @@ export default function AdminCampaignsPage() {
               Thử lại
             </button>
           </div>
-        </AdminFrame>
+        </AdminLayout>
       </AdminGuard>
     )
   }
 
   return (
     <AdminGuard>
-      <AdminFrame title="Khuyến mãi" subtitle="Tạo và quản lý chương trình khuyến mãi">
+      <AdminLayout title="Khuyến mãi" subtitle="Tạo và quản lý chương trình khuyến mãi">
         <div
           style={{
             display: 'grid',
@@ -617,7 +617,7 @@ export default function AdminCampaignsPage() {
             .campaign-date-grid { grid-template-columns: minmax(0,1fr) !important; }
           }
         `}</style>
-      </AdminFrame>
+      </AdminLayout>
     </AdminGuard>
   )
 }
