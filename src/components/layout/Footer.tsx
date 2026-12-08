@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { IconFacebook, IconMessenger, IconTiktok, IconZalo } from '@/components/icons'
 import { Container } from '@/components/layout/Container'
 import { Logo } from '@/components/layout/Logo'
-import { COMPANY_NAME, SITE_NAME, SOCIAL_LINKS } from '@/lib/constants'
+import { LEGAL_ENTITY, SITE_NAME, SOCIAL_LINKS, STORES } from '@/lib/constants'
 import { MEGA_MENU_GROUPS } from '@/lib/desktop-nav'
 
 const SUPPORT_LINKS = [
@@ -81,9 +81,17 @@ export function Footer() {
       </Container>
 
       <div className="border-t border-[var(--border-on-dark)]">
-        <Container className="flex flex-col gap-1.5 py-3.5 text-[12px] text-[var(--text-on-dark-subtle)] md:flex-row md:justify-between">
-          <span>{COMPANY_NAME} · MST: Chưa cập nhật</span>
-          <span>© 2026 {SITE_NAME}</span>
+        <Container className="flex flex-col gap-3 py-3.5 text-[12px] leading-[1.7] text-[var(--text-on-dark-subtle)] md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col">
+            <span className="font-semibold">{LEGAL_ENTITY.name}</span>
+            <span>Mã số hộ kinh doanh: {LEGAL_ENTITY.taxCode}</span>
+            <span>Mã số đăng ký hộ kinh doanh: {LEGAL_ENTITY.registrationNumber}</span>
+            <span>Địa chỉ đăng ký: {LEGAL_ENTITY.registeredAddress}</span>
+            <span>
+              {STORES[0].name}: {STORES[0].address}
+            </span>
+          </div>
+          <span className="shrink-0">© 2026 {SITE_NAME}</span>
         </Container>
       </div>
     </footer>

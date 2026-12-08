@@ -2,7 +2,13 @@ export const SITE_NAME = 'Đồ Đồng Trường Thơi'
 export const SITE_DESCRIPTION = 'Handcrafted Vietnamese bronze art and altar pieces from Dai Bai craft village.'
 export const SITE_URL = 'https://www.dodong.store'
 export const SHOP_EMAIL = 'dodongtruongthoi@gmail.com'
-export const COMPANY_NAME = 'Công ty TNHH Đồ Đồng Trường Thơi'
+// Exactly as written on the household business registration certificate.
+export const LEGAL_ENTITY = {
+  name: 'HỘ KINH DOANH NGUYỄN CÔNG HOÀNG 1995',
+  taxCode: '8670345942-001',
+  registrationNumber: '21F8014169',
+  registeredAddress: 'Khu phố Thượng Vũ, Phường An Bình, Thị xã Thuận Thành, Tỉnh Bắc Ninh',
+} as const
 
 export function buildMapDirectionsUrl(destination: string) {
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`

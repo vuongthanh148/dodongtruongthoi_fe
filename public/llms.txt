@@ -6,7 +6,10 @@ This file follows the llms.txt convention (https://llmstxt.org) so AI assistants
 
 ## Company
 
-- Legal name: Công ty TNHH Đồ Đồng Trường Thơi
+- Legal name: HỘ KINH DOANH NGUYỄN CÔNG HOÀNG 1995 (household business)
+- Household business code (mã số hộ kinh doanh): 8670345942-001
+- Registration number (mã số đăng ký hộ kinh doanh): 21F8014169
+- Registered address: Khu phố Thượng Vũ, Phường An Bình, Thị xã Thuận Thành, Tỉnh Bắc Ninh
 - Workshop & showroom: Làng Đại Bái, Gia Bình, Bắc Ninh, Việt Nam
 - Contact: dodongtruongthoi@gmail.com
 - Website: https://www.dodong.store
