@@ -7,12 +7,13 @@ import { LogOut, Menu, X } from 'lucide-react'
 import { adminGet } from '@/lib/admin-api'
 import { clearAdminToken } from '@/lib/admin-auth'
 import { ADMIN_COPY } from '@/lib/content-data'
+import { TIKTOK_LEADS_COPY } from '@/lib/tiktok-leads'
 import { DrumMark } from '@/components/icons/DrumMark'
 
 interface NavItem {
   href: string
   label: string
-  countKey?: 'orders' | 'contactMessages' | 'reviews'
+  countKey?: 'orders' | 'contactMessages' | 'tiktokLeads' | 'reviews'
 }
 
 // null group = ungrouped items shown at the top (just the dashboard).
@@ -23,6 +24,7 @@ const navGroups: { label: string | null; items: NavItem[] }[] = [
     items: [
       { href: '/admin/orders', label: ADMIN_COPY.nav.orders, countKey: 'orders' },
       { href: '/admin/contact-messages', label: ADMIN_COPY.nav.contactMessages, countKey: 'contactMessages' },
+      { href: '/admin/tiktok-leads', label: TIKTOK_LEADS_COPY.nav, countKey: 'tiktokLeads' },
       { href: '/admin/reviews', label: ADMIN_COPY.nav.reviews, countKey: 'reviews' },
     ],
   },
@@ -62,7 +64,7 @@ interface AdminFrameProps {
   mobileHideSidebar?: boolean
 }
 
-type NavCounts = Partial<Record<'orders' | 'contactMessages' | 'reviews', number>>
+type NavCounts = Partial<Record<'orders' | 'contactMessages' | 'tiktokLeads' | 'reviews', number>>
 
 function useNavCounts(): NavCounts {
   const [counts, setCounts] = useState<NavCounts>({})
@@ -75,10 +77,11 @@ function useNavCounts(): NavCounts {
     Promise.all([
       countOf('/orders?status=pending_confirm'),
       countOf('/contact-messages?handled=false'),
+      countOf('/tiktok-leads?status=new'),
       countOf('/reviews?approved=false'),
-    ]).then(([orders, contactMessages, reviews]) => {
+    ]).then(([orders, contactMessages, tiktokLeads, reviews]) => {
       if (!active) return
-      setCounts({ orders, contactMessages, reviews })
+      setCounts({ orders, contactMessages, tiktokLeads, reviews })
     })
 
     return () => {

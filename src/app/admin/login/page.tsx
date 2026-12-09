@@ -3,7 +3,7 @@
 import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { setAdminTokens } from '@/lib/admin-auth'
-import { adminPost } from '@/lib/admin-api'
+import { adminPostResult } from '@/lib/admin-api'
 
 function AdminLoginContent() {
   const router = useRouter()
@@ -26,7 +26,17 @@ function AdminLoginContent() {
   async function handleLogin() {
     setError('')
 
-    const json = await adminPost<{ token?: string; refresh_token?: string }>('/login', { username, password })
+    const result = await adminPostResult<{ token?: string; refresh_token?: string }>('/login', { username, password })
+    if ('error' in result) {
+      // The backend answers 429 "too many requests" once the login rate limit trips.
+      setError(
+        /too many requests/i.test(result.error)
+          ? 'Đăng nhập sai quá nhiều lần. Vui lòng đợi vài phút rồi thử lại.'
+          : 'Tên đăng nhập hoặc mật khẩu không chính xác'
+      )
+      return
+    }
+    const json = result.data
     if (!json?.token) {
       setError('Tên đăng nhập hoặc mật khẩu không chính xác')
       return
