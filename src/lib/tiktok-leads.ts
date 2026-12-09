@@ -91,12 +91,15 @@ export const TIKTOK_LEADS_COPY = {
   showing: (from: number, to: number, total: number) => `Hiển thị ${from}–${to} / ${total}`,
   prev: 'Trước',
   next: 'Sau',
-  colTime: 'Gửi lúc',
-  colCustomer: 'Khách',
-  colSize: 'Cỡ quan tâm',
-  colContact: 'Liên hệ',
+  colTime: 'Thời gian',
+  colCustomer: 'Tên',
+  colSize: 'Kích cỡ',
+  colContact: 'SĐT',
   colStatus: 'Trạng thái',
   colNote: 'Ghi chú',
+  phoneCopied: 'Đã sao chép số điện thoại',
+  phoneCopyError: 'Không sao chép được',
+  phoneCopyHint: 'Bấm để sao chép số',
 } as const
 
 // Zalo's open-chat-by-phone link needs international format (84…, no leading 0).

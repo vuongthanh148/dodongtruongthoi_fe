@@ -1,7 +1,16 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDown, ChevronLeft, ChevronRight, Phone, Search, Trash2 } from 'lucide-react'
+import {
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Phone,
+  Search,
+  Trash2,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { adminDelete, adminGet, adminPutResult } from '@/lib/admin-api'
 import {
@@ -213,7 +222,7 @@ export function TikTokLeadsList() {
         className="adm mb-4 flex gap-0 overflow-x-auto border-b"
         style={{ borderBottomColor: 'var(--admin-border)' }}
       >
-        {([...LEAD_STATUSES, 'all'] as Tab[]).map((t) => (
+        {(['all', ...LEAD_STATUSES] as Tab[]).map((t) => (
           <button
             key={t}
             role="tab"
@@ -368,7 +377,7 @@ export function TikTokLeadsList() {
                 <col style={{ width: 132 }} />
                 <col style={{ width: 132 }} />
                 <col />
-                <col style={{ width: 192 }} />
+                <col style={{ width: 200 }} />
               </colgroup>
               <thead>
                 <tr style={{ background: 'var(--admin-border-soft)', color: 'var(--admin-ink-2)' }}>
@@ -608,7 +617,7 @@ function LeadTableRow(props: RowProps) {
         </td>
         <td className="adm px-3 py-3 align-top">
           {lead.phone ? (
-            <ContactButtons lead={lead} />
+            <CopyPhone phone={lead.phone} />
           ) : (
             <span style={{ color: 'var(--admin-muted)' }}>—</span>
           )}
@@ -863,6 +872,37 @@ function ClampedNote({ text, lines = 2 }: { text: string; lines?: number }) {
           {open ? copy.collapse : copy.more}
         </button>
       )}
+    </div>
+  )
+}
+
+function CopyPhone({ phone }: { phone: string }) {
+  const [copied, setCopied] = useState(false)
+  async function copyPhone() {
+    try {
+      await navigator.clipboard.writeText(phone)
+      setCopied(true)
+      toast.success(copy.phoneCopied)
+      setTimeout(() => setCopied(false), 1500)
+    } catch {
+      toast.error(copy.phoneCopyError)
+    }
+  }
+  return (
+    <div className="adm flex flex-nowrap items-center gap-2">
+      <span className="adm text-sm font-semibold tabular-nums" style={{ whiteSpace: 'nowrap' }}>
+        {phone}
+      </span>
+      <button
+        type="button"
+        onClick={() => void copyPhone()}
+        title={copy.phoneCopyHint}
+        aria-label={`${copy.phoneCopyHint}: ${phone}`}
+        className="adm inline-flex h-9 w-9 flex-none items-center justify-center rounded"
+        style={outlineButton}
+      >
+        {copied ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
+      </button>
     </div>
   )
 }
