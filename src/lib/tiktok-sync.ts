@@ -21,7 +21,6 @@ export interface SyncStatus {
   library_id: string
   form_page_id: string
   subscribed: boolean
-  telegram_enabled?: boolean
   subscription_id?: string
   subscription_error?: string
   subscription_checked_at?: string
@@ -51,7 +50,6 @@ export const TIKTOK_SYNC_COPY = {
     subscriptionError: 'Lỗi đăng ký',
     formId: 'Mã form',
     libraryId: 'Mã thư viện form',
-    telegram: 'Thông báo Telegram',
     job: 'Tác vụ nền gần nhất',
     libraryFound: 'Thấy thư viện form',
     libraries: 'Số thư viện',
@@ -61,8 +59,6 @@ export const TIKTOK_SYNC_COPY = {
     jobError: 'Lỗi tác vụ',
   },
   noError: 'Không có lỗi',
-  telegramOn: 'Đã bật',
-  telegramOff: 'Chưa bật (thiếu TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID trên máy chủ)',
   actions: {
     connect: {
       label: 'Kết nối TikTok',
@@ -85,10 +81,6 @@ export const TIKTOK_SYNC_COPY = {
     mockCreate: {
       label: 'Tạo khách thử',
       hint: 'TikTok tạo 1 khách thử cho form. Nhớ xóa sau khi thử.',
-    },
-    telegramTest: {
-      label: 'Gửi tin thử Telegram',
-      hint: 'Gửi 1 tin thử tới nhóm/chat đã cài để kiểm tra thông báo khách mới.',
     },
     mockDelete: {
       label: 'Xóa khách thử',

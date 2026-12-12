@@ -185,11 +185,6 @@ export function TikTokSyncPanel() {
     [copy.rows.subscriptionError, ...errorValue(st.subscription_error)],
     [copy.rows.formId, st.form_page_id, 'plain'],
     [copy.rows.libraryId, st.library_id, 'plain'],
-    [
-      copy.rows.telegram,
-      st.telegram_enabled ? copy.telegramOn : copy.telegramOff,
-      st.telegram_enabled ? 'ok' : 'warn',
-    ],
     [copy.rows.job, ...jobState(job, running)],
   ]
   if (jobDone) {
@@ -280,15 +275,6 @@ export function TikTokSyncPanel() {
             busy={busy === 'mockCreate'}
             disabled={disabled || !st.connected}
             onClick={() => void run('mockCreate', simple('POST', '/tiktok/mock-lead', 'Đã tạo khách thử ở TikTok.'))}
-          />
-          <Action
-            label={copy.actions.telegramTest.label}
-            hint={copy.actions.telegramTest.hint}
-            busy={busy === 'telegramTest'}
-            disabled={disabled || !st.telegram_enabled}
-            onClick={() =>
-              void run('telegramTest', simple('POST', '/tiktok/telegram-test', 'Đã gửi tin thử. Kiểm tra Telegram.'))
-            }
           />
           <Action
             label={copy.actions.mockDelete.label}
