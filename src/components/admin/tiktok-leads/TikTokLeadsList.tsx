@@ -374,12 +374,12 @@ export function TikTokLeadsList() {
           >
             <table className="adm w-full border-collapse text-sm" style={{ tableLayout: 'fixed' }}>
               <colgroup>
-                <col style={{ width: 190 }} />
-                <col style={{ width: 236 }} />
-                <col style={{ width: 120 }} />
-                <col style={{ width: 120 }} />
+                <col style={{ width: 170 }} />
+                <col style={{ width: 244 }} />
                 <col style={{ width: 150 }} />
-                <col style={{ width: 160 }} />
+                <col style={{ width: 110 }} />
+                <col style={{ width: 190 }} />
+                <col style={{ width: 150 }} />
                 <col />
               </colgroup>
               <thead>
@@ -597,7 +597,7 @@ function LeadTableRow(props: RowProps) {
             </button>
           </div>
         </td>
-        <td className="adm px-3 py-3 align-top">
+        <td className="adm py-3 pl-3 pr-5 align-top">
           {lead.phone ? (
             <CopyPhone phone={lead.phone} />
           ) : (
