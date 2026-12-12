@@ -181,6 +181,26 @@ export async function adminDelete(path: string): Promise<boolean> {
   }
 }
 
+// One call with any method that surfaces the server's `message` on failure.
+export async function adminCall<T>(
+  method: 'GET' | 'POST' | 'DELETE',
+  path: string
+): Promise<{ data: T } | { error: string }> {
+  try {
+    const response = await adminFetch(path, { method, cache: 'no-store' } as RequestInit)
+    const json = (await response.json().catch(() => null)) as {
+      data?: T
+      message?: string
+    } | null
+    if (!response.ok) {
+      return { error: json?.message || `Lỗi máy chủ (${response.status})` }
+    }
+    return { data: (json && 'data' in json ? json.data : json) as T }
+  } catch {
+    return { error: 'Không thể kết nối máy chủ' }
+  }
+}
+
 // Image Library API
 export const imageApi = {
   list: () => adminGet<import('@/lib/types').LibraryImage[]>('/images'),
