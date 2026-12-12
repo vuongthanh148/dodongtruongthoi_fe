@@ -14,7 +14,13 @@ const SUPPORT_LINKS = [
   { label: 'Cẩm nang', href: '/cam-nang' },
 ]
 
-const POLICY_LABELS = ['Đổi trả', 'Vận chuyển & lắp đặt', 'Bảo hành', 'Thanh toán']
+const POLICY_LINKS: { label: string; href?: string }[] = [
+  { label: 'Đổi trả' },
+  { label: 'Vận chuyển & lắp đặt' },
+  { label: 'Bảo hành' },
+  { label: 'Thanh toán' },
+  { label: 'Chính sách bảo mật', href: '/chinh-sach-bao-mat' },
+]
 
 const SOCIALS = [
   { Icon: IconZalo, href: SOCIAL_LINKS.zalo, label: 'Zalo' },
@@ -73,9 +79,15 @@ export function Footer() {
           </div>
           <div className="flex flex-col gap-2.5 text-[13.5px] lg:text-sm">
             <ColHeading>Chính sách</ColHeading>
-            {POLICY_LABELS.map((label) => (
-              <span key={label}>{label}</span>
-            ))}
+            {POLICY_LINKS.map(({ label, href }) =>
+              href ? (
+                <Link key={label} href={href} className="hover:text-[var(--gold)]">
+                  {label}
+                </Link>
+              ) : (
+                <span key={label}>{label}</span>
+              )
+            )}
           </div>
         </div>
       </Container>

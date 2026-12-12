@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next'
 import { SITE_URL } from '@/lib/constants'
 import { fetchCategories, fetchProducts } from '@/lib/storefront-api'
 
-const STATIC_ROUTES = ['', '/products', '/categories', '/lang-nghe', '/huong-dan-mua-hang', '/cam-nang', '/faq', '/lien-he']
+const STATIC_ROUTES = ['', '/products', '/categories', '/lang-nghe', '/huong-dan-mua-hang', '/cam-nang', '/faq', '/lien-he', '/chinh-sach-bao-mat']
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [products, categories] = await Promise.all([fetchProducts(), fetchCategories()])
