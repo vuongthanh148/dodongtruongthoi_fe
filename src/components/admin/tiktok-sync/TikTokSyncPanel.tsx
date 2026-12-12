@@ -18,7 +18,7 @@ const TONES: Record<Tone, { bg: string; fg: string }> = {
   muted: { bg: 'transparent', fg: 'var(--admin-muted)' },
 }
 
-const page: React.CSSProperties = { maxWidth: 920 }
+const page: React.CSSProperties = { width: '100%' }
 
 const card: React.CSSProperties = {
   background: 'var(--admin-surface)',
@@ -212,7 +212,7 @@ export function TikTokSyncPanel() {
               key={label}
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'minmax(180px, 280px) minmax(0, 1fr)',
+                gridTemplateColumns: 'minmax(180px, 40%) minmax(0, 1fr)',
                 gap: 16,
                 alignItems: 'center',
                 padding: '10px 0',
@@ -239,7 +239,7 @@ export function TikTokSyncPanel() {
         <h2 id="tt-actions" style={heading}>
           {copy.actionsTitle}
         </h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
           <Action
             label={st.connected ? connect_.reconnectLabel : connect_.label}
             hint={st.connected ? connect_.reconnectHint : connect_.hint}
