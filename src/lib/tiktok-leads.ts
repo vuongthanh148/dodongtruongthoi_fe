@@ -10,6 +10,8 @@ export interface TikTokLead {
   name: string
   phone: string
   size_answer: string
+  /** City answered on the form (the profile form asks phone + city). */
+  city?: string
   status: LeadStatus
   note: string
   status_changed_at: string | null
@@ -38,14 +40,20 @@ export const TIKTOK_LEADS_COPY = {
   } satisfies Record<LeadStatus, string>,
   tabAll: 'Tất cả',
   searchPlaceholder: 'Tìm theo tên hoặc số điện thoại',
-  allSizes: 'Cỡ',
+  allSizes: 'Kích cỡ',
   allSources: 'Nguồn',
   range: { all: 'Thời gian', today: 'Hôm nay', week: '7 ngày qua' },
-  source: { INSTANT_FORM: 'Form TikTok', DIRECT_MESSAGE: 'Tin nhắn TikTok' } as Record<
+  // INSTANT_FORM = delivered by TikTok's webhook; DOWNLOAD = imported from TikTok's lead file.
+  source: { INSTANT_FORM: 'Tự động', DOWNLOAD: 'Tải về', DIRECT_MESSAGE: 'Tin nhắn' } as Record<
     string,
     string
   >,
-  sourceTag: { INSTANT_FORM: 'Form', DIRECT_MESSAGE: 'Tin nhắn' } as Record<string, string>,
+  sourceTag: { INSTANT_FORM: 'Tự động', DOWNLOAD: 'Tải về', DIRECT_MESSAGE: 'Tin nhắn' } as Record<
+    string,
+    string
+  >,
+  noName: 'Chưa có tên',
+  noCity: '—',
   noSize: 'Chưa chọn',
   unreadableName: 'Không đọc được thông tin',
   unreadableBody:
@@ -75,8 +83,9 @@ export const TIKTOK_LEADS_COPY = {
   detailNote: 'Ghi chú đầy đủ',
   detailNoNote: 'Chưa có ghi chú',
   detailTimes: 'Thời điểm',
-  detailSentByTikTok: 'TikTok ghi nhận',
-  detailReceived: 'Hệ thống nhận',
+  detailSentByTikTok: 'Khách điền form (giờ TikTok ghi nhận)',
+  detailReceived: 'Nhập vào website',
+  importedAt: (when: string) => `Nhập lúc ${when}`,
   detailStatusChanged: 'Đổi trạng thái',
   detailRaw: 'Dữ liệu gốc từ TikTok',
   removeLead: 'Xóa khách này',
@@ -93,6 +102,7 @@ export const TIKTOK_LEADS_COPY = {
   next: 'Sau',
   colTime: 'Thời gian',
   colCustomer: 'Tên',
+  colCity: 'Thành phố',
   colSize: 'Kích cỡ',
   colContact: 'SĐT',
   colStatus: 'Trạng thái',
@@ -100,6 +110,8 @@ export const TIKTOK_LEADS_COPY = {
   phoneCopied: 'Đã sao chép số điện thoại',
   phoneCopyError: 'Không sao chép được',
   phoneCopyHint: 'Bấm để sao chép số',
+  copyLabel: 'Sao chép',
+  copiedLabel: 'Đã chép',
 } as const
 
 // Zalo's open-chat-by-phone link needs international format (84…, no leading 0).
@@ -142,12 +154,30 @@ export function sourceTag(source: string): string {
   return TIKTOK_LEADS_COPY.sourceTag[source] ?? source
 }
 
+/**
+ * When the customer filled the form: TikTok's own time when we have it, else
+ * when we received it. An imported lead is stored later than it was created.
+ */
+export function leadTime(lead: Pick<TikTokLead, 'lead_created_at' | 'received_at'>): string {
+  return lead.lead_created_at || lead.received_at
+}
+
+/** True when the lead was stored well after the customer filled the form (an import). */
+export function wasImportedLater(lead: Pick<TikTokLead, 'lead_created_at' | 'received_at'>): boolean {
+  if (!lead.lead_created_at) return false
+  const gap = new Date(lead.received_at).getTime() - new Date(lead.lead_created_at).getTime()
+  return gap > 10 * 60000
+}
+
 /** Whole days an untouched lead has waited past its first 24 hours, else 0. */
-export function waitingDays(lead: Pick<TikTokLead, 'status' | 'received_at'>, now: number): number {
+export function waitingDays(
+  lead: Pick<TikTokLead, 'status' | 'lead_created_at' | 'received_at'>,
+  now: number
+): number {
   if (lead.status !== 'new' || now === 0) return 0
-  const received = new Date(lead.received_at).getTime()
-  if (Number.isNaN(received)) return 0
-  return Math.floor((now - received) / 86400000)
+  const since = new Date(leadTime(lead)).getTime()
+  if (Number.isNaN(since)) return 0
+  return Math.floor((now - since) / 86400000)
 }
 
 /** The "Cần tư vấn thêm" answer means the customer wants advice, so it stands out. */

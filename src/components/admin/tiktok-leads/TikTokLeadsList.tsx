@@ -18,10 +18,12 @@ import {
   TIKTOK_LEADS_COPY as copy,
   formatDateTime,
   formatDateTimeFull,
+  leadTime,
   needsAdvice,
   sourceLabel,
   sourceTag,
   timeAgo,
+  wasImportedLater,
   waitingDays,
   zaloHref,
   type LeadStatus,
@@ -117,7 +119,7 @@ export function TikTokLeadsList() {
       if (tab !== 'all' && l.status !== tab) return false
       if (source !== 'all' && l.source !== source) return false
       if (size !== 'all' && l.size_answer !== size) return false
-      if (since && new Date(l.received_at).getTime() < since) return false
+      if (since && new Date(leadTime(l)).getTime() < since) return false
       if (!q) return true
       return (
         l.name.toLowerCase().includes(q) ||
@@ -125,7 +127,7 @@ export function TikTokLeadsList() {
       )
     })
     // Longest-waiting lead first where the shop has to call; newest first elsewhere.
-    const received = (l: TikTokLead) => new Date(l.received_at).getTime()
+    const received = (l: TikTokLead) => new Date(leadTime(l)).getTime()
     return matching.sort((a, b) =>
       tab === 'new' ? received(a) - received(b) : received(b) - received(a)
     )
@@ -372,21 +374,23 @@ export function TikTokLeadsList() {
           >
             <table className="adm w-full border-collapse text-sm" style={{ tableLayout: 'fixed' }}>
               <colgroup>
-                <col style={{ width: 210 }} />
+                <col style={{ width: 190 }} />
+                <col style={{ width: 236 }} />
+                <col style={{ width: 120 }} />
+                <col style={{ width: 120 }} />
+                <col style={{ width: 150 }} />
                 <col style={{ width: 160 }} />
-                <col style={{ width: 132 }} />
-                <col style={{ width: 132 }} />
                 <col />
-                <col style={{ width: 200 }} />
               </colgroup>
               <thead>
                 <tr style={{ background: 'var(--admin-border-soft)', color: 'var(--admin-ink-2)' }}>
                   <Th>{copy.colCustomer}</Th>
+                  <Th>{copy.colContact}</Th>
+                  <Th>{copy.colCity}</Th>
                   <Th>{copy.colSize}</Th>
                   <Th>{copy.colTime}</Th>
                   <Th>{copy.colStatus}</Th>
                   <Th>{copy.colNote}</Th>
-                  <Th>{copy.colContact}</Th>
                 </tr>
               </thead>
               <tbody>
@@ -462,7 +466,7 @@ type RowProps = { lead: TikTokLead } & RowActions
 // Phone and tablet: one card per lead.
 function LeadCard(props: RowProps) {
   const { lead, now, busyId, expandedId } = props
-  const ago = timeAgo(lead.received_at, now)
+  const ago = timeAgo(leadTime(lead), now)
   const open = expandedId === lead.id
 
   return (
@@ -486,6 +490,11 @@ function LeadCard(props: RowProps) {
               {lead.phone || '—'}
             </div>
           )}
+          {lead.city && (
+            <div className="adm mt-0.5 text-sm" style={{ color: 'var(--admin-muted)' }}>
+              {lead.city}
+            </div>
+          )}
           <div className="adm mt-1.5">
             <SourceTag source={lead.source} />
           </div>
@@ -496,8 +505,9 @@ function LeadCard(props: RowProps) {
       <div className="adm mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
         <SizeLabel size={lead.size_answer} />
         <span className="tabular-nums" style={{ color: 'var(--admin-muted)' }}>
-          {formatDateTime(lead.received_at)}
+          {formatDateTime(leadTime(lead))}
           {ago && <>, {ago}</>}
+          {wasImportedLater(lead) && <> · {copy.importedAt(formatDateTime(lead.received_at))}</>}
         </span>
         <WaitTag lead={lead} now={now} />
       </div>
@@ -542,7 +552,7 @@ function LeadCard(props: RowProps) {
 // (outside its own controls) or the "Chi tiết" link toggles it.
 function LeadTableRow(props: RowProps) {
   const { lead, now, busyId, expandedId } = props
-  const ago = timeAgo(lead.received_at, now)
+  const ago = timeAgo(leadTime(lead), now)
   const open = expandedId === lead.id
 
   return (
@@ -561,11 +571,6 @@ function LeadTableRow(props: RowProps) {
       >
         <td className="adm px-3 py-3.5 align-top" style={{ overflowWrap: 'anywhere' }}>
           <CustomerName lead={lead} large />
-          {!lead.unreadable && (
-            <div className="adm mt-0.5 tabular-nums" style={{ color: 'var(--admin-ink-2)' }}>
-              {lead.phone || '—'}
-            </div>
-          )}
           <div className="adm mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
             <SourceTag source={lead.source} />
             <button
@@ -592,6 +597,20 @@ function LeadTableRow(props: RowProps) {
             </button>
           </div>
         </td>
+        <td className="adm px-3 py-3 align-top">
+          {lead.phone ? (
+            <CopyPhone phone={lead.phone} />
+          ) : (
+            <span style={{ color: 'var(--admin-muted)' }}>—</span>
+          )}
+        </td>
+        <td className="adm px-3 py-3.5 align-top" style={{ overflowWrap: 'anywhere' }}>
+          {lead.city ? (
+            <span style={{ color: 'var(--admin-ink)' }}>{lead.city}</span>
+          ) : (
+            <span style={{ color: 'var(--admin-muted)' }}>{copy.noCity}</span>
+          )}
+        </td>
         <td className="adm px-3 py-3.5 align-top">
           <SizeLabel size={lead.size_answer} />
         </td>
@@ -599,10 +618,15 @@ function LeadTableRow(props: RowProps) {
           className="adm px-3 py-3.5 align-top tabular-nums"
           style={{ color: 'var(--admin-ink-2)' }}
         >
-          <div style={{ whiteSpace: 'nowrap' }}>{formatDateTime(lead.received_at)}</div>
+          <div style={{ whiteSpace: 'nowrap' }}>{formatDateTime(leadTime(lead))}</div>
           {ago && (
             <div className="adm mt-0.5 text-xs" style={{ color: 'var(--admin-muted)' }}>
               {ago}
+            </div>
+          )}
+          {wasImportedLater(lead) && (
+            <div className="adm mt-0.5 text-xs" style={{ color: 'var(--admin-muted)' }}>
+              {copy.importedAt(formatDateTime(lead.received_at))}
             </div>
           )}
           <div className="adm mt-1">
@@ -615,17 +639,10 @@ function LeadTableRow(props: RowProps) {
         <td className="adm px-3 py-3.5 align-top">
           <NoteBlock {...props} />
         </td>
-        <td className="adm px-3 py-3 align-top">
-          {lead.phone ? (
-            <CopyPhone phone={lead.phone} />
-          ) : (
-            <span style={{ color: 'var(--admin-muted)' }}>—</span>
-          )}
-        </td>
       </tr>
       {open && (
         <tr style={{ background: 'var(--admin-primary-subtle)' }}>
-          <td colSpan={6} className="adm px-4 pb-4 pt-1">
+          <td colSpan={7} className="adm px-4 pb-4 pt-1">
             <DetailPanel {...props} />
           </td>
         </tr>
@@ -695,7 +712,7 @@ function CustomerName({ lead, large = false }: { lead: TikTokLead; large?: boole
       className="adm font-semibold"
       style={{ fontSize: large ? 17 : 15, lineHeight: 1.3, color: 'var(--admin-ink)' }}
     >
-      {lead.name || '—'}
+      {lead.name || <span style={{ color: 'var(--admin-muted)', fontWeight: 500 }}>{copy.noName}</span>}
     </div>
   )
 }
@@ -898,10 +915,11 @@ function CopyPhone({ phone }: { phone: string }) {
         onClick={() => void copyPhone()}
         title={copy.phoneCopyHint}
         aria-label={`${copy.phoneCopyHint}: ${phone}`}
-        className="adm inline-flex h-9 w-9 flex-none items-center justify-center rounded"
+        className="adm inline-flex h-9 flex-none items-center justify-center gap-1.5 whitespace-nowrap rounded px-2.5 text-sm font-medium"
         style={outlineButton}
       >
         {copied ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
+        {copied ? copy.copiedLabel : copy.copyLabel}
       </button>
     </div>
   )
@@ -945,14 +963,14 @@ function DetailPanel(props: RowProps) {
               {copy.detailTimes}
             </h3>
             <dl className="adm m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 tabular-nums">
-              <dt style={label}>{copy.detailReceived}</dt>
-              <dd className="adm m-0">{formatDateTimeFull(lead.received_at)}</dd>
               {lead.lead_created_at && (
                 <>
                   <dt style={label}>{copy.detailSentByTikTok}</dt>
                   <dd className="adm m-0">{formatDateTimeFull(lead.lead_created_at)}</dd>
                 </>
               )}
+              <dt style={label}>{copy.detailReceived}</dt>
+              <dd className="adm m-0">{formatDateTimeFull(lead.received_at)}</dd>
               {lead.status_changed_at && (
                 <>
                   <dt style={label}>{copy.detailStatusChanged}</dt>
