@@ -320,10 +320,10 @@ export function BannerSection({ banners }: BannerSectionProps) {
     {/* Trust badges (HANDOFF.md home.jsx HomeHero): 4 short claims under the hero. */}
     <div className="mt-4 grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3">
       {[
-        ['Đồng nguyên chất 99%', 'Có giấy bảo hành chất liệu'],
+        ['Nền đồng bảo hành trọn đời', 'Khung gỗ bảo hành 10 năm'],
         ['Chế tác thủ công', 'Nghệ nhân làng Đại Bái'],
-        ['Bảo hành 12 tháng', 'Đổi trả nếu lỗi kỹ thuật'],
-        ['Giao & lắp đặt', 'Tận nơi trong nội thành'],
+        ['Miễn phí giao hàng', 'Toàn quốc, kiểm hàng rồi thanh toán'],
+        ['Hỗ trợ lắp đặt', 'Miễn phí nếu ở gần, tiện chuyến giao'],
       ].map(([title, body]) => (
         <div
           key={title}

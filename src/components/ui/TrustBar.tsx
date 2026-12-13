@@ -1,9 +1,9 @@
 export function TrustBar() {
   const items = [
-    { title: 'Đồng nguyên chất 99%', subtitle: 'Có giấy bảo hành chất liệu' },
+    { title: 'Nền đồng bảo hành trọn đời', subtitle: 'Khung gỗ bảo hành 10 năm' },
     { title: 'Chế tác thủ công', subtitle: 'Nghệ nhân làng Đại Bái' },
-    { title: 'Bảo hành 12 tháng', subtitle: 'Bảo dưỡng trọn đời' },
-    { title: 'Giao & lắp đặt', subtitle: 'Toàn quốc 5–7 ngày' },
+    { title: 'Miễn phí giao hàng', subtitle: 'Toàn quốc, kiểm hàng rồi thanh toán' },
+    { title: 'Hỗ trợ lắp đặt', subtitle: 'Miễn phí nếu ở gần, tiện chuyến giao' },
   ]
 
   return (
