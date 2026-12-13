@@ -5,6 +5,7 @@ import { SHOP_EMAIL, SITE_DESCRIPTION, SITE_NAME, SITE_URL, SOCIAL_LINKS } from 
 import type { ThemeId } from '@/lib/themes'
 import { localBusinessJsonLd } from '@/lib/seo'
 import SWRProvider from '@/components/providers/SWRProvider'
+import ScrollToTop from '@/components/providers/ScrollToTop'
 
 const beVietnam = Be_Vietnam_Pro({
   subsets: ['latin', 'vietnamese'],
@@ -132,6 +133,7 @@ export default async function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
         />
+        <ScrollToTop />
         <SWRProvider>
           <main>{children}</main>
         </SWRProvider>
