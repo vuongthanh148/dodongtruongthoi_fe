@@ -4,6 +4,8 @@
 // exist. Blog posts have no CMS/API yet, so BLOG_POSTS is the single place that needs
 // to change for articles.
 
+import { QUA_QUE_HUONG_POST } from '@/lib/blog-qua-que-huong'
+
 export interface BlogPost {
   id: string
   tag: string
@@ -13,8 +15,15 @@ export interface BlogPost {
   excerpt: string
   body: {
     intro: string
-    sections: { heading: string; paragraphs: string[] }[]
+    sections: {
+      heading: string
+      paragraphs: string[]
+      image?: { src: string; alt: string; caption: string }
+      links?: { href: string; label: string }[]
+    }[]
+    note?: string
   }
+  heroImage?: { src: string; alt: string }
   // Optional reference table shown in the article's info card (board: article-*).
   table?: { title: string; rows: { label: string; value: string }[] }
 }
@@ -241,6 +250,7 @@ export const CONTENT_STATE_COPY = {
 export const BLOG_TAGS = ['Tất cả', 'Phong thủy', 'Hướng dẫn', 'Thờ cúng', 'Bảo quản', 'Văn hoá', 'Quà tặng'] as const
 
 export const BLOG_POSTS: BlogPost[] = [
+  QUA_QUE_HUONG_POST,
   {
     id: 'chon-tranh-theo-menh',
     tag: 'Phong thủy',

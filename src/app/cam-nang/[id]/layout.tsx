@@ -39,6 +39,7 @@ export default async function ArticleLayout({
               ...(published ? { datePublished: published } : {}),
               mainEntityOfPage: `${SITE_URL}/cam-nang/${post.id}`,
               author: { '@type': 'Organization', name: SITE_NAME },
+              ...(post.heroImage ? { image: `${SITE_URL}${post.heroImage.src}` } : {}),
               publisher: { '@type': 'Organization', name: SITE_NAME, logo: { '@type': 'ImageObject', url: `${SITE_URL}/chim-lac.png` } },
             }}
           />

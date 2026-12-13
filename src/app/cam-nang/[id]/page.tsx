@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { notFound, useParams } from 'next/navigation'
 import { IconZalo } from '@/components/icons'
 import { Container } from '@/components/layout/Container'
@@ -48,15 +49,27 @@ export default function BlogArticlePage() {
         </ReadColumn>
 
         <div className="mt-5 md:mt-7" />
-        <div
-          className="bronze-art dark mx-auto mb-9 w-full rounded-lg md:rounded-xl"
-          style={{ maxWidth: 1000, aspectRatio: '16/8' }}
-        />
+        {post.heroImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={post.heroImage.src}
+            alt={post.heroImage.alt}
+            className="mx-auto mb-9 block w-full rounded-lg object-cover md:rounded-xl"
+            style={{ maxWidth: 1000, aspectRatio: '16/8' }}
+          />
+        ) : (
+          <div
+            className="bronze-art dark mx-auto mb-9 w-full rounded-lg md:rounded-xl"
+            style={{ maxWidth: 1000, aspectRatio: '16/8' }}
+          />
+        )}
 
         <ReadColumn>
-          <p className="text-base md:text-[17.5px]" style={{ lineHeight: 1.8, color: 'var(--text-primary)', margin: '0 0 20px', textWrap: 'pretty' }}>
-            {post.body.intro}
-          </p>
+          {post.body.intro.split('\n\n').map((para, i) => (
+            <p key={i} className="text-base md:text-[17.5px]" style={{ lineHeight: 1.8, color: 'var(--text-primary)', margin: '0 0 20px', textWrap: 'pretty' }}>
+              {para}
+            </p>
+          ))}
           {post.body.sections.map((section) => (
             <div key={section.heading}>
               <h2
@@ -70,8 +83,31 @@ export default function BlogArticlePage() {
                   {para}
                 </p>
               ))}
+              {section.links ? (
+                <ul className="mb-5 flex flex-col gap-2" style={{ paddingLeft: 20 }}>
+                  {section.links.map((l) => (
+                    <li key={l.href}>
+                      <Link href={l.href} style={{ color: 'var(--accent)', fontWeight: 600, textDecoration: 'underline' }}>
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {section.image ? (
+                <figure style={{ margin: '0 0 24px' }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={section.image.src} alt={section.image.alt} loading="lazy" className="block h-auto w-full rounded-lg" />
+                  <figcaption style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 8 }}>
+                    {section.image.caption} Ảnh: Đồ Đồng Trường Thơi
+                  </figcaption>
+                </figure>
+              ) : null}
             </div>
           ))}
+          {post.body.note ? (
+            <p style={{ fontSize: 14, color: 'var(--text-muted)', fontStyle: 'italic', lineHeight: 1.7, margin: '0 0 20px' }}>{post.body.note}</p>
+          ) : null}
 
           <section
             aria-label={post.table?.title ?? BLOG_COPY.infoTitle}
