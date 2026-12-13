@@ -180,12 +180,14 @@ export function TikTokSyncPanel() {
     [copy.rows.connected, ...yesNo(st.connected, 'warn')],
     [copy.rows.authorizedAt, formatTime(st.authorized_at), 'plain'],
     [copy.rows.subscribed, ...yesNo(st.subscribed, 'warn')],
-    [copy.rows.subscriptionId, st.subscription_id || '—', st.subscription_id ? 'plain' : 'muted'],
     [copy.rows.subscriptionChecked, formatTime(st.subscription_checked_at), 'plain'],
     [copy.rows.subscriptionError, ...errorValue(st.subscription_error)],
-    [copy.rows.formId, st.form_page_id, 'plain'],
-    [copy.rows.libraryId, st.library_id, 'plain'],
     [copy.rows.job, ...jobState(job, running)],
+  ]
+  const techRows: [string, string][] = [
+    [copy.rows.subscriptionId, st.subscription_id || '—'],
+    [copy.rows.formId, st.form_page_id || '—'],
+    [copy.rows.libraryId, st.library_id || '—'],
   ]
   if (jobDone) {
     rows.push(
@@ -226,6 +228,22 @@ export function TikTokSyncPanel() {
             </div>
           ))}
         </dl>
+        <details style={{ marginTop: 12 }} data-testid="tiktok-sync-tech">
+          <summary style={{ cursor: 'pointer', fontSize: 14, color: 'var(--admin-muted)' }}>
+            {copy.techTitle} <span style={{ fontWeight: 400 }}>· {copy.techHint}</span>
+          </summary>
+          <dl style={{ margin: '8px 0 0' }}>
+            {techRows.map(([label, value]) => (
+              <div
+                key={label}
+                style={{ display: 'grid', gridTemplateColumns: 'minmax(180px, 40%) minmax(0, 1fr)', gap: 16, padding: '6px 0' }}
+              >
+                <dt style={{ color: 'var(--admin-muted)', fontSize: 13 }}>{label}</dt>
+                <dd style={{ margin: 0, fontSize: 13, overflowWrap: 'anywhere' }}>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
         <button
           type="button"
           style={{ ...secondaryButton, width: 'auto', marginTop: 12, cursor: 'pointer' }}

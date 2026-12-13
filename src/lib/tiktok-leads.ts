@@ -60,7 +60,7 @@ export const TIKTOK_LEADS_COPY = {
     'Dữ liệu từ TikTok không có tên hoặc số điện thoại. Mở dữ liệu gốc để xem nội dung.',
   empty: 'Chưa có khách từ TikTok',
   emptyBody:
-    'Khách điền form trên TikTok sẽ hiện ở đây sau khi TikTok duyệt form và webhook được đăng ký.',
+    'Khách điền form trên TikTok sẽ hiện ở đây sau khi TikTok duyệt form và bật nhận khách tự động ở trang Kết nối TikTok.',
   noMatch: 'Không có khách phù hợp',
   noMatchBody: 'Thử đổi bộ lọc hoặc từ khóa tìm kiếm.',
   loadError: 'Không tải được danh sách khách',
