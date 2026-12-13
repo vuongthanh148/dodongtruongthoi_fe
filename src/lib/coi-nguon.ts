@@ -56,6 +56,7 @@ export const COI_NGUON_FACTS: { label: string; value: string }[] = [
   { label: 'Giao hàng', value: 'Miễn phí giao hàng toàn quốc, thời gian giao 3–7 ngày; khách được kiểm tra hàng rồi mới thanh toán' },
   { label: 'Cỡ riêng', value: 'Tường nhà cần kích thước khác thì gửi kích thước cho shop, nhân viên sẽ kiểm tra giá và khả năng làm' },
   { label: 'Giá', value: 'Giá niêm yết như bảng dưới, không giảm giá' },
+  { label: 'Các mẫu khác', value: 'Công, Mã Đáo Thành Công, Thuận Buồm Xuôi Gió, Bữa Tiệc Ly, Vinh Quy Bái Tổ chỉ có một hạng, giá bằng hàng chạm kĩ hơn của Cội Nguồn (cùng cỡ, khung và loại đồng)' },
 ]
 
 export const COI_NGUON_FAQ: { q: string; a: string }[] = [
@@ -74,6 +75,10 @@ export const COI_NGUON_FAQ: { q: string; a: string }[] = [
   {
     q: 'Mua tranh đồng có được miễn phí giao hàng không?',
     a: 'Có. Shop miễn phí giao hàng toàn quốc và khách được kiểm tra hàng rồi mới thanh toán.',
+  },
+  {
+    q: 'Các mẫu tranh đồng khác (Công, Mã Đáo Thành Công, Thuận Buồm Xuôi Gió, Bữa Tiệc Ly, Vinh Quy Bái Tổ) giá bao nhiêu?',
+    a: `Năm mẫu này chỉ có một hạng, giá bằng hàng chạm kĩ hơn của Cội Nguồn cùng cỡ, khung và loại đồng. Với khung gỗ sồi, đồng vàng: ${formatMillion(5.5)} (90x170), ${formatMillion(9.5)} (127x237), ${formatMillion(14.5)} (155x255). Các khung và loại đồng khác theo dòng "Chạm kĩ hơn" trong bảng giá.`,
   },
   {
     q: 'Giao tranh đồng mất bao lâu?',
