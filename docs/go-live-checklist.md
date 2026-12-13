@@ -40,7 +40,7 @@ Nothing below can be decided by engineering alone. Put each answer in writing.
 
 - [ ] Who is the business owner, and who answers orders and calls day to day?
 - [ ] Does the 30-minute confirmation promise on the site ("Nhân viên sẽ gọi xác nhận đơn trong 30 phút") stay? If yes, who is on duty during opening hours?
-- [ ] Opening hours on the site: T2–CN 7:30–18:00 is shown. Is that correct for every channel?
+- [x] Opening hours on the site: 24/24 every day (Thành, 2026-12-13), same as Google Business Profile.
 - [ ] Payment: COD and bank transfer only, with no gateway. Confirm this is the plan for launch.
 - [ ] Bank account for transfers: which account, which bank, and who reconciles incoming transfers?
 - [ ] Refund and cancellation policy: who approves refunds, and how are they paid?

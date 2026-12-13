@@ -4,7 +4,7 @@ import { SITE_NAME } from '@/lib/constants'
 
 export const metadata: Metadata = pageMeta({
   title: `Liên hệ và địa chỉ xưởng, showroom | ${SITE_NAME}`,
-  description: 'Xưởng và showroom tại làng Đại Bái, Gia Bình, Bắc Ninh. Hotline 0912 015 596, giờ mở cửa 7:30 – 18:00 từ thứ Hai đến Chủ nhật.',
+  description: 'Xưởng và showroom tại làng Đại Bái, Gia Bình, Bắc Ninh. Hotline 0912 015 596, mở cửa 24/24 mọi ngày.',
   path: '/lien-he',
 })
 

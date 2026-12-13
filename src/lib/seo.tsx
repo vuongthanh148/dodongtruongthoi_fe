@@ -73,8 +73,8 @@ export const localBusinessJsonLd = {
     {
       '@type': 'OpeningHoursSpecification',
       dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-      opens: '07:30',
-      closes: '18:00',
+      opens: '00:00',
+      closes: '23:59',
     },
   ],
   hasMap: STORES[0].mapUrl,

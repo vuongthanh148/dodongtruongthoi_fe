@@ -173,7 +173,7 @@ export const CONTACT_COPY = {
   hotlineLabel: 'Hotline · Zalo',
   addressLabel: 'Xưởng & showroom',
   hoursLabel: 'Giờ mở cửa',
-  hoursFallback: 'Thứ 2 – Chủ nhật · 7:30 – 18:00',
+  hoursFallback: 'Mở cửa 24/24 · mọi ngày',
   emailLabel: 'Email',
   call: 'Gọi ngay',
   zalo: 'Zalo',

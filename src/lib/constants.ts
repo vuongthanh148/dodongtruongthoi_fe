@@ -27,7 +27,7 @@ export const STORES = [
     phone: '0912015596',
     mapUrl: buildMapDirectionsUrl(MAP_COORDS),
     mapEmbedUrl: MAP_EMBED_SRC,
-    hours: 'T2–CN: 7:30 – 18:00',
+    hours: 'Mở cửa 24/24 · mọi ngày',
   },
 ] as const
 
