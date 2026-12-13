@@ -5,6 +5,8 @@
 // to change for articles.
 
 import { QUA_QUE_HUONG_POST } from '@/lib/blog-qua-que-huong'
+import { Y_NGHIA_COI_NGUON_POST } from '@/lib/blog-y-nghia-coi-nguon'
+import { QUA_TAN_GIA_POST } from '@/lib/blog-qua-tan-gia'
 
 export interface BlogPost {
   id: string
@@ -251,6 +253,8 @@ export const BLOG_TAGS = ['Tất cả', 'Phong thủy', 'Hướng dẫn', 'Thờ
 
 export const BLOG_POSTS: BlogPost[] = [
   QUA_QUE_HUONG_POST,
+  Y_NGHIA_COI_NGUON_POST,
+  QUA_TAN_GIA_POST,
   {
     id: 'chon-tranh-theo-menh',
     tag: 'Phong thủy',
