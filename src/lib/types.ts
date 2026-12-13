@@ -17,6 +17,8 @@ export interface VariantOption {
   key: string
   label: string
   values: string[]
+  // true: the option changes the price (every SKU carries it). Undefined on older products.
+  priced?: boolean
 }
 
 export interface LibraryImage {

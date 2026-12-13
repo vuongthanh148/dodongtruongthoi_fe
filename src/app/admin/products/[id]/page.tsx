@@ -63,6 +63,7 @@ interface VariantOptionRow {
   key: string
   label: string
   values: string // comma-separated
+  priced?: boolean // the option changes the price (every SKU carries it)
 }
 
 const emptyForm: ProductFormState = {
@@ -146,6 +147,7 @@ export default function AdminProductEditPage() {
       .split(',')
       .map((v) => v.trim())
       .filter(Boolean),
+    priced: row.priced ?? false,
   }))
 
   const loadPage = useCallback(async () => {
@@ -200,6 +202,7 @@ export default function AdminProductEditPage() {
         key: opt.key,
         label: opt.label,
         values: opt.values.join(', '),
+        priced: opt.priced,
       }))
     )
     setDefaultVariant(product.default_variant ?? {})
@@ -221,6 +224,10 @@ export default function AdminProductEditPage() {
         price: String(s.price),
       }))
     )
+
+    // Older products have no "priced" flag: treat the options their SKUs already use as priced.
+    const usedKeys = new Set((skuData ?? []).flatMap((s: AdminProductSKU) => Object.keys(s.attrs || {})))
+    setVariantOptions((prev) => prev.map((r) => (r.priced === undefined ? { ...r, priced: usedKeys.has(r.key.trim()) } : r)))
 
     const imgData = await productImageApi.list(product.id)
     setImages(imgData ?? [])
@@ -611,7 +618,7 @@ export default function AdminProductEditPage() {
                   key={i}
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: '1fr 1fr 2fr auto',
+                    gridTemplateColumns: '1fr 1fr 2fr auto auto',
                     gap: 8,
                     alignItems: 'start',
                   }}
@@ -634,6 +641,14 @@ export default function AdminProductEditPage() {
                     onChange={(e) => updateVariantOptionRow(i, { values: e.target.value })}
                     style={inputStyle}
                   />
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 6, height: 42, fontSize: 13, whiteSpace: 'nowrap' }}>
+                    <input
+                      type="checkbox"
+                      checked={row.priced === true}
+                      onChange={(e) => updateVariantOptionRow(i, { priced: e.target.checked })}
+                    />
+                    Ảnh hưởng giá
+                  </label>
                   <button
                     type="button"
                     onClick={() => removeVariantOptionRow(i)}
@@ -1096,8 +1111,12 @@ function SKUMatrix({ sizes, variantOptions, skus, onSkusChange }: SKUMatrixProps
   // the grid to the attr keys actually present on them, otherwise every combo
   // fails to match its existing price and silently resets to 0.
   const existingAttrKeys = new Set(skus.flatMap((s) => Object.keys(s.attrs)))
-  const priceAffectingOptions =
-    skus.length > 0
+  // An option marked "Ảnh hưởng giá" is priced, however many there are (khung, chất liệu, hạng...).
+  // Products saved before the flag existed fall back to the keys their SKUs already use.
+  const flagged = variantOptions.some((o) => o.priced !== undefined)
+  const priceAffectingOptions = flagged
+    ? variantOptions.filter((o) => o.priced === true)
+    : skus.length > 0
       ? variantOptions.filter((o) => existingAttrKeys.has(o.key))
       : variantOptions
   const attrKeys = priceAffectingOptions.map((o) => o.key)

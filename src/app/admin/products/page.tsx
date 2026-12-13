@@ -222,6 +222,26 @@ export default function AdminProductsPage() {
       >
         {/* Toolbar */}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+          <Link
+            href="/admin/products/new"
+            data-testid="add-product"
+            style={{
+              order: 2,
+              height: 40,
+              padding: '0 16px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              borderRadius: 6,
+              background: 'var(--admin-primary)',
+              color: '#fff',
+              fontWeight: 600,
+              fontSize: 14,
+              textDecoration: 'none',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            + Thêm sản phẩm
+          </Link>
           <div
             style={{
               display: 'flex',
