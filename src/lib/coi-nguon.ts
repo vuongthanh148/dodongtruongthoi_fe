@@ -53,7 +53,7 @@ export const COI_NGUON_FACTS: { label: string; value: string }[] = [
   { label: 'Độ nét chạm', value: 'Hàng thường và hàng chạm kĩ hơn (nét chạm sắc nét hơn)' },
   { label: 'Độ dày tấm đồng', value: '6–7 zem (khoảng 0,6–0,7mm)' },
   { label: 'Bảo hành', value: 'Tấm nền đồng bảo hành trọn đời, khung gỗ bảo hành 10 năm' },
-  { label: 'Giao hàng', value: 'Miễn phí giao hàng toàn quốc; khách được kiểm tra hàng rồi mới thanh toán' },
+  { label: 'Giao hàng', value: 'Miễn phí giao hàng toàn quốc, thời gian giao 3–7 ngày; khách được kiểm tra hàng rồi mới thanh toán' },
   { label: 'Cỡ riêng', value: 'Tường nhà cần kích thước khác thì gửi kích thước cho shop, nhân viên sẽ kiểm tra giá và khả năng làm' },
   { label: 'Giá', value: 'Giá niêm yết như bảng dưới, không giảm giá' },
 ]
@@ -74,6 +74,10 @@ export const COI_NGUON_FAQ: { q: string; a: string }[] = [
   {
     q: 'Mua tranh đồng có được miễn phí giao hàng không?',
     a: 'Có. Shop miễn phí giao hàng toàn quốc và khách được kiểm tra hàng rồi mới thanh toán.',
+  },
+  {
+    q: 'Giao tranh đồng mất bao lâu?',
+    a: 'Thời gian giao hàng từ 3–7 ngày, miễn phí giao hàng toàn quốc, khách được kiểm tra hàng rồi mới thanh toán.',
   },
   {
     q: 'Khung hương đá và khung lim khác gì khung gỗ sồi?',

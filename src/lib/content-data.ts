@@ -92,7 +92,7 @@ export const FAQ_ITEMS: { q: string; a: string }[] = [
   },
   {
     q: 'Giao hàng mất bao lâu?',
-    a: 'Nội thành thường từ 1–3 ngày. Tỉnh thành khác từ 3–7 ngày tùy khu vực và lịch vận chuyển.',
+    a: 'Thời gian giao hàng từ 3–7 ngày tùy khu vực và lịch vận chuyển. Shop miễn phí giao hàng toàn quốc và bạn được kiểm tra hàng rồi mới thanh toán.',
   },
   {
     q: 'Có thể đặt hàng theo yêu cầu không?',
