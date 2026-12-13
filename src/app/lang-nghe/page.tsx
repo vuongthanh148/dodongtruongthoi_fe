@@ -79,7 +79,7 @@ export default function CraftVillagePage() {
                     src={section.image.src}
                     alt={section.image.alt}
                     loading="lazy"
-                    style={{ width: '100%', height: 'auto', borderRadius: 12, display: 'block' }}
+                    style={{ width: '100%', maxWidth: 'narrow' in section.image ? 480 : undefined, height: 'auto', borderRadius: 12, display: 'block' }}
                   />
                   <figcaption style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 8 }}>
                     {section.image.caption} {section.image.credit}
