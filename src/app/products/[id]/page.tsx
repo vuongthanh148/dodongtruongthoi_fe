@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { SITE_NAME, SITE_URL } from '@/lib/constants'
+import { JsonLd, breadcrumbJsonLd } from '@/lib/seo'
 import { fetchProduct } from '@/lib/storefront-api'
 import { ProductDetailClient } from './ProductDetailClient'
 
@@ -42,8 +43,10 @@ export default async function ProductDetailPage({
     name: product.title,
     description: product.description,
     image: product.images.map((image) => image.url),
+    brand: { '@type': 'Brand', name: SITE_NAME },
     offers: {
       '@type': 'Offer',
+      seller: { '@type': 'Organization', name: SITE_NAME },
       priceCurrency: 'VND',
       price,
       availability: 'https://schema.org/InStock',
@@ -65,6 +68,13 @@ export default async function ProductDetailPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+      />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: 'Trang chủ', path: '/' },
+          { name: 'Sản phẩm', path: '/products' },
+          { name: product.title, path: `/products/${id}` },
+        ])}
       />
       <ProductDetailClient productId={id} initialProduct={product} />
     </>

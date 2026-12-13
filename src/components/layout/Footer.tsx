@@ -9,6 +9,7 @@ import { MEGA_MENU_GROUPS } from '@/lib/desktop-nav'
 
 const SUPPORT_LINKS = [
   { label: 'Tra cứu đơn hàng', href: '/orders' },
+  { label: 'Tranh đồng Cội Nguồn', href: '/tranh-dong-coi-nguon' },
   { label: 'Hướng dẫn mua hàng', href: '/huong-dan-mua-hang' },
   { label: 'Câu hỏi thường gặp', href: '/faq' },
   { label: 'Cẩm nang', href: '/cam-nang' },

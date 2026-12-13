@@ -1,5 +1,6 @@
 export const SITE_NAME = 'Đồ Đồng Trường Thơi'
-export const SITE_DESCRIPTION = 'Handcrafted Vietnamese bronze art and altar pieces from Dai Bai craft village.'
+export const SITE_DESCRIPTION =
+  'Tranh đồng, trống đồng, đồ thờ cúng và quà tặng bằng đồng chế tác thủ công tại làng nghề Đại Bái, Bắc Ninh. Giao hàng toàn quốc.'
 export const SITE_URL = 'https://www.dodong.store'
 export const SHOP_EMAIL = 'dodongtruongthoi@gmail.com'
 // Exactly as written on the household business registration certificate.

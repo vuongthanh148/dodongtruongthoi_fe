@@ -3,6 +3,7 @@ import { Be_Vietnam_Pro, JetBrains_Mono, Lora, Playfair_Display } from 'next/fon
 import './globals.css'
 import { SHOP_EMAIL, SITE_DESCRIPTION, SITE_NAME, SITE_URL, SOCIAL_LINKS } from '@/lib/constants'
 import type { ThemeId } from '@/lib/themes'
+import { localBusinessJsonLd } from '@/lib/seo'
 import SWRProvider from '@/components/providers/SWRProvider'
 
 const beVietnam = Be_Vietnam_Pro({
@@ -34,13 +35,19 @@ const jetbrains = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: SITE_NAME,
+  title: `Tranh đồng, đồ đồng Đại Bái thủ công | ${SITE_NAME}`,
   description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  alternates: { canonical: SITE_URL },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } },
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+    : undefined,
   openGraph: {
     type: 'website',
     locale: 'vi_VN',
     siteName: SITE_NAME,
-    title: SITE_NAME,
+    title: `Tranh đồng, đồ đồng Đại Bái thủ công | ${SITE_NAME}`,
     description: SITE_DESCRIPTION,
     url: SITE_URL,
     images: [{ url: '/chim-lac.png', width: 2018, height: 1113 }],
@@ -68,6 +75,7 @@ const websiteJsonLd = {
   '@type': 'WebSite',
   name: SITE_NAME,
   url: SITE_URL,
+  inLanguage: 'vi-VN',
 }
 
 const FALLBACK_THEME: ThemeId = 'default'
@@ -119,6 +127,10 @@ export default async function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
         />
         <SWRProvider>
           <main>{children}</main>
