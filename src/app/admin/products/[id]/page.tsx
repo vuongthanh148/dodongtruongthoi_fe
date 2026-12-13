@@ -351,15 +351,34 @@ export default function AdminProductEditPage() {
     setSaving(false)
   }
 
-  async function handleAttachImage(imageId: string) {
-    if (!effectiveProductId) return
-    const attrs: VariantAttr[] = Object.entries(attachAttrs)
+  function pickedAttrs(source: Record<string, string>): VariantAttr[] {
+    return Object.entries(source)
       .filter(([, v]) => v)
       .map(([key, value]) => ({ key, value }))
-    await productImageApi.attach(effectiveProductId, imageId, attrs)
-    setAttachAttrs({})
-    const imgData = await productImageApi.list(effectiveProductId)
+  }
+
+  async function reloadImages(productId: string) {
+    const [imgData, libData] = await Promise.all([
+      productImageApi.list(productId),
+      imageApi.list(),
+    ])
     setImages(imgData ?? [])
+    setLibraryImages(libData ?? [])
+  }
+
+  async function handleAttachImage(imageId: string) {
+    if (!effectiveProductId) return
+    const result = await adminPostResult<AdminProductImage>(
+      `/products/${effectiveProductId}/images/attach`,
+      { image_id: imageId, attrs: pickedAttrs(attachAttrs) }
+    )
+    if ('error' in result) {
+      toast.error(`Không gắn được ảnh: ${result.error}`)
+      return
+    }
+    toast.success('Đã gắn ảnh vào sản phẩm')
+    setAttachAttrs({})
+    await reloadImages(effectiveProductId)
     setImageTab('attached')
   }
 
@@ -368,26 +387,35 @@ export default function AdminProductEditPage() {
     const fd = new FormData()
     fd.append('file', uploadFile)
     fd.append('name', uploadName || uploadFile.name)
-    const attrs: VariantAttr[] = Object.entries(uploadAttrs)
-      .filter(([, v]) => v)
-      .map(([key, value]) => ({ key, value }))
-    fd.append('attrs_json', JSON.stringify(attrs))
-    await adminUpload<AdminProductImage>(`/products/${effectiveProductId}/images`, fd)
+    // Upload to the library first, then attach it: the API has no combined endpoint.
+    const uploaded = await adminUpload<{ id: string }>('/images', fd)
+    if (!uploaded?.id) {
+      toast.error('Không tải được ảnh lên thư viện')
+      return
+    }
+    const result = await adminPostResult<AdminProductImage>(
+      `/products/${effectiveProductId}/images/attach`,
+      { image_id: uploaded.id, attrs: pickedAttrs(uploadAttrs) }
+    )
+    if ('error' in result) {
+      toast.error(`Ảnh đã lên thư viện nhưng chưa gắn được: ${result.error}`)
+      await reloadImages(effectiveProductId)
+      return
+    }
+    toast.success('Đã tải lên và gắn ảnh')
     setUploadFile(null)
     setUploadName('')
     setUploadAttrs({})
-    const [imgData, libData] = await Promise.all([
-      productImageApi.list(effectiveProductId),
-      imageApi.list(),
-    ])
-    setImages(imgData ?? [])
-    setLibraryImages(libData ?? [])
+    await reloadImages(effectiveProductId)
     setImageTab('attached')
   }
 
   async function handleDetachImage(productImageId: string) {
     if (!effectiveProductId) return
-    await productImageApi.detach(effectiveProductId, productImageId)
+    if (!(await productImageApi.detach(effectiveProductId, productImageId))) {
+      toast.error('Không gỡ được ảnh')
+      return
+    }
     const imgData = await productImageApi.list(effectiveProductId)
     setImages(imgData ?? [])
   }
