@@ -417,8 +417,14 @@ function ProductDetailPageInner({
     setSavedVariants(toggleSavedProduct(product.id, resolvedAttrs, selectedSize?.id))
   }
 
+  const [cartState, setCartState] = useState<'idle' | 'adding' | 'added'>('idle')
+  const [buying, setBuying] = useState(false)
+
   function addToCart() {
-    if (!product || !available) return
+    if (!product || !available || cartState !== 'idle') return
+    setCartState('adding')
+    window.setTimeout(() => setCartState('added'), 350)
+    window.setTimeout(() => setCartState('idle'), 2600)
     upsertCartItem({
       productId: product.id,
       productTitle: product.title,
@@ -432,7 +438,8 @@ function ProductDetailPageInner({
   }
 
   function buyNow() {
-    if (!available) return
+    if (!available || buying) return
+    setBuying(true)
     addToCart()
     router.push('/cart')
   }
@@ -720,18 +727,20 @@ function ProductDetailPageInner({
               <button
                 type="button"
                 onClick={addToCart}
-                disabled={!available}
+                disabled={!available || cartState !== 'idle'}
+                aria-busy={cartState === 'adding'}
                 className="h-[50px] rounded-[6px] border-[1.5px] border-[var(--accent)] bg-transparent px-5 font-body text-[15px] font-semibold text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {PDP_COPY.addToCart}
+                {cartState === 'adding' ? 'Đang thêm…' : cartState === 'added' ? 'Đã thêm vào giỏ ✓' : PDP_COPY.addToCart}
               </button>
               <button
                 type="button"
                 onClick={buyNow}
-                disabled={!available}
+                disabled={!available || buying}
+                aria-busy={buying}
                 className="h-[50px] rounded-[6px] bg-[var(--accent)] px-5 font-body text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {available ? `${PDP_COPY.buyNow} · ${formatVnd(currentPrice)}` : PDP_COPY.buyNow}
+                {buying ? 'Đang chuyển…' : available ? `${PDP_COPY.buyNow} · ${formatVnd(currentPrice)}` : PDP_COPY.buyNow}
               </button>
               {saveButton}
             </div>
@@ -851,7 +860,7 @@ function ProductDetailPageInner({
 
               {activeTab === 'reviews' && (
                 <div className="flex flex-col gap-4">
-                  {product.rating > 0 && (
+                  {product.reviewCount > 0 && product.rating > 0 && (
                     <div className="flex items-center gap-4 border-b border-[var(--border-soft)] pb-5">
                       <div className="text-center">
                         <div className="font-body text-[36px] leading-none font-bold text-[var(--accent)] tabular-nums">
@@ -924,20 +933,24 @@ function ProductDetailPageInner({
 
       </Container>
 
+      <p role="status" aria-live="polite" className="sr-only">{cartState === 'added' ? 'Đã thêm vào giỏ hàng' : ''}</p>
+
       <BottomActionBar
         totalLabel={PDP_COPY.subtotal}
         totalValue={available ? formatVnd(currentPrice) : 'Không có'}
-        ctaLabel={PDP_COPY.buyNow}
+        ctaLabel={buying ? 'Đang chuyển…' : PDP_COPY.buyNow}
         onCtaClick={buyNow}
-        ctaDisabled={!available}
+        ctaDisabled={!available || buying}
+        ctaBusy={buying}
         extraActions={
           <button
             type="button"
             onClick={addToCart}
-            disabled={!available}
+            disabled={!available || cartState !== 'idle'}
+            aria-busy={cartState === 'adding'}
             className="h-[46px] shrink-0 disabled:opacity-50 rounded-[6px] border-[1.5px] border-[var(--accent)] bg-transparent px-3.5 font-body text-[14px] font-semibold whitespace-nowrap text-[var(--accent)]"
           >
-            {PDP_COPY.addToCartShort}
+            {cartState === 'adding' ? 'Đang thêm…' : cartState === 'added' ? 'Đã thêm ✓' : PDP_COPY.addToCartShort}
           </button>
         }
       />

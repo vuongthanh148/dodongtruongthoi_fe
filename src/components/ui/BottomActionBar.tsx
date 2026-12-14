@@ -11,6 +11,7 @@ interface BottomActionBarProps {
   /** Id of a form outside this bar that the submit button should submit. */
   ctaForm?: string
   ctaDisabled?: boolean
+  ctaBusy?: boolean
   /** Plain button handler for the CTA (no form or link). */
   onCtaClick?: () => void
   /** Extra controls rendered before the CTA (for example a secondary button or a save toggle). */
@@ -32,6 +33,7 @@ export function BottomActionBar({
   ctaType = 'button',
   ctaForm,
   ctaDisabled = false,
+  ctaBusy = false,
   onCtaClick,
   extraActions,
 }: BottomActionBarProps) {
@@ -60,6 +62,7 @@ export function BottomActionBar({
             form={ctaForm}
             onClick={onCtaClick}
             disabled={ctaDisabled}
+            aria-busy={ctaBusy}
             className={cn(CTA_CLASS, ctaDisabled && 'cursor-not-allowed opacity-70')}
           >
             {ctaLabel}

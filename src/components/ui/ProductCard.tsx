@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { useMemo, useTransition } from 'react'
-import { IconStar } from '@/components/icons'
 import { ArtPiece } from '@/components/ui/ArtPiece'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { campaignEndLine, resolveProductSale } from '@/lib/campaign-price'
@@ -16,12 +15,6 @@ interface ProductCardProps {
   compact?: boolean
   noInnerPadding?: boolean
   onOpen?: (bgTone?: string) => void
-}
-
-const badgeMap: Record<NonNullable<Product['badge']>, string> = {
-  best_seller: 'Bán chạy',
-  new: 'Mới',
-  sale: 'Sale',
 }
 
 // "khổ 90×170 đến 155×255" from the product's own sizes.
@@ -47,8 +40,6 @@ export function ProductCard({ product, onOpen }: ProductCardProps) {
     startOpening(() => onOpen(product.defaultVariant['bg_tone']))
   }
 
-  const chip = 'absolute top-2 rounded-[4px] px-2 py-0.5 text-[12px] font-semibold'
-
   return (
     <article
       aria-busy={opening}
@@ -62,40 +53,29 @@ export function ProductCard({ product, onOpen }: ProductCardProps) {
         ) : (
           <ArtPiece label="" pad={6} aspect="auto" style={{ height: '100%' }} />
         )}
-        {sale ? <span className={`${chip} left-2 bg-[var(--accent)] text-white tabular-nums`}>−{sale.percent}%</span> : null}
-        {product.badge && badgeMap[product.badge] ? (
-          <span className={`${chip} right-2 border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-primary)]`}>
-            {badgeMap[product.badge]}
-          </span>
+        {sale ? (
+          <span className="absolute top-2 left-2 rounded-[4px] bg-[var(--accent)] px-2 py-0.5 text-[12px] font-semibold text-white tabular-nums">−{sale.percent}%</span>
         ) : null}
       </Link>
-      <div className="flex flex-1 flex-col gap-2 p-2 md:px-3 md:pb-3">
-        <h3 className="m-0 font-body text-[14px] font-semibold leading-5">
+      <div className="flex flex-1 flex-col gap-1 p-2 md:px-3 md:pb-3">
+        <h3 className="m-0 line-clamp-2 min-h-10 font-body text-[14px] font-semibold leading-5">
           <Link href={href} onClick={handleClick}>
             {product.title}
           </Link>
         </h3>
-        <div className="mt-auto flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-baseline gap-x-2">
-              <span className="price-num text-[14px] leading-5 md:text-[18px]">{formatVnd(sale ? sale.sale : product.price)}</span>
-              {sale ? <s className="text-[12px] text-[var(--text-muted-strong)] tabular-nums">{formatVnd(product.price)}</s> : null}
-            </div>
-            {range ? <span className="block text-[12px] leading-4 text-[var(--text-muted-strong)]">khổ {range}</span> : null}
-            {product.rating > 0 ? (
-              <span className="flex items-center gap-1 text-[12px] text-[var(--text-muted-strong)]">
-                <IconStar size={11} color="var(--gold-muted)" /> {Number(product.rating.toFixed(1))}
-              </span>
-            ) : null}
-            {endLine ? (
-              <span className={`block text-[12px] ${endLine.soon ? 'font-semibold text-[var(--accent)]' : 'text-[var(--text-muted-strong)]'}`}>
-                {endLine.text}
-              </span>
-            ) : null}
+        <div className="mt-auto">
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <span className="text-[12px] text-[var(--text-muted-strong)]">Từ</span>
+            <span className="price-num text-[15px] leading-6 md:text-[18px]">{formatVnd(sale ? sale.sale : product.price)}</span>
+            {sale ? <s className="text-[12px] text-[var(--text-muted-strong)] tabular-nums">{formatVnd(product.price)}</s> : null}
           </div>
-          <Link href={href} onClick={handleClick} className="dd-btn dd-btn-solid shrink-0">
-            Mua
-          </Link>
+          <span className="block min-h-4 text-[12px] leading-4 text-[var(--text-muted-strong)]">
+            {endLine ? (
+              <span className={endLine.soon ? 'font-semibold text-[var(--accent)]' : ''}>{endLine.text}</span>
+            ) : range ? (
+              `khổ ${range}`
+            ) : null}
+          </span>
         </div>
       </div>
     </article>

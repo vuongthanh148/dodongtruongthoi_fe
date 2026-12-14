@@ -463,6 +463,7 @@ export default function CheckoutPage() {
             <button
               type="submit"
               disabled={loading}
+              aria-busy={loading}
               className="hidden h-[50px] w-full items-center justify-center rounded-[6px] bg-[var(--accent)] font-body text-[15px] font-semibold text-white md:flex disabled:cursor-not-allowed"
             >
               {loading ? CHECKOUT_COPY.submitting : CHECKOUT_COPY.submit}
@@ -521,6 +522,7 @@ export default function CheckoutPage() {
         <BottomActionBar
           totalLabel={CART_COPY.total}
           totalValue={formatVnd(subtotal)}
+          ctaBusy={loading}
           ctaLabel={loading ? CHECKOUT_COPY.submitting : CHECKOUT_COPY.submit}
           ctaType="submit"
           ctaForm="checkout-form"

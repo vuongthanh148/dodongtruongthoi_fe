@@ -224,7 +224,7 @@ export function SearchOverlay({ open, onClose, categories, initialProducts }: Se
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
                     <Price amount={product.discountPrice ?? product.price} size="sm" />
-                    {product.rating > 0 && (
+                    {product.reviewCount > 0 && product.rating > 0 && (
                       <Label style={{ fontSize: 11, letterSpacing: '0.1em' }}>
                         {product.rating.toFixed(1)} ★
                       </Label>

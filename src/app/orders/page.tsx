@@ -242,17 +242,13 @@ export default function OrdersPage() {
               <button
                 type="submit"
                 disabled={busy}
+                aria-busy={busy}
                 className="h-12 rounded-md px-6 text-[15px] font-semibold disabled:cursor-not-allowed disabled:opacity-45 sm:min-w-[140px]"
                 style={{ background: 'var(--accent)', color: 'var(--primitive-white)' }}
               >
-                {ORDER_LOOKUP_COPY.phoneSubmit}
+                {busy ? 'Đang tra cứu…' : ORDER_LOOKUP_COPY.phoneSubmit}
               </button>
             </form>
-            <div className="flex items-center gap-4 text-[14px]">
-              <button type="button" onClick={() => setPhoneInput('0912 015 596')} className="min-h-11 underline" style={{ color: 'var(--accent)', background: 'none', border: 'none', padding: 0 }}>
-                {ORDER_LOOKUP_COPY.sample}
-              </button>
-            </div>
             {phoneError ? (
               <div role="alert" className="rounded-md px-3.5 py-2.5 text-[14px]" style={{ background: 'var(--accent-subtle)', color: 'var(--accent)' }}>
                 {phoneError}

@@ -6,6 +6,7 @@ import { IconZalo } from '@/components/icons'
 import { Container } from '@/components/layout/Container'
 import { ReadColumn } from '@/components/layout/ReadColumn'
 import { ContentPageShell } from '@/components/content/ContentPageShell'
+import { ArticleImage } from '@/components/content/ArticleImage'
 import { PostCard, PostMeta } from '@/components/content/PostCard'
 import { SOCIAL_LINKS } from '@/lib/constants'
 import { BLOG_COPY, BLOG_POSTS, CONTENT_PAGE_META } from '@/lib/content-data'
@@ -49,20 +50,9 @@ export default function BlogArticlePage() {
         </ReadColumn>
 
         <div className="mt-5 md:mt-7" />
-        {post.heroImage ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={post.heroImage.src}
-            alt={post.heroImage.alt}
-            className="mx-auto mb-9 block w-full rounded-lg object-cover md:rounded-xl"
-            style={{ maxWidth: 1000, aspectRatio: '16/8' }}
-          />
-        ) : (
-          <div
-            className="bronze-art dark mx-auto mb-9 w-full rounded-lg md:rounded-xl"
-            style={{ maxWidth: 1000, aspectRatio: '16/8' }}
-          />
-        )}
+        <div className="mx-auto mb-9 w-full overflow-hidden rounded-lg md:rounded-xl" style={{ maxWidth: 1000 }}>
+          <ArticleImage src={post.heroImage?.src} alt={post.heroImage?.alt ?? post.title} eager />
+        </div>
 
         <ReadColumn>
           {post.body.intro.split('\n\n').map((para, i) => (
@@ -96,8 +86,7 @@ export default function BlogArticlePage() {
               ) : null}
               {section.image ? (
                 <figure style={{ margin: '0 0 24px' }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={section.image.src} alt={section.image.alt} loading="lazy" className="block h-auto w-full rounded-lg" />
+                  <ArticleImage src={section.image.src} alt={section.image.alt} className="rounded-lg" />
                   <figcaption style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 8 }}>
                     {section.image.caption} Ảnh: Đồ Đồng Trường Thơi
                   </figcaption>

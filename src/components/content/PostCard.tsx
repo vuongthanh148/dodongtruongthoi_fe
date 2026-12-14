@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ArticleImage } from '@/components/content/ArticleImage'
 import { BLOG_COPY, type BlogPost } from '@/lib/content-data'
 
 export function PostMeta({ post, size = 12 }: { post: BlogPost; size?: 12 | 13 }) {
@@ -23,8 +24,8 @@ export function PostCard({ post, featured = false }: { post: BlogPost; featured?
           : 'mm-tile flex min-w-0 flex-col gap-3'
       }
     >
-      <div className="overflow-hidden rounded-[10px]" style={{ aspectRatio: featured ? '16/10' : '4/3' }}>
-        <div className="mm-img bronze-art dark h-full w-full" />
+      <div className="overflow-hidden rounded-[10px]" style={{ aspectRatio: featured ? '16/10' : '16/9' }}>
+        <ArticleImage src={post.heroImage?.src} alt={post.heroImage?.alt ?? post.title} ratio={featured ? '16/10' : '16/9'} />
       </div>
       <div className="flex min-w-0 flex-col gap-3">
         <PostMeta post={post} />

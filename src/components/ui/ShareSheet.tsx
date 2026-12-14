@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { IconClose, IconFacebook, IconZalo } from '@/components/icons'
 import { ArtPiece } from '@/components/ui/ArtPiece'
 import { SHARE_COPY } from '@/lib/content-data'
@@ -23,6 +24,8 @@ interface ShareSheetProps {
 }
 
 const ZALO_OPEN_MS = 1400
+const PANEL_W = 344
+const EDGE = 8
 
 // Share trigger (44px circle) and its panel. Panel is a popover from md up and a bottom
 // sheet below md. Render it inside a positioned parent; the trigger sits at its top-right.
@@ -34,6 +37,9 @@ export function ShareSheet({ title, path, image, bg = 'gold', frame = 'bronze', 
   const triggerRef = useRef<HTMLButtonElement | null>(null)
   const dialogRef = useRef<HTMLDivElement | null>(null)
   const linkRef = useRef<HTMLInputElement | null>(null)
+  // Desktop popover position. The panel is portalled to <body> and placed with fixed coordinates clamped to the
+  // viewport, so no ancestor's overflow/transform can clip it. Below md it is a bottom sheet (pos stays null).
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null)
 
   function openSheet() {
     setUrl(`${window.location.origin}${path}`)
@@ -47,6 +53,24 @@ export function ShareSheet({ title, path, image, bg = 'gold', frame = 'bronze', 
     triggerRef.current?.focus()
   }
 
+  useLayoutEffect(() => {
+    if (!open) return
+    function place() {
+      const r = triggerRef.current?.getBoundingClientRect()
+      if (!r || window.innerWidth < 768) return setPos(null)
+      const left = Math.min(Math.max(EDGE, r.right - PANEL_W), window.innerWidth - PANEL_W - EDGE)
+      const top = Math.min(r.bottom + 8, Math.max(EDGE, window.innerHeight - 420))
+      setPos({ top, left })
+    }
+    place()
+    window.addEventListener('resize', place)
+    window.addEventListener('scroll', place, true)
+    return () => {
+      window.removeEventListener('resize', place)
+      window.removeEventListener('scroll', place, true)
+    }
+  }, [open])
+
   // Focus the panel when it opens; Esc closes; a click outside closes (popover layout).
   useEffect(() => {
     if (!open) return
@@ -56,7 +80,8 @@ export function ShareSheet({ title, path, image, bg = 'gold', frame = 'bronze', 
       if (event.key === 'Escape') closeSheet()
     }
     function onPointer(event: MouseEvent) {
-      if (!wrapRef.current?.contains(event.target as Node)) setOpen(false)
+      const t = event.target as Node
+      if (!wrapRef.current?.contains(t) && !dialogRef.current?.contains(t)) setOpen(false)
     }
     document.addEventListener('keydown', onKey)
     document.addEventListener('mousedown', onPointer)
@@ -134,12 +159,12 @@ export function ShareSheet({ title, path, image, bg = 'gold', frame = 'bronze', 
         <ShareGlyph />
       </button>
 
-      {open && (
+      {open && typeof document !== 'undefined' && createPortal(
         <>
           <div
             onClick={closeSheet}
             aria-hidden="true"
-            className="fixed inset-0 z-[60] bg-[rgba(20,14,9,0.45)] md:hidden"
+            className="fixed inset-0 z-[1000] bg-[rgba(20,14,9,0.45)] md:hidden"
           />
           <div
             ref={dialogRef}
@@ -147,7 +172,8 @@ export function ShareSheet({ title, path, image, bg = 'gold', frame = 'bronze', 
             aria-modal="false"
             aria-label={SHARE_COPY.title}
             tabIndex={-1}
-            className="sheet-in fixed inset-x-0 bottom-0 z-[61] flex max-h-[85vh] flex-col gap-4 overflow-y-auto rounded-t-[16px] border-t border-[var(--border)] bg-[var(--bg-card)] px-4 pt-2 pb-6 shadow-[0_-12px_32px_-12px_rgba(0,0,0,0.3)] outline-none md:absolute md:inset-x-auto md:top-[54px] md:right-0 md:bottom-auto md:w-[344px] md:max-h-none md:rounded-[12px] md:border md:p-4 md:shadow-[0_24px_48px_-20px_rgba(42,31,26,0.45)]"
+            style={pos ? { top: pos.top, left: pos.left } : undefined}
+            className="sheet-in fixed inset-x-0 bottom-0 z-[1001] flex max-h-[85vh] flex-col gap-4 overflow-y-auto rounded-t-[16px] border-t border-[var(--border)] bg-[var(--bg-card)] px-4 pt-2 pb-6 shadow-[0_-12px_32px_-12px_rgba(0,0,0,0.3)] outline-none md:inset-x-auto md:bottom-auto md:w-[344px] md:max-h-[calc(100vh-16px)] md:rounded-[12px] md:border md:p-4 md:shadow-[0_24px_48px_-20px_rgba(42,31,26,0.45)]"
           >
             <span className="mx-auto h-1 w-10 rounded-full bg-[var(--border)] md:hidden" />
 
@@ -178,6 +204,7 @@ export function ShareSheet({ title, path, image, bg = 'gold', frame = 'bronze', 
                 type="button"
                 onClick={shareZalo}
                 disabled={zaloBusy}
+                aria-busy={zaloBusy}
                 className="flex h-[52px] items-center justify-between gap-3 border-b border-[var(--border-soft)] px-0 py-3 text-left hover:bg-[var(--bg-surface)] md:border-b md:px-0 md:py-3"
               >
                 <span className="flex items-center gap-3">
@@ -268,7 +295,8 @@ export function ShareSheet({ title, path, image, bg = 'gold', frame = 'bronze', 
               {SHARE_COPY.close}
             </button>
           </div>
-        </>
+        </>,
+        document.body
       )}
     </div>
   )

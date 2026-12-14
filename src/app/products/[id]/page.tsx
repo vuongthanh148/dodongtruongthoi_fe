@@ -52,7 +52,7 @@ export default async function ProductDetailPage({
       availability: 'https://schema.org/InStock',
       url: `${SITE_URL}/products/${id}`,
     },
-    ...(product.rating > 0
+    ...(product.reviewCount > 0 && product.rating > 0
       ? {
           aggregateRating: {
             '@type': 'AggregateRating',

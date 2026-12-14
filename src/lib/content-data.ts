@@ -701,7 +701,6 @@ export const ORDER_LOOKUP_COPY = {
   phoneSubmit: 'Tra cứu',
   phoneInvalid: 'Vui lòng nhập số điện thoại hợp lệ.',
   phoneNote: 'Chỉ hiện thông tin tóm tắt. Để xem địa chỉ và chi tiết, bạn cần mã tra cứu.',
-  sample: 'Dùng số mẫu',
   listCount: (n: number) => `${n} đơn hàng của`,
   changePhone: 'Đổi số',
   listColCode: 'Mã đơn',

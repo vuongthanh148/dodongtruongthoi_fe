@@ -41,7 +41,7 @@ const PAGE_SIZE = 11
 const SEARCH_SUGGESTIONS = ['Cội Nguồn', 'Mã Đáo', 'Chim Công', 'Thuận Buồm', 'Vinh Quy']
 const GRID = 'grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-3 lg:grid-cols-4 lg:gap-4'
 
-type Sort = 'featured' | 'price-asc' | 'price-desc' | 'name' | 'rating-desc'
+type Sort = 'featured' | 'price-asc' | 'price-desc' | 'name'
 type PriceRange = 'all' | 'upto-10m' | 'over-10m'
 
 const SORTS: [Sort, string][] = [
@@ -49,7 +49,6 @@ const SORTS: [Sort, string][] = [
   ['price-asc', 'Giá thấp đến cao'],
   ['price-desc', 'Giá cao đến thấp'],
   ['name', 'Tên A–Z'],
-  ['rating-desc', 'Đánh giá cao nhất'],
 ]
 const PRICES: [PriceRange, string][] = [
   ['all', 'Mọi giá'],
@@ -140,7 +139,6 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
     if (sort === 'price-asc') list.sort((a, b) => priceOf(a) - priceOf(b))
     if (sort === 'price-desc') list.sort((a, b) => priceOf(b) - priceOf(a))
     if (sort === 'name') list.sort((a, b) => a.title.localeCompare(b.title, 'vi'))
-    if (sort === 'rating-desc') list.sort((a, b) => b.rating - a.rating)
     return list
   }, [beforeColor, tone, sort])
 
