@@ -16,7 +16,6 @@ const SUPPORT_LINKS = [
 ]
 
 const POLICY_LINKS: { label: string; href?: string }[] = [
-  { label: 'Đổi trả' },
   { label: 'Vận chuyển & lắp đặt' },
   { label: 'Bảo hành' },
   { label: 'Thanh toán' },
