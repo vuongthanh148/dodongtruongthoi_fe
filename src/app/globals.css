@@ -661,3 +661,34 @@ footer :focus-visible {
     border-radius: 8px;
   }
 }
+
+/* ── Select / dropdown controls, site-wide ───────────────────────────────────
+   One look for every <select>: native arrow replaced by a background chevron (no extra element,
+   so it never intercepts clicks and the native picker still opens), a fixed 12px inset from the
+   right edge, vertically centred, and enough right padding that long labels ellipsise before the
+   chevron instead of running under it. Padding uses !important only because some CMS selects set
+   padding inline. Height, border, radius and font stay with each control. */
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%236b5a46' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 12px 8px;
+  padding-left: 12px !important;
+  padding-right: 36px !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+}
+select:focus-visible {
+  outline: 2px solid var(--accent, #8b1e1e);
+  outline-offset: 2px;
+}
+select:disabled {
+  cursor: not-allowed;
+}
+.adm select:focus-visible {
+  outline-color: var(--admin-primary);
+}
