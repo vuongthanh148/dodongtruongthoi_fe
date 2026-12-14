@@ -17,11 +17,13 @@ interface ProductCardProps {
   onOpen?: (bgTone?: string) => void
 }
 
-// "khổ 90×170 đến 155×255" from the product's own sizes.
-function sizeRange(product: Product): string | null {
-  const names = product.sizes.map((s) => s.name).filter(Boolean)
-  if (names.length === 0) return null
-  return names.length === 1 ? names[0] : `${names[0].replace(/\s*cm$/, '')} đến ${names[names.length - 1]}`
+// Design: "5,0–13,5 triệu" from the product's own priced SKUs; a single price when they all match.
+const million = (n: number) => (n / 1_000_000).toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+function priceText(product: Product): string {
+  const prices = product.skus.map((k) => k.list_price ?? k.price).filter((n) => n > 0)
+  const min = prices.length ? Math.min(...prices) : product.price
+  const max = prices.length ? Math.max(...prices) : product.price
+  return max > min ? `${million(min)}–${million(max)} triệu` : formatVnd(min)
 }
 
 // One card for every listing. A live campaign adds −n%, the struck list price and the end date.
@@ -32,7 +34,7 @@ export function ProductCard({ product, onOpen }: ProductCardProps) {
   const endLine = sale?.campaign ? campaignEndLine(sale.campaign) : null
   const href = `/products/${product.id}`
   const image = product.images[0]?.url ?? null
-  const range = sizeRange(product)
+  const text = priceText(product)
 
   function handleClick(e: React.MouseEvent) {
     if (!onOpen || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
@@ -65,17 +67,12 @@ export function ProductCard({ product, onOpen }: ProductCardProps) {
         </h3>
         <div className="mt-auto">
           <div className="flex flex-wrap items-baseline gap-x-2">
-            <span className="text-[12px] text-[var(--text-muted-strong)]">Từ</span>
-            <span className="price-num text-[15px] leading-6 md:text-[18px]">{formatVnd(sale ? sale.sale : product.price)}</span>
+            <span className="price-num text-[15px] leading-6 md:text-[18px]">{sale ? formatVnd(sale.sale) : text}</span>
             {sale ? <s className="text-[12px] text-[var(--text-muted-strong)] tabular-nums">{formatVnd(product.price)}</s> : null}
           </div>
-          <span className="block min-h-4 text-[12px] leading-4 text-[var(--text-muted-strong)]">
-            {endLine ? (
-              <span className={endLine.soon ? 'font-semibold text-[var(--accent)]' : ''}>{endLine.text}</span>
-            ) : range ? (
-              `khổ ${range}`
-            ) : null}
-          </span>
+          {endLine ? (
+            <span className={`block text-[12px] leading-4 ${endLine.soon ? 'font-semibold text-[var(--accent)]' : 'text-[var(--text-muted-strong)]'}`}>{endLine.text}</span>
+          ) : null}
         </div>
       </div>
     </article>
