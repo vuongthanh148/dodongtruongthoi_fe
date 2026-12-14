@@ -32,7 +32,7 @@ export const QUA_TAN_GIA_POST: BlogPost = {
         "paragraphs": [
           "Mỗi mẫu tranh đồng mang một ý nghĩa riêng, chọn đúng mẫu là gửi đúng lời chúc:",
           "Tranh Cội Nguồn Quê Hương với cây đa, mái đình, giếng nước là lời chúc gia đạo sum vầy, con cháu nhớ về gốc rễ, hợp tặng bố mẹ, ông bà hoặc gia đình coi trọng truyền thống.",
-          "Tranh Mã Đáo Thành Công với tám con ngựa phi nước đại tượng trưng cho tốc độ, thăng tiến và thành công, hợp tặng người làm kinh doanh, mới mở công ty, mới thăng chức.",
+          "Tranh Mã Đáo Thành Công với đàn ngựa phi nước đại tượng trưng cho tốc độ, thăng tiến và thành công, hợp tặng người làm kinh doanh, mới mở công ty, mới thăng chức.",
           "Tranh Thuận Buồm Xuôi Gió với con thuyền căng buồm ra khơi là lời chúc mọi việc hanh thông, làm ăn thuận lợi, hợp tặng người buôn bán, xuất nhập khẩu, hay gia đình mới chuyển đến nơi ở mới.",
           "Tranh Chim Công tượng trưng cho phú quý, may mắn và vẻ đẹp viên mãn, hợp tặng vợ chồng trẻ, nhà mới cưới.",
           "Tranh Vinh Quy Bái Tổ gợi nhớ truyền thống hiếu học, đỗ đạt, hợp tặng gia đình có con cháu học hành thành đạt.",
@@ -69,7 +69,7 @@ export const QUA_TAN_GIA_POST: BlogPost = {
         "heading": "Chọn cỡ tranh sao cho vừa tường nhà người nhận?",
         "paragraphs": [
           "Cỡ 127x237 cm là cỡ được chọn nhiều nhất cho phòng khách nhà phố và nhà quê. Nếu nhà người nhận nhỏ, chọn 90x170 cm cho vừa vặn. Nhà biệt thự, trần cao, tường rộng thì 155x255 cm sẽ rất bề thế. Nếu chưa biết kích thước tường, bạn có thể hỏi khéo chủ nhà hoặc nhờ shop tư vấn dựa trên ảnh chụp không gian.",
-          "Về chất liệu, đồng vàng sáng ấm, hợp nhà hiện đại; đồng đỏ trầm sang, hợp nhà gỗ. Khung gỗ sồi bền đẹp, giá hợp lý; khung hương đá hoặc lim chắc chắn, đẳng cấp. Tấm nền đồng bảo hành trọn đời, khung gỗ bảo hành 10 năm."
+          "Về chất liệu, đồng vàng sáng ấm, hợp nhà hiện đại; đồng đỏ trầm sang, hợp nhà gỗ. Khung gỗ sồi bền đẹp, giá hợp lý; khung hương đá hoặc lim chắc chắn, dùng lâu dài. Tấm nền đồng bảo hành trọn đời, khung gỗ bảo hành 10 năm."
         ],
         "links": [
           {
@@ -85,7 +85,7 @@ export const QUA_TAN_GIA_POST: BlogPost = {
       {
         "heading": "Tặng quà từ xa cũng dễ dàng",
         "paragraphs": [
-          "Nếu bạn ở xa, không đến dự tân gia được, shop có thể giao tranh tận nhà người nhận trên toàn quốc trong 3–7 ngày, miễn phí vận chuyển, gia đình kiểm tra hàng rồi mới thanh toán. Bạn chỉ cần nhắn tin đặt hàng, ghi lời chúc, phần còn lại để shop lo. Món quà đến đúng ngày, chủ nhà treo lên, và mỗi lần nhìn thấy bức tranh là nhớ đến bạn.",
+          "Nếu bạn ở xa, không đến dự tân gia được, shop có thể giao tranh tận nhà người nhận trên toàn quốc trong 3–7 ngày, miễn phí vận chuyển, gia đình kiểm tra hàng rồi mới thanh toán. Bạn chỉ cần nhắn tin đặt hàng, phần còn lại để shop lo. Anh/chị đặt sớm trước ngày tân gia giúp shop, để tranh giao kịp trong 3–7 ngày. Chủ nhà treo lên, và mỗi lần nhìn thấy bức tranh là nhớ đến bạn.",
           "Tân gia là khởi đầu của một tổ ấm mới. Một món quà bền đẹp và có ý nghĩa sẽ ở cùng gia đình ấy qua nhiều năm tháng, như một lời chúc phúc không bao giờ cũ."
         ]
       }

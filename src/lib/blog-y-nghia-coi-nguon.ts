@@ -44,9 +44,10 @@ export const Y_NGHIA_COI_NGUON_POST: BlogPost = {
       {
         "heading": "Chọn cỡ và chất liệu nào?",
         "paragraphs": [
-          "Cỡ 127x237 cm là cỡ được nhiều gia đình chọn nhất, vừa vặn mảng tường chính của phòng khách. Nhà nhỏ hơn chọn 90x170 cm, nhà trần cao tường rộng chọn 155x255 cm. Đồng vàng sáng và ấm, hợp hầu hết không gian; đồng đỏ trầm và sang, hợp nhà gỗ, phòng thờ. Khung gỗ sồi bền đẹp, giá hợp lý; khung hương đá hoặc lim chắc chắn, đẳng cấp lâu dài.",
+          "Cỡ 127x237 cm là cỡ được nhiều gia đình chọn nhất, vừa vặn mảng tường chính của phòng khách. Nhà nhỏ hơn chọn 90x170 cm, nhà trần cao tường rộng chọn 155x255 cm. Đồng vàng sáng và ấm, hợp hầu hết không gian; đồng đỏ trầm và sang, hợp nhà gỗ, phòng thờ. Khung gỗ sồi bền đẹp, giá hợp lý; khung hương đá hoặc lim chắc chắn, dùng lâu dài.",
           "Tranh có hai dòng: hàng thường và hàng chạm kĩ. Cả hai đều là đồng thật, khung gỗ thật, chế tác tại làng nghề Đại Bái. Hàng chạm kĩ được chạm sâu và tỉ mỉ hơn, chi tiết sắc nét hơn khi nhìn gần. Tấm nền đồng bảo hành trọn đời, khung gỗ bảo hành 10 năm, giao hàng toàn quốc 3–7 ngày, kiểm tra hàng rồi mới thanh toán.",
-          "Một bức tranh đẹp làm đẹp ngôi nhà. Một bức tranh có ý nghĩa làm ấm cả gia đình. Cội Nguồn Quê Hương là cả hai điều đó."
+          "Một bức tranh đẹp làm đẹp ngôi nhà. Một bức tranh có ý nghĩa làm ấm cả gia đình. Cội Nguồn Quê Hương là cả hai điều đó.",
+          "Cội Nguồn Quê Hương cỡ 127x237 giá từ 7 triệu, hàng chạm kĩ 9,5 triệu."
         ],
         "links": [
           {

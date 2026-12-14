@@ -66,7 +66,7 @@ export const LANG_NGHE_ARTICLE = {
       "heading": "Từ đồ gia dụng đến tranh đồng mỹ nghệ",
       "paragraphs": [
         "Nếu xưa kia Đại Bái chủ yếu làm đồ gia dụng, ngày nay sản phẩm của làng đã mở rộng sang những mặt hàng đòi hỏi kỹ thuật mỹ nghệ cao: tượng đồng, đỉnh đồng, lư hương, đồ thờ cúng và đặc biệt là tranh đồng chạm thúc nổi.",
-        "Một bức tranh đồng như Cội Nguồn Quê Hương bắt đầu từ tấm đồng phẳng. Nghệ nhân vẽ mẫu trên giấy, dán lên tấm đồng, rồi dùng búa và đục thúc từ mặt sau để đẩy hình khối nổi lên phía trước: cây đa, mái đình, giếng nước, con trâu, người nông dân. Sau đó là công đoạn chạm tỉa ở mặt trước bằng những mũi đục rất nhỏ, tỉ mẩn từng phiến lá, đường vân cây, nếp mái ngói. Cuối cùng tranh được mài, đánh bóng, lên màu và đóng khung gỗ. Hàng chục nghìn nhát búa nằm trong một bức tranh — đó là lý do tranh chạm tay có chiều sâu và cái \"hồn\" mà tranh in hay dập máy không có được."
+        "Một bức tranh đồng như Cội Nguồn Quê Hương bắt đầu từ tấm đồng phẳng. Nghệ nhân vẽ mẫu trên giấy, dán lên tấm đồng, rồi dùng búa và đục thúc từ mặt sau để đẩy hình khối nổi lên phía trước: cây đa, mái đình, giếng nước, con trâu, người nông dân. Sau đó là công đoạn chạm tỉa ở mặt trước bằng những mũi đục rất nhỏ, tỉ mẩn từng phiến lá, đường vân cây, nếp mái ngói. Cuối cùng tranh được mài, đánh bóng, lên màu và đóng khung gỗ. Từng chi tiết được thúc, chạm tỉa bằng búa và đục — đó là lý do tranh chạm tay có chiều sâu và cái \"hồn\" mà tranh in hay dập máy không có được."
       ],
       "links": [
         {

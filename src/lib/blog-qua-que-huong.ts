@@ -25,8 +25,8 @@ export const QUA_QUE_HUONG_POST: BlogPost = {
       {
         "heading": "Vì sao nhiều người chọn tranh đồng Cội Nguồn Quê Hương?",
         "paragraphs": [
-          "Trong các mẫu tranh đồng, Cội Nguồn Quê Hương là bức tranh được nhiều người con xa quê chọn nhất, bởi hình ảnh trong tranh chính là quê nhà trong ký ức: cây đa đầu làng, mái đình, giếng nước, con trâu, người nông dân ra đồng, đàn cò bay về tổ. Dù gia đình ở Bắc Bộ, Trung Bộ hay Nam Bộ, ai nhìn vào cũng thấy một phần tuổi thơ của mình.",
-          "Bức tranh được chạm thúc nổi thủ công tại làng nghề đúc đồng Đại Bái, Bắc Ninh — làng nghề gần một nghìn năm tuổi. Từng chi tiết được nghệ nhân thúc từ mặt sau tấm đồng, chạm tỉa ở mặt trước bằng hàng chục nghìn nhát búa. Treo trong phòng khách, tranh vừa là điểm nhấn sang trọng cho ngôi nhà mới xây hay mới sửa, vừa là câu chuyện để bố mẹ kể với khách: \"Tranh này con tôi ở bên Đài gửi về đấy.\""
+          "Trong các mẫu tranh đồng, Cội Nguồn Quê Hương là bức tranh nhiều người con xa quê chọn gửi về nhà, bởi hình ảnh trong tranh chính là quê nhà trong ký ức: cây đa đầu làng, mái đình, giếng nước, con trâu, người nông dân ra đồng, đàn cò bay về tổ. Dù gia đình ở Bắc Bộ, Trung Bộ hay Nam Bộ, ai nhìn vào cũng thấy một phần tuổi thơ của mình.",
+          "Bức tranh được chạm thúc nổi thủ công tại làng nghề đúc đồng Đại Bái, Bắc Ninh — làng nghề gần một nghìn năm tuổi. Từng chi tiết được nghệ nhân thúc từ mặt sau tấm đồng, chạm tỉa ở mặt trước bằng búa và đục. Treo trong phòng khách, tranh vừa là điểm nhấn sang trọng cho ngôi nhà mới xây hay mới sửa, vừa là câu chuyện để bố mẹ kể với khách: \"Tranh này con tôi ở bên Đài gửi về đấy.\""
         ],
         "image": {
           "src": "/lang-nghe/coi-nguon-tai-xuong.jpg",
@@ -48,7 +48,7 @@ export const QUA_QUE_HUONG_POST: BlogPost = {
         "heading": "Chọn cỡ tranh theo ngôi nhà ở quê",
         "paragraphs": [
           "Nếu nhà bố mẹ có phòng khách rộng, bức 127x237 cm là cỡ được chọn nhiều nhất, treo lên vừa vặn một mảng tường chính. Nhà nhỏ hơn có thể chọn 90x170 cm, vẫn đủ nổi bật mà không lấn át không gian. Nhà mới xây, trần cao, tường lớn thì cỡ 155x255 cm sẽ rất bề thế.",
-          "Về chất liệu, đồng vàng sáng, ấm, hợp với hầu hết nội thất; đồng đỏ trầm, sang, hợp nhà gỗ và không gian thờ cúng. Khung gỗ sồi là lựa chọn phổ biến nhất vì bền và giá hợp lý; khung hương đá hoặc lim dành cho gia đình muốn sự chắc chắn, đẳng cấp lâu dài. Nếu chưa chắc chắn về kích thước tường nhà, bạn chỉ cần nhờ người nhà chụp ảnh mảng tường và đo chiều ngang, xưởng sẽ tư vấn cỡ phù hợp."
+          "Về chất liệu, đồng vàng sáng, ấm, hợp với hầu hết nội thất; đồng đỏ trầm, sang, hợp nhà gỗ và không gian thờ cúng. Khung gỗ sồi là lựa chọn phổ biến nhất vì bền và giá hợp lý; khung hương đá hoặc lim dành cho gia đình muốn sự chắc chắn, dùng lâu dài. Nếu chưa chắc chắn về kích thước tường nhà, bạn chỉ cần nhờ người nhà chụp ảnh mảng tường và đo chiều ngang, xưởng sẽ tư vấn cỡ phù hợp."
         ],
         "links": [
           {
@@ -72,7 +72,8 @@ export const QUA_QUE_HUONG_POST: BlogPost = {
         "heading": "Quà Tết, quà tân gia, quà báo hiếu",
         "paragraphs": [
           "Dịp Tết là lúc món quà quê hương ý nghĩa nhất, khi con cái không về được, bức tranh thay mặt con cháu hiện diện trong nhà những ngày đầu năm. Dịp bố mẹ xây nhà mới, sửa nhà, tân gia, tranh đồng cũng là món quà chúc phúc bền lâu. Và đôi khi, chẳng cần dịp gì cả: chỉ là một ngày nhớ nhà quá, muốn gửi về một thứ gì đó để bố mẹ biết con vẫn luôn hướng về quê.",
-          "Đi làm xa là để lo cho gia đình một tương lai tốt hơn. Nhưng đừng để những năm tháng xa nhà làm phai đi sợi dây gắn kết. Một bức tranh Cội Nguồn treo trong nhà, mỗi ngày bố mẹ ngước nhìn, là mỗi ngày họ biết: con mình ở xa, nhưng lòng nó vẫn ở quê nhà."
+          "Đi làm xa là để lo cho gia đình một tương lai tốt hơn. Nhưng đừng để những năm tháng xa nhà làm phai đi sợi dây gắn kết. Một bức tranh Cội Nguồn treo trong nhà, mỗi ngày bố mẹ ngước nhìn, là mỗi ngày họ biết: con mình ở xa, nhưng lòng nó vẫn ở quê nhà.",
+          "Cội Nguồn Quê Hương cỡ 127x237 giá từ 7 triệu, hàng chạm kĩ 9,5 triệu."
         ]
       }
     ],
