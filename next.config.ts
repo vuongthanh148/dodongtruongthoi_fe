@@ -9,6 +9,12 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    // Articles that were taken down (wrong sizes, prices or products): send readers to the list.
+    return ['chon-tranh-theo-menh', 'kich-thuoc-tranh', 'bay-dinh-dong', 'bao-quan-do-dong', 'y-nghia-mat-trong', 'qua-tang-tan-gia'].map(
+      (id) => ({ source: `/cam-nang/${id}`, destination: '/cam-nang', permanent: true }),
+    )
+  },
   async rewrites() {
     // In production NEXT_PUBLIC_API_URL is set, so the app calls the backend
     // directly (absolute URLs) and this rewrite is unused. Locally it proxies

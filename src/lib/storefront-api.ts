@@ -262,7 +262,8 @@ export async function loadCategories(): Promise<Category[]> {
   if (!res.ok) throw new Error(`categories ${res.status}`)
   const data = (await res.json()) as { data?: AdminCategory[] } | AdminCategory[]
   const categories = Array.isArray(data) ? data : data.data || []
-  return categories.map(normalizeCategory)
+  // Categories with no product are not shown: they lead to an empty page (and a demo one leaked its name).
+  return categories.map(normalizeCategory).filter((c) => c.productCount > 0)
 }
 
 export async function fetchCategories(): Promise<Category[]> {

@@ -42,7 +42,7 @@ export function Footer() {
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-on-dark)] pb-5 md:pb-6 lg:flex-col lg:items-start lg:gap-4 lg:border-b-0 lg:pb-0">
           <Logo size="lg" variant="gold" tagline="always" />
           <p className="hidden max-w-[320px] text-[13.5px] leading-[1.7] lg:block">
-            Tranh đồng, trống đồng và đồ thờ chế tác thủ công bởi nghệ nhân làng Đại Bái.
+            Tranh đồng chế tác thủ công bởi nghệ nhân làng Đại Bái.
           </p>
           <div className="flex gap-2">
             {SOCIALS.map(({ Icon, href, label }) => (

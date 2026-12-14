@@ -5,7 +5,7 @@ import { HOTLINE, SHOP_EMAIL, SITE_NAME, SITE_URL, SOCIAL_LINKS, STORES } from '
 // confirmed by the shop. No ratings, reviews, awards or counts live here.
 
 export const SEO_DEFAULT_DESCRIPTION =
-  'Tranh đồng, trống đồng, đồ thờ cúng và quà tặng bằng đồng chế tác thủ công tại làng nghề Đại Bái, Bắc Ninh. Giao hàng toàn quốc, tư vấn kích thước theo không gian nhà bạn.'
+  'Tranh đồng chế tác thủ công tại làng nghề Đại Bái, Bắc Ninh. Giao hàng toàn quốc, tư vấn kích thước theo không gian nhà bạn.'
 
 export function pageMeta(opts: { title: string; description: string; path: string; image?: string }): Metadata {
   const url = `${SITE_URL}${opts.path}`

@@ -1,8 +1,8 @@
 export const SITE_NAME = 'Đồ Đồng Trường Thơi'
 export const SITE_DESCRIPTION =
-  'Tranh đồng, trống đồng, đồ thờ cúng và quà tặng bằng đồng chế tác thủ công tại làng nghề Đại Bái, Bắc Ninh. Giao hàng toàn quốc.'
+  'Tranh đồng chế tác thủ công tại làng nghề Đại Bái, Bắc Ninh. Giao hàng toàn quốc.'
 export const SITE_URL = 'https://www.dodong.store'
-export const SHOP_EMAIL = 'dodongtruongthoi@gmail.com'
+export const SHOP_EMAIL = 'support@dodong.store'
 // Exactly as written on the household business registration certificate.
 export const LEGAL_ENTITY = {
   name: 'HỘ KINH DOANH NGUYỄN CÔNG HOÀNG 1995',

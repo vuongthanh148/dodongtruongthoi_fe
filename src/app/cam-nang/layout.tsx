@@ -4,7 +4,7 @@ import { SITE_NAME } from '@/lib/constants'
 
 export const metadata: Metadata = pageMeta({
   title: `Cẩm nang tranh đồng, đồ đồng và phong thủy | ${SITE_NAME}`,
-  description: 'Bài viết về cách chọn tranh đồng theo mệnh, bảo quản đồ đồng, đồ thờ cúng và quà tặng bằng đồng từ làng nghề Đại Bái.',
+  description: 'Bài viết về tranh đồng Cội Nguồn Quê Hương, quà tân gia, quà gửi về quê và làng nghề Đại Bái.',
   path: '/cam-nang',
 })
 

@@ -48,15 +48,14 @@ export function formatMillion(n: number): string {
 export const COI_NGUON_FACTS: { label: string; value: string }[] = [
   { label: 'Sản phẩm', value: 'Tranh đồng Cội Nguồn Quê Hương, chế tác thủ công tại làng nghề Đại Bái (Gia Bình, Bắc Ninh)' },
   { label: 'Ba cỡ chuẩn', value: '90x170, 127x237 (1m27 x 2m37) và 155x255 (1m55 x 2m55); kích thước như nhau cho mọi khung và loại đồng' },
-  { label: 'Khung', value: 'Gỗ sồi (dày 3,5cm), hương đá, lim. Hương đá và lim là hai loại khung riêng, giá ngang nhau' },
+  { label: 'Khung', value: 'Gỗ sồi, hương đá, lim. Hương đá và lim là hai loại khung riêng, giá ngang nhau' },
   { label: 'Loại đồng', value: 'Đồng vàng hoặc đồng đỏ' },
   { label: 'Độ nét chạm', value: 'Hàng thường và hàng chạm kĩ hơn (nét chạm sắc nét hơn)' },
-  { label: 'Độ dày tấm đồng', value: '6–7 zem (khoảng 0,6–0,7mm)' },
   { label: 'Bảo hành', value: 'Tấm nền đồng bảo hành trọn đời, khung gỗ bảo hành 10 năm' },
   { label: 'Giao hàng', value: 'Miễn phí giao hàng toàn quốc, thời gian giao 3–7 ngày; khách được kiểm tra hàng rồi mới thanh toán' },
   { label: 'Cỡ riêng', value: 'Tường nhà cần kích thước khác thì gửi kích thước cho shop, nhân viên sẽ kiểm tra giá và khả năng làm' },
   { label: 'Giá', value: 'Giá niêm yết như bảng dưới, không giảm giá' },
-  { label: 'Các mẫu khác', value: 'Công, Mã Đáo Thành Công, Thuận Buồm Xuôi Gió, Bữa Tiệc Ly, Vinh Quy Bái Tổ chỉ có một hạng, giá bằng hàng chạm kĩ hơn của Cội Nguồn (cùng cỡ, khung và loại đồng)' },
+  { label: 'Các mẫu khác', value: 'Công, Mã Đáo Thành Công, Thuận Buồm Xuôi Gió, Bữa Tiệc Ly, Vinh Quy Bái Tổ, Ngọc Đường Phú Quý chỉ có một hạng, giá bằng hàng chạm kĩ hơn của Cội Nguồn (cùng cỡ, khung và loại đồng)' },
 ]
 
 export const COI_NGUON_FAQ: { q: string; a: string }[] = [
@@ -77,8 +76,8 @@ export const COI_NGUON_FAQ: { q: string; a: string }[] = [
     a: 'Có. Shop miễn phí giao hàng toàn quốc và khách được kiểm tra hàng rồi mới thanh toán.',
   },
   {
-    q: 'Các mẫu tranh đồng khác (Công, Mã Đáo Thành Công, Thuận Buồm Xuôi Gió, Bữa Tiệc Ly, Vinh Quy Bái Tổ) giá bao nhiêu?',
-    a: `Năm mẫu này chỉ có một hạng, giá bằng hàng chạm kĩ hơn của Cội Nguồn cùng cỡ, khung và loại đồng. Với khung gỗ sồi, đồng vàng: ${formatMillion(5.5)} (90x170), ${formatMillion(9.5)} (127x237), ${formatMillion(14.5)} (155x255). Các khung và loại đồng khác theo dòng "Chạm kĩ hơn" trong bảng giá.`,
+    q: 'Các mẫu tranh đồng khác (Công, Mã Đáo Thành Công, Thuận Buồm Xuôi Gió, Bữa Tiệc Ly, Vinh Quy Bái Tổ, Ngọc Đường Phú Quý) giá bao nhiêu?',
+    a: `Sáu mẫu này chỉ có một hạng, giá bằng hàng chạm kĩ hơn của Cội Nguồn cùng cỡ, khung và loại đồng. Với khung gỗ sồi, đồng vàng: ${formatMillion(5.5)} (90x170), ${formatMillion(9.5)} (127x237), ${formatMillion(14.5)} (155x255). Các khung và loại đồng khác theo dòng "Chạm kĩ hơn" trong bảng giá.`,
   },
   {
     q: 'Giao tranh đồng mất bao lâu?',
@@ -86,7 +85,7 @@ export const COI_NGUON_FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Khung hương đá và khung lim khác gì khung gỗ sồi?',
-    a: 'Khung gỗ sồi dày 3,5cm là khung của bức trong quảng cáo. Hương đá và lim là hai loại khung riêng, giá ngang nhau và cao hơn khung sồi cùng cỡ. Xem bảng giá để so sánh.',
+    a: 'Khung gỗ sồi là khung của bức trong quảng cáo. Hương đá và lim là hai loại khung riêng, giá ngang nhau và cao hơn khung sồi cùng cỡ. Xem bảng giá để so sánh.',
   },
   {
     q: 'Tranh đồng Cội Nguồn làm ở đâu?',

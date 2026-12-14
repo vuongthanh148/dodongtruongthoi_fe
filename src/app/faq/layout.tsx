@@ -5,7 +5,7 @@ import { JsonLd, faqJsonLd, pageMeta } from '@/lib/seo'
 
 export const metadata: Metadata = pageMeta({
   title: `Câu hỏi thường gặp về tranh đồng, đồ đồng | ${SITE_NAME}`,
-  description: 'Giải đáp về bảo hành, giao hàng, đặt theo yêu cầu, chất liệu đồng, bảo quản, thanh toán và đổi trả.',
+  description: 'Giải đáp về bảo hành, giao hàng, khắc tên khắc logo, kích thước riêng, chất liệu đồng, bảo quản và thanh toán.',
   path: '/faq',
 })
 

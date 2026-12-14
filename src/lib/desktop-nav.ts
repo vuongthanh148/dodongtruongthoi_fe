@@ -19,8 +19,6 @@ export interface MegaMenuGroup {
   note?: string
 }
 
-const search = (q: string) => `/products?q=${encodeURIComponent(q)}`
-
 export const DESK_NAV_LINKS: DeskNavLink[] = [
   { id: 'products', name: 'Sản phẩm', href: '/categories', hasDropdown: true },
   { id: 'craft', name: 'Giới thiệu', href: '/lang-nghe' },
@@ -28,50 +26,27 @@ export const DESK_NAV_LINKS: DeskNavLink[] = [
   { id: 'contact', name: 'Liên hệ', href: '/lien-he' },
 ]
 
-// Mega-menu taxonomy from the design handoff (desktop-shell.jsx MENU_GROUPS).
-// Links to an existing API category use /categories/{id}. Sub-categories that
-// the API does not have yet fall back to a product search with the design label.
+// Mega-menu: only what the shop sells. Empty categories (trống đồng, đồ thờ cúng, ...) are not listed.
 export const MEGA_MENU_GROUPS: MegaMenuGroup[] = [
   {
     title: 'Tranh đồng',
     allLabel: 'Tất cả tranh đồng',
-    allHref: '/categories/tranh-dong',
+    allHref: '/products',
     items: [
-      { label: 'Tranh phong thủy', href: '/categories/tranh-phong-thuy' },
-      { label: 'Tranh tứ quý', href: search('Tranh tứ quý') },
-      { label: 'Tranh chữ thư pháp', href: search('Tranh chữ thư pháp') },
-      { label: 'Cội nguồn quê hương', href: search('Cội nguồn quê hương') },
-    ],
-  },
-  {
-    title: 'Trống đồng',
-    allLabel: 'Tất cả trống đồng',
-    allHref: search('trống đồng'),
-    items: [
-      { label: 'Mặt trống đồng', href: search('Mặt trống đồng') },
-      { label: 'Quả trống đồng', href: search('Quả trống đồng') },
-    ],
-  },
-  {
-    title: 'Đồ thờ cúng',
-    allLabel: 'Tất cả đồ thờ',
-    allHref: '/categories/dinh-dong-tho-cung',
-    items: [
-      { label: 'Đỉnh đồng', href: '/categories/dinh-dong-tho-cung' },
-      { label: 'Bộ tam sự · ngũ sự', href: search('Bộ tam sự ngũ sự') },
-      { label: 'Hoành phi câu đối', href: search('Hoành phi câu đối') },
+      { label: 'Cội Nguồn Quê Hương', href: '/tranh-dong-coi-nguon' },
+      { label: 'Mã Đáo Thành Công', href: '/products/ma-dao-thanh-cong' },
+      { label: 'Thuận Buồm Xuôi Gió', href: '/products/thuan-buom-xuoi-gio' },
+      { label: 'Chim Công', href: '/products/chim-cong' },
+      { label: 'Bữa Tiệc Ly', href: '/products/bua-tiec-ly' },
+      { label: 'Vinh Quy Bái Tổ', href: '/products/vinh-quy-bai-to' },
+      { label: 'Ngọc Đường Phú Quý', href: '/products/ngoc-duong-phu-quy' },
     ],
   },
   {
     title: 'Quà tặng',
-    badge: 'Sắp có',
-    allLabel: 'Xem bộ sưu tập quà',
-    allHref: search('quà tặng'),
-    items: [
-      { label: 'Quà để bàn', href: search('Quà để bàn') },
-      { label: 'Linh vật phong thủy', href: search('Linh vật phong thủy') },
-      { label: 'Quà tặng doanh nghiệp', href: search('Quà tặng doanh nghiệp') },
-    ],
-    note: 'Đặt số lượng · khắc logo · hộp quà',
+    allLabel: 'Nhờ tư vấn quà tặng',
+    allHref: '/lien-he',
+    items: [{ label: 'Khắc tên, khắc logo theo yêu cầu', href: '/lien-he' }],
+    note: 'Quà tân gia, quà biếu bố mẹ, quà doanh nghiệp',
   },
 ]

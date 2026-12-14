@@ -99,15 +99,15 @@ export const FAQ_COPY = {
 export const FAQ_ITEMS: { q: string; a: string }[] = [
   {
     q: 'Sản phẩm có bảo hành không?',
-    a: 'Có. Chúng tôi hỗ trợ bảo hành theo chính sách kỹ thuật cho từng dòng sản phẩm và hỗ trợ vệ sinh/bảo dưỡng định kỳ.',
+    a: 'Có. Tấm nền đồng bảo hành trọn đời, khung gỗ bảo hành 10 năm.',
   },
   {
     q: 'Giao hàng mất bao lâu?',
-    a: 'Thời gian giao hàng từ 3–7 ngày tùy khu vực và lịch vận chuyển. Shop miễn phí giao hàng toàn quốc và bạn được kiểm tra hàng rồi mới thanh toán.',
+    a: 'Giao hàng trong 3–7 ngày, miễn phí toàn quốc. Bạn được kiểm tra hàng rồi mới thanh toán.',
   },
   {
-    q: 'Có thể đặt hàng theo yêu cầu không?',
-    a: 'Có. Bạn có thể đặt theo kích thước, tông nền, khung và nội dung khắc riêng theo nhu cầu. Liên hệ hotline để được tư vấn chi tiết.',
+    q: 'Có khắc tên, khắc logo hoặc đặt kích thước riêng được không?',
+    a: 'Khắc tên, khắc logo theo yêu cầu thì có. Nếu tường nhà cần kích thước khác ba cỡ chuẩn (90x170, 127x237, 155x255), bạn gửi kích thước cho shop, nhân viên sẽ kiểm tra giá và khả năng làm.',
   },
   {
     q: 'Sản phẩm có phải đồng thật không?',
@@ -122,8 +122,8 @@ export const FAQ_ITEMS: { q: string; a: string }[] = [
     a: 'Bạn có thể chuyển khoản hoặc thanh toán theo hình thức được tư vấn khi xác nhận đơn hàng. Không thu phí thêm.',
   },
   {
-    q: 'Đổi trả như thế nào?',
-    a: 'Hỗ trợ đổi trả trong trường hợp hư hại do vận chuyển hoặc lỗi sản xuất. Liên hệ hotline trong vòng 48 giờ kể từ khi nhận hàng.',
+    q: 'Nhận hàng thấy có vấn đề thì sao?',
+    a: 'Bạn được kiểm tra hàng rồi mới thanh toán. Nếu có vấn đề khi nhận hàng, nhắn Zalo hoặc gọi hotline 0912 015 596, shop sẽ hỗ trợ.',
   },
 ]
 
@@ -166,18 +166,18 @@ export const GUIDE_STEPS: { n: number; title: string; subtitle: string; body: st
     n: 5,
     title: 'Nhận hàng và lắp đặt',
     subtitle: 'Hỗ trợ lắp đặt tận nơi',
-    body: 'Kiểm tra kỹ khi nhận hàng. Đội ngũ hỗ trợ lắp đặt và bảo hành định kỳ. Liên hệ hotline trong 48 giờ nếu có vấn đề sau khi nhận.',
+    body: 'Kiểm tra kỹ khi nhận hàng. Shop hỗ trợ lắp đặt miễn phí nếu bạn ở gần và tiện chuyến giao hàng. Có vấn đề khi nhận hàng, liên hệ hotline hoặc Zalo.',
     steps: [
       'Kiểm tra mặt tranh, khung và góc cạnh trước khi ký nhận.',
       'Đối chiếu kích thước và biến thể với đơn đã xác nhận.',
-      'Giữ giấy chứng nhận chế tác đi kèm để bảo hành sau này.',
+      'Nhớ chế độ bảo hành: tấm nền đồng trọn đời, khung gỗ 10 năm.',
     ],
   },
 ]
 
 export const CONTACT_COPY = {
   title: 'Liên hệ',
-  sub: 'Ghé xưởng tại làng Đại Bái hoặc nhắn cho chúng tôi, phản hồi trong giờ hành chính.',
+  sub: 'Ghé xưởng tại làng Đại Bái hoặc nhắn cho chúng tôi, shop phản hồi 24/24.',
   mapAction: 'Chỉ đường →',
   mapTitle: (name: string) => `Bản đồ ${name}`,
   infoTitle: 'Thông tin',
@@ -249,145 +249,12 @@ export const CONTENT_STATE_COPY = {
   zalo: 'Nhắn Zalo',
 }
 
-export const BLOG_TAGS = ['Tất cả', 'Phong thủy', 'Hướng dẫn', 'Thờ cúng', 'Bảo quản', 'Văn hoá', 'Quà tặng'] as const
+export const BLOG_TAGS = ['Tất cả', 'Văn hoá', 'Quà tặng'] as const
 
 export const BLOG_POSTS: BlogPost[] = [
   QUA_QUE_HUONG_POST,
   Y_NGHIA_COI_NGUON_POST,
   QUA_TAN_GIA_POST,
-  {
-    id: 'chon-tranh-theo-menh',
-    tag: 'Phong thủy',
-    title: 'Chọn tranh đồng theo tuổi và mệnh gia chủ',
-    date: '24/09/2026',
-    readMinutes: 6,
-    excerpt: 'Mỗi mệnh hợp một nhóm đề tài và màu nền khác nhau. Bài viết tổng hợp cách chọn nhanh cho phòng khách.',
-    body: {
-      intro: 'Mỗi mệnh hợp một nhóm đề tài và màu nền khác nhau. Bài viết tổng hợp cách chọn nhanh cho phòng khách, dựa trên ngũ hành và hướng treo phổ biến trong nhà ở Việt Nam.',
-      sections: [
-        {
-          heading: 'Chọn theo ngũ hành',
-          paragraphs: [
-            'Mệnh Kim và Thổ hợp với nền vàng đồng, khung antique ấm áp. Mệnh Mộc và Hỏa hợp với nền đỏ hoặc các gam trầm có ánh đồng. Mệnh Thủy nên ưu tiên nền tối, khung đen mun để giữ sự cân bằng.',
-            'Đây là nguyên tắc tổng quát — nếu gia chủ đã xem tuổi kỹ, nghệ nhân có thể tư vấn phối màu nền và khung theo đúng lá số.',
-          ],
-        },
-        {
-          heading: 'Chọn theo vị trí treo',
-          paragraphs: [
-            'Phòng khách hướng Nam hợp tranh phong cảnh, tứ quý. Phòng làm việc hợp tranh chữ thư pháp mang ý chí, sự nghiệp. Phòng thờ luôn ưu tiên đề tài truyền thống, không dùng tranh trừu tượng.',
-          ],
-        },
-      ],
-    },
-  },
-  {
-    id: 'kich-thuoc-tranh',
-    tag: 'Hướng dẫn',
-    title: 'Kích thước tranh đồng nào hợp với phòng khách của bạn?',
-    date: '18/09/2026',
-    readMinutes: 4,
-    excerpt: 'Quy tắc 2/3 chiều dài sofa và những kích thước phổ biến nhất: 1.2m, 1.55m, 1.97m.',
-    body: {
-      intro: 'Quy tắc 2/3 chiều dài sofa và những kích thước phổ biến nhất: 1.2m, 1.55m, 1.97m. Chọn đúng kích thước giúp bức tranh cân đối với không gian thay vì bị lọt thỏm hoặc quá khổ.',
-      sections: [
-        {
-          heading: 'Quy tắc 2/3',
-          paragraphs: [
-            'Chiều ngang tranh nên bằng khoảng hai phần ba chiều dài sofa hoặc kệ bên dưới. Sofa 1.8m hợp với tranh khoảng 1.2m; sofa 2.4m hợp với tranh 1.55m.',
-          ],
-        },
-        {
-          heading: 'Độ cao treo',
-          paragraphs: [
-            'Tâm tranh đặt ngang tầm mắt người đứng, khoảng 1.5–1.6m tính từ sàn. Khi treo trên sofa, mép dưới tranh cách lưng ghế 20–30cm.',
-          ],
-        },
-      ],
-    },
-    table: {
-      title: 'Kích thước phổ biến',
-      rows: [
-        { label: '1.2m × 0.8m', value: 'Phòng khách 15–20m²' },
-        { label: '1.55m × 0.95m', value: 'Phòng khách 20–30m²' },
-        { label: '1.97m × 1.1m', value: 'Sảnh, phòng lớn trên 30m²' },
-      ],
-    },
-  },
-  {
-    id: 'bay-dinh-dong',
-    tag: 'Thờ cúng',
-    title: 'Cách bày đỉnh đồng và bộ tam sự đúng trên ban thờ',
-    date: '10/09/2026',
-    readMinutes: 5,
-    excerpt: 'Vị trí đỉnh, hạc, chân nến theo lối bày truyền thống miền Bắc.',
-    body: {
-      intro: 'Vị trí đỉnh, hạc, chân nến theo lối bày truyền thống miền Bắc — giúp ban thờ vừa trang nghiêm vừa thuận theo phong tục.',
-      sections: [
-        {
-          heading: 'Bố cục cơ bản',
-          paragraphs: [
-            'Đỉnh đồng đặt chính giữa, ngay trước bát hương. Đôi hạc thờ đặt hai bên, chân nến hoặc đèn thờ đặt ngoài cùng, đối xứng qua trục giữa ban thờ.',
-          ],
-        },
-      ],
-    },
-  },
-  {
-    id: 'bao-quan-do-dong',
-    tag: 'Bảo quản',
-    title: 'Lau chùi và bảo quản đồ đồng để luôn sáng đẹp',
-    date: '02/09/2026',
-    readMinutes: 3,
-    excerpt: 'Những việc nên và không nên làm để lớp hoàn thiện giả cổ không bị mất.',
-    body: {
-      intro: 'Những việc nên và không nên làm để lớp hoàn thiện giả cổ không bị mất theo thời gian.',
-      sections: [
-        {
-          heading: 'Nên làm',
-          paragraphs: ['Lau bằng khăn mềm, khô. Đặt nơi khô ráo, tránh ẩm trực tiếp và ánh nắng gắt kéo dài.'],
-        },
-        {
-          heading: 'Không nên',
-          paragraphs: ['Tránh dùng hóa chất tẩy rửa mạnh hoặc giấy nhám — sẽ làm mất lớp patina cổ được xử lý thủ công.'],
-        },
-      ],
-    },
-  },
-  {
-    id: 'y-nghia-mat-trong',
-    tag: 'Văn hoá',
-    title: 'Ý nghĩa hoa văn trên mặt trống đồng Đông Sơn',
-    date: '26/08/2026',
-    readMinutes: 7,
-    excerpt: 'Ngôi sao 14 cánh, chim Lạc và vòng hoa văn kể lại đời sống người Việt cổ.',
-    body: {
-      intro: 'Ngôi sao nhiều cánh ở tâm mặt trống, đàn chim Lạc và các vòng hoa văn đồng tâm kể lại đời sống, tín ngưỡng của người Việt cổ thời Đông Sơn.',
-      sections: [
-        {
-          heading: 'Ngôi sao trung tâm',
-          paragraphs: ['Số cánh sao (thường 12–14 cánh) tượng trưng cho mặt trời — tín ngưỡng phồn thực và nông nghiệp lúa nước.'],
-        },
-      ],
-    },
-  },
-  {
-    id: 'qua-tang-tan-gia',
-    tag: 'Quà tặng',
-    title: 'Gợi ý quà tân gia bằng đồng theo ngân sách',
-    date: '19/08/2026',
-    readMinutes: 4,
-    excerpt: 'Từ vài trăm nghìn tới vài triệu: những món nhỏ để bàn mà vẫn trang trọng.',
-    body: {
-      intro: 'Từ vài trăm nghìn tới vài triệu: những món nhỏ để bàn mà vẫn trang trọng, phù hợp tặng tân gia.',
-      sections: [
-        {
-          heading: 'Dưới 1 triệu',
-          paragraphs: ['Tượng linh vật phong thủy cỡ nhỏ, chân đèn đơn — dễ chọn, luôn hợp không gian mới.'],
-        },
-      ],
-    },
-  },
 ]
 
 // ── Home ─────────────────────────────────────────────────────────────────────
@@ -412,38 +279,37 @@ export const HOME_OCCASIONS: OccasionCard[] = [
     id: 'bieu',
     title: 'Biếu sếp, đối tác',
     subtitle: 'Trang trọng, ý nghĩa thăng tiến và thành công',
-    picks: 'Mã Đáo Thành Công · Cửu Ngư Quần Hội',
-    fromPrice: 11200000,
-    tag: 'Kèm hộp quà và thiệp',
+    picks: 'Mã Đáo Thành Công · Thuận Buồm Xuôi Gió',
+    fromPrice: 5500000,
     dark: true,
-    href: '/categories',
+    href: '/products/ma-dao-thanh-cong',
     imageUrl: 'https://images.unsplash.com/photo-1638517317391-af4c18e4c96a?w=600&h=450&fit=crop&q=80',
   },
   {
     id: 'bome',
     title: 'Tặng bố mẹ, mừng thọ',
     subtitle: 'Gợi nhớ cội nguồn, cầu phúc thọ an khang',
-    picks: 'Cội Nguồn Quê Hương · Đỉnh đồng',
-    fromPrice: 2500000,
-    href: '/categories',
+    picks: 'Cội Nguồn Quê Hương · Ngọc Đường Phú Quý',
+    fromPrice: 5000000,
+    href: '/products/coi-nguon-que-huong',
     imageUrl: 'https://images.unsplash.com/photo-1612704057720-e8f66bade6ca?w=600&h=450&fit=crop&q=80',
   },
   {
     id: 'tangia',
     title: 'Mừng tân gia',
-    subtitle: 'Rước lộc, giữ vững nền nhà mới',
-    picks: 'Tranh Núi Nước · Tranh Hoa Tím',
-    fromPrice: 1800000,
-    href: '/categories',
+    subtitle: 'Mảng tường mới, món quà ở lại nhiều năm',
+    picks: 'Cội Nguồn Quê Hương · Chim Công',
+    fromPrice: 5000000,
+    href: '/products',
     imageUrl: 'https://images.unsplash.com/photo-1771795639001-a084a0d1045e?w=600&h=450&fit=crop&q=80',
   },
   {
-    id: 'nha',
-    title: 'Trang trí nhà, phòng thờ',
-    subtitle: 'Không gian trang nghiêm cho gia tiên',
-    picks: 'Đỉnh đồng 3 chân · Bộ tam sự',
-    fromPrice: 4500000,
-    href: '/categories',
+    id: 'doanhnghiep',
+    title: 'Quà doanh nghiệp',
+    subtitle: 'Khắc tên, khắc logo theo yêu cầu',
+    picks: 'Mã Đáo Thành Công · Cội Nguồn Quê Hương',
+    fromPrice: 5000000,
+    href: '/lien-he',
     imageUrl: 'https://images.unsplash.com/photo-1769647097493-b2b891eb21bb?w=600&h=450&fit=crop&q=80',
   },
 ]
@@ -455,64 +321,37 @@ export const OCCASIONS_COPY = {
 }
 
 export const CRAFT_STEPS: { title: string; body: string }[] = [
-  { title: 'Vẽ mẫu', body: 'Phác hoạ bố cục, hoa văn lên giấy' },
-  { title: 'Chọn đồng', body: 'Đồng vàng, đồng đỏ đúng độ dày cho từng mẫu' },
-  { title: 'Gò nổi', body: 'Gò từ mặt sau để tạo khối' },
-  { title: 'Chạm chi tiết', body: 'Chạm từng nét nhỏ ở mặt trước' },
-  { title: 'Xử lý màu', body: 'Hun, đánh bóng, giả cổ theo mẫu' },
-  { title: 'Hoàn thiện', body: 'Phủ bảo vệ, lắp khung, kiểm tra' },
-]
-
-export interface CraftDetailHotspot {
-  n: number
-  x: number
-  y: number
-  title: string
-  body: string
-}
-
-// Macro-crop explorer image + its 4 hotspots. x/y are fractions (0–1) of the
-// image's width/height, used both to place the pin and to center the zoomed
-// crop thumbnail (see cropPos in CraftDetailSection.tsx).
-export const CRAFT_DETAIL_IMAGE =
-  'https://images.unsplash.com/photo-1638517317391-af4c18e4c96a?w=1600&q=85'
-
-export const CRAFT_DETAIL_HOTSPOTS: CraftDetailHotspot[] = [
-  { n: 1, x: 0.3, y: 0.2, title: 'Vảy rồng chạm từng lớp', body: 'Mỗi lớp vảy được gò và chạm riêng, tạo độ sâu và ánh sáng khi nhìn nghiêng.' },
-  { n: 2, x: 0.85, y: 0.2, title: 'Móng vuốt sắc nét', body: 'Đường nét móng vuốt uốn lượn, chạm tay tỉ mỉ đến từng khớp ngón.' },
-  { n: 3, x: 0.55, y: 0.5, title: 'Vân mây xoắn ốc', body: 'Hoạ tiết mây truyền thống, mỗi vòng xoắn đều và liền mạch quanh thân rồng.' },
-  { n: 4, x: 0.32, y: 0.88, title: 'Đầu rồng, râu và bờm', body: 'Chi tiết nhỏ nhất ở đầu rồng vẫn rõ từng sợi râu, bờm và vảy quanh mắt.' },
+  { title: 'Vẽ mẫu', body: 'Nghệ nhân vẽ mẫu trên giấy, dán lên tấm đồng.' },
+  { title: 'Thúc nổi tạo khối', body: 'Dùng búa và đục thúc từ mặt sau để đẩy hình khối nổi lên.' },
+  { title: 'Chạm tỉa chi tiết', body: 'Chạm ở mặt trước bằng những mũi đục nhỏ: phiến lá, đường vân, nếp mái.' },
+  { title: 'Mài trơn', body: 'Mài cho bề mặt đồng mịn, đều.' },
+  { title: 'Làm màu', body: 'Đánh bóng và lên màu cho tranh.' },
+  { title: 'Lên khung và kiểm tra', body: 'Đóng khung gỗ, kiểm tra lại trước khi giao.' },
 ]
 
 export const CRAFT_DETAIL_COPY = {
-  eyebrow: 'Chi tiết thủ công',
-  title: 'Nhìn gần từng đường chạm',
-  stepsTitle: '6 công đoạn thủ công cho mỗi sản phẩm',
-  note: 'Kích thước, độ dày đồng, chất liệu khung và thời gian chế tác ghi riêng trên trang từng sản phẩm.',
+  eyebrow: 'Quy trình thủ công',
+  title: '6 công đoạn làm nên một bức tranh đồng',
+  stepsTitle: 'Từ tấm đồng phẳng đến bức tranh treo tường',
+  note: 'Kích thước, loại đồng và khung gỗ ghi riêng trên trang từng sản phẩm.',
 }
 
 export const CRAFT_BAND_COPY = {
   eyebrow: 'Làng Đại Bái',
   title: 'Hành trình của lửa, búa và bàn tay người thợ',
-  body: 'Người thợ đồng làm việc qua nhiều công đoạn: vẽ mẫu, chọn đồng, gò nổi, chạm chi tiết, xử lý màu và hoàn thiện. Mỗi đường nét đều đòi hỏi sự kiên nhẫn và đôi tay chắc nghề.',
+  body: 'Người thợ đồng làm việc qua nhiều công đoạn: vẽ mẫu, thúc nổi tạo khối, chạm tỉa chi tiết, mài trơn, làm màu, lên khung và kiểm tra. Mỗi đường nét đều đòi hỏi sự kiên nhẫn và đôi tay chắc nghề.',
   link: 'Câu chuyện làng nghề →',
   photoCaption: 'Người thợ gò chạm bên lò lửa',
   imageUrl: 'https://images.unsplash.com/photo-1787422929310-a1b3d31d6b56?w=1200&h=1400&fit=crop&q=80',
 }
 
 export const GIFT_SERVICE_COPY = {
-  eyebrow: 'Quà biếu trọn gói',
-  title: 'Món quà được chuẩn bị chu đáo đến từng chi tiết',
-  items: [
-    { title: 'Hộp gỗ lót nhung', body: 'Khắc logo Trường Thơi, vừa khít từng tác phẩm.' },
-    { title: 'Khắc tên hoặc lời chúc', body: 'Trên tấm đồng nhỏ gắn ở khung, miễn phí.' },
-    { title: 'Thiệp thư pháp viết tay', body: 'Nội dung theo ý bạn, viết bằng bút lông.' },
-    { title: 'Giấy chứng nhận chế tác', body: 'Ghi chất liệu, kích thước, chữ ký nghệ nhân.' },
-    { title: 'Giao tận tay, lắp đặt', body: 'Không kèm giá trong hộp. Hẹn giờ giao theo người nhận.' },
-  ],
-  photoCaption: 'Ảnh chụp hộp quà mở nắp: tranh, thiệp và giấy chứng nhận',
+  eyebrow: 'Quà biếu',
+  title: 'Quà biếu có khắc tên, khắc logo',
+  body: 'Khắc tên, khắc logo theo yêu cầu — món quà mang dấu ấn riêng của người tặng, phù hợp quà tân gia, quà biếu bố mẹ và quà doanh nghiệp.',
+  photoAlt: 'Tranh đồng Cội Nguồn Quê Hương treo trong phòng khách',
   primaryCta: 'Tư vấn quà biếu',
-  imageUrl: 'https://plus.unsplash.com/premium_photo-1664274132514-198bf52809d6?w=900&h=1100&fit=crop&q=80',
+  imageUrl: '/lang-nghe/coi-nguon-phong-khach.jpg',
 }
 
 export const CATEGORY_INDEX_COPY = {
@@ -600,7 +439,6 @@ export const PDP_COPY = {
   optionChosen: 'Đang chọn',
   samePrice: 'Cùng giá',
   freeOption: 'Miễn phí',
-  inclVat: 'Đã gồm VAT',
   subtotal: 'Tạm tính',
   compare: 'So sánh biến thể',
   addToCart: 'Thêm vào giỏ',

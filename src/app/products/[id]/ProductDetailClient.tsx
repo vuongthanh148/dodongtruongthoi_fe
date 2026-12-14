@@ -751,16 +751,18 @@ function ProductDetailPageInner({
               <h1 className="mt-2.5 mb-2.5 text-[26px] leading-[1.1] font-semibold md:text-[32px] xl:text-[38px]">
                 {product.title}
               </h1>
-              <div className="flex items-center gap-2 text-[13px] text-[var(--text-muted-strong)]">
-                <span className="flex gap-0.5 text-[var(--gold)]" aria-hidden="true">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <IconStar key={i} size={14} color={i <= Math.round(product.rating) ? 'currentColor' : 'var(--border)'} />
-                  ))}
-                </span>
-                <span>
-                  {product.rating.toFixed(1)} · {reviewCountLabel}
-                </span>
-              </div>
+              {product.reviewCount > 0 && (
+                <div className="flex items-center gap-2 text-[13px] text-[var(--text-muted-strong)]">
+                  <span className="flex gap-0.5 text-[var(--gold)]" aria-hidden="true">
+                    {[1, 2, 3, 4, 5].map((i) => (
+                      <IconStar key={i} size={14} color={i <= Math.round(product.rating) ? 'currentColor' : 'var(--border)'} />
+                    ))}
+                  </span>
+                  <span>
+                    {product.rating.toFixed(1)} · {reviewCountLabel}
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* Price, with campaign: sale, struck list price, −n%, end date */}
@@ -777,9 +779,7 @@ function ProductDetailPageInner({
                         −{priceView.percent}%
                       </span>
                     </>
-                  ) : (
-                    <span className="text-[13px] text-[var(--text-muted-strong)]">{PDP_COPY.inclVat}</span>
-                  )}
+                  ) : null}
                 </div>
                 <div className="md:hidden">{saveButton}</div>
               </div>
@@ -793,7 +793,6 @@ function ProductDetailPageInner({
                   </span>
                 </div>
               )}
-              {campaign && <span className="text-[13px] text-[var(--text-muted-strong)]">{PDP_COPY.inclVat}</span>}
             </div>
 
             <div className="rounded-[6px] bg-[var(--bg-surface-alt)] px-3.5 py-2.5 text-[13px] leading-[1.5] text-[var(--text-secondary)]">
@@ -924,7 +923,7 @@ function ProductDetailPageInner({
             <div role="tablist" className="noscroll flex gap-7 overflow-x-auto border-b border-[var(--border)] md:gap-8">
               {TABS.map((tab) => {
                 const on = activeTab === tab.id
-                const label = tab.id === 'reviews' ? `${tab.label} (${product.reviewCount})` : tab.label
+                const label = tab.id === 'reviews' && product.reviewCount > 0 ? `${tab.label} (${product.reviewCount})` : tab.label
                 return (
                   <button
                     key={tab.id}
