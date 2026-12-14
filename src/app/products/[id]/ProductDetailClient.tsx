@@ -1,6 +1,6 @@
 'use client'
 
-import { IconClose, IconHeart, IconPhone, IconStar } from '@/components/icons'
+import { IconHeart, IconPhone, IconStar } from '@/components/icons'
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
 import { Container } from '@/components/layout/Container'
 import { Footer } from '@/components/layout/Footer'
@@ -20,10 +20,8 @@ import { DEFAULT_PLACE_LABELS, DEFAULT_SPEC_LABELS, ZODIAC } from '@/lib/data'
 import { PDP_COPY } from '@/lib/content-data'
 import { pickVariantImage } from '@/lib/image'
 import { productPath } from '@/lib/product-links'
-import { resolveSKUPrice } from '@/lib/sku'
+import { variantPrice } from '@/lib/sku'
 import {
-  addRecentlyViewed,
-  getRecentlyViewedIds,
   getSavedProducts,
   toggleSavedProduct,
   upsertCartItem,
@@ -253,79 +251,6 @@ function ReviewForm({ productId }: { productId: string }) {
   )
 }
 
-function CompareModal({
-  product,
-  onClose,
-  activeAttrs,
-}: {
-  product: Product
-  onClose: () => void
-  activeAttrs: Record<string, string>
-}) {
-  const bgToneOpt = product.variantOptions.find((o) => o.key === 'bg_tone')
-  const bgValues = bgToneOpt?.values ?? []
-  const activeBg = activeAttrs['bg_tone'] ?? product.defaultVariant['bg_tone'] ?? bgValues[0] ?? 'gold'
-  const activeFrame = activeAttrs['frame'] ?? product.defaultVariant['frame'] ?? 'bronze'
-
-  const [combos, setCombos] = useState(() => [
-    { bg: activeBg as 'gold', frame: activeFrame as 'bronze' },
-    { bg: (bgValues[1] ?? bgValues[0] ?? 'gold') as 'gold', frame: activeFrame as 'bronze' },
-    { bg: (bgValues[2] ?? bgValues[0] ?? 'gold') as 'gold', frame: activeFrame as 'bronze' },
-  ])
-
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={PDP_COPY.compare}
-      className="fixed inset-0 z-[100] flex flex-col"
-      style={{ background: 'rgba(20,14,9,0.72)', backdropFilter: 'blur(8px)' }}
-    >
-      <div className="flex items-center justify-between gap-3 bg-[var(--bg-page)] px-4 py-3.5">
-        <div className="min-w-0">
-          <p className="eyebrow m-0 text-[14px]">{PDP_COPY.compare}</p>
-          <h2 className="m-0 mt-1 truncate text-[20px] leading-[1.2] font-semibold">{product.title}</h2>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Đóng so sánh biến thể"
-          className="grid h-11 w-11 shrink-0 place-items-center text-[var(--text-primary)]"
-        >
-          <IconClose size={22} />
-        </button>
-      </div>
-      <div className="flex flex-1 flex-col gap-3.5 overflow-y-auto bg-[var(--bg-page)] px-3 pt-3.5 pb-5">
-        {combos.map((combo, i) => (
-          <div key={i} className="rounded-[8px] border border-[var(--border)] bg-[var(--bg-card)] p-2.5">
-            <ArtPiece bg={combo.bg} frame={combo.frame} label="" pad={10} aspect="4/3" />
-            <div className="mt-2 flex justify-between text-[14px] text-[var(--text-secondary)]">
-              <span>{combo.bg}</span>
-              <span>·</span>
-              <span>{combo.frame}</span>
-            </div>
-            <div className="mt-2.5 flex flex-wrap gap-2">
-              {bgValues.map((tone) => (
-                <button
-                  key={tone}
-                  type="button"
-                  aria-label={`Chọn nền ${tone}`}
-                  onClick={() =>
-                    setCombos((cs) => cs.map((cc, j) => (j === i ? { ...cc, bg: tone as 'gold' } : cc)))
-                  }
-                  className="grid min-h-[44px] min-w-[44px] place-items-center rounded-full bg-transparent p-1"
-                >
-                  <VariantSwatch tone={tone} size={24} active={tone === combo.bg} />
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
 const ART_BGS = ['gold', 'red', 'bronze', 'dark'] as const
 const ART_FRAMES = ['bronze', 'gold', 'dark', 'carved'] as const
 type ArtBg = (typeof ART_BGS)[number]
@@ -357,7 +282,6 @@ function ProductDetailPageInner({
   const [activeTab, setActiveTab] = useState<TabId>('description')
   const [savedVariants, setSavedVariants] = useState<SavedProductVariant[]>([])
   const [activeImageIndex, setActiveImageIndex] = useState(0)
-  const [showCompare, setShowCompare] = useState(false)
   const carouselRef = useRef<HTMLDivElement | null>(null)
   const touchStartXRef = useRef<number | null>(null)
 
@@ -417,55 +341,26 @@ function ProductDetailPageInner({
   const selectedSize = product?.sizes.find((size) => size.id === resolvedSizeId) ?? product?.sizes[0]
 
   // List price for this size and these options, then the campaign that applies to it.
-  const basePrice = product
-    ? resolveSKUPrice(product.skus, selectedSize?.code, resolvedAttrs, selectedSize?.price || product.price)
-    : 0
-  const priceView = product ? variantSale(basePrice, product, campaigns) : null
+  // null = this combination is not sold: no price, no add to cart.
+  const listPrice = product ? variantPrice(product, selectedSize?.code, resolvedAttrs) : null
+  const available = listPrice !== null
+  const basePrice = listPrice ?? 0
+  const priceView = product && available ? variantSale(basePrice, product, campaigns) : null
   const campaign = priceView?.campaign ?? null
   const currentPrice = priceView?.price ?? basePrice
   const isSaved = product ? savedVariants.some((v) => v.productId === product.id) : false
   const imageCount = (product?.images.length ?? 0) > 0 ? (product?.images.length ?? 0) : 1
-
-  const { data: recentIds = [] } = useSWR(
-    product ? ['recent-ids', product.id] : null,
-    product
-      ? async () =>
-          getRecentlyViewedIds()
-            .filter((id) => id !== product.id)
-            .slice(0, 6)
-      : null
-  )
-
-  const { data: recentlyViewedProducts = [] } = useSWR(
-    recentIds.length > 0 ? ['recently-viewed-products', recentIds.join(',')] : null,
-    recentIds.length > 0
-      ? () =>
-          fetchProducts().then((ps) =>
-            recentIds
-              .map((id) => ps.find((p) => p.id === id))
-              .filter((p): p is Product => p !== undefined)
-          )
-      : null
-  )
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSavedVariants(getSavedProducts())
   }, [])
 
-  useEffect(() => {
-    if (product) {
-      addRecentlyViewed(product.id)
-    }
-  }, [product])
-
-
-  // Price change for one option value, measured against the current selection.
-  function optionDelta(key: string, value: string): number {
-    if (!product) return 0
-    const priceFor = (attrs: Record<string, string>) =>
-      resolveSKUPrice(product.skus, selectedSize?.code, attrs, basePrice)
-    return priceFor({ ...resolvedAttrs, [key]: value }) - priceFor(resolvedAttrs)
+  // Exact price (campaign applied) if this option value were chosen with the rest of the current selection; null = not sold.
+  function optionPrice(key: string, value: string): number | null {
+    if (!product) return null
+    const list = variantPrice(product, selectedSize?.code, { ...resolvedAttrs, [key]: value })
+    return list === null ? null : variantSale(list, product, campaigns).price
   }
 
   function scrollToImage(index: number) {
@@ -523,7 +418,7 @@ function ProductDetailPageInner({
   }
 
   function addToCart() {
-    if (!product) return
+    if (!product || !available) return
     upsertCartItem({
       productId: product.id,
       productTitle: product.title,
@@ -532,10 +427,12 @@ function ProductDetailPageInner({
       selectedAttrs: resolvedAttrs,
       quantity: 1,
       unitPrice: currentPrice,
+      variantImageUrl: (activeImage ?? product.images[0])?.url,
     })
   }
 
   function buyNow() {
+    if (!available) return
     addToCart()
     router.push('/cart')
   }
@@ -585,9 +482,6 @@ function ProductDetailPageInner({
         <SearchParamsBridge onParams={handleUrlParams} />
       </Suspense>
 
-      {showCompare && (
-        <CompareModal product={product} onClose={() => setShowCompare(false)} activeAttrs={resolvedAttrs} />
-      )}
 
       <DeskHeader />
       <TopBar
@@ -718,7 +612,13 @@ function ProductDetailPageInner({
             <div className="flex flex-col gap-2.5">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <span className="price-num text-[28px] leading-none">{formatVnd(currentPrice)}</span>
+                  {available ? (
+                    <span className="price-num text-[28px] leading-none">{formatVnd(currentPrice)}</span>
+                  ) : (
+                    <span role="status" className="text-[16px] font-semibold leading-snug text-[var(--accent)]">
+                      Tổ hợp này hiện không có. Vui lòng chọn khổ hoặc tùy chọn khác.
+                    </span>
+                  )}
                   {campaign && priceView?.percent ? (
                     <>
                       <s className="text-[15px] text-[var(--text-muted-strong)] tabular-nums md:text-[17px]">
@@ -752,22 +652,20 @@ function ProductDetailPageInner({
               {product.sizes.map((size) => {
                 const on = size.id === resolvedSizeId
                 // Price of this size with the options currently chosen, so it matches the total.
-                const displayPrice = variantSale(
-                  resolveSKUPrice(product.skus, size.code, resolvedAttrs, size.price || product.price),
-                  product,
-                  campaigns
-                ).price
+                const sizeList = variantPrice(product, size.code, resolvedAttrs)
+                const displayPrice = sizeList === null ? null : variantSale(sizeList, product, campaigns).price
                 return (
                   <button
                     key={size.id}
                     type="button"
                     aria-pressed={on}
+                    disabled={displayPrice === null}
                     onClick={() => setSizeId(size.id)}
-                    className={optionClass(on)}
+                    className={`${optionClass(on)} disabled:cursor-not-allowed disabled:opacity-50`}
                   >
                     <span>{size.name}</span>
                     <span className={`text-[12px] font-normal tabular-nums ${on ? '' : 'text-[var(--text-muted-strong)]'}`}>
-                      {formatVnd(displayPrice)}
+                      {displayPrice === null ? 'Không có' : formatVnd(displayPrice)}
                     </span>
                   </button>
                 )
@@ -795,22 +693,19 @@ function ProductDetailPageInner({
                         </button>
                       )
                     }
-                    const delta = optionDelta(opt.key, val)
+                    const exact = optionPrice(opt.key, val)
                     return (
                       <button
                         key={val}
                         type="button"
                         aria-pressed={on}
+                        disabled={exact === null && !on}
                         onClick={() => setSelectedAttrs((a) => ({ ...a, [opt.key]: val }))}
-                        className={optionClass(on)}
+                        className={`${optionClass(on)} disabled:cursor-not-allowed disabled:opacity-50`}
                       >
                         <span>{val}</span>
-                        <span className={`text-[12px] font-normal ${on ? '' : 'text-[var(--text-muted-strong)]'}`}>
-                          {on
-                            ? PDP_COPY.optionChosen
-                            : delta === 0
-                              ? PDP_COPY.samePrice
-                              : `${delta > 0 ? '+' : '−'} ${formatVnd(Math.abs(delta))}`}
+                        <span className={`text-[12px] font-normal tabular-nums ${on ? '' : 'text-[var(--text-muted-strong)]'}`}>
+                          {exact === null ? 'Không có' : formatVnd(exact)}
                         </span>
                       </button>
                     )
@@ -819,31 +714,24 @@ function ProductDetailPageInner({
               )
             })}
 
-            {product.variantOptions.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setShowCompare(true)}
-                className="inline-flex min-h-11 items-center self-start text-[13px] font-semibold text-[var(--accent)] underline underline-offset-4"
-              >
-                {PDP_COPY.compare}
-              </button>
-            )}
 
             {/* Desktop CTA row (md+). Mobile uses the bottom bar below. */}
             <div className="hidden gap-2.5 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_50px]">
               <button
                 type="button"
                 onClick={addToCart}
-                className="h-[50px] rounded-[6px] border-[1.5px] border-[var(--accent)] bg-transparent px-5 font-body text-[15px] font-semibold text-[var(--accent)]"
+                disabled={!available}
+                className="h-[50px] rounded-[6px] border-[1.5px] border-[var(--accent)] bg-transparent px-5 font-body text-[15px] font-semibold text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {PDP_COPY.addToCart}
               </button>
               <button
                 type="button"
                 onClick={buyNow}
-                className="h-[50px] rounded-[6px] bg-[var(--accent)] px-5 font-body text-[15px] font-semibold text-white"
+                disabled={!available}
+                className="h-[50px] rounded-[6px] bg-[var(--accent)] px-5 font-body text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {PDP_COPY.buyNow} · {formatVnd(currentPrice)}
+                {available ? `${PDP_COPY.buyNow} · ${formatVnd(currentPrice)}` : PDP_COPY.buyNow}
               </button>
               {saveButton}
             </div>
@@ -1034,30 +922,20 @@ function ProductDetailPageInner({
           </section>
         )}
 
-        {recentlyViewedProducts.length > 0 && (
-          <section className="mt-6 md:mt-8">
-            <SectionTitle title={PDP_COPY.recentTitle} />
-            <div className="noscroll flex gap-3 overflow-x-auto md:gap-4">
-              {recentlyViewedProducts.map((prod) => (
-                <div key={prod.id} className="w-[160px] shrink-0 md:w-[200px]">
-                  <ProductCard product={prod} compact onOpen={() => router.push(`/products/${prod.id}`)} />
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
       </Container>
 
       <BottomActionBar
         totalLabel={PDP_COPY.subtotal}
-        totalValue={formatVnd(currentPrice)}
+        totalValue={available ? formatVnd(currentPrice) : 'Không có'}
         ctaLabel={PDP_COPY.buyNow}
         onCtaClick={buyNow}
+        ctaDisabled={!available}
         extraActions={
           <button
             type="button"
             onClick={addToCart}
-            className="h-[46px] shrink-0 rounded-[6px] border-[1.5px] border-[var(--accent)] bg-transparent px-3.5 font-body text-[14px] font-semibold whitespace-nowrap text-[var(--accent)]"
+            disabled={!available}
+            className="h-[46px] shrink-0 disabled:opacity-50 rounded-[6px] border-[1.5px] border-[var(--accent)] bg-transparent px-3.5 font-body text-[14px] font-semibold whitespace-nowrap text-[var(--accent)]"
           >
             {PDP_COPY.addToCartShort}
           </button>

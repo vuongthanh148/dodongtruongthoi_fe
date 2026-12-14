@@ -1,5 +1,6 @@
 import { fetchCampaigns, fetchProduct } from '@/lib/storefront-api'
-import { resolveSKUPrice } from '@/lib/sku'
+import { pickVariantImage } from '@/lib/image'
+import { variantPrice } from '@/lib/sku'
 import { variantSale, type CampaignRule } from '@/lib/campaign-price'
 import type { CartItem } from '@/lib/types'
 
@@ -12,6 +13,12 @@ export interface CartLinePrice {
   campaign: CampaignRule | null
   /** Discount badge without the sign, e.g. "15" or "5.88". Null without a campaign. */
   percent: string | null
+  /** False when this size/option combination is no longer sold. Price is 0 and the line must not be ordered. */
+  available: boolean
+  /** Size code (e.g. 90-170) of the chosen size, the key the backend prices by. */
+  sizeCode: string | null
+  /** Real image of this exact variant (variant image, else the product's primary image), or null when it has none. */
+  imageUrl: string | null
 }
 
 // Resolves current prices for cart items from live product and campaign data, using the
@@ -29,11 +36,16 @@ export async function fetchLivePrices(items: CartItem[]): Promise<Record<number,
     if (!product) return
     const size = product.sizes.find((s) => s.id === item.sizeId)
     const sizeCode = size?.code ?? null
-    const listPrice = resolveSKUPrice(product.skus, sizeCode, item.selectedAttrs ?? {}, size?.price || product.price)
+    const imageUrl = (pickVariantImage(product.images, item.selectedAttrs ?? {}) ?? product.images[0])?.url ?? null
+    const listPrice = variantPrice(product, sizeCode, item.selectedAttrs ?? {})
+    if (listPrice === null) {
+      map[idx] = { listPrice: 0, price: 0, campaign: null, percent: null, available: false, sizeCode, imageUrl }
+      return
+    }
     const view = variantSale(listPrice, product, campaigns)
     // When there's no active campaign, always use listPrice (never fall back to stale discountPrice)
     const price = !view.campaign ? listPrice : view.price
-    map[idx] = { listPrice, price, campaign: view.campaign, percent: view.percent }
+    map[idx] = { listPrice, price, campaign: view.campaign, percent: view.percent, available: true, sizeCode, imageUrl }
   })
   return map
 }

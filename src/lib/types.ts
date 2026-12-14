@@ -53,6 +53,8 @@ export interface ProductSKU {
   size_code: string | null
   attrs: Record<string, string>
   price: number
+  /** Price before a campaign, set only when the backend already applied one to `price`. */
+  list_price?: number
   sort_order: number
 }
 

@@ -14,7 +14,8 @@ import { ProductCard, ProductCardSkeleton } from '@/components/ui/ProductCard'
 import { SAVED_COPY } from '@/lib/content-data'
 import { variantSale } from '@/lib/campaign-price'
 import { productPath } from '@/lib/product-links'
-import { resolveSKUPrice } from '@/lib/sku'
+import { variantPrice } from '@/lib/sku'
+import { pickVariantImage } from '@/lib/image'
 import { getSavedProducts, setSavedProducts, toggleSavedProduct, upsertCartItem } from '@/lib/storage'
 import { fetchProduct } from '@/lib/storefront-api'
 import { useCampaigns } from '@/lib/use-campaigns'
@@ -57,16 +58,19 @@ export default function SavedPage() {
     }
   }, [savedVariants, loaded])
 
-  function unitPrice({ product, variant }: SavedEntry): number {
+  // Exact price of the saved variant, or null when that combination is no longer sold.
+  function unitPrice({ product, variant }: SavedEntry): number | null {
     const size = product.sizes.find((s) => s.id === variant.sizeId) ?? product.sizes[0]
-    const base = resolveSKUPrice(product.skus, size?.code, variant.attrs ?? {}, size?.price || product.price)
-    return variantSale(base, product, campaigns).price
+    const base = variantPrice(product, size?.code, variant.attrs ?? {})
+    return base === null ? null : variantSale(base, product, campaigns).price
   }
 
   function addAllToCart() {
     entries.forEach((entry) => {
       const { product, variant } = entry
       const size = product.sizes.find((s) => s.id === variant.sizeId) ?? product.sizes[0]
+      const price = unitPrice(entry)
+      if (price === null) return
       upsertCartItem({
         productId: product.id,
         productTitle: product.title,
@@ -74,7 +78,8 @@ export default function SavedPage() {
         sizeLabel: size?.name,
         selectedAttrs: variant.attrs ?? {},
         quantity: 1,
-        unitPrice: unitPrice(entry),
+        unitPrice: price,
+        variantImageUrl: (pickVariantImage(product.images, variant.attrs ?? {}) ?? product.images[0])?.url,
       })
     })
   }

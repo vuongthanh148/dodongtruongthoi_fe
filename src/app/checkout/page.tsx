@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
@@ -18,6 +18,7 @@ import { createOrder } from '@/lib/storefront-api'
 import { formatVnd } from '@/lib/format'
 import { CART_COPY, CHECKOUT_COPY, CONFIRM_COPY } from '@/lib/content-data'
 import { maskPhone } from '@/lib/order-lookup'
+import { canonicalPhone, formatPhone, normalizeText, validateAddress, validateName, validatePhone } from '@/lib/checkout-validation'
 import { PRIVACY_LINK, policyPath } from '@/lib/policies'
 import type { CartItem } from '@/lib/types'
 
@@ -27,7 +28,16 @@ const PAYMENT_OPTIONS: PaymentMethod[] = ['cod', 'transfer', 'showroom']
 const FIELD_CLASS =
   'w-full rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-card)] px-3 py-3 font-body text-[16px] text-[var(--text-primary)] outline-none transition-[border-color,box-shadow] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:shadow-[0_0_0_3px_var(--accent-subtle)]'
 const LABEL_CLASS = 'mb-1.5 block font-body text-[13px] font-medium text-[var(--text-secondary)]'
+const ERROR_FIELD = 'border-[var(--accent)] shadow-[0_0_0_3px_var(--accent-subtle)]'
 const CARD_CLASS = 'rounded-[10px] border border-[var(--border)] bg-[var(--bg-card)] p-3 md:p-4'
+
+function FieldError({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <p id={id} role="alert" className="mt-1.5 text-[13px] font-medium leading-[1.4] text-[var(--accent)]">
+      {children}
+    </p>
+  )
+}
 
 function OrderItemsCard({
   items,
@@ -58,7 +68,7 @@ function OrderItemsCard({
                 label=""
                 pad={3}
                 aspect="4/3"
-                imgSrc={item.variantImageUrl}
+                imgSrc={linePrices[index]?.imageUrl ?? item.variantImageUrl}
               />
             </div>
             <div className="min-w-0">
@@ -69,7 +79,11 @@ function OrderItemsCard({
                 {meta ? `${meta} · ` : ''}x{item.quantity}
               </div>
             </div>
-            <span className="price-num text-[15px] tabular-nums">{formatVnd(unitPrice * item.quantity)}</span>
+            {linePrices[index]?.available === false ? (
+              <span className="text-[13px] font-semibold text-[var(--accent)]">Không có</span>
+            ) : (
+              <span className="price-num text-[15px] tabular-nums">{formatVnd(unitPrice * item.quantity)}</span>
+            )}
           </div>
         )
       })}
@@ -119,6 +133,9 @@ export default function CheckoutPage() {
   const [address, setAddress] = useState('')
   const [note, setNote] = useState('')
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod')
+  const [errors, setErrors] = useState<{ name?: string; phone?: string; address?: string }>({})
+  const hasUnavailable = items.some((_, i) => linePrices[i]?.available === false)
+  const formRef = useRef<HTMLFormElement>(null)
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -142,49 +159,76 @@ export default function CheckoutPage() {
   const effectivePrice = (item: CartItem, index: number) => linePrices[index]?.price ?? item.unitPrice
   const subtotal = items.reduce((sum, item, i) => sum + effectivePrice(item, i) * item.quantity, 0)
 
+  function focusField(id: string) {
+    const el = document.getElementById(id)
+    if (!el) return
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    el.focus({ preventScroll: true })
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (loading) return
     setError('')
-    setLoading(true)
 
-    const normalizedPhone = phone.replace(/\D/g, '')
-    if (normalizedPhone.length < 9) {
-      setError('Vui lòng nhập số điện thoại hợp lệ (tối thiểu 9 chữ số).')
-      setLoading(false)
+    // Required fields first, in page order. Focus goes to the first invalid one.
+    const next = {
+      name: validateName(customerName) ?? undefined,
+      phone: validatePhone(phone) ?? undefined,
+      address: validateAddress(address) ?? undefined,
+    }
+    setErrors(next)
+    const firstInvalid = next.name ? 'checkout-name' : next.phone ? 'checkout-phone' : next.address ? 'checkout-address' : null
+    if (firstInvalid) {
+      focusField(firstInvalid)
+      return
+    }
+    if (hasUnavailable) {
+      setError('Giỏ có sản phẩm không còn bán ở phiên bản đã chọn. Vui lòng quay lại giỏ hàng để đổi tùy chọn.')
       return
     }
 
-    try {
-      const result = await createOrder({
-        phone: normalizedPhone,
-        customerName: customerName || undefined,
-        address: address || undefined,
-        note: note || undefined,
-        paymentMethod,
-        items: items.map((item, index) => ({
-          productId: item.productId,
-          productTitle: item.productTitle || item.productId,
-          sizeCode: item.sizeId,
-          sizeLabel: item.sizeLabel || item.sizeId,
-          selectedAttrs: item.selectedAttrs,
-          quantity: item.quantity,
-          unitPrice: effectivePrice(item, index),
-          variantImageUrl: item.variantImageUrl,
-        })),
-      })
+    const normalizedPhone = canonicalPhone(phone) as string
+    setLoading(true)
+    const result = await createOrder({
+      phone: normalizedPhone,
+      customerName: normalizeText(customerName),
+      address: normalizeText(address),
+      note: note || undefined,
+      paymentMethod,
+      items: items.map((item, index) => ({
+        productId: item.productId,
+        productTitle: item.productTitle || item.productId,
+        sizeCode: linePrices[index]?.sizeCode ?? item.sizeId,
+        sizeLabel: item.sizeLabel || item.sizeId,
+        selectedAttrs: item.selectedAttrs,
+        quantity: item.quantity,
+        unitPrice: effectivePrice(item, index),
+        variantImageUrl: linePrices[index]?.imageUrl ?? item.variantImageUrl,
+      })),
+    })
 
-      if (result?.id) {
-        clearCart()
-        setLookupCode(result.lookup_code)
-        setSubmitted(true)
-      } else {
-        setError('Có lỗi khi đặt hàng. Vui lòng thử lại.')
-        setLoading(false)
-      }
-    } catch {
-      setError('Có lỗi khi kết nối. Vui lòng thử lại.')
-      setLoading(false)
+    if (result.kind === 'ok') {
+      clearCart()
+      setPhone(formatPhone(normalizedPhone))
+      setLookupCode(result.lookup_code)
+      setSubmitted(true)
+      return
     }
+    setLoading(false)
+    if (result.kind === 'invalid') {
+      // The server enforces the same rules; show its Vietnamese message at the field when it names one.
+      const map: Record<string, 'name' | 'phone' | 'address'> = { customerName: 'name', phone: 'phone', address: 'address' }
+      const key = result.field ? map[result.field] : undefined
+      if (key) {
+        setErrors({ [key]: result.message })
+        focusField(`checkout-${key}`)
+      } else {
+        setError(result.message)
+      }
+      return
+    }
+    setError('Có lỗi khi kết nối. Vui lòng thử lại.')
   }
 
   const confirmation = (
@@ -261,6 +305,8 @@ export default function CheckoutPage() {
   const form = (
     <form
       id="checkout-form"
+      ref={formRef}
+      noValidate
       onSubmit={handleSubmit}
       className="flex flex-col gap-3 pt-3 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6 xl:grid-cols-[minmax(0,1fr)_440px]"
     >
@@ -272,46 +318,79 @@ export default function CheckoutPage() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
               <label htmlFor="checkout-name" className={LABEL_CLASS}>
-                {CHECKOUT_COPY.nameLabel}
+                {CHECKOUT_COPY.nameLabel} <span className="text-[var(--accent)]" aria-hidden="true">*</span>
               </label>
               <input
                 id="checkout-name"
                 type="text"
                 autoComplete="name"
+                required
+                aria-required="true"
+                aria-invalid={!!errors.name}
+                aria-describedby={errors.name ? 'checkout-name-error' : undefined}
                 value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
+                onChange={(e) => {
+                  setCustomerName(e.target.value)
+                  if (errors.name) setErrors((er) => ({ ...er, name: undefined }))
+                }}
+                onBlur={() => customerName !== '' && setErrors((er) => ({ ...er, name: validateName(customerName) ?? undefined }))}
                 placeholder={CHECKOUT_COPY.namePlaceholder}
-                className={FIELD_CLASS}
+                className={`${FIELD_CLASS} ${errors.name ? ERROR_FIELD : ''}`}
               />
+              {errors.name && <FieldError id="checkout-name-error">{errors.name}</FieldError>}
             </div>
             <div>
               <label htmlFor="checkout-phone" className={LABEL_CLASS}>
-                {CHECKOUT_COPY.phoneLabel} <span className="text-[var(--accent)]">*</span>
+                {CHECKOUT_COPY.phoneLabel} <span className="text-[var(--accent)]" aria-hidden="true">*</span>
               </label>
               <input
                 id="checkout-phone"
                 type="tel"
+                inputMode="tel"
                 autoComplete="tel"
                 required
+                aria-required="true"
+                aria-invalid={!!errors.phone}
+                aria-describedby={errors.phone ? 'checkout-phone-error' : undefined}
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={(e) => {
+                  setPhone(e.target.value)
+                  if (errors.phone) setErrors((er) => ({ ...er, phone: undefined }))
+                }}
+                onBlur={() => {
+                  if (phone.trim() === '') return
+                  const canonical = canonicalPhone(phone)
+                  // A valid number is shown in one format: 0912 015 596.
+                  if (canonical) setPhone(formatPhone(canonical))
+                  setErrors((er) => ({ ...er, phone: validatePhone(phone) ?? undefined }))
+                }}
                 placeholder={CHECKOUT_COPY.phonePlaceholder}
-                className={FIELD_CLASS}
+                className={`${FIELD_CLASS} ${errors.phone ? ERROR_FIELD : ''}`}
               />
+              {errors.phone && <FieldError id="checkout-phone-error">{errors.phone}</FieldError>}
             </div>
             <div className="md:col-span-2">
               <label htmlFor="checkout-address" className={LABEL_CLASS}>
-                {CHECKOUT_COPY.addressLabel}
+                {CHECKOUT_COPY.addressLabel} <span className="text-[var(--accent)]" aria-hidden="true">*</span>
               </label>
               <input
                 id="checkout-address"
                 type="text"
                 autoComplete="street-address"
+                required
+                aria-required="true"
+                aria-invalid={!!errors.address}
+                aria-describedby={errors.address ? 'checkout-address-error' : undefined}
                 value={address}
-                onChange={(e) => setAddress(e.target.value)}
+                onChange={(e) => {
+                  setAddress(e.target.value)
+                  if (errors.address) setErrors((er) => ({ ...er, address: undefined }))
+                }}
+                onBlur={() => address !== '' && setErrors((er) => ({ ...er, address: validateAddress(address) ?? undefined }))}
                 placeholder={CHECKOUT_COPY.addressPlaceholder}
-                className={FIELD_CLASS}
+                className={`${FIELD_CLASS} ${errors.address ? ERROR_FIELD : ''}`}
               />
+              {errors.address && <FieldError id="checkout-address-error">{errors.address}</FieldError>}
             </div>
             <div className="md:col-span-2">
               <label htmlFor="checkout-note" className={LABEL_CLASS}>

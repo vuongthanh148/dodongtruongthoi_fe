@@ -17,13 +17,25 @@ import { BottomSheet } from '@/components/ui/BottomSheet'
 import { ProductCard, ProductCardSkeleton } from '@/components/ui/ProductCard'
 import { QuickPickTile } from '@/components/ui/QuickPickTile'
 import { SectionTitle } from '@/components/ui/SectionTitle'
-import { VariantSwatch } from '@/components/ui/VariantSwatch'
-import { BG_TONES } from '@/lib/data'
 import { FAQ_ITEMS, LISTING_CHIP_COPY, LISTING_COPY } from '@/lib/content-data'
 import { HOTLINE_TEL, SOCIAL_LINKS } from '@/lib/constants'
 import { fetchCategories, loadProducts } from '@/lib/storefront-api'
 import { SWR_KEYS } from '@/lib/swr-keys'
 import type { Category, Product } from '@/lib/types'
+
+// Color = the product's real colour option (bronze finish: đồng vàng / đồng đỏ). Matched against the variant options
+// and the priced SKUs, never a guess from the default variant.
+const COLOR_KEYS = ['chat_lieu', 'mau', 'color', 'bg_tone']
+const COLOR_DOT: Record<string, string> = { 'đồng vàng': '#c9a24a', 'đồng đỏ': '#a3482a' }
+
+function hasColor(p: Product, value: string): boolean {
+  return p.variantOptions.some(
+    (o) =>
+      COLOR_KEYS.includes(o.key) &&
+      o.values.includes(value) &&
+      (p.skus.length === 0 || p.skus.some((k) => k.attrs[o.key] === value))
+  )
+}
 
 const PAGE_SIZE = 11
 const SEARCH_SUGGESTIONS = ['Cội Nguồn', 'Mã Đáo', 'Chim Công', 'Thuận Buồm', 'Vinh Quy']
@@ -105,20 +117,32 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
     return Array.from(byCode, ([code, name]) => ({ code, name }))
   }, [scoped])
 
+  // Everything except the colour, so each colour can show how many products it would leave.
+  const beforeColor = useMemo(
+    () =>
+      scoped.filter((p) => {
+        const value = priceOf(p)
+        if (price === 'upto-10m' && value > 10_000_000) return false
+        if (price === 'over-10m' && value <= 10_000_000) return false
+        return !size || p.sizes.some((s) => s.code === size)
+      }),
+    [scoped, price, size]
+  )
+
+  const colorOptions = useMemo(() => {
+    const values = new Set<string>()
+    for (const p of scoped) for (const o of p.variantOptions) if (COLOR_KEYS.includes(o.key)) o.values.forEach((v) => values.add(v))
+    return Array.from(values).map((value) => ({ value, count: beforeColor.filter((p) => hasColor(p, value)).length }))
+  }, [scoped, beforeColor])
+
   const filtered = useMemo(() => {
-    const list = scoped.filter((p) => {
-      const value = priceOf(p)
-      if (price === 'upto-10m' && value > 10_000_000) return false
-      if (price === 'over-10m' && value <= 10_000_000) return false
-      if (size && !p.sizes.some((s) => s.code === size)) return false
-      return !tone || p.defaultVariant['bg_tone'] === tone
-    })
+    const list = beforeColor.filter((p) => !tone || hasColor(p, tone))
     if (sort === 'price-asc') list.sort((a, b) => priceOf(a) - priceOf(b))
     if (sort === 'price-desc') list.sort((a, b) => priceOf(b) - priceOf(a))
     if (sort === 'name') list.sort((a, b) => a.title.localeCompare(b.title, 'vi'))
     if (sort === 'rating-desc') list.sort((a, b) => b.rating - a.rating)
     return list
-  }, [scoped, price, size, tone, sort])
+  }, [beforeColor, tone, sort])
 
   const filterKey = JSON.stringify([activeCategoryId, sort, price, size, tone, qParam])
   const count = expanded.key === filterKey ? expanded.count : PAGE_SIZE
@@ -183,23 +207,31 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
       </select>
     </label>
   )
-  const toneSwatches = (
-    <div role="group" aria-label="Màu nền" className="flex flex-wrap items-center gap-1">
-      <span className="mr-1 text-[13px] text-[var(--text-muted-strong)]">Màu nền</span>
-      {BG_TONES.map((t) => (
-        <button
-          key={t.id}
-          type="button"
-          aria-pressed={tone === t.id}
-          aria-label={LISTING_CHIP_COPY.tones[t.id] ?? t.id}
-          onClick={() => setTone(tone === t.id ? null : t.id)}
-          className="grid h-11 w-11 cursor-pointer place-items-center rounded-full"
-        >
-          <VariantSwatch tone={t.id} size={24} active={tone === t.id} />
-        </button>
-      ))}
-    </div>
-  )
+  const toneSwatches =
+    colorOptions.length === 0 ? null : (
+      <div role="group" aria-label="Màu đồng" className="flex flex-wrap items-center gap-2">
+        <span className="text-[13px] text-[var(--text-muted-strong)]">Màu đồng</span>
+        {colorOptions.map(({ value, count }) => {
+          const on = tone === value
+          return (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={on}
+              disabled={count === 0 && !on}
+              onClick={() => setTone(on ? null : value)}
+              className={`${chipClass(on)} gap-2 disabled:cursor-not-allowed disabled:opacity-50`}
+            >
+              {COLOR_DOT[value] && (
+                <span aria-hidden="true" className="h-3.5 w-3.5 rounded-full border border-black/20" style={{ background: COLOR_DOT[value] }} />
+              )}
+              <span className="capitalize">{value}</span>
+              <span className="text-[12px] font-normal tabular-nums opacity-80">({count})</span>
+            </button>
+          )
+        })}
+      </div>
+    )
   const sortSelect = (
     <select aria-label="Sắp xếp" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className={SELECT}>
       {SORTS.map(([v, label]) => (

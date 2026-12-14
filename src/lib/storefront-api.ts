@@ -549,9 +549,12 @@ export function parseLabelOverrides(settings: Record<string, string>): LabelOver
 }
 
 // Order API functions
-export async function createOrder(
-  req: import('@/lib/types').CreateOrderRequest
-): Promise<{ id: string; lookup_code: string } | null> {
+export type CreateOrderResult =
+  | { kind: 'ok'; id: string; lookup_code: string }
+  | { kind: 'invalid'; message: string; field?: string }
+  | { kind: 'error' }
+
+export async function createOrder(req: import('@/lib/types').CreateOrderRequest): Promise<CreateOrderResult> {
   try {
     const res = await apiFetch(`${API_BASE}/orders`, {
       method: 'POST',
@@ -575,11 +578,17 @@ export async function createOrder(
       }),
       cache: 'no-store',
     })
-    if (!res.ok) return null
+    if (res.status === 400) {
+      // The backend validates name, address, phone and the chosen variant, and answers in Vietnamese.
+      const body = (await res.json().catch(() => null)) as { message?: string; field?: string } | null
+      if (body?.message) return { kind: 'invalid', message: body.message, field: body.field }
+      return { kind: 'error' }
+    }
+    if (!res.ok) return { kind: 'error' }
     const data = (await res.json()) as { data?: { id: string; lookup_code: string } }
-    return data.data || null
+    return data.data?.id ? { kind: 'ok', id: data.data.id, lookup_code: data.data.lookup_code } : { kind: 'error' }
   } catch {
-    return null
+    return { kind: 'error' }
   }
 }
 

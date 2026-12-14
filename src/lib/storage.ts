@@ -3,7 +3,6 @@ import type { CartItem, Order, SavedProductVariant } from '@/lib/types'
 const SAVED_KEY = 'ddtt_saved'
 const CART_KEY = 'ddtt_cart'
 const LOCAL_ORDERS_KEY = 'ddtt_orders'
-export const RECENTLY_VIEWED_KEY = 'ddtt_recently_viewed'
 
 function readJson<T>(key: string, fallback: T): T {
   if (typeof window === 'undefined') {
@@ -110,15 +109,4 @@ export function saveLocalOrder(order: Order): Order[] {
   const next = [order, ...current]
   writeJson(LOCAL_ORDERS_KEY, next)
   return next
-}
-
-export function addRecentlyViewed(productId: string): void {
-  const current = readJson<string[]>(RECENTLY_VIEWED_KEY, [])
-  const filtered = current.filter((id) => id !== productId)
-  const next = [productId, ...filtered].slice(0, 10)
-  writeJson(RECENTLY_VIEWED_KEY, next)
-}
-
-export function getRecentlyViewedIds(): string[] {
-  return readJson<string[]>(RECENTLY_VIEWED_KEY, [])
 }

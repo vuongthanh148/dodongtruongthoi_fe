@@ -48,6 +48,8 @@ interface CartLineProps {
 }
 
 function CartLine({ item, line, onRemove, onQuantity }: CartLineProps) {
+  const unavailable = line?.available === false
+  const imageSrc = line?.imageUrl ?? item.variantImageUrl
   const campaign = line?.campaign ?? null
   const unitPrice = line?.price ?? item.unitPrice
   const lineTotal = unitPrice * item.quantity
@@ -64,7 +66,7 @@ function CartLine({ item, line, onRemove, onQuantity }: CartLineProps) {
       label=""
       pad={pad}
       aspect="4/3"
-      imgSrc={item.variantImageUrl}
+      imgSrc={imageSrc}
     />
   )
 
@@ -78,12 +80,21 @@ function CartLine({ item, line, onRemove, onQuantity }: CartLineProps) {
           </span>
         </div>
       )}
-      <span className="price-num text-[16px] md:text-[18px]">{formatVnd(lineTotal)}</span>
+      {unavailable ? (
+        <span className="text-[14px] font-semibold text-[var(--accent)]">Không có</span>
+      ) : (
+        <span className="price-num text-[16px] md:text-[18px]">{formatVnd(lineTotal)}</span>
+      )}
     </div>
   )
 
   const notices = (
     <>
+      {unavailable && (
+        <p role="alert" className="rounded-[6px] bg-[var(--accent-subtle)] px-3 py-2 text-[13px] font-semibold leading-[1.5] text-[var(--accent)]">
+          Phiên bản này hiện không có. Vui lòng đổi tùy chọn hoặc xóa khỏi giỏ.
+        </p>
+      )}
       {expired && (
         <p role="status" className="rounded-[6px] bg-[var(--bg-surface-alt)] px-3 py-2 text-[13px] leading-[1.5] text-[var(--text-secondary)]">
           {CART_COPY.endedNotice}
@@ -164,7 +175,18 @@ export default function CartPage() {
 
   useEffect(() => {
     const stored = getCartItems()
-    fetchLivePrices(stored).then(setLinePrices)
+    fetchLivePrices(stored).then((live) => {
+      setLinePrices(live)
+      // Keep the stored copy in step with the backend (price and image), unless the cart changed meanwhile.
+      const current = getCartItems()
+      if (current.length !== stored.length) return
+      const synced = current.map((it, i) => {
+        const l = live[i]
+        if (!l || !l.available) return it
+        return { ...it, unitPrice: l.price, variantImageUrl: l.imageUrl ?? it.variantImageUrl }
+      })
+      setCartItems(synced)
+    })
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setItems(stored)
     setLoaded(true)
@@ -185,6 +207,7 @@ export default function CartPage() {
   }
 
   const linePrice = (item: CartItem, index: number) => linePrices[index]?.price ?? item.unitPrice
+  const hasUnavailable = items.some((_, i) => linePrices[i]?.available === false)
   const subtotal = items.reduce((sum, item, i) => sum + linePrice(item, i) * item.quantity, 0)
 
   const emptyState = (
@@ -278,10 +301,21 @@ export default function CartPage() {
                   </div>
                   {/* Below md the BottomActionBar carries the CTA */}
                   <div className="hidden md:block">
-                    <Link href="/checkout" className={CTA_LINK_CLASS}>
-                      {CART_COPY.checkout}
-                    </Link>
+                    {hasUnavailable ? (
+                      <button type="button" disabled className={`${CTA_LINK_CLASS} cursor-not-allowed opacity-50`}>
+                        {CART_COPY.checkout}
+                      </button>
+                    ) : (
+                      <Link href="/checkout" className={CTA_LINK_CLASS}>
+                        {CART_COPY.checkout}
+                      </Link>
+                    )}
                   </div>
+                  {hasUnavailable && (
+                    <p role="alert" className="text-[13px] font-semibold text-[var(--accent)]">
+                      Giỏ có sản phẩm không còn bán ở phiên bản đã chọn. Vui lòng đổi tùy chọn hoặc xóa để tiếp tục.
+                    </p>
+                  )}
                   <p className="border-t border-[var(--border-soft)] pt-3 text-[13px] leading-[1.5] text-[var(--text-muted-strong)]">
                     {CART_COPY.staffNote}
                   </p>
@@ -300,7 +334,7 @@ export default function CartPage() {
           totalLabel={CART_COPY.total}
           totalValue={formatVnd(subtotal)}
           ctaLabel={CART_COPY.checkout}
-          ctaHref="/checkout"
+          {...(hasUnavailable ? { ctaDisabled: true } : { ctaHref: '/checkout' })}
         />
       )}
     </div>
