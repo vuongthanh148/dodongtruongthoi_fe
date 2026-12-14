@@ -283,7 +283,7 @@ export const HOME_OCCASIONS: OccasionCard[] = [
     fromPrice: 5500000,
     dark: true,
     href: '/products/ma-dao-thanh-cong',
-    imageUrl: 'https://images.unsplash.com/photo-1638517317391-af4c18e4c96a?w=600&h=450&fit=crop&q=80',
+    imageUrl: '/lang-nghe/thuan-buom-xuoi-gio.jpg',
   },
   {
     id: 'bome',
@@ -329,10 +329,64 @@ export const CRAFT_STEPS: { title: string; body: string }[] = [
   { title: 'Lên khung và kiểm tra', body: 'Đóng khung gỗ, kiểm tra lại trước khi giao.' },
 ]
 
+export interface CraftDetailHotspot {
+  n: number
+  x: number
+  y: number
+  title: string
+  body: string
+  image: string
+  imageAlt: string
+}
+
+// Close-ups of the Cội Nguồn Quê Hương painting, cropped from the shop's own installed-photo.
+// x/y are fractions (0–1) of the overview image's width/height, used to place the pin.
+export const CRAFT_DETAIL_IMAGE = '/craft-detail/coi-nguon-tong-the.jpg'
+export const CRAFT_DETAIL_IMAGE_ALT = 'Tranh đồng Cội Nguồn Quê Hương trong khung gỗ, nhìn toàn bức'
+
+export const CRAFT_DETAIL_HOTSPOTS: CraftDetailHotspot[] = [
+  {
+    n: 1,
+    x: 0.55,
+    y: 0.37,
+    title: 'Tán đa chạm nổi',
+    body: 'Lá đa được thúc nổi từ mặt sau, chạm tỉa mặt trước nên nhìn nghiêng thấy rõ độ sâu.',
+    image: '/craft-detail/tan-da-chiem-noi.jpg',
+    imageAlt: 'Cận cảnh tán đa chạm nổi trên tranh đồng Cội Nguồn Quê Hương',
+  },
+  {
+    n: 2,
+    x: 0.41,
+    y: 0.57,
+    title: 'Mái đình, cổng làng',
+    body: 'Chi tiết nhỏ như mái ngói, cổng làng vẫn rõ nét khi đứng gần.',
+    image: '/craft-detail/mai-dinh-cong-lang.jpg',
+    imageAlt: 'Cận cảnh mái đình và cổng làng chạm trên tranh đồng',
+  },
+  {
+    n: 3,
+    x: 0.72,
+    y: 0.68,
+    title: 'Người và cảnh sinh hoạt',
+    body: 'Từng nhân vật dưới gốc đa được chạm tay, không dập máy.',
+    image: '/craft-detail/nguoi-va-canh-sinh-hoat.jpg',
+    imageAlt: 'Cận cảnh người, trâu và xe ngựa chạm trên tranh đồng',
+  },
+  {
+    n: 4,
+    x: 0.04,
+    y: 0.1,
+    title: 'Khung gỗ và nền đồng',
+    body: 'Khung sồi, hương đá hoặc lim; tấm nền đồng bảo hành trọn đời.',
+    image: '/craft-detail/khung-go-va-nen-dong.jpg',
+    imageAlt: 'Cận cảnh góc khung gỗ chạm và viền tấm nền đồng',
+  },
+]
+
 export const CRAFT_DETAIL_COPY = {
-  eyebrow: 'Quy trình thủ công',
-  title: '6 công đoạn làm nên một bức tranh đồng',
-  stepsTitle: 'Từ tấm đồng phẳng đến bức tranh treo tường',
+  eyebrow: 'Chi tiết thủ công',
+  title: 'Nhìn gần từng đường chạm',
+  stepsTitle: '6 công đoạn thủ công cho mỗi sản phẩm',
   note: 'Kích thước, loại đồng và khung gỗ ghi riêng trên trang từng sản phẩm.',
 }
 
