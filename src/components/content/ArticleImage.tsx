@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { imgUrl } from '@/lib/image'
 
 interface ArticleImageProps {
   src?: string
@@ -17,6 +18,8 @@ interface ArticleImageProps {
 export function ArticleImage({ src, alt, ratio, eager = false, className = '' }: ArticleImageProps) {
   const [failed, setFailed] = useState(false)
   const boxed = !!ratio
+  // Cloudinary originals are 1.5–2 MB; serve a resized, auto-format copy.
+  const url = src && src.includes('res.cloudinary.com') && src.includes('/upload/') ? imgUrl(src, { w: 1400 }) : src
 
   if (!src || failed) {
     return <div role="img" aria-label={alt} className={`bronze-art dark w-full ${className}`} style={{ aspectRatio: ratio ?? '16/9' }} />
@@ -24,7 +27,7 @@ export function ArticleImage({ src, alt, ratio, eager = false, className = '' }:
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={src}
+      src={url}
       alt={alt}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"

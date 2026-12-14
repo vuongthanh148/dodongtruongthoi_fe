@@ -9,8 +9,8 @@ export const QUA_QUE_HUONG_POST: BlogPost = {
   "readMinutes": 5,
   "excerpt": "Đi làm xa nhà, gửi gì về cho ông bà, bố mẹ? Một bức tranh đồng Cội Nguồn Quê Hương: món quà bền, đẹp, thay lời con cháu ở xa.",
   "heroImage": {
-    "src": "/lang-nghe/coi-nguon-phong-khach.jpg",
-    "alt": "Bức tranh đồng Cội Nguồn Quê Hương khung gỗ có đèn nền treo trong phòng khách của một gia đình"
+    "src": "https://res.cloudinary.com/dodongtruongthoi/image/upload/v1797265334/library/c9pf2lg9tkfxi5m4hyys.webp",
+    "alt": "Người con đi làm xa ngồi trong phòng trọ, xúc động nhìn bố mẹ ở quê qua cuộc gọi video trên điện thoại"
   },
   "body": {
     "intro": "Có những cuộc gọi về nhà chỉ kéo dài vài phút. Bên kia đầu dây, mẹ hỏi ăn cơm chưa, bố hỏi công việc có vất vả không, rồi cả hai bên cùng cười, cùng nói \"ở nhà vẫn khỏe, con cứ yên tâm\". Nhưng ai đi làm xa cũng hiểu, sau cuộc gọi ấy là một khoảng lặng rất dài. Mình ở Nhật, ở Hàn, ở Đài Loan, làm thêm giờ, chắt chiu từng đồng gửi về. Còn bố mẹ ở quê, ngày ngày vẫn nhìn ra cổng, mong tiếng xe của con dừng trước ngõ.\n\nTiền gửi về giúp bố mẹ sửa mái nhà, mua thuốc, lo giỗ chạp. Nhưng có những thứ tiền không nói thay được: đó là lời nhắn rằng con vẫn nhớ nhà, vẫn nhớ gốc rễ của mình. Một món quà đặt trong nhà, ngày ngày bố mẹ nhìn thấy, khách đến chơi hỏi thăm, chính là lời nhắn ấy.",
@@ -29,9 +29,9 @@ export const QUA_QUE_HUONG_POST: BlogPost = {
           "Bức tranh được chạm thúc nổi thủ công tại làng nghề đúc đồng Đại Bái, Bắc Ninh — làng nghề gần một nghìn năm tuổi. Từng chi tiết được nghệ nhân thúc từ mặt sau tấm đồng, chạm tỉa ở mặt trước bằng búa và đục. Treo trong phòng khách, tranh vừa là điểm nhấn sang trọng cho ngôi nhà mới xây hay mới sửa, vừa là câu chuyện để bố mẹ kể với khách: \"Tranh này con tôi ở bên Đài gửi về đấy.\""
         ],
         "image": {
-          "src": "/lang-nghe/coi-nguon-tai-xuong.jpg",
-          "alt": "Tranh đồng Cội Nguồn Quê Hương chạm thúc nổi: cây đa, đình làng, người và trâu nổi khối trên tấm đồng vàng",
-          "caption": "Cội Nguồn Quê Hương: cây đa, mái đình, cổng làng và người thôn quê trên tấm đồng."
+          "src": "https://res.cloudinary.com/dodongtruongthoi/image/upload/v1797265381/library/pwgxrbouv0djakq3a2t4.webp",
+          "alt": "Ông bà ở quê ngồi trong nhà, rưng rưng ôm bức tranh đồng chạm nổi con gửi về",
+          "caption": "Bức tranh con gửi về, ông bà đón nhận trong nhà."
         },
         "links": [
           {
@@ -50,6 +50,11 @@ export const QUA_QUE_HUONG_POST: BlogPost = {
           "Nếu nhà bố mẹ có phòng khách rộng, bức 127x237 cm là cỡ được chọn nhiều nhất, treo lên vừa vặn một mảng tường chính. Nhà nhỏ hơn có thể chọn 90x170 cm, vẫn đủ nổi bật mà không lấn át không gian. Nhà mới xây, trần cao, tường lớn thì cỡ 155x255 cm sẽ rất bề thế.",
           "Về chất liệu, đồng vàng sáng, ấm, hợp với hầu hết nội thất; đồng đỏ trầm, sang, hợp nhà gỗ và không gian thờ cúng. Khung gỗ sồi là lựa chọn phổ biến nhất vì bền và giá hợp lý; khung hương đá hoặc lim dành cho gia đình muốn sự chắc chắn, dùng lâu dài. Nếu chưa chắc chắn về kích thước tường nhà, bạn chỉ cần nhờ người nhà chụp ảnh mảng tường và đo chiều ngang, xưởng sẽ tư vấn cỡ phù hợp."
         ],
+        "image": {
+          "src": "https://res.cloudinary.com/dodongtruongthoi/image/upload/v1797265426/library/sl2ay03myewmztkj1sde.webp",
+          "alt": "Người con làm trên công trường nhìn ảnh bố mẹ ngồi dưới gốc đa làng hiện trên máy tính bảng",
+          "caption": "Nhờ người nhà chụp ảnh mảng tường, xưởng sẽ tư vấn cỡ phù hợp."
+        },
         "links": [
           {
             "href": "/tranh-dong-coi-nguon",
