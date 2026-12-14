@@ -146,9 +146,9 @@ export const GUIDE_STEPS: { n: number; title: string; subtitle: string; body: st
   },
   {
     n: 2,
-    title: 'Chọn nền tranh và khung',
+    title: 'Chọn đồng và khung',
     subtitle: 'Tư vấn theo ánh sáng và màu nội thất',
-    body: 'Nền vàng hợp không gian ấm, nền đỏ nổi bật cho phòng thờ/trang trọng, nền đen cổ tạo chiều sâu hiện đại. Nhân viên sẽ tư vấn theo ánh sáng và màu nội thất.',
+    body: 'Đồng vàng sáng và ấm, hợp hầu hết không gian; đồng đỏ trầm và sang, hợp nhà gỗ, phòng thờ. Khung gỗ sồi, hương đá hoặc lim. Nhân viên sẽ tư vấn theo ánh sáng và màu nội thất.',
   },
   {
     n: 3,
@@ -558,7 +558,7 @@ export const CART_COPY = {
   installationValue: 'Miễn phí nội thành HN',
   total: 'Tổng cộng',
   checkout: 'Tiến hành đặt hàng',
-  staffNote: 'Nhân viên sẽ gọi xác nhận đơn trong 30 phút (giờ hành chính).',
+  staffNote: 'Nhân viên sẽ liên hệ xác nhận đơn với anh/chị trong thời gian sớm nhất, shop phục vụ 24/24.',
   emptyTitle: 'Giỏ hàng trống',
   emptyBody: 'Khám phá bộ sưu tập tranh đồng và đỉnh đồng truyền thống.',
   emptyCta: 'Tiếp tục mua sắm',
@@ -585,8 +585,8 @@ export const CHECKOUT_COPY = {
   submit: 'Xác nhận đặt hàng',
   submitting: 'Đang xử lý...',
   back: '← Quay lại giỏ hàng',
-  terms: 'Bằng việc đặt hàng, bạn đồng ý với chính sách bảo hành & đổi trả.',
-  staffNote: 'Nhân viên sẽ gọi xác nhận đơn trong 30 phút (giờ hành chính).',
+  terms: 'Bằng việc đặt hàng, bạn đồng ý với chính sách bảo hành.',
+  staffNote: 'Nhân viên sẽ liên hệ xác nhận đơn với anh/chị trong thời gian sớm nhất, shop phục vụ 24/24.',
 }
 
 export const BANK_COPY = {
@@ -599,7 +599,7 @@ export const BANK_COPY = {
   memoLabel: 'Nội dung chuyển khoản',
   memoPending: 'Mã sẽ hiển thị sau khi đặt hàng',
   memoHint: 'Ghi đúng nội dung này để đơn được xác nhận nhanh.',
-  staffNote: 'Nhân viên sẽ xác nhận trong 30 phút (giờ hành chính).',
+  staffNote: 'Nhân viên sẽ liên hệ xác nhận đơn với anh/chị trong thời gian sớm nhất, shop phục vụ 24/24.',
   copy: 'Sao chép',
   copied: 'Đã sao chép',
   copyAria: (label: string) => `Sao chép ${label}`,
@@ -624,7 +624,7 @@ export const CONFIRM_COPY = {
   codeRowLabel: 'Mã tra cứu',
   trackHint: 'Mã tra cứu là mã đơn. Nhập cùng số điện thoại để xem đơn, không cần OTP.',
   nextTitle: 'Điều gì tiếp theo?',
-  nextBody: 'Nhân viên sẽ gọi xác nhận đơn trong 30 phút, trong giờ hành chính.',
+  nextBody: 'Nhân viên sẽ liên hệ xác nhận đơn với anh/chị trong thời gian sớm nhất, shop phục vụ 24/24.',
   track: 'Theo dõi đơn hàng',
   continueShopping: 'Tiếp tục mua sắm',
   itemsTitle: 'Đơn hàng của bạn',
@@ -748,7 +748,7 @@ export const ORDER_DETAIL_COPY = {
     completed: 'Giao hàng thành công',
   } as Record<string, string>,
   bannerBodies: {
-    pending_confirm: 'Chúng tôi sẽ liên hệ xác nhận trong 30 phút (giờ hành chính).',
+    pending_confirm: 'Nhân viên sẽ liên hệ xác nhận đơn với anh/chị trong thời gian sớm nhất, shop phục vụ 24/24.',
     confirmed: 'Chúng tôi đang chuẩn bị sản phẩm cho bạn.',
     processing: 'Sản phẩm của bạn đang được chế tác và hoàn thiện.',
     shipped: 'Đơn hàng đang được vận chuyển đến địa chỉ của bạn.',
