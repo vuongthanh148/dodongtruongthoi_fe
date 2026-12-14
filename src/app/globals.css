@@ -142,27 +142,13 @@
   --print-line: #d9d9d9;
 }
 
-[data-theme='tet'] {
-  --accent: var(--primitive-scarlet-500);
-  --accent-hover: var(--primitive-scarlet-700);
-  --accent-subtle: rgba(192, 57, 43, 0.08);
-  --border-accent: var(--primitive-scarlet-500);
-  --gold: var(--primitive-amber-500);
-  --gold-muted: var(--primitive-amber-300);
-  --gold-subtle: rgba(212, 137, 10, 0.1);
-}
+/* Per-theme colour tokens are generated from the CMS (theme_config) and injected as <style id="theme-vars"> in layout.tsx.
+   The :root values above are the Mặc định fallback. */
 
-[data-theme='independence'] {
-  --accent: var(--primitive-scarlet-500);
-  --accent-hover: var(--primitive-scarlet-700);
-  --accent-subtle: rgba(192, 57, 43, 0.08);
-  --border-accent: var(--primitive-scarlet-500);
-}
-
-[data-theme='labor-day'] {
-  --accent: var(--primitive-crimson-500);
-  --gold: var(--primitive-amber-500);
-  --gold-subtle: rgba(212, 137, 10, 0.12);
+/* Filled buttons: text colour follows the theme's primary (dark text on the light bronze of Đồng đêm). */
+[data-theme] .bg-\[var\(--accent\)\].text-white,
+[data-theme] [style*='background: var(--accent)'] {
+  color: var(--on-accent, #fff);
 }
 
 @theme inline {

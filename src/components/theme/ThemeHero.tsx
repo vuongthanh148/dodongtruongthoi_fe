@@ -1,0 +1,87 @@
+'use client'
+
+import Link from 'next/link'
+import type { ThemeId } from '@/lib/theme-config'
+import { useTheme } from './ThemeProvider'
+
+// Decorative item per seasonal theme (transparent WebP, 360w / 720w). Đồng đêm and Mặc định have none.
+const ITEMS: Partial<Record<ThemeId, { src: string; src2x: string; ratio: number }>> = {
+  tet: { src: '/themes/tet-hoa-dao-360.webp', src2x: '/themes/tet-hoa-dao-720.webp', ratio: 1174 / 1409 },
+  christmas: { src: '/themes/christmas-vong-nguyet-que-360.webp', src2x: '/themes/christmas-vong-nguyet-que-720.webp', ratio: 1463 / 1447 },
+}
+
+// Cloudinary URLs get width/quality/format transforms so the hero ships at the size it is shown.
+function resized(url: string, w: number): string {
+  const marker = '/image/upload/'
+  const i = url.indexOf(marker)
+  if (!url.startsWith('https://res.cloudinary.com/') || i < 0) return url
+  return `${url.slice(0, i + marker.length)}w_${w},q_auto,f_auto/${url.slice(i + marker.length)}`
+}
+
+export function ThemeHero() {
+  const { theme, config } = useTheme()
+  const banner = config.themes[theme].banner
+  const item = ITEMS[theme]
+  const isCloud = banner.image.startsWith('https://res.cloudinary.com/')
+  const srcSet = isCloud ? [640, 1024, 1600].map((w) => `${resized(banner.image, w)} ${w}w`).join(', ') : undefined
+
+  return (
+    <div className="mx-auto mb-4 w-full lg:mb-6 lg:max-w-[1344px] lg:px-8 lg:pt-7" data-theme-hero={theme}>
+      <div className="relative isolate h-[340px] overflow-hidden bg-[var(--bg-dark)] md:h-[400px] lg:h-[440px] lg:rounded-xl xl:h-[480px]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={isCloud ? resized(banner.image, 1024) : banner.image}
+          srcSet={srcSet}
+          sizes="(min-width: 1344px) 1280px, 100vw"
+          alt=""
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 -z-20 h-full w-full object-cover"
+          style={{ objectPosition: '50% 38%' }}
+        />
+        <div
+          className="absolute inset-0 -z-10"
+          style={{
+            background:
+              'linear-gradient(90deg, rgba(20,12,6,0.86) 0%, rgba(20,12,6,0.6) 45%, rgba(20,12,6,0.12) 100%)',
+          }}
+        />
+        {item && (
+          // Decoration: fixed to the right edge, never over the text column; shrinks on tablet, off on phones.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={item.src}
+            srcSet={`${item.src} 360w, ${item.src2x} 720w`}
+            sizes="(min-width: 1024px) 300px, 200px"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            width={360}
+            height={Math.round(360 / item.ratio)}
+            className="pointer-events-none absolute right-0 top-0 hidden h-auto w-[190px] select-none md:block lg:w-[280px] xl:w-[320px]"
+            style={{ filter: 'drop-shadow(0 8px 18px rgba(0,0,0,0.35))' }}
+          />
+        )}
+        <div className="flex h-full items-end px-5 pb-7 md:items-center md:px-10 md:pb-0 lg:px-14">
+          <div className="max-w-[560px] md:max-w-[52%] lg:max-w-[560px]">
+            <h1 className="text-balance font-heading text-[30px] font-semibold leading-[1.12] text-[#fff8ec] md:text-[38px] lg:text-[46px]">
+              {banner.title}
+            </h1>
+            {banner.subtitle && (
+              <p className="mt-3 max-w-[46ch] text-[16px] leading-[1.55] text-[#f1e6d2] md:text-[17px]">{banner.subtitle}</p>
+            )}
+            {banner.ctaLabel && banner.ctaLink && (
+              <Link
+                href={banner.ctaLink}
+                className="mt-5 inline-flex h-12 items-center rounded-[6px] bg-[var(--accent)] px-6 font-body text-[15px] font-semibold text-[var(--on-accent)] md:mt-6"
+              >
+                {banner.ctaLabel}
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

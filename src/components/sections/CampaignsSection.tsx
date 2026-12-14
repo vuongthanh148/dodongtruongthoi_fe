@@ -76,7 +76,7 @@ export function CampaignsSection({ campaigns }: CampaignsSectionProps) {
 
   return (
     <Container>
-      <section className="mt-10 md:mt-14 lg:mt-16 xl:mt-[72px]">
+      <section className="mt-8 md:mt-10 lg:mt-12 xl:mt-14">
         <SectionTitle eyebrow="Ưu đãi" title="Chương trình khuyến mãi" />
 
         {count === 1 ? (

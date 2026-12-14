@@ -43,6 +43,7 @@ const navGroups: { label: string | null; items: NavItem[] }[] = [
     items: [
       { href: '/admin/campaigns', label: ADMIN_COPY.nav.campaigns },
       { href: '/admin/banners', label: ADMIN_COPY.nav.banners },
+      { href: '/admin/themes', label: 'Giao diện theo mùa' },
       { href: '/admin/customer-photos', label: ADMIN_COPY.nav.customerPhotos },
     ],
   },

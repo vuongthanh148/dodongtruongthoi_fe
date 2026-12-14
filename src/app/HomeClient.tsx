@@ -7,6 +7,8 @@ import { TopBar } from '@/components/layout/TopBar'
 import { ContactBubbles } from '@/components/ui/ContactBubbles'
 import { SearchOverlay } from '@/components/ui/SearchOverlay'
 import { BannerSection } from '@/components/sections/BannerSection'
+import { ThemeHero } from '@/components/theme/ThemeHero'
+import { useTheme } from '@/components/theme/ThemeProvider'
 import { CampaignsSection } from '@/components/sections/CampaignsSection'
 import { CategoryTilesSection } from '@/components/sections/CategoryTilesSection'
 import { CraftBandSection } from '@/components/sections/CraftBandSection'
@@ -52,6 +54,8 @@ export default function HomeClient({
   initialCustomerPhotos,
 }: HomeClientProps) {
   const router = useRouter()
+  const { theme, config } = useTheme()
+  const themedHero = config.themes[theme].banner.active
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
 
@@ -90,7 +94,7 @@ export default function HomeClient({
         onSearch={() => setIsSearchOpen(!isSearchOpen)}
       />
 
-      <BannerSection banners={banners} />
+      {themedHero ? <ThemeHero /> : <BannerSection banners={banners} />}
 
       <SearchOverlay
         open={isSearchOpen}

@@ -1,24 +1,12 @@
-export const THEMES = [
-  {
-    id: 'default',
-    label: 'Default',
-    description: 'Crimson red · Antique gold · Bronze (year-round)',
-  },
-  {
-    id: 'tet',
-    label: 'Lunar New Year',
-    description: 'Bright scarlet · Vibrant amber gold · Festive',
-  },
-  {
-    id: 'independence',
-    label: 'Independence Day',
-    description: 'Patriotic red · Antique gold · Sep 2',
-  },
-  {
-    id: 'labor-day',
-    label: 'Labor Day',
-    description: 'Warm red · Amber gold · May 1',
-  },
-] as const
+import { THEME_IDS, THEME_LABELS, type ThemeId, type ThemeMode } from './theme-config'
 
-export type ThemeId = (typeof THEMES)[number]['id']
+export { THEME_IDS, THEME_LABELS }
+export type { ThemeId, ThemeMode }
+
+export const THEME_MODES: ReadonlyArray<{ id: ThemeMode; label: string; description: string }> = [
+  { id: 'auto', label: 'Tự động theo lịch', description: 'Giáng sinh 15/12–26/12, Tết 08/01–20/02 (có thể sửa), còn lại là Mặc định' },
+  { id: 'default', label: 'Mặc định', description: 'Đỏ thẫm · vàng đồng · quanh năm' },
+  { id: 'tet', label: 'Tết', description: 'Đỏ tươi · vàng hổ phách · hoa đào rơi' },
+  { id: 'christmas', label: 'Giáng sinh', description: 'Đỏ thẫm · xanh thông · tuyết rơi' },
+  { id: 'dong-dem', label: 'Đồng đêm', description: 'Nền tối nâu đồng · tàn lửa nhẹ' },
+]

@@ -32,7 +32,7 @@ export function FeaturedProductsSection({
   }
 
   return (
-    <section className="mt-10 md:mt-14 lg:mt-16 xl:mt-[72px]">
+    <section className="mt-8 md:mt-10 lg:mt-12 xl:mt-14">
       <Container>
       <SectionTitle
         eyebrow={activeCategoryId === 'all' ? 'Nổi bật' : (categories.find((c) => c.id === activeCategoryId)?.name ?? 'Danh mục')}
@@ -43,7 +43,7 @@ export function FeaturedProductsSection({
         }}
       />
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4 xl:gap-6">
+      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3 lg:grid-cols-4 lg:gap-4 xl:gap-5">
         {loading ? (
           Array(FEATURED_PRODUCTS_COUNT)
             .fill(null)

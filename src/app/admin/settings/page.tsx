@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { AdminLayout } from '@/components/admin/AdminLayout'
 import { AdminGuard } from '@/components/admin/AdminGuard'
-import { THEMES, type ThemeId } from '@/lib/themes'
+import Link from 'next/link'
 import { adminGet, adminPut } from '@/lib/admin-api'
 import { toast } from 'sonner'
 
@@ -68,7 +68,6 @@ function createDefaultDisplayLabels(): Record<string, string> {
 }
 
 export default function AdminSettingsPage() {
-  const [activeTheme, setActiveTheme] = useState<ThemeId>('default')
   const [displayLabels, setDisplayLabels] = useState<Record<string, string>>(() =>
     createDefaultDisplayLabels()
   )
@@ -91,11 +90,6 @@ export default function AdminSettingsPage() {
         const json = await adminGet<Record<string, string>>('/settings')
         if (!json) {
           return
-        }
-
-        const value = json?.active_theme
-        if (value) {
-          setActiveTheme(value as ThemeId)
         }
 
         if (typeof json.bank_name === 'string') setBankName(json.bank_name)
@@ -335,7 +329,6 @@ export default function AdminSettingsPage() {
       }, {})
 
       const payload: Record<string, string> = {
-        active_theme: activeTheme,
         bank_name: bankName.trim(),
         bank_account_name: bankAccountName.trim(),
         bank_account_number: bankAccountNumber.trim(),
@@ -377,34 +370,13 @@ export default function AdminSettingsPage() {
     <AdminGuard>
       <AdminLayout title="Cài đặt" subtitle="Kiểm soát hành vi storefront toàn cục và chủ đề hoạt động">
         <section style={{ background: 'var(--admin-surface)', border: '1px solid var(--admin-border)', borderRadius: 8, padding: 14, maxWidth: 900 }}>
-          <h2 style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 700 }}>Bộ chuyển đổi chủ đề</h2>
-          <p style={{ margin: '0 0 14px', color: 'var(--admin-muted)' }}>Chọn chủ đề mùa nào sẽ áp dụng cho storefront.</p>
-
-          <div style={{ display: 'grid', gap: 8 }}>
-            {THEMES.map((theme) => (
-              <label key={theme.id} style={{ border: '1px solid var(--admin-border)', borderRadius: 8, padding: '10px 12px', display: 'grid', gap: 4, cursor: 'pointer', background: activeTheme === theme.id ? 'var(--admin-primary-subtle)' : 'var(--admin-surface)' }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <input
-                    type="radio"
-                    name="theme"
-                    checked={activeTheme === theme.id}
-                    onChange={() => setActiveTheme(theme.id)}
-                  />
-                  <strong>{theme.label}</strong>
-                </span>
-                <span style={{ fontSize: 13, color: 'var(--admin-muted)' }}>{theme.description}</span>
-              </label>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => saveSettings('theme')}
-            disabled={saving}
-            style={{ marginTop: 14, border: 'none', background: 'var(--admin-primary)', color: 'white', borderRadius: 6, padding: '9px 12px', cursor: 'pointer', opacity: saving ? 0.6 : 1 }}
-          >
-            {savingFrom === 'theme' ? 'Đang lưu...' : 'Lưu cài đặt'}
-          </button>
+          <h2 style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 700 }}>Giao diện theo mùa</h2>
+          <p style={{ margin: '0 0 14px', color: 'var(--admin-muted)' }}>
+            Màu sắc, banner, hiệu ứng và lịch tự động của 4 giao diện (Mặc định, Tết, Giáng sinh, Đồng đêm) nằm ở trang riêng.
+          </p>
+          <Link href="/admin/themes" style={{ display: 'inline-block', background: 'var(--admin-primary)', color: 'white', borderRadius: 6, padding: '9px 12px', textDecoration: 'none' }}>
+            Mở trang Giao diện
+          </Link>
         </section>
 
         <section style={{ background: 'var(--admin-surface)', border: '1px solid var(--admin-border)', borderRadius: 8, padding: 14, maxWidth: 900, marginTop: 14 }}>

@@ -7,7 +7,7 @@ import { HOTLINE, HOTLINE_TEL } from '@/lib/constants'
 export function GiftServiceSection() {
   return (
     <section
-      className="mt-10 md:mt-14 lg:mt-16 xl:mt-[72px]"
+      className="mt-8 md:mt-10 lg:mt-12 xl:mt-14"
       style={{ background: 'var(--bg-surface-alt)', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}
     >
       <Container>

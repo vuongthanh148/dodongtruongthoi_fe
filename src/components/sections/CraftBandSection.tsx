@@ -5,7 +5,7 @@ import { CRAFT_BAND_COPY } from '@/lib/content-data'
 // "Làng nghề" band: dark warm band with the village story. Links to /lang-nghe.
 export function CraftBandSection() {
   return (
-    <section className="mt-10 md:mt-14 lg:mt-16 xl:mt-[72px]" style={{ background: 'var(--bg-dark-warm)', color: 'var(--text-on-dark)' }}>
+    <section className="mt-8 md:mt-10 lg:mt-12 xl:mt-14" style={{ background: 'var(--bg-dark-warm)', color: 'var(--text-on-dark)' }}>
       <Container>
         <div className="grid grid-cols-1 items-center gap-7 py-10 md:py-12 lg:grid-cols-2 lg:gap-16 xl:py-16">
           <div

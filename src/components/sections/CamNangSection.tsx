@@ -13,7 +13,7 @@ export function CamNangSection() {
 
   return (
     <Container>
-      <section className="mt-10 md:mt-14 lg:mt-16 xl:mt-[72px]">
+      <section className="mt-8 md:mt-10 lg:mt-12 xl:mt-14">
         <SectionTitle eyebrow="Cẩm nang" title="Từ làng nghề Đại Bái" action={{ label: 'Xem tất cả', href: '/cam-nang' }} />
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4 lg:gap-5 xl:gap-6">
           {posts.map((post) => (

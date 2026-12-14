@@ -46,4 +46,4 @@ export const SOCIAL_LINKS = {
 
 export const BANNER_AUTO_SCROLL_MS = 3000
 export const CUSTOMER_PHOTO_AUTO_SCROLL_MS = 3600
-export const FEATURED_PRODUCTS_COUNT = 4
+export const FEATURED_PRODUCTS_COUNT = 8

@@ -1,0 +1,87 @@
+'use client'
+
+import { createContext, useContext, useEffect, useMemo, useSyncExternalStore } from 'react'
+import { isThemeId, THEME_LABELS, type ThemeConfig, type ThemeId } from '@/lib/theme-config'
+
+export const THEME_PREVIEW_KEY = 'ddtt-theme-preview'
+
+// The preview itself is written to sessionStorage by the inline script in <head> (before first paint);
+// this store only reads it. Server snapshot is null, so hydration matches the server-rendered theme.
+const listeners = new Set<() => void>()
+function subscribe(cb: () => void) {
+  listeners.add(cb)
+  return () => {
+    listeners.delete(cb)
+  }
+}
+function readPreview(): ThemeId | null {
+  try {
+    const v = sessionStorage.getItem(THEME_PREVIEW_KEY)
+    return isThemeId(v) ? v : null
+  } catch {
+    return null
+  }
+}
+function clearPreview() {
+  try {
+    sessionStorage.removeItem(THEME_PREVIEW_KEY)
+  } catch {}
+  listeners.forEach((l) => l())
+}
+
+interface ThemeContextValue {
+  theme: ThemeId
+  config: ThemeConfig
+  previewing: boolean
+}
+
+const ThemeContext = createContext<ThemeContextValue | null>(null)
+
+export function useTheme(): ThemeContextValue {
+  const v = useContext(ThemeContext)
+  if (!v) throw new Error('useTheme must be used inside ThemeProvider')
+  return v
+}
+
+// Holds the theme the server resolved (override > schedule > default). A `?theme=` preview (kept in
+// sessionStorage for the tab only) swaps it on the client; real visitors never carry one.
+export function ThemeProvider({
+  serverTheme,
+  config,
+  children,
+}: {
+  serverTheme: ThemeId
+  config: ThemeConfig
+  children: React.ReactNode
+}) {
+  const preview = useSyncExternalStore(subscribe, readPreview, () => null)
+
+  const theme = preview ?? serverTheme
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+  }, [theme])
+
+  const value = useMemo(() => ({ theme, config, previewing: preview !== null }), [theme, config, preview])
+
+  return (
+    <ThemeContext.Provider value={value}>
+      {children}
+      {preview && (
+        <div
+          role="status"
+          className="fixed bottom-3 left-3 z-[90] flex items-center gap-2 rounded-full px-3.5 py-2 text-[13px] font-semibold shadow-lg"
+          style={{ background: '#111827', color: '#fff' }}
+        >
+          Xem thử giao diện: {THEME_LABELS[preview]}
+          <button
+            type="button"
+            className="rounded-full px-2 py-0.5 text-[12px] underline"
+            onClick={clearPreview}
+          >
+            Tắt
+          </button>
+        </div>
+      )}
+    </ThemeContext.Provider>
+  )
+}

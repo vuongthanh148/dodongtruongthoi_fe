@@ -2,7 +2,9 @@ import type { Metadata } from 'next'
 import { Be_Vietnam_Pro, JetBrains_Mono, Lora, Playfair_Display } from 'next/font/google'
 import './globals.css'
 import { SHOP_EMAIL, SITE_DESCRIPTION, SITE_NAME, SITE_URL, SOCIAL_LINKS } from '@/lib/constants'
-import type { ThemeId } from '@/lib/themes'
+import { parseThemeConfig, resolveTheme, themesCss, todayInVietnam, type ThemeConfig, type ThemeId } from '@/lib/theme-config'
+import { ThemeProvider } from '@/components/theme/ThemeProvider'
+import { ThemeEffects } from '@/components/theme/ThemeEffects'
 import { localBusinessJsonLd } from '@/lib/seo'
 import SWRProvider from '@/components/providers/SWRProvider'
 import ScrollToTop from '@/components/providers/ScrollToTop'
@@ -79,47 +81,50 @@ const websiteJsonLd = {
   inLanguage: 'vi-VN',
 }
 
-const FALLBACK_THEME: ThemeId = 'default'
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080'
 
-async function getActiveTheme(): Promise<ThemeId> {
+// Theme = manual override (active_theme) > schedule (theme_config) > default. Fetched with no-store on every
+// request, so a CMS change shows up on the next page load without a redeploy. If the API is down, the seeded
+// defaults (including the Giáng sinh / Tết schedule) still apply.
+async function getThemeState(): Promise<{ theme: ThemeId; config: ThemeConfig }> {
+  let mode: unknown
+  let configRaw: unknown
   try {
-    const response = await fetch(`${API_BASE}/api/v1/settings`, {
-      cache: 'no-store',
-    })
-
-    if (!response.ok) {
-      return FALLBACK_THEME
+    const response = await fetch(`${API_BASE}/api/v1/settings`, { cache: 'no-store', signal: AbortSignal.timeout(4000) })
+    if (response.ok) {
+      const payload = (await response.json()) as Record<string, unknown> | undefined
+      const settings = ((payload?.data as Record<string, unknown> | undefined) ?? payload ?? {}) as Record<string, unknown>
+      mode = settings.active_theme
+      configRaw = settings.theme_config
     }
-
-    const payload = (await response.json()) as
-      | { active_theme?: string; data?: { active_theme?: string } }
-      | undefined
-
-    const theme = payload?.active_theme ?? payload?.data?.active_theme
-    if (theme === 'tet' || theme === 'independence' || theme === 'labor-day' || theme === 'default') {
-      return theme
-    }
-
-    return FALLBACK_THEME
   } catch {
-    return FALLBACK_THEME
+    // fall through to defaults
   }
+  const config = parseThemeConfig(configRaw)
+  return { theme: resolveTheme(mode, config, todayInVietnam(new Date())), config }
 }
+
+// Runs before first paint: applies a ?theme= preview (tab-only, sessionStorage) so there is no flash of the wrong theme.
+const PREVIEW_SCRIPT = `(function(){try{var K='ddtt-theme-preview',ok=['default','tet','christmas','dong-dem'],q=new URLSearchParams(location.search).get('theme');if(q==='auto')sessionStorage.removeItem(K);else if(ok.indexOf(q)>-1)sessionStorage.setItem(K,q);var v=sessionStorage.getItem(K);if(v&&ok.indexOf(v)>-1)document.documentElement.setAttribute('data-theme',v)}catch(e){}})()`
 
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  const activeTheme = await getActiveTheme()
+  const { theme: activeTheme, config: themeConfig } = await getThemeState()
 
   return (
     <html
       lang="vi"
       data-theme={activeTheme}
+      suppressHydrationWarning
       className={`${beVietnam.variable} ${lora.variable} ${playfair.variable} ${jetbrains.variable}`}
     >
+      <head>
+        <style id="theme-vars" dangerouslySetInnerHTML={{ __html: themesCss(themeConfig) }} />
+        <script dangerouslySetInnerHTML={{ __html: PREVIEW_SCRIPT }} />
+      </head>
       <body suppressHydrationWarning className="antialiased">
         <script
           type="application/ld+json"
@@ -134,9 +139,12 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
         />
         <ScrollToTop />
-        <SWRProvider>
-          <main>{children}</main>
-        </SWRProvider>
+        <ThemeProvider serverTheme={activeTheme} config={themeConfig}>
+          <ThemeEffects />
+          <SWRProvider>
+            <main>{children}</main>
+          </SWRProvider>
+        </ThemeProvider>
       </body>
     </html>
   )

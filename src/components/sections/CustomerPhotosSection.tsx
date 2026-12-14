@@ -17,7 +17,7 @@ export function CustomerPhotosSection({ photos }: CustomerPhotosSectionProps) {
 
   return (
     <Container>
-      <section className="mt-10 md:mt-14 lg:mt-16 xl:mt-[72px]">
+      <section className="mt-8 md:mt-10 lg:mt-12 xl:mt-14">
         <SectionTitle eyebrow="Đến đâu tranh đến" title="Trong nhà khách hàng" />
         <div className="noscroll -mx-4 flex gap-2.5 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-5 md:gap-4 md:overflow-visible md:px-0 lg:gap-5">
           {photos.map((photo, i) => (
