@@ -57,17 +57,16 @@ export default function BlogListPage() {
           })}
         </div>
 
-        <div className="mb-10 md:mb-14 lg:mb-16 xl:mb-[72px]">
+        <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-6">
           <PostCard post={first} featured />
+          {rest.length > 0 ? (
+            <div className="flex min-w-0 flex-col gap-3 lg:[&>a]:flex-1">
+              {rest.map((post) => (
+                <PostCard key={post.id} post={post} compact />
+              ))}
+            </div>
+          ) : null}
         </div>
-
-        {rest.length > 0 ? (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-4 lg:grid-cols-3 lg:gap-5 xl:gap-6">
-            {rest.map((post) => (
-              <PostCard key={post.id} post={post} />
-            ))}
-          </div>
-        ) : null}
       </Container>
     </ContentPageShell>
   )

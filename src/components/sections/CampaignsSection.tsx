@@ -6,7 +6,9 @@ import { DrumMark } from '@/components/icons'
 import { Container } from '@/components/layout/Container'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { campaignDiscountLabel, campaignEndLine, isCampaignLive, type CampaignRule } from '@/lib/campaign-price'
+import { useTheme } from '@/components/theme/ThemeProvider'
 import { formatVnd } from '@/lib/format'
+import { promoLabel } from '@/lib/promo-theme'
 import type { Campaign } from '@/lib/storefront-api'
 
 interface CampaignsSectionProps {
@@ -18,7 +20,9 @@ const cardBackground = 'linear-gradient(135deg, var(--accent) 0%, var(--accent-h
 function CampaignCard({ campaign, now, variant }: { campaign: CampaignRule; now: Date; variant: 'band' | 'tile' }) {
   const isBand = variant === 'band'
   const end = campaignEndLine(campaign, now)
-  const eyebrow = `${campaignDiscountLabel(campaign, formatVnd)} · ${end.text}`
+  const { theme } = useTheme()
+  const label = promoLabel(theme)
+  const eyebrow = `${label !== 'Ưu đãi' ? `${label} · ` : ''}${campaignDiscountLabel(campaign, formatVnd)} · ${end.text}`
 
   return (
     <div

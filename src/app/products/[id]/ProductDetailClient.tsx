@@ -637,7 +637,7 @@ function ProductDetailPageInner({
                       <s className="text-[15px] text-[var(--text-muted-strong)] tabular-nums md:text-[17px]">
                         {formatVnd(basePrice)}
                       </s>
-                      <span className="inline-flex h-7 items-center rounded-[4px] bg-[var(--accent)] px-2 font-body text-[14px] font-bold text-white tabular-nums">
+                      <span className="promo-badge inline-flex h-7 items-center rounded-[4px] px-2 font-body text-[14px] font-bold tabular-nums">
                         −{priceView.percent}%
                       </span>
                     </>
@@ -646,7 +646,7 @@ function ProductDetailPageInner({
                 <div className="md:hidden">{saveButton}</div>
               </div>
               {campaign && endLine && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--accent-subtle)] bg-[var(--accent-subtle)] px-3.5 py-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 promo-notice rounded-[6px] px-3.5 py-2.5">
                   <span className="text-[14px] font-semibold text-[var(--text-primary)]">
                     {campaign.name} · {PDP_COPY.campaignSaving(formatVnd(basePrice - currentPrice))}
                   </span>
@@ -729,22 +729,22 @@ function ProductDetailPageInner({
 
 
             {/* Desktop CTA row (md+). Mobile uses the bottom bar below. */}
-            <div className="hidden gap-2.5 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_50px]">
+            <div className="hidden gap-2.5 md:grid md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)_50px]">
               <button
                 type="button"
                 onClick={addToCart}
                 disabled={!available || cartState !== 'idle'}
                 aria-busy={cartState === 'adding'}
-                className="h-[50px] rounded-[6px] border-[1.5px] border-[var(--accent)] bg-transparent px-5 font-body text-[15px] font-semibold text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50"
+                className="h-[50px] whitespace-nowrap rounded-[6px] border-[1.5px] border-[var(--accent)] bg-transparent px-3 font-body text-[15px] font-semibold text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {cartState === 'adding' ? 'Đang thêm…' : cartState === 'added' ? 'Đã thêm vào giỏ ✓' : PDP_COPY.addToCart}
+                {cartState === 'adding' ? 'Đang thêm…' : cartState === 'added' ? 'Đã thêm ✓' : PDP_COPY.addToCart}
               </button>
               <button
                 type="button"
                 onClick={buyNow}
                 disabled={!available || buying}
                 aria-busy={buying}
-                className="h-[50px] rounded-[6px] bg-[var(--accent)] px-5 font-body text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="h-[50px] whitespace-nowrap rounded-[6px] bg-[var(--accent)] px-3 font-body text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {buying ? 'Đang chuyển…' : available ? `${PDP_COPY.buyNow} · ${formatVnd(currentPrice)}` : PDP_COPY.buyNow}
               </button>

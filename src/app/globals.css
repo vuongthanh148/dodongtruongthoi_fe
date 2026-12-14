@@ -692,3 +692,29 @@ select:disabled {
 .adm select:focus-visible {
   outline-color: var(--admin-primary);
 }
+
+/* Promo styling per theme. Default and Đồng đêm: the theme's own accent. Tết: accent with a gold inner ring.
+   Giáng sinh: pine green badge (white text, 8:1), so a sale reads apart from the red buttons. */
+.promo-badge {
+  background: var(--accent);
+  color: var(--on-accent, #fff);
+}
+.promo-notice {
+  border: 1px solid var(--accent-subtle);
+  background: var(--accent-subtle);
+}
+[data-theme='tet'] .promo-badge {
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+[data-theme='tet'] .promo-notice {
+  border-color: var(--gold);
+  background: var(--gold-subtle);
+}
+[data-theme='christmas'] .promo-badge {
+  background: #1f5f3a;
+  color: #fff;
+}
+[data-theme='christmas'] .promo-notice {
+  border-color: #1f5f3a;
+  background: color-mix(in srgb, #1f5f3a 10%, transparent);
+}
