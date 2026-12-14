@@ -557,7 +557,7 @@ export function OrdersList() {
                           <Link
                             href={`/admin/orders/${order.id}`}
                             title={order.id}
-                            className="text-[14px] font-semibold tabular-nums text-admin-ink no-underline hover:text-admin-primary"
+                            className="inline-flex min-h-11 items-center text-[14px] font-semibold tabular-nums text-admin-ink no-underline hover:text-admin-primary"
                           >
                             {code}
                           </Link>

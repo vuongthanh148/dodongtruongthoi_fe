@@ -294,7 +294,7 @@ export function SavedSync({ localVariants, onMerged }: SavedSyncProps) {
           type="button"
           onClick={turnOff}
           disabled={turningOff}
-          className="h-10 shrink-0 rounded-[6px] border border-[var(--border)] bg-[var(--bg-card)] px-4 font-body text-[14px] font-semibold text-[var(--text-secondary)]"
+          className="h-11 shrink-0 rounded-[6px] border border-[var(--border)] bg-[var(--bg-card)] px-4 font-body text-[14px] font-semibold text-[var(--text-secondary)]"
         >
           {turningOff ? SAVED_SYNC_COPY.turningOff : SAVED_SYNC_COPY.turnOff}
         </button>

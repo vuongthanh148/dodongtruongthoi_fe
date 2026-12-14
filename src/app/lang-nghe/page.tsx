@@ -29,9 +29,6 @@ export default function CraftVillagePage() {
         />
         <Container className="absolute inset-x-0 bottom-0 flex h-full items-end">
           <div className="max-w-[720px] pb-10 md:pb-14" style={{ color: 'var(--text-on-dark)' }}>
-            <div className="eyebrow" style={{ color: 'var(--gold)', fontSize: 15 }}>
-              {CRAFT_PAGE_COPY.eyebrow}
-            </div>
             <h1
               className="mt-2.5 text-[28px] md:text-[40px] lg:text-[44px] xl:text-[52px]"
               style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, lineHeight: 1.1, margin: '10px 0 0', textWrap: 'balance' }}

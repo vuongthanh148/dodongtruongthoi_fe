@@ -54,11 +54,12 @@
 
   --text-primary: var(--primitive-ink-900);
   --text-secondary: var(--primitive-ink-700);
-  --text-muted: var(--primitive-ink-500);
+  --text-muted: var(--primitive-ink-600);
+  --border-control: var(--primitive-ink-500);
   --text-muted-strong: var(--primitive-ink-600);
   --text-on-dark: var(--primitive-ivory-100);
-  --text-on-dark-muted: rgba(244, 237, 224, 0.65);
-  --text-on-dark-subtle: rgba(244, 237, 224, 0.45);
+  --text-on-dark-muted: rgba(244, 237, 224, 0.72);
+  --text-on-dark-subtle: rgba(244, 237, 224, 0.55);
 
   --accent: var(--primitive-crimson-500);
   --accent-hover: var(--primitive-crimson-700);
@@ -107,7 +108,7 @@
   --admin-sidebar-bg: #111827;
   --admin-primary: #7f1d1d;
   --admin-border: #e5e7eb;
-  --admin-muted: #6b7280;
+  --admin-muted: #4b5563;
   --admin-bg: #f5f6f8;
   --admin-surface: #ffffff;
   --admin-border-soft: #f3f4f6;
@@ -183,6 +184,7 @@
   --color-bronze: var(--bronze);
   --color-border: var(--border);
   --color-border-soft: var(--border-soft);
+  --color-border-control: var(--border-control);
   --color-border-accent: var(--border-accent);
   --color-border-on-dark: var(--border-on-dark);
   --color-border-gold: var(--border-gold);
@@ -367,22 +369,13 @@ body {
   color: var(--accent);
 }
 
-/* Eyebrow: 15px body 500 bronze, preceded by a 24px rule */
+/* Small group label inside a section. */
 .eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
+  display: inline-block;
   font-family: var(--font-body);
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--bronze);
-}
-.eyebrow::before {
-  content: '';
-  flex: none;
-  width: 24px;
-  height: 1px;
-  background: currentColor;
 }
 
 .desk-nav-link {
@@ -518,9 +511,14 @@ body {
 .sh-row:hover {
   background: var(--bg-surface-alt) !important;
 }
-.paper button:disabled,
+.paper button:disabled {
+  background: var(--bg-surface-sunk) !important;
+  border-color: var(--border-control) !important;
+  color: var(--text-secondary) !important;
+  cursor: not-allowed !important;
+}
 .adm button:disabled {
-  opacity: 0.45 !important;
+  opacity: 0.6 !important;
   cursor: not-allowed !important;
 }
 
@@ -537,9 +535,49 @@ body {
 }
 .adm button:focus-visible,
 .adm a:focus-visible {
-  outline: 2px solid var(--admin-primary);
+  outline: 3px solid var(--admin-primary);
   outline-offset: 2px;
 }
+/* 44px minimum targets across the CMS. */
+.adm :where(button, select, input:not([type='checkbox'], [type='radio'], [type='color'], [type='hidden'], [type='file'])) {
+  min-height: 44px;
+}
+.adm :where(button) {
+  min-width: 44px;
+}
+/* On/off switches keep their 40x24 look; the tap area around them is 44px. */
+.adm button.adm-switch {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  flex-shrink: 0;
+}
+.adm-switch::after {
+  content: '';
+  position: absolute;
+  inset: -10px -2px;
+}
+.adm :where(input[type='checkbox'], input[type='radio']) {
+  width: 20px;
+  height: 20px;
+}
+.adm input[type='file'] {
+  min-height: 44px;
+}
+.adm input[type='color'] {
+  min-width: 44px;
+  min-height: 44px;
+}
+.adm :where(label):has(> input[type='checkbox'], > input[type='radio']) {
+  min-height: 44px;
+}
+.adm :where(table a, td label) {
+  display: inline-flex;
+  min-height: 44px;
+  min-width: 44px;
+  align-items: center;
+}
+
 .adm-row:hover {
   background: #fafafa !important;
 }
@@ -570,5 +608,56 @@ body {
   .mm-col {
     transition: none !important;
     transform: none !important;
+  }
+}
+
+/* Dense storefront: shared states and targets. */
+.paper :focus-visible,
+footer :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+footer :focus-visible {
+  outline-color: var(--gold);
+}
+.paper input::placeholder,
+.paper textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+/* Buttons shared by the dense pages (44px minimum). */
+@layer components {
+  .dd-btn {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 16px;
+    border-radius: 6px;
+    border: 1px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+  }
+  .dd-btn-solid {
+    background: var(--accent);
+    color: var(--on-accent, var(--primitive-ivory-50));
+  }
+  .dd-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .dd-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
   }
 }

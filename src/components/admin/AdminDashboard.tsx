@@ -241,7 +241,7 @@ export function AdminDashboard() {
                 onClick={() => setPeriod(p)}
                 aria-pressed={period === p}
                 className={cn(
-                  'inline-flex h-8 rounded-md border px-3 text-[13px] font-medium transition-colors',
+                  'inline-flex h-11 items-center justify-center rounded-md border px-3 text-[13px] font-medium transition-colors',
                   period === p
                     ? 'border-admin-primary bg-admin-primary text-white'
                     : 'border-admin-border bg-admin-surface text-admin-ink hover:border-admin-border-strong'
@@ -301,7 +301,7 @@ export function AdminDashboard() {
             <h2 id="dash-recent" className="eyebrow">
               {copy.recentTitle}
             </h2>
-            <Link href="/admin/orders" className="text-[13px] font-semibold text-admin-primary no-underline">
+            <Link href="/admin/orders" className="inline-flex min-h-11 items-center text-[13px] font-semibold text-admin-primary no-underline">
               {copy.viewAllOrders}
             </Link>
           </div>

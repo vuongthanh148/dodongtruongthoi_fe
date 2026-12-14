@@ -187,7 +187,7 @@ export default function OrdersPage() {
   return (
     <OrderPageShell topBarTitle="Tra Cứu Đơn Hàng" crumbs={[{ label: 'Tra cứu đơn hàng' }]}>
       <div className="pt-2 md:pt-4">
-        <h1 className="font-heading text-[28px] font-medium leading-[1.1] md:text-[34px] xl:text-[36px]" style={{ color: 'var(--text-primary)' }}>
+        <h1 className="font-heading text-[22px] font-semibold leading-[1.4] md:text-[28px]" style={{ color: 'var(--text-primary)' }}>
           {ORDER_LOOKUP_COPY.title}
         </h1>
         {step === 'phone' ? (
@@ -249,7 +249,7 @@ export default function OrdersPage() {
               </button>
             </form>
             <div className="flex items-center gap-4 text-[14px]">
-              <button type="button" onClick={() => setPhoneInput('0912 015 596')} className="underline" style={{ color: 'var(--accent)', background: 'none', border: 'none', padding: 0 }}>
+              <button type="button" onClick={() => setPhoneInput('0912 015 596')} className="min-h-11 underline" style={{ color: 'var(--accent)', background: 'none', border: 'none', padding: 0 }}>
                 {ORDER_LOOKUP_COPY.sample}
               </button>
             </div>
@@ -311,7 +311,7 @@ export default function OrdersPage() {
                           </div>
                           <OrderStatusBadge status={order.status} />
                         </div>
-                        <div className="text-[14px]" style={{ color: 'var(--text-secondary)' }}>{names}</div>
+                        <div className="min-h-11 text-[14px]" style={{ color: 'var(--text-secondary)' }}>{names}</div>
                         <button type="button" onClick={() => openVerify(order)} className="self-end text-[14px] font-medium" style={{ color: 'var(--accent)', background: 'none', border: 'none' }}>
                           {ORDER_LOOKUP_COPY.viewDetail}
                         </button>
@@ -353,10 +353,10 @@ export default function OrdersPage() {
               onSubmit={(_phone, code) => void submitVerify(code)}
               footer={
                 <>
-                  <button type="button" onClick={() => setStep('list')} className="text-[14px]" style={{ color: 'var(--text-secondary)', background: 'none', border: 'none', padding: 0 }}>
+                  <button type="button" onClick={() => setStep('list')} className="min-h-11 text-[14px]" style={{ color: 'var(--text-secondary)', background: 'none', border: 'none', padding: 0 }}>
                     {ORDER_LOOKUP_COPY.backToList}
                   </button>
-                  <a href={HOTLINE_TEL} className="text-[14px] no-underline" style={{ color: 'var(--accent)' }}>
+                  <a href={HOTLINE_TEL} className="inline-flex min-h-11 items-center text-[14px] no-underline" style={{ color: 'var(--accent)' }}>
                     {ORDER_LOOKUP_COPY.forgotCode(HOTLINE_DISPLAY)}
                   </a>
                 </>

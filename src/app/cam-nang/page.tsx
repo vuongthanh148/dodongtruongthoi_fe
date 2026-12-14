@@ -17,17 +17,14 @@ export default function BlogListPage() {
 
   return (
     <ContentPageShell topTitle={CONTENT_PAGE_META.blog.topTitle} crumbs={CONTENT_PAGE_META.blog.crumbs}>
-      <Container className="w-full pb-10 pt-4 md:pb-14 md:pt-6 lg:pb-16 xl:pb-[72px]">
-        <div className="mb-5 md:mb-6 lg:mb-7 xl:mb-8">
+      <Container className="w-full pb-8 md:pb-10">
+        <div className="mb-3 md:mb-4">
           <h1
-            className="text-[26px] md:text-[30px] lg:text-[34px] xl:text-[36px]"
+            className="text-[22px] md:text-[28px]"
             style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, lineHeight: 1.15, margin: 0, color: 'var(--text-primary)', textWrap: 'balance' }}
           >
             {BLOG_COPY.title}
           </h1>
-          <p className="mt-1.5 text-sm md:text-[15px]" style={{ color: 'var(--text-muted)', margin: '6px 0 0' }}>
-            {BLOG_COPY.sub}
-          </p>
         </div>
 
         <div role="group" aria-label={BLOG_COPY.topicsLabel} className="noscroll -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 md:mx-0 md:mb-6 md:px-0 lg:mb-7 xl:mb-8">
@@ -40,8 +37,9 @@ export default function BlogListPage() {
                 aria-pressed={active}
                 onClick={() => setTag(t)}
                 style={{
-                  padding: '8px 14px',
-                  borderRadius: 18,
+                  minHeight: 44,
+                  padding: '0 16px',
+                  borderRadius: 100,
                   fontFamily: 'var(--font-body)',
                   fontSize: 14,
                   fontWeight: 500,
@@ -50,7 +48,7 @@ export default function BlogListPage() {
                   flexShrink: 0,
                   background: active ? 'var(--accent)' : 'var(--bg-card)',
                   color: active ? 'var(--primitive-white)' : 'var(--text-primary)',
-                  border: active ? '1px solid var(--accent)' : '1px solid var(--border)',
+                  border: active ? '1px solid var(--accent)' : '1px solid var(--border-control)',
                 }}
               >
                 {t}

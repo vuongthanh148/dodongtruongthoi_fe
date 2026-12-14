@@ -374,7 +374,7 @@ export default function AdminSettingsPage() {
           <p style={{ margin: '0 0 14px', color: 'var(--admin-muted)' }}>
             Màu sắc, banner, hiệu ứng và lịch tự động của 4 giao diện (Mặc định, Tết, Giáng sinh, Đồng đêm) nằm ở trang riêng.
           </p>
-          <Link href="/admin/themes" style={{ display: 'inline-block', background: 'var(--admin-primary)', color: 'white', borderRadius: 6, padding: '9px 12px', textDecoration: 'none' }}>
+          <Link href="/admin/themes" style={{ display: 'inline-flex', minHeight: 44, alignItems: 'center', background: 'var(--admin-primary)', color: 'white', borderRadius: 6, padding: '9px 12px', textDecoration: 'none' }}>
             Mở trang Giao diện
           </Link>
         </section>

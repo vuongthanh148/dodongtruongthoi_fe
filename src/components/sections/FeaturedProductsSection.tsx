@@ -1,64 +1,23 @@
-'use client'
-
-import { useMemo } from 'react'
-import { useRouter } from 'next/navigation'
 import { Container } from '@/components/layout/Container'
 import { ProductCard, ProductCardSkeleton } from '@/components/ui/ProductCard'
+import { QuickPickTile } from '@/components/ui/QuickPickTile'
 import { SectionTitle } from '@/components/ui/SectionTitle'
-import { FEATURED_PRODUCTS_COUNT } from '@/lib/constants'
-import type { Product, Category } from '@/lib/types'
+import type { Product } from '@/lib/types'
 
-interface FeaturedProductsSectionProps {
-  products: Product[]
-  loading: boolean
-  activeCategoryId?: string
-  categories?: Category[]
-}
+const HOME_LIMIT = 11
 
-export function FeaturedProductsSection({
-  products,
-  loading,
-  activeCategoryId = 'all',
-  categories = [],
-}: FeaturedProductsSectionProps) {
-  const router = useRouter()
-  const filteredProducts = useMemo(() => {
-    const nextProducts = activeCategoryId === 'all' ? products : products.filter((product) => product.categoryId === activeCategoryId)
-    return nextProducts.slice(0, FEATURED_PRODUCTS_COUNT)
-  }, [activeCategoryId, products])
-
-  if (!loading && filteredProducts.length === 0) {
-    return null
-  }
-
+export function FeaturedProductsSection({ products, loading }: { products: Product[]; loading: boolean }) {
   return (
-    <section className="mt-8 md:mt-10 lg:mt-12 xl:mt-14">
-      <Container>
-      <SectionTitle
-        eyebrow={activeCategoryId === 'all' ? 'Nổi bật' : (categories.find((c) => c.id === activeCategoryId)?.name ?? 'Danh mục')}
-        title={activeCategoryId === 'all' ? 'Sản phẩm được yêu thích' : 'Sản phẩm'}
-        action={{
-          label: 'Xem tất cả',
-          href: activeCategoryId === 'all' ? '/categories' : `/categories/${activeCategoryId}`,
-        }}
-      />
-
-      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3 lg:grid-cols-4 lg:gap-4 xl:gap-5">
-        {loading ? (
-          Array(FEATURED_PRODUCTS_COUNT)
-            .fill(null)
-            .map((_, i) => <ProductCardSkeleton key={i} />)
-        ) : (
-          filteredProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onOpen={() => router.push(`/products/${product.id}`)}
-            />
-          ))
-        )}
-      </div>
-      </Container>
-    </section>
+    <Container className="mt-3">
+      <section>
+        <SectionTitle title="Tranh đồng" action={{ label: 'Xem tất cả', href: '/products' }} />
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-3 lg:grid-cols-4 lg:gap-4">
+          {loading
+            ? [0, 1, 2, 3].map((i) => <ProductCardSkeleton key={i} />)
+            : products.slice(0, HOME_LIMIT).map((p) => <ProductCard key={p.id} product={p} />)}
+          <QuickPickTile />
+        </div>
+      </section>
+    </Container>
   )
 }

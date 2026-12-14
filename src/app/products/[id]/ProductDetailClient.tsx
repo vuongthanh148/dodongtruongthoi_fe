@@ -6,9 +6,10 @@ import { Container } from '@/components/layout/Container'
 import { Footer } from '@/components/layout/Footer'
 import { DeskHeader } from '@/components/layout/Header'
 import { TopBar } from '@/components/layout/TopBar'
-import { VisitBlock } from '@/components/sections/VisitBlock'
 import { ArtPiece } from '@/components/ui/ArtPiece'
 import { BottomActionBar } from '@/components/ui/BottomActionBar'
+import { ZoomImage } from '@/components/pdp/ZoomImage'
+import { SectionTitle } from '@/components/ui/SectionTitle'
 import { ProductCard, ProductCardSkeleton } from '@/components/ui/ProductCard'
 import { ShareSheet } from '@/components/ui/ShareSheet'
 import { VariantSwatch } from '@/components/ui/VariantSwatch'
@@ -28,7 +29,6 @@ import {
   upsertCartItem,
 } from '@/lib/storage'
 import {
-  fetchCategories,
   fetchProduct,
   fetchProductReviews,
   fetchProducts,
@@ -358,7 +358,6 @@ function ProductDetailPageInner({
   const [savedVariants, setSavedVariants] = useState<SavedProductVariant[]>([])
   const [activeImageIndex, setActiveImageIndex] = useState(0)
   const [showCompare, setShowCompare] = useState(false)
-  const [zoomOpen, setZoomOpen] = useState(false)
   const carouselRef = useRef<HTMLDivElement | null>(null)
   const touchStartXRef = useRef<number | null>(null)
 
@@ -389,7 +388,6 @@ function ProductDetailPageInner({
       : null
   )
 
-  const { data: categories = [] } = useSWR(SWR_KEYS.categories, fetchCategories)
   const { data: settings = {} } = useSWR(SWR_KEYS.settings, fetchSettings)
 
   const labelOverrides = useMemo(() => parseLabelOverrides(settings), [settings])
@@ -461,7 +459,6 @@ function ProductDetailPageInner({
     }
   }, [product])
 
-  const categoryName = product ? (categories.find((c) => c.id === product.categoryId)?.name ?? product.categoryId) : ''
 
   // Price change for one option value, measured against the current selection.
   function optionDelta(key: string, value: string): number {
@@ -588,63 +585,32 @@ function ProductDetailPageInner({
         <SearchParamsBridge onParams={handleUrlParams} />
       </Suspense>
 
-      {/* Zoom overlay */}
-      {zoomOpen && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center"
-          style={{ background: 'rgba(0,0,0,0.95)' }}
-          onClick={() => setZoomOpen(false)}
-        >
-          <button
-            type="button"
-            onClick={() => setZoomOpen(false)}
-            aria-label="Đóng phóng to"
-            className="absolute top-4 right-4 grid h-11 w-11 place-items-center rounded-full"
-            style={{ background: 'rgba(255,255,255,0.15)' }}
-          >
-            <IconClose size={20} color="white" />
-          </button>
-          <div className="w-full max-w-[90vw]" onClick={(e) => e.stopPropagation()}>
-            <ArtPiece
-              bg={asArtBg(resolvedAttrs['bg_tone'])}
-              frame={asArtFrame(resolvedAttrs['frame'])}
-              label=""
-              pad={16}
-              aspect="4/3"
-              imgSrc={activeImage?.url}
-            />
-          </div>
-        </div>
-      )}
-
       {showCompare && (
         <CompareModal product={product} onClose={() => setShowCompare(false)} activeAttrs={resolvedAttrs} />
       )}
 
       <DeskHeader />
       <TopBar
-        title="Chi tiết sản phẩm"
-        onBack={() => window.history.back()}
         onOpenSaved={() => router.push('/saved')}
         savedCount={savedVariants.length}
       />
       <Breadcrumbs
         items={[
           { label: 'Trang chủ', href: '/' },
-          { label: categoryName, href: `/categories/${product.categoryId}` },
+          { label: 'Tất cả sản phẩm', href: '/products' },
           { label: product.title },
         ]}
       />
 
-      <Container className="pt-4 md:pt-0">
-        <div className="grid gap-6 md:gap-7 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-start lg:gap-8 xl:gap-14">
+      <Container className="pt-1">
+        <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_440px] lg:items-start lg:gap-6">
           {/* Gallery: main image on a surface panel, thumbnails below */}
           <div className="min-w-0">
-            <div className="-mx-4 bg-[var(--bg-surface-alt)] p-3 md:mx-0 md:rounded-[12px] md:p-8 xl:p-10">
-              <div className="relative overflow-hidden rounded-[8px] bg-[var(--bg-card)]">
+            <div>
+              <div className="relative overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--bg-card)]">
                 <div
                   ref={carouselRef}
-                  className="noscroll flex cursor-zoom-in overflow-x-auto"
+                  className="noscroll flex overflow-x-auto"
                   style={{ aspectRatio: '4/3', scrollBehavior: 'smooth', scrollSnapType: 'x mandatory' }}
                   tabIndex={0}
                   role="region"
@@ -652,7 +618,6 @@ function ProductDetailPageInner({
                   onTouchStart={handleCarouselTouchStart}
                   onTouchEnd={handleCarouselTouchEnd}
                   onKeyDown={handleCarouselKeyDown}
-                  onClick={() => setZoomOpen(true)}
                   onScroll={(e) => {
                     const element = e.currentTarget
                     const slideWidth = element.scrollWidth / imageCount
@@ -667,16 +632,18 @@ function ProductDetailPageInner({
                         className="relative flex w-full shrink-0 items-center justify-center"
                         style={{ flex: '0 0 100%', scrollSnapAlign: 'start', scrollSnapStop: 'always' }}
                       >
-                        <Image
-                          src={image.url}
-                          alt={image.name || product.title}
-                          width={1200}
-                          height={900}
-                          unoptimized
-                          priority={index === 0}
-                          loading={index === 0 ? 'eager' : 'lazy'}
-                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                        />
+                        <ZoomImage src={image.url} alt={image.name || product.title}>
+                          <Image
+                            src={image.url}
+                            alt={image.name || product.title}
+                            width={1200}
+                            height={900}
+                            unoptimized
+                            priority={index === 0}
+                            loading={index === 0 ? 'eager' : 'lazy'}
+                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                          />
+                        </ZoomImage>
                       </div>
                     ))
                   ) : (
@@ -692,32 +659,16 @@ function ProductDetailPageInner({
                   )}
                 </div>
 
-                <span className="pointer-events-none absolute right-3 bottom-12 rounded-[4px] bg-[rgba(0,0,0,0.35)] px-2 py-1 text-[12px] text-white">
-                  Nhấn để phóng to
-                </span>
-
-                {imageCount > 1 && (
-                  <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5 rounded-[20px] bg-[rgba(20,14,9,0.6)] px-3.5 py-2 backdrop-blur-[6px]">
-                    {product.images.map((image, index) => (
-                      <button
-                        key={image.id}
-                        type="button"
-                        aria-label={`Ảnh ${index + 1}`}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          scrollToImage(index)
-                        }}
-                        className="h-[6px] w-[6px] rounded-full p-0"
-                        style={{ background: index === activeImageIndex ? 'white' : 'rgba(255,255,255,0.4)' }}
-                      />
-                    ))}
-                  </div>
-                )}
               </div>
+              {imageCount > 1 && (
+                <p className="m-0 mt-2 text-center text-[13px] text-[var(--text-muted-strong)] md:hidden">
+                  Ảnh {activeImageIndex + 1}/{imageCount} · vuốt ngang để xem thêm
+                </p>
+              )}
             </div>
 
             {imageCount > 1 && (
-              <div className="mt-3 flex gap-2.5 md:mt-4">
+              <div className="mt-2 flex flex-wrap gap-2">
                 {product.images.map((image, index) => (
                   <button
                     key={image.id}
@@ -744,13 +695,11 @@ function ProductDetailPageInner({
           </div>
 
           {/* Buy box */}
-          <div className="flex flex-col gap-[18px] md:gap-[22px] lg:sticky lg:top-[100px]">
+          <div className="flex flex-col gap-3 lg:sticky lg:top-[132px] lg:rounded-[10px] lg:border lg:border-[var(--border)] lg:bg-[var(--bg-card)] lg:p-4">
             <div className="relative pr-14">
               <ShareSheet title={product.title} path={sharePath} image={activeImage?.url ?? product.images[0]?.url ?? null} summary={recap} />
-              {product.subtitle && <p className="eyebrow m-0">{product.subtitle}</p>}
-              <h1 className="mt-2.5 mb-2.5 text-[26px] leading-[1.1] font-semibold md:text-[32px] xl:text-[38px]">
-                {product.title}
-              </h1>
+              <h1 className="m-0 mb-1 text-[22px] leading-[1.4] font-semibold md:text-[28px]">{product.title}</h1>
+              {product.subtitle && <p className="m-0 mb-1 text-[13px] text-[var(--text-secondary)]">{product.subtitle}</p>}
               {product.reviewCount > 0 && (
                 <div className="flex items-center gap-2 text-[13px] text-[var(--text-muted-strong)]">
                   <span className="flex gap-0.5 text-[var(--gold)]" aria-hidden="true">
@@ -769,7 +718,7 @@ function ProductDetailPageInner({
             <div className="flex flex-col gap-2.5">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <span className="price-num text-[28px] leading-none md:text-[34px]">{formatVnd(currentPrice)}</span>
+                  <span className="price-num text-[28px] leading-none">{formatVnd(currentPrice)}</span>
                   {campaign && priceView?.percent ? (
                     <>
                       <s className="text-[15px] text-[var(--text-muted-strong)] tabular-nums md:text-[17px]">
@@ -874,7 +823,7 @@ function ProductDetailPageInner({
               <button
                 type="button"
                 onClick={() => setShowCompare(true)}
-                className="self-start text-[13px] font-semibold text-[var(--accent)] underline underline-offset-4"
+                className="inline-flex min-h-11 items-center self-start text-[13px] font-semibold text-[var(--accent)] underline underline-offset-4"
               >
                 {PDP_COPY.compare}
               </button>
@@ -899,7 +848,16 @@ function ProductDetailPageInner({
               {saveButton}
             </div>
 
-            <div className="flex items-start gap-2 border-t border-[var(--border-soft)] pt-4 text-[14px] leading-[1.6] text-[var(--text-secondary)]">
+            <ul className="m-0 list-none p-0 text-[13px] leading-[1.6]">
+              {PDP_COPY.promises.map((line) => (
+                <li key={line}>
+                  <span aria-hidden="true" className="mr-1.5 text-[var(--accent)]">✓</span>
+                  {line}
+                </li>
+              ))}
+            </ul>
+
+            <div className="flex items-start gap-2 border-t border-[var(--border-soft)] pt-3 text-[14px] leading-[1.6] text-[var(--text-secondary)]">
               <span className="mt-[3px] shrink-0 text-[var(--accent)]" aria-hidden="true">
                 <IconPhone size={15} color="currentColor" />
               </span>
@@ -918,7 +876,7 @@ function ProductDetailPageInner({
         </div>
 
         {/* Tabs (left) and spec card (right, lg+) */}
-        <div className="mt-10 grid gap-10 md:mt-14 lg:mt-16 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-start lg:gap-8 xl:mt-[72px] xl:gap-14">
+        <div className="mt-6 grid gap-6 md:mt-8 lg:grid-cols-[minmax(0,1fr)_440px] lg:items-start">
           <div className="min-w-0">
             <div role="tablist" className="noscroll flex gap-7 overflow-x-auto border-b border-[var(--border)] md:gap-8">
               {TABS.map((tab) => {
@@ -1040,7 +998,7 @@ function ProductDetailPageInner({
           </div>
 
           {specEntries.length > 0 && (
-            <aside className="hidden rounded-[10px] border border-[var(--border)] bg-[var(--bg-card)] p-6 lg:block">
+            <aside className="hidden rounded-[10px] border border-[var(--border)] bg-[var(--bg-card)] p-4 lg:block">
               <p className="m-0 mb-3 text-[14px] font-semibold text-[var(--bronze)]">{PDP_COPY.specsCardTitle}</p>
               <div className="flex flex-col">
                 {specEntries.slice(0, 6).map(([key, value], idx) => (
@@ -1059,23 +1017,11 @@ function ProductDetailPageInner({
 
         {/* Related products: 4 / 3 / 2 columns */}
         {(relatedLoading || relatedProducts.length > 0) && (
-          <section className="mt-10 md:mt-14 lg:mt-16 xl:mt-[72px]">
-            <div className="mb-5 flex items-end justify-between gap-4 md:mb-6">
-              <div>
-                <p className="eyebrow m-0">{PDP_COPY.relatedEyebrow}</p>
-                <h2 className="m-0 mt-2 text-[24px] leading-[1.1] font-semibold md:text-[28px]">{PDP_COPY.relatedTitle}</h2>
-              </div>
-              {product?.categoryId ? (
-                <button
-                  type="button"
-                  onClick={() => router.push(`/categories/${product.categoryId}`)}
-                  className="hidden whitespace-nowrap pb-1.5 text-base font-medium md:inline-block"
-                  style={{ color: 'var(--accent)', background: 'none', border: 'none', borderBottom: '1px solid currentColor', cursor: 'pointer', padding: 0 }}
-                >
-                  Xem thêm
-                </button>
-              ) : null}
-            </div>
+          <section className="mt-6 md:mt-8">
+            <SectionTitle
+              title={PDP_COPY.relatedTitle}
+              action={product.categoryId ? { label: 'Xem tất cả', href: `/categories/${product.categoryId}` } : undefined}
+            />
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4 xl:gap-6">
               {relatedLoading
                 ? [0, 1, 2, 3].map((i) => <ProductCardSkeleton key={i} />)
@@ -1089,11 +1035,8 @@ function ProductDetailPageInner({
         )}
 
         {recentlyViewedProducts.length > 0 && (
-          <section className="mt-10 md:mt-14">
-            <div className="mb-5 md:mb-6">
-              <p className="eyebrow m-0">{PDP_COPY.recentEyebrow}</p>
-              <h2 className="m-0 mt-2 text-[24px] leading-[1.1] font-semibold md:text-[28px]">{PDP_COPY.recentTitle}</h2>
-            </div>
+          <section className="mt-6 md:mt-8">
+            <SectionTitle title={PDP_COPY.recentTitle} />
             <div className="noscroll flex gap-3 overflow-x-auto md:gap-4">
               {recentlyViewedProducts.map((prod) => (
                 <div key={prod.id} className="w-[160px] shrink-0 md:w-[200px]">
@@ -1121,8 +1064,7 @@ function ProductDetailPageInner({
         }
       />
 
-      <VisitBlock />
-      <Footer />
+      <Footer contactBar={false} />
     </div>
   )
 }

@@ -6,11 +6,11 @@ import Link from 'next/link'
 import useSWR from 'swr'
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
 import { Container } from '@/components/layout/Container'
+import { PageHead } from '@/components/layout/PageHead'
 import { Footer } from '@/components/layout/Footer'
 import { DeskHeader } from '@/components/layout/Header'
 import { MenuDrawer } from '@/components/layout/MenuDrawer'
 import { TopBar } from '@/components/layout/TopBar'
-import { VisitBlock } from '@/components/sections/VisitBlock'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { IconChevron } from '@/components/icons'
 import { CATEGORIES_INDEX_STATE, CATEGORY_INDEX_COPY } from '@/lib/content-data'
@@ -43,17 +43,9 @@ export default function CategoriesPageClient({ initialCategories }: { initialCat
       <MenuDrawer open={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
       <Breadcrumbs items={[{ label: 'Trang chủ', href: '/' }, { label: CATEGORY_INDEX_COPY.title }]} />
 
-      <Container className="pt-2 md:pt-3">
-        <h1
-          className="font-heading m-0 text-[26px] font-medium leading-[1.08] md:text-[30px] lg:text-[34px] xl:text-[36px]"
-          style={{ color: 'var(--text-primary)' }}
-        >
-          {CATEGORY_INDEX_COPY.title}
-        </h1>
-        <p className="mb-5 mt-2 text-[15px] md:mb-6 md:text-[16px] lg:mb-7 xl:mb-8" style={{ color: 'var(--text-muted-strong)' }}>
-          {CATEGORY_INDEX_COPY.sub}
-        </p>
+      <PageHead title={CATEGORY_INDEX_COPY.title} />
 
+      <Container>
         {isLoading && !data ? (
           <div className="grid grid-cols-1 gap-3 sm:gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-6 lg:gap-5 xl:gap-6">
             {[0, 1, 2, 3, 4, 5, 6].map((i) => (
@@ -141,10 +133,6 @@ export default function CategoriesPageClient({ initialCategories }: { initialCat
           </>
         )}
       </Container>
-
-      <div className="mt-10 md:mt-14 lg:mt-16 xl:mt-[72px]">
-        <VisitBlock />
-      </div>
 
       <div style={{ flex: 1 }} />
       <Footer />

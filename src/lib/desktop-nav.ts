@@ -20,7 +20,8 @@ export interface MegaMenuGroup {
 }
 
 export const DESK_NAV_LINKS: DeskNavLink[] = [
-  { id: 'products', name: 'Sản phẩm', href: '/categories', hasDropdown: true },
+  { id: 'products', name: 'Tất cả sản phẩm', href: '/products', hasDropdown: true },
+  { id: 'coinguon', name: 'Tranh Cội Nguồn', href: '/tranh-dong-coi-nguon' },
   { id: 'craft', name: 'Giới thiệu', href: '/lang-nghe' },
   { id: 'blog', name: 'Cẩm nang', href: '/cam-nang' },
   { id: 'contact', name: 'Liên hệ', href: '/lien-he' },

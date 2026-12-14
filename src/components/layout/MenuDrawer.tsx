@@ -10,7 +10,7 @@ import {
   IconTiktok,
   IconZalo,
 } from '@/components/icons'
-import { HOTLINE, SHOP_ADDRESS, SITE_NAME } from '@/lib/constants'
+import { HOTLINE, SHOP_ADDRESS, SITE_NAME, SOCIAL_LINKS } from '@/lib/constants'
 import { getCartItems, getSavedProducts } from '@/lib/storage'
 import { fetchCategories } from '@/lib/storefront-api'
 import type { Category } from '@/lib/types'
@@ -33,6 +33,9 @@ const infoLinks = [
   { id: 'craft', href: '/lang-nghe', label: 'Câu chuyện làng nghề' },
   { id: 'guide', href: '/huong-dan-mua-hang', label: 'Hướng dẫn mua hàng' },
   { id: 'faq', href: '/faq', label: 'Câu hỏi thường gặp' },
+  { id: 'blog', href: '/cam-nang', label: 'Cẩm nang' },
+  { id: 'contact', href: '/lien-he', label: 'Liên hệ' },
+  { id: 'policy', href: '/chinh-sach', label: 'Chính sách' },
 ]
 
 const prefersReduced =
@@ -106,8 +109,8 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
               position: 'absolute',
               top: 'max(18px, calc(env(safe-area-inset-top, 20px) - 2px))',
               right: 16,
-              width: 34,
-              height: 34,
+              width: 44,
+              height: 44,
               borderRadius: '50%',
               background: 'rgba(255,255,255,0.15)',
               border: 'none',
@@ -362,9 +365,20 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
                 marginBottom: 14,
               }}
             >
-              {[IconZalo, IconMessenger, IconFacebook, IconTiktok].map((Ic, i) => (
-                <div
-                  key={i}
+              {(
+                [
+                  ['Zalo', SOCIAL_LINKS.zalo, IconZalo],
+                  ['Messenger', SOCIAL_LINKS.messenger, IconMessenger],
+                  ['Facebook', SOCIAL_LINKS.facebook, IconFacebook],
+                  ['TikTok', SOCIAL_LINKS.tiktok, IconTiktok],
+                ] as const
+              ).map(([label, href, Ic]) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={label}
                   style={{
                     aspectRatio: '1/1',
                     background: 'rgba(255,255,255,0.08)',
@@ -372,12 +386,11 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    cursor: 'pointer',
-                    minHeight: 40,
+                    minHeight: 44,
                   }}
                 >
                   <Ic size={22} />
-                </div>
+                </a>
               ))}
             </div>
             <div
@@ -390,7 +403,7 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
             >
               {HOTLINE}
             </div>
-            <div style={{ fontSize: 12, color: 'rgba(244,237,224,0.55)', marginTop: 3 }}>
+            <div style={{ fontSize: 12, color: 'var(--text-on-dark-muted)', marginTop: 3 }}>
               {SHOP_ADDRESS}
             </div>
           </div>

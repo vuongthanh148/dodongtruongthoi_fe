@@ -75,7 +75,6 @@ export type ContentKind = keyof typeof CONTENT_PAGE_META
 
 export const BLOG_COPY = {
   title: 'Cẩm nang đồ đồng',
-  sub: 'Kiến thức chọn, bày và giữ gìn đồ đồng cho gia đình.',
   topicsLabel: 'Chủ đề',
   allTag: 'Tất cả',
   readMore: 'Đọc bài →',
@@ -129,7 +128,6 @@ export const FAQ_ITEMS: { q: string; a: string }[] = [
 
 export const GUIDE_COPY = {
   title: 'Hướng dẫn mua hàng',
-  sub: 'Năm bước để chọn đúng tác phẩm cho không gian của bạn.',
 }
 
 export const GUIDE_STEPS: { n: number; title: string; subtitle: string; body: string; steps?: string[] }[] = [
@@ -410,7 +408,6 @@ export const GIFT_SERVICE_COPY = {
 
 export const CATEGORY_INDEX_COPY = {
   title: 'Danh mục sản phẩm',
-  sub: 'Chọn theo mục đích: trang trí, thờ cúng hay làm quà tặng.',
 }
 
 // ── Listing and states ───────────────────────────────────────────────────────
@@ -506,9 +503,12 @@ export const PDP_COPY = {
   consultZalo: 'nhắn Zalo',
   addToCartShort: 'Thêm giỏ',
   specsCardTitle: 'Thông số chính',
-  relatedEyebrow: 'Gợi ý',
   relatedTitle: 'Sản phẩm liên quan',
-  recentEyebrow: 'Gợi nhớ',
+  promises: [
+    'Giao miễn phí toàn quốc, 3–7 ngày',
+    'Nhận tranh, kiểm kỹ rồi mới thanh toán',
+    'Nền đồng bảo hành trọn đời, khung gỗ 10 năm',
+  ],
   recentTitle: 'Đã xem gần đây',
   placeTitle: 'Vị trí phù hợp',
   zodiacTitle: 'Tuổi phong thủy',
@@ -581,16 +581,6 @@ export const SAVED_SYNC_COPY = {
   turnOffFailed: 'Chưa tắt được đồng bộ. Thử lại.',
 }
 
-// TODO(Phase 9): bank account details are PLACEHOLDERS. The owner must supply the real
-// account before launch, and the settings endpoint should then serve them (CMS-editable).
-// Until then the transfer panel shows "[chưa cấu hình]". Do not replace with a real
-// number that has not been confirmed by the owner.
-export const BANK_ACCOUNT = {
-  bankName: '[chưa cấu hình]',
-  accountName: '[chưa cấu hình]',
-  accountNumber: '[chưa cấu hình]',
-}
-
 export const CART_COPY = {
   title: 'Giỏ hàng',
   countSuffix: 'sản phẩm',
@@ -608,8 +598,6 @@ export const CART_COPY = {
   subtotal: 'Tạm tính',
   shipping: 'Phí giao hàng',
   shippingValue: 'Miễn phí',
-  installation: 'Lắp đặt',
-  installationValue: 'Miễn phí nội thành HN',
   total: 'Tổng cộng',
   checkout: 'Tiến hành đặt hàng',
   staffNote: 'Nhân viên sẽ liên hệ xác nhận đơn với anh/chị trong thời gian sớm nhất, shop phục vụ 24/24.',
@@ -632,7 +620,7 @@ export const CHECKOUT_COPY = {
   paymentTitle: 'Thanh toán',
   methods: {
     cod: { label: 'Thanh toán khi nhận', desc: 'COD' },
-    transfer: { label: 'Chuyển khoản', desc: 'Nhận STK sau khi đặt' },
+    transfer: { label: 'Chuyển khoản', desc: 'Thông tin gửi sau khi xác nhận đơn' },
     showroom: { label: 'Tại showroom', desc: 'Làng Đại Bái' },
   },
   itemsTitle: 'Sản phẩm',
@@ -640,11 +628,13 @@ export const CHECKOUT_COPY = {
   submitting: 'Đang xử lý...',
   back: '← Quay lại giỏ hàng',
   terms: 'Bằng việc đặt hàng, bạn đồng ý với chính sách bảo hành.',
+  warrantyLink: 'Chính sách bảo hành',
   staffNote: 'Nhân viên sẽ liên hệ xác nhận đơn với anh/chị trong thời gian sớm nhất, shop phục vụ 24/24.',
 }
 
 export const BANK_COPY = {
   title: 'Thông tin chuyển khoản',
+  pending: 'Thông tin thanh toán được gửi sau khi xác nhận đơn.',
   checkoutIntro: 'Sau khi đặt hàng, chuyển khoản vào tài khoản dưới đây. Nội dung chuyển khoản là mã đơn hàng.',
   bankLabel: 'Ngân hàng',
   accountNameLabel: 'Chủ tài khoản',

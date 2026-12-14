@@ -3,47 +3,55 @@
 import Link from 'next/link'
 import { IconFacebook, IconMessenger, IconTiktok, IconZalo } from '@/components/icons'
 import { Container } from '@/components/layout/Container'
-import { Logo } from '@/components/layout/Logo'
-import { LEGAL_ENTITY, SITE_NAME, SOCIAL_LINKS, STORES } from '@/lib/constants'
-import { MEGA_MENU_GROUPS } from '@/lib/desktop-nav'
+import { ContactBubbles } from '@/components/ui/ContactBubbles'
+import { HOTLINE, HOTLINE_TEL, LEGAL_ENTITY, SITE_NAME, SOCIAL_LINKS, STORES } from '@/lib/constants'
+import { formatPhone } from '@/lib/format'
+import { POLICY_LINKS } from '@/lib/policies'
 
 const SUPPORT_LINKS = [
-  { label: 'Tra cứu đơn hàng', href: '/orders' },
-  { label: 'Tranh đồng Cội Nguồn', href: '/tranh-dong-coi-nguon' },
+  { label: 'Tra cứu đơn', href: '/orders' },
   { label: 'Hướng dẫn mua hàng', href: '/huong-dan-mua-hang' },
   { label: 'Câu hỏi thường gặp', href: '/faq' },
-  { label: 'Cẩm nang', href: '/cam-nang' },
-]
-
-const POLICY_LINKS: { label: string; href?: string }[] = [
-  { label: 'Vận chuyển & lắp đặt' },
-  { label: 'Bảo hành' },
-  { label: 'Thanh toán' },
-  { label: 'Chính sách bảo mật', href: '/chinh-sach-bao-mat' },
+  { label: 'Chính sách', href: '/chinh-sach' },
 ]
 
 const SOCIALS = [
   { Icon: IconZalo, href: SOCIAL_LINKS.zalo, label: 'Zalo' },
   { Icon: IconMessenger, href: SOCIAL_LINKS.messenger, label: 'Messenger' },
   { Icon: IconFacebook, href: SOCIAL_LINKS.facebook, label: 'Facebook' },
-  { Icon: IconTiktok, href: SOCIAL_LINKS.tiktok, label: 'Tiktok' },
+  { Icon: IconTiktok, href: SOCIAL_LINKS.tiktok, label: 'TikTok' },
 ]
 
-function ColHeading({ children }: { children: React.ReactNode }) {
-  return <div className="mb-1 font-body text-[13px] font-semibold text-[var(--gold)]">{children}</div>
-}
-
-export function Footer() {
+/** contactBar={false} on pages that have their own bottom action bar. */
+export function Footer({ contactBar = true }: { contactBar?: boolean }) {
   return (
-    <footer className="mt-auto bg-[var(--bg-dark)] text-[var(--text-on-dark-muted)]">
-      <Container className="pt-7 pb-6 md:pt-9 md:pb-8 lg:grid lg:grid-cols-[1.6fr_1fr_1fr_1fr] lg:items-start lg:gap-6 lg:pt-13 lg:pb-10 xl:gap-10">
-        {/* Brand block: logo + socials (one row below md, stacked at lg). */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-on-dark)] pb-5 md:pb-6 lg:flex-col lg:items-start lg:gap-4 lg:border-b-0 lg:pb-0">
-          <Logo size="lg" variant="gold" tagline="always" />
-          <p className="hidden max-w-[320px] text-[13.5px] leading-[1.7] lg:block">
-            Tranh đồng chế tác thủ công bởi nghệ nhân làng Đại Bái.
-          </p>
-          <div className="flex gap-2">
+    <footer className="mt-6 bg-[var(--bg-dark)] text-[var(--text-on-dark)] md:mt-8">
+      <Container className="grid gap-6 py-6 text-[14px] leading-[1.8] md:grid-cols-[1.4fr_1fr_1fr]">
+        <div>
+          <div className="font-accent text-[22px] font-semibold text-[var(--gold)]">{SITE_NAME}</div>
+          <div>Xưởng và showroom: {STORES[0].address}</div>
+          <div>{STORES[0].hours}</div>
+          <a href={STORES[0].mapUrl} target="_blank" rel="noreferrer" className="dd-link underline">
+            Chỉ đường
+          </a>
+        </div>
+        <div className="flex flex-col items-start">
+          {SUPPORT_LINKS.map((l) => (
+            <Link key={l.href} href={l.href} className="dd-link hover:text-[var(--gold)]">
+              {l.label}
+            </Link>
+          ))}
+          {POLICY_LINKS.map((l) => (
+            <Link key={l.href} href={l.href} className="dd-link hover:text-[var(--gold)]">
+              {l.title}
+            </Link>
+          ))}
+        </div>
+        <div className="flex flex-col items-start gap-2">
+          <a href={HOTLINE_TEL} className="dd-link text-[22px] font-bold text-[var(--gold)]">
+            {formatPhone(HOTLINE)}
+          </a>
+          <div className="flex flex-wrap gap-2">
             {SOCIALS.map(({ Icon, href, label }) => (
               <a
                 key={label}
@@ -51,64 +59,28 @@ export function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label={label}
-                className="grid h-10 w-10 place-items-center rounded-full border border-[var(--border-on-dark)] transition-colors hover:border-[var(--gold)]"
+                className="grid h-11 w-11 place-items-center rounded-full border border-[var(--text-on-dark-subtle)] hover:border-[var(--gold)]"
               >
                 <Icon size={20} />
               </a>
             ))}
           </div>
         </div>
-
-        {/* Link columns: 2 across at sm, 3 at md, 4 with the brand column at lg. */}
-        <div className="grid grid-cols-2 gap-x-4 gap-y-7 pt-7 md:grid-cols-3 md:gap-6 md:pt-7 lg:contents">
-          <div className="flex flex-col gap-2.5 text-[13.5px] lg:text-sm">
-            <ColHeading>Sản phẩm</ColHeading>
-            {MEGA_MENU_GROUPS.map((g) => (
-              <Link key={g.title} href={g.allHref} className="hover:text-[var(--gold)]">
-                {g.title}
-              </Link>
-            ))}
-          </div>
-          <div className="flex flex-col gap-2.5 text-[13.5px] lg:text-sm">
-            <ColHeading>Hỗ trợ</ColHeading>
-            {SUPPORT_LINKS.map((l) => (
-              <Link key={l.href} href={l.href} className="hover:text-[var(--gold)]">
-                {l.label}
-              </Link>
-            ))}
-          </div>
-          <div className="flex flex-col gap-2.5 text-[13.5px] lg:text-sm">
-            <ColHeading>Chính sách</ColHeading>
-            {POLICY_LINKS.map(({ label, href }) =>
-              href ? (
-                <Link key={label} href={href} className="hover:text-[var(--gold)]">
-                  {label}
-                </Link>
-              ) : (
-                <span key={label}>{label}</span>
-              )
-            )}
-          </div>
-        </div>
       </Container>
 
       <div className="border-t border-[var(--border-on-dark)]">
-        <Container className="flex flex-col gap-3 py-3.5 text-[12px] leading-[1.7] text-[var(--text-on-dark-subtle)] md:flex-row md:items-end md:justify-between">
+        <Container className="flex flex-col gap-3 py-3.5 text-[12px] leading-[1.7] text-[var(--text-on-dark-muted)] md:flex-row md:items-end md:justify-between">
           <div className="flex flex-col">
             <span className="font-semibold">{LEGAL_ENTITY.name}</span>
-            <span>
-              Đơn vị vận hành website dodong.store dưới thương hiệu {SITE_NAME}.
-            </span>
+            <span>Đơn vị vận hành website dodong.store dưới thương hiệu {SITE_NAME}.</span>
             <span>Mã số hộ kinh doanh: {LEGAL_ENTITY.taxCode}</span>
             <span>Mã số đăng ký hộ kinh doanh: {LEGAL_ENTITY.registrationNumber}</span>
             <span>Địa chỉ đăng ký: {LEGAL_ENTITY.registeredAddress}</span>
-            <span>
-              {STORES[0].name}: {STORES[0].address}
-            </span>
           </div>
           <span className="shrink-0">© 2026 {SITE_NAME}</span>
         </Container>
       </div>
+      <ContactBubbles bar={contactBar} />
     </footer>
   )
 }

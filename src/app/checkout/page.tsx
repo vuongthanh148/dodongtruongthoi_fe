@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation'
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
 import { Container } from '@/components/layout/Container'
 import { Footer } from '@/components/layout/Footer'
-import { VisitBlock } from '@/components/sections/VisitBlock'
 import { DeskHeader } from '@/components/layout/Header'
 import { MenuDrawer } from '@/components/layout/MenuDrawer'
 import { TopBar } from '@/components/layout/TopBar'
@@ -19,15 +18,16 @@ import { createOrder } from '@/lib/storefront-api'
 import { formatVnd } from '@/lib/format'
 import { CART_COPY, CHECKOUT_COPY, CONFIRM_COPY } from '@/lib/content-data'
 import { maskPhone } from '@/lib/order-lookup'
+import { PRIVACY_LINK, policyPath } from '@/lib/policies'
 import type { CartItem } from '@/lib/types'
 
 type PaymentMethod = 'cod' | 'transfer' | 'showroom'
 
 const PAYMENT_OPTIONS: PaymentMethod[] = ['cod', 'transfer', 'showroom']
 const FIELD_CLASS =
-  'w-full rounded-[6px] border border-[var(--border)] bg-[var(--bg-card)] px-3.5 py-3 font-body text-[15px] text-[var(--text-primary)] outline-none transition-[border-color,box-shadow] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:shadow-[0_0_0_3px_var(--accent-subtle)]'
+  'w-full rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-card)] px-3 py-3 font-body text-[16px] text-[var(--text-primary)] outline-none transition-[border-color,box-shadow] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:shadow-[0_0_0_3px_var(--accent-subtle)]'
 const LABEL_CLASS = 'mb-1.5 block font-body text-[13px] font-medium text-[var(--text-secondary)]'
-const CARD_CLASS = 'rounded-[10px] border border-[var(--border)] bg-[var(--bg-card)] p-5 md:p-6'
+const CARD_CLASS = 'rounded-[10px] border border-[var(--border)] bg-[var(--bg-card)] p-3 md:p-4'
 
 function OrderItemsCard({
   items,
@@ -89,10 +89,6 @@ function TotalsCard({ subtotal, children }: { subtotal: number; children?: React
         <div className="flex justify-between gap-4">
           <dt className="text-[var(--text-muted-strong)]">{CART_COPY.shipping}</dt>
           <dd>{CART_COPY.shippingValue}</dd>
-        </div>
-        <div className="flex justify-between gap-4">
-          <dt className="text-[var(--text-muted-strong)]">{CART_COPY.installation}</dt>
-          <dd className="text-right">{CART_COPY.installationValue}</dd>
         </div>
       </dl>
       <div className="h-px bg-[var(--border-soft)]" />
@@ -266,11 +262,11 @@ export default function CheckoutPage() {
     <form
       id="checkout-form"
       onSubmit={handleSubmit}
-      className="flex flex-col gap-4 pt-4 md:gap-5 md:pt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-8 xl:grid-cols-[minmax(0,1fr)_400px] xl:gap-10"
+      className="flex flex-col gap-3 pt-3 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6 xl:grid-cols-[minmax(0,1fr)_440px]"
     >
-      <div className="order-2 flex min-w-0 flex-col gap-4 md:gap-5 lg:order-none">
+      <div className="order-2 flex min-w-0 flex-col gap-3 lg:order-none">
         <section className={CARD_CLASS}>
-          <h2 className="mb-5 font-body text-[18px] font-semibold text-[var(--text-primary)] md:text-[20px]">
+          <h2 className="mb-3 font-body text-[18px] font-semibold text-[var(--text-primary)]">
             {CHECKOUT_COPY.recipientTitle}
           </h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -334,7 +330,7 @@ export default function CheckoutPage() {
         </section>
 
         <section className={CARD_CLASS}>
-          <h2 className="mb-5 font-body text-[18px] font-semibold text-[var(--text-primary)] md:text-[20px]">
+          <h2 className="mb-3 font-body text-[18px] font-semibold text-[var(--text-primary)]">
             {CHECKOUT_COPY.paymentTitle}
           </h2>
           <div role="radiogroup" aria-label={CHECKOUT_COPY.paymentTitle} className="grid grid-cols-1 gap-3 md:grid-cols-3">
@@ -351,7 +347,7 @@ export default function CheckoutPage() {
                   className={`flex flex-col gap-1 rounded-[8px] p-4 text-left transition-colors ${
                     selected
                       ? 'border-[1.5px] border-[var(--accent)] bg-[var(--accent-subtle)] text-[var(--accent)]'
-                      : 'border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-primary)] hover:border-[var(--accent)]'
+                      : 'border border-[var(--border-control)] bg-[var(--bg-card)] text-[var(--text-primary)] hover:border-[var(--accent)]'
                   }`}
                 >
                   <span className="font-body text-[15px] font-semibold">{option.label}</span>
@@ -373,7 +369,7 @@ export default function CheckoutPage() {
           </div>
         )}
 
-        <Link href="/cart" className="w-fit font-body text-[15px] italic text-[var(--accent)] no-underline">
+        <Link href="/cart" className="inline-flex min-h-11 w-fit items-center font-body text-[14px] font-semibold text-[var(--accent)]">
           {CHECKOUT_COPY.back}
         </Link>
       </div>
@@ -392,7 +388,15 @@ export default function CheckoutPage() {
             >
               {loading ? CHECKOUT_COPY.submitting : CHECKOUT_COPY.submit}
             </button>
-            <p className="text-[12.5px] leading-[1.5] text-[var(--text-muted-strong)]">{CHECKOUT_COPY.terms}</p>
+            <p className="text-[13px] leading-[1.5] text-[var(--text-muted-strong)]">{CHECKOUT_COPY.terms}</p>
+            <div className="flex flex-wrap gap-x-4">
+              <Link href={policyPath('bao-hanh')} className="inline-flex min-h-11 items-center text-[13px] text-[var(--accent)] underline">
+                {CHECKOUT_COPY.warrantyLink}
+              </Link>
+              <Link href={PRIVACY_LINK.href} className="inline-flex min-h-11 items-center text-[13px] text-[var(--accent)] underline">
+                {PRIVACY_LINK.title}
+              </Link>
+            </div>
           </TotalsCard>
           <p className="rounded-[10px] border border-[var(--border-soft)] bg-[var(--bg-surface-alt)] px-4 py-3 text-[13px] leading-[1.55] text-[var(--text-secondary)]">
             {CHECKOUT_COPY.staffNote}
@@ -411,19 +415,19 @@ export default function CheckoutPage() {
         onOpenSaved={() => router.push('/saved')}
       />
       <MenuDrawer open={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
+      <Breadcrumbs
+        items={[
+          { label: 'Trang chủ', href: '/' },
+          { label: CART_COPY.title, href: '/cart' },
+          { label: CHECKOUT_COPY.title },
+        ]}
+      />
       <Container>
-        <Breadcrumbs
-          items={[
-            { label: 'Trang chủ', href: '/' },
-            { label: CART_COPY.title, href: '/cart' },
-            { label: CHECKOUT_COPY.title },
-          ]}
-        />
         {submitted ? (
           confirmation
         ) : (
           <>
-            <h1 className="mt-4 font-heading text-[26px] font-semibold leading-[1.1] text-[var(--text-primary)] md:mt-6 md:text-[30px] lg:text-[34px] xl:text-[36px]">
+            <h1 className="m-0 font-heading text-[22px] font-semibold leading-[1.4] text-[var(--text-primary)] md:text-[28px]">
               {CHECKOUT_COPY.title}
             </h1>
             {form}
@@ -431,10 +435,8 @@ export default function CheckoutPage() {
         )}
       </Container>
 
-      <VisitBlock />
-
       <div className="flex-1" />
-      <Footer />
+      <Footer contactBar={false} />
 
       {!submitted && items.length > 0 && (
         <BottomActionBar

@@ -1,9 +1,10 @@
 import type { MetadataRoute } from 'next'
 import { SITE_URL } from '@/lib/constants'
 import { BLOG_POSTS } from '@/lib/content-data'
+import { PUBLISHED_POLICIES, policyPath } from '@/lib/policies'
 import { fetchCategories, fetchProducts } from '@/lib/storefront-api'
 
-const STATIC_ROUTES = ['', '/products', '/categories', '/lang-nghe', '/huong-dan-mua-hang', '/cam-nang', '/faq', '/lien-he', '/tranh-dong-coi-nguon', '/chinh-sach-bao-mat']
+const STATIC_ROUTES = ['', '/products', '/categories', '/lang-nghe', '/huong-dan-mua-hang', '/cam-nang', '/faq', '/lien-he', '/tranh-dong-coi-nguon', '/chinh-sach-bao-mat', '/chinh-sach', ...PUBLISHED_POLICIES.map((p) => policyPath(p.id))]
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [products, categories] = await Promise.all([fetchProducts(), fetchCategories()])

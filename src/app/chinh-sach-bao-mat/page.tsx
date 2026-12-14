@@ -25,10 +25,10 @@ export default function PrivacyPolicyPage() {
       crumbs={[{ label: 'Trang chủ', href: '/' }, { label: PRIVACY_TITLE }]}
       withVisit={false}
     >
-      <Container className="w-full pb-10 pt-4 md:pb-14 md:pt-6 lg:pb-16 xl:pb-[72px]">
+      <Container className="w-full pb-8 md:pb-10">
         <ReadColumn>
           <h1
-            className="text-[26px] md:text-[30px] lg:text-[34px] xl:text-[36px]"
+            className="text-[22px] md:text-[28px]"
             style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, lineHeight: 1.15, margin: 0, color: 'var(--text-primary)', textWrap: 'balance' }}
           >
             {PRIVACY_TITLE}
@@ -38,7 +38,7 @@ export default function PrivacyPolicyPage() {
           </p>
 
           {PRIVACY_SECTIONS.map((section) => (
-            <section key={section.heading} className="mt-7 md:mt-8">
+            <section key={section.heading} className="mt-6">
               <h2
                 className="m-0 text-[19px] md:text-[22px]"
                 style={{ fontFamily: 'var(--font-body)', fontWeight: 600, lineHeight: 1.3, color: 'var(--text-primary)' }}

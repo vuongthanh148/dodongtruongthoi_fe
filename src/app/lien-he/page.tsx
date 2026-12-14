@@ -102,10 +102,10 @@ export default function ContactPage() {
 
   return (
     <ContentPageShell topTitle={CONTENT_PAGE_META.contact.topTitle} crumbs={CONTENT_PAGE_META.contact.crumbs} withVisit={false}>
-      <Container className="w-full pb-10 pt-4 md:pb-14 md:pt-6 lg:pb-16 xl:pb-[72px]">
-        <div className="mb-5 md:mb-6 lg:mb-7 xl:mb-8">
+      <Container className="w-full pb-8 md:pb-10">
+        <div className="mb-3 md:mb-4">
           <h1
-            className="text-[26px] md:text-[30px] lg:text-[34px] xl:text-[36px]"
+            className="text-[22px] md:text-[28px]"
             style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, lineHeight: 1.15, margin: 0, color: 'var(--text-primary)' }}
           >
             {CONTACT_COPY.title}
@@ -123,7 +123,7 @@ export default function ContactPage() {
             target="_blank"
             rel="noreferrer"
             className="absolute bottom-3 right-3 flex items-center justify-center"
-            style={{ height: 40, padding: '0 16px', borderRadius: 6, background: 'var(--accent)', color: 'var(--primitive-white)', fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 600, textDecoration: 'none', boxShadow: '0 6px 16px -8px rgba(0,0,0,0.4)' }}
+            style={{ height: 44, padding: '0 16px', borderRadius: 6, background: 'var(--accent)', color: 'var(--primitive-white)', fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 600, textDecoration: 'none', boxShadow: '0 6px 16px -8px rgba(0,0,0,0.4)' }}
           >
             {CONTACT_COPY.mapAction}
           </a>

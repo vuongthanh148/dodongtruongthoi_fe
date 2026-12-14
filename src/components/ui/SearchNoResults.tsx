@@ -63,7 +63,10 @@ export function SearchNoResults({ query, compact = false, onNavigate }: SearchNo
             href={s.href}
             onClick={onNavigate}
             style={{
-              padding: compact ? '6px 12px' : '9px 14px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              minHeight: 44,
+              padding: '0 14px',
               borderRadius: 18,
               border: '1.5px solid var(--accent)',
               color: 'var(--accent)',

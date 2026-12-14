@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation'
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
 import { Container } from '@/components/layout/Container'
 import { Footer } from '@/components/layout/Footer'
-import { VisitBlock } from '@/components/sections/VisitBlock'
 import { DeskHeader } from '@/components/layout/Header'
 import { MenuDrawer } from '@/components/layout/MenuDrawer'
 import { TopBar } from '@/components/layout/TopBar'
@@ -24,9 +23,9 @@ const CTA_LINK_CLASS =
 
 function QtyStepper({ value, onChange }: { value: number; onChange: (next: number) => void }) {
   const btn =
-    'flex h-8 w-8 items-center justify-center text-[16px] text-[var(--text-primary)] hover:text-[var(--accent)] disabled:cursor-not-allowed'
+    'flex h-11 w-11 items-center justify-center text-[16px] text-[var(--text-primary)] hover:text-[var(--accent)] disabled:cursor-not-allowed'
   return (
-    <div className="inline-flex items-center overflow-hidden rounded-[6px] border border-[var(--border)]">
+    <div className="inline-flex items-center overflow-hidden rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-card)]">
       <button type="button" className={btn} onClick={() => onChange(value - 1)} disabled={value <= 1} aria-label={CART_COPY.decrease}>
         −
       </button>
@@ -110,13 +109,13 @@ function CartLine({ item, line, onRemove, onQuantity }: CartLineProps) {
                 type="button"
                 onClick={onRemove}
                 aria-label={CART_COPY.remove}
-                className="-mr-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center text-[20px] leading-none text-[var(--text-muted-strong)] hover:text-[var(--accent)]"
+                className="-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center text-[20px] leading-none text-[var(--text-muted-strong)] hover:text-[var(--accent)]"
               >
                 ×
               </button>
             </div>
             {meta && <div className="text-[13px] leading-[1.4] text-[var(--text-muted-strong)]">{meta}</div>}
-            <Link href={`/products/${item.productId}`} className="text-[13px] text-[var(--accent)] no-underline">
+            <Link href={`/products/${item.productId}`} className="inline-flex min-h-11 w-fit items-center text-[13px] text-[var(--accent)] underline">
               {CART_COPY.changeOptions}
             </Link>
             {notices}
@@ -129,13 +128,13 @@ function CartLine({ item, line, onRemove, onQuantity }: CartLineProps) {
       </div>
 
       {/* Desktop: table row */}
-      <div className="hidden items-center gap-5 border-b border-[var(--border-soft)] px-6 py-6 last:border-b-0 lg:grid lg:grid-cols-[minmax(0,1fr)_120px_130px_28px] xl:grid-cols-[minmax(0,1fr)_140px_150px_40px]">
+      <div className="hidden items-center gap-5 border-b border-[var(--border-soft)] px-4 py-4 last:border-b-0 lg:grid lg:grid-cols-[minmax(0,1fr)_126px_130px_44px] xl:grid-cols-[minmax(0,1fr)_140px_150px_44px]">
         <div className="flex min-w-0 items-center gap-[18px]">
           <div className="w-[120px] shrink-0 overflow-hidden rounded-[8px] bg-[var(--bg-surface)] p-1.5">{art(5)}</div>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <div className="font-body text-[18px] font-semibold leading-[1.25] text-[var(--text-primary)]">{title}</div>
             {meta && <div className="text-[13px] text-[var(--text-muted-strong)]">{meta}</div>}
-            <Link href={`/products/${item.productId}`} className="w-fit text-[13px] text-[var(--accent)] no-underline">
+            <Link href={`/products/${item.productId}`} className="inline-flex min-h-11 w-fit items-center text-[13px] text-[var(--accent)] underline">
               {CART_COPY.changeOptions}
             </Link>
             {notices}
@@ -147,7 +146,7 @@ function CartLine({ item, line, onRemove, onQuantity }: CartLineProps) {
           type="button"
           onClick={onRemove}
           aria-label={CART_COPY.remove}
-          className="flex h-7 w-7 items-center justify-center text-[22px] leading-none text-[var(--text-muted-strong)] hover:text-[var(--accent)]"
+          className="flex h-11 w-11 items-center justify-center text-[22px] leading-none text-[var(--text-muted-strong)] hover:text-[var(--accent)]"
         >
           ×
         </button>
@@ -214,26 +213,26 @@ export default function CartPage() {
         onOpenSaved={() => router.push('/saved')}
       />
       <MenuDrawer open={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
+      <Breadcrumbs items={[{ label: 'Trang chủ', href: '/' }, { label: CART_COPY.title }]} />
       <Container>
-        <Breadcrumbs items={[{ label: 'Trang chủ', href: '/' }, { label: CART_COPY.title }]} />
 
         {!loaded ? null : items.length === 0 ? (
           emptyState
         ) : (
           <>
-            <h1 className="mb-5 mt-4 font-heading text-[26px] font-semibold leading-[1.1] text-[var(--text-primary)] md:mb-6 md:mt-6 md:text-[30px] lg:mb-7 lg:text-[34px] xl:mb-8 xl:text-[36px]">
+            <h1 className="m-0 mb-3 text-[22px] font-semibold leading-[1.4] text-[var(--text-primary)] md:text-[28px]">
               {CART_COPY.title}{' '}
-              <span className="font-body text-[15px] font-normal text-[var(--text-muted-strong)] md:text-[18px]">
+              <span className="text-[14px] font-normal text-[var(--text-muted-strong)]">
                 ({items.length} {CART_COPY.countSuffix})
               </span>
             </h1>
 
-            <div className="grid gap-4 md:gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-8 xl:grid-cols-[minmax(0,1fr)_400px] xl:gap-10">
+            <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6 xl:grid-cols-[minmax(0,1fr)_440px]">
               <section
                 aria-label={CART_COPY.listLabel}
                 className="flex min-w-0 flex-col gap-3 md:gap-4 lg:gap-0 lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-[var(--border)] lg:bg-[var(--bg-card)]"
               >
-                <div className="label-mono hidden border-b border-[var(--border)] px-6 py-3.5 text-[var(--text-muted-strong)] lg:grid lg:grid-cols-[minmax(0,1fr)_120px_130px_28px] lg:gap-5 xl:grid-cols-[minmax(0,1fr)_140px_150px_40px]">
+                <div className="label-mono hidden border-b border-[var(--border)] px-6 py-3.5 text-[var(--text-muted-strong)] lg:grid lg:grid-cols-[minmax(0,1fr)_126px_130px_44px] lg:gap-5 xl:grid-cols-[minmax(0,1fr)_140px_150px_44px]">
                   <span>{CART_COPY.colProduct}</span>
                   <span>{CART_COPY.colQty}</span>
                   <span className="text-right">{CART_COPY.colTotal}</span>
@@ -252,15 +251,15 @@ export default function CartPage() {
                 ))}
 
                 <Link
-                  href="/"
-                  className="block px-1 py-3 font-body text-[15px] italic text-[var(--accent)] no-underline lg:px-6 lg:py-[18px]"
+                  href="/products"
+                  className="flex min-h-11 items-center px-1 font-body text-[14px] font-semibold text-[var(--accent)] no-underline lg:px-6 lg:py-[18px]"
                 >
                   {CART_COPY.continueShopping}
                 </Link>
               </section>
 
               <aside className="lg:sticky lg:top-[92px]">
-                <div className="flex flex-col gap-4 rounded-[10px] border border-[var(--border)] bg-[var(--bg-card)] p-5 text-[var(--text-primary)] md:p-6 xl:p-7">
+                <div className="flex flex-col gap-4 rounded-[10px] border border-[var(--border)] bg-[var(--bg-card)] p-4 text-[var(--text-primary)] md:p-6">
                   <h2 className="font-body text-[18px] font-semibold xl:text-[20px]">{CART_COPY.summaryTitle}</h2>
                   <dl className="flex flex-col gap-2.5 text-[14px]">
                     <div className="flex justify-between gap-4">
@@ -270,10 +269,6 @@ export default function CartPage() {
                     <div className="flex justify-between gap-4">
                       <dt className="text-[var(--text-muted-strong)]">{CART_COPY.shipping}</dt>
                       <dd>{CART_COPY.shippingValue}</dd>
-                    </div>
-                    <div className="flex justify-between gap-4">
-                      <dt className="text-[var(--text-muted-strong)]">{CART_COPY.installation}</dt>
-                      <dd className="text-right">{CART_COPY.installationValue}</dd>
                     </div>
                   </dl>
                   <div className="h-px bg-[var(--border-soft)]" />
@@ -297,10 +292,8 @@ export default function CartPage() {
         )}
       </Container>
 
-      <VisitBlock />
-
       <div className="flex-1" />
-      <Footer />
+      <Footer contactBar={false} />
 
       {loaded && items.length > 0 && (
         <BottomActionBar

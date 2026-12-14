@@ -160,7 +160,7 @@ export default function OrderDetailPage() {
 
   const crumbs = [{ label: 'Tra cứu đơn hàng', href: '/orders' }, { label: 'Chi tiết đơn hàng' }]
   const back = (
-    <Link href="/orders" className="text-[14px] no-underline" style={{ color: 'var(--text-secondary)' }}>
+    <Link href="/orders" className="inline-flex min-h-11 items-center text-[14px] no-underline" style={{ color: 'var(--text-secondary)' }}>
       {ORDER_LOOKUP_COPY.otherOrder}
     </Link>
   )
@@ -193,10 +193,10 @@ export default function OrderDetailPage() {
             onSubmit={(phone, code) => void submitVerify(phone, code)}
             footer={
               <>
-                <Link href="/orders" className="text-[14px] no-underline" style={{ color: 'var(--text-secondary)' }}>
+                <Link href="/orders" className="inline-flex min-h-11 items-center text-[14px] no-underline" style={{ color: 'var(--text-secondary)' }}>
                   {ORDER_LOOKUP_COPY.lookupByPhone}
                 </Link>
-                <a href={HOTLINE_TEL} className="text-[14px] no-underline" style={{ color: 'var(--accent)' }}>
+                <a href={HOTLINE_TEL} className="inline-flex min-h-11 items-center text-[14px] no-underline" style={{ color: 'var(--accent)' }}>
                   {ORDER_LOOKUP_COPY.forgotCode(HOTLINE_DISPLAY)}
                 </a>
               </>

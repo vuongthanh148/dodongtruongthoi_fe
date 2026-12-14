@@ -7,7 +7,6 @@ import { Footer } from '@/components/layout/Footer'
 import { DeskHeader } from '@/components/layout/Header'
 import { MenuDrawer } from '@/components/layout/MenuDrawer'
 import { TopBar } from '@/components/layout/TopBar'
-import { VisitBlock } from '@/components/sections/VisitBlock'
 
 type Crumb = { label: string; href?: string }
 
@@ -21,7 +20,6 @@ export function OrderPageShell({ topBarTitle, crumbs, children }: { topBarTitle:
       <MenuDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />
       <Breadcrumbs items={[{ label: 'Trang chủ', href: '/' }, ...crumbs]} />
       <Container className="pb-12 md:pb-16">{children}</Container>
-      <VisitBlock />
       <div style={{ flex: 1 }} />
       <Footer />
     </div>

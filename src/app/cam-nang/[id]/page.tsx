@@ -37,11 +37,11 @@ export default function BlogArticlePage() {
       crumbs={crumbs}
       onBack={() => window.history.back()}
     >
-      <Container className="w-full pb-10 pt-4 md:pb-14 md:pt-6 lg:pb-16 xl:pb-[72px]">
+      <Container className="w-full pb-8 md:pb-10">
         <ReadColumn>
           <PostMeta post={post} size={13} />
           <h1
-            className="mt-3 text-[27px] md:text-[34px] lg:text-[38px] xl:text-[42px]"
+            className="mt-3 text-[22px] md:text-[28px]"
             style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, lineHeight: 1.15, margin: '12px 0 0', color: 'var(--text-primary)', textWrap: 'balance' }}
           >
             {post.title}
@@ -155,13 +155,10 @@ export default function BlogArticlePage() {
 
         {related.length > 0 ? (
           <section className="mt-10 md:mt-14 lg:mt-16 xl:mt-[72px]">
-            <div className="mb-5 md:mb-6 lg:mb-7 xl:mb-8">
-              <div className="eyebrow" style={{ fontSize: 15 }}>
-                {BLOG_COPY.relatedEyebrow}
-              </div>
+            <div className="mb-3 md:mb-4">
               <h2
                 className="mt-2 text-[22px] md:text-[26px]"
-                style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, lineHeight: 1.15, margin: '8px 0 0' }}
+                style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, lineHeight: 1.15, margin: 0 }}
               >
                 {BLOG_COPY.relatedTitle}
               </h2>

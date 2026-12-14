@@ -92,7 +92,7 @@ export function Logo({
     </>
   )
 
-  const base = cn('flex min-w-0 items-center gap-2.5', className)
+  const base = cn('flex min-h-11 min-w-0 items-center gap-2.5', className)
 
   if (href === null) {
     return <div className={base}>{content}</div>

@@ -158,7 +158,7 @@ export default function AdminThemesPage() {
                     {THEME_LABELS[id]}
                   </button>
                 ))}
-                <a href={`/?theme=${tab}`} target="_blank" rel="noreferrer" style={{ marginLeft: 'auto', alignSelf: 'center', fontSize: 14 }}>
+                <a href={`/?theme=${tab}`} target="_blank" rel="noreferrer" style={{ marginLeft: 'auto', alignSelf: 'center', fontSize: 14, display: 'inline-flex', minHeight: 44, alignItems: 'center' }}>
                   Xem thử “{THEME_LABELS[tab]}” (chỉ bạn thấy) ↗
                 </a>
               </div>

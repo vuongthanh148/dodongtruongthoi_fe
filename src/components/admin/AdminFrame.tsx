@@ -235,7 +235,7 @@ function AdminNav({
         <div key={group.label ?? gi} className="flex flex-col gap-0.5" style={{ marginTop: group.label ? 14 : 0 }}>
           {group.label ? (
             <div
-              className="px-2.5 pb-1 text-[12px] font-semibold uppercase tracking-[0.08em] opacity-50"
+              className="px-2.5 pb-1 text-[12px] font-semibold uppercase tracking-[0.08em] opacity-70"
             >
               {group.label}
             </div>
@@ -253,7 +253,7 @@ function AdminNav({
                 href={item.href}
                 onClick={onNavigate}
                 aria-current={active ? 'page' : undefined}
-                className="flex h-10 items-center justify-between gap-2 rounded-md px-2.5 text-[14px] no-underline transition-colors hover:bg-admin-sidebar-line/40"
+                className="flex h-11 items-center justify-between gap-2 rounded-md px-2.5 text-[14px] no-underline transition-colors hover:bg-admin-sidebar-line/40"
                 style={{
                   color: active ? '#fff' : 'var(--admin-sidebar-ink)',
                   background: active ? 'var(--admin-primary)' : undefined,
@@ -281,7 +281,7 @@ function AdminNav({
       <button
         type="button"
         onClick={onLogout}
-        className="mt-auto flex h-10 items-center gap-2 rounded-md px-2.5 text-left text-[14px]"
+        className="mt-auto flex h-11 items-center gap-2 rounded-md px-2.5 text-left text-[14px]"
         style={{
           border: '1px solid var(--admin-sidebar-line)',
           color: 'var(--admin-sidebar-ink)',

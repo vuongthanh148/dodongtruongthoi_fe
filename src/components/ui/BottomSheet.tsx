@@ -43,6 +43,7 @@ export function BottomSheet({ open, onClose, title, children, footer }: BottomSh
 
       {/* Bottom Sheet */}
       <div
+        inert={!open}
         style={{
           position: 'fixed',
           bottom: 0,
@@ -88,7 +89,9 @@ export function BottomSheet({ open, onClose, title, children, footer }: BottomSh
             size="sm"
             onClick={onClose}
             style={{
-              padding: 4,
+              width: 44,
+              height: 44,
+              padding: 0,
             }}
           >
             <IconClose size={18} />

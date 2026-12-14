@@ -9,11 +9,11 @@ import { CONTENT_PAGE_META, FAQ_COPY, FAQ_ITEMS } from '@/lib/content-data'
 export default function FAQPage() {
   return (
     <ContentPageShell topTitle={CONTENT_PAGE_META.faq.topTitle} crumbs={CONTENT_PAGE_META.faq.crumbs}>
-      <Container className="w-full pb-10 pt-4 md:pb-14 md:pt-6 lg:pb-16 xl:pb-[72px]">
+      <Container className="w-full pb-8 md:pb-10">
         <ReadColumn>
-          <div className="mb-5 md:mb-6 lg:mb-7 xl:mb-8">
+          <div className="mb-3 md:mb-4">
             <h1
-              className="text-[26px] md:text-[30px] lg:text-[34px] xl:text-[36px]"
+              className="text-[22px] md:text-[28px]"
               style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, lineHeight: 1.15, margin: 0, color: 'var(--text-primary)', textWrap: 'balance' }}
             >
               {FAQ_COPY.title}

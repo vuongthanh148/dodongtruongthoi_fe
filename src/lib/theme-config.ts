@@ -339,7 +339,8 @@ export function themeVars(c: ThemeColors): string {
     '--bg-surface-sunk': mix(c.text, 12, c.background),
     '--text-primary': c.text,
     '--text-secondary': mix(c.text, 82, c.background),
-    '--text-muted': mix(c.text, 62, c.background),
+    '--text-muted': mix(c.text, 72, c.background),
+    '--border-control': mix(c.text, 58, c.background),
     '--text-muted-strong': mix(c.text, 72, c.background),
     '--border': mix(c.text, 16, 'transparent'),
     '--border-soft': mix(c.text, 9, 'transparent'),
@@ -349,8 +350,8 @@ export function themeVars(c: ThemeColors): string {
     '--bg-dark': dark ? mix(c.background, 55, '#000000') : '#2a1f1a',
     '--bg-dark-warm': dark ? mix(c.background, 70, '#000000') : '#1e140a',
     '--text-on-dark': dark ? c.text : '#f4ede0',
-    '--text-on-dark-muted': dark ? mix(c.text, 68, 'transparent') : 'rgba(244, 237, 224, 0.65)',
-    '--text-on-dark-subtle': dark ? mix(c.text, 52, 'transparent') : 'rgba(244, 237, 224, 0.45)',
+    '--text-on-dark-muted': dark ? mix(c.text, 74, 'transparent') : 'rgba(244, 237, 224, 0.72)',
+    '--text-on-dark-subtle': dark ? mix(c.text, 60, 'transparent') : 'rgba(244, 237, 224, 0.55)',
     '--border-on-dark': dark ? mix(c.text, 16, 'transparent') : 'rgba(244, 237, 224, 0.15)',
   }
   return Object.entries(v)

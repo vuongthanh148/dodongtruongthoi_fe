@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import useSWR from 'swr'
-import { BANK_ACCOUNT, BANK_COPY } from '@/lib/content-data'
+import { BANK_COPY } from '@/lib/content-data'
 import { HOTLINE, HOTLINE_TEL, SOCIAL_LINKS } from '@/lib/constants'
 import { formatVnd } from '@/lib/format'
 import { loadSettings } from '@/lib/storefront-api'
@@ -34,7 +34,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
       type="button"
       onClick={handleCopy}
       aria-label={BANK_COPY.copyAria(label)}
-      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--bg-card)] px-3 font-body text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:border-[var(--accent)] focus-visible:shadow-[0_0_0_3px_var(--accent-subtle)] focus-visible:outline-none"
+      className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--bg-card)] px-3 font-body text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:border-[var(--accent)] focus-visible:shadow-[0_0_0_3px_var(--accent-subtle)] focus-visible:outline-none"
     >
       {copied ? (
         BANK_COPY.copied
@@ -62,8 +62,8 @@ interface BankTransferPanelProps {
 
 /**
  * Bank transfer details for the chosen "Chuyển khoản" payment method.
- * Account values come from BANK_ACCOUNT (placeholders). The settings request is only a
- * reachability check: when it fails, the panel shows the hotline and Zalo instead.
+ * Account values come from the CMS settings. Until all three are filled in, no account
+ * rows are shown. When the request fails, the panel shows the hotline and Zalo instead.
  */
 export function BankTransferPanel({ mode, amount, memo }: BankTransferPanelProps) {
   const { data: settings, error, isLoading, mutate } = useSWR(SWR_KEYS.bankSettings, loadSettings, {
@@ -72,10 +72,11 @@ export function BankTransferPanel({ mode, amount, memo }: BankTransferPanelProps
   })
   const [paid, setPaid] = useState(false)
   const account = {
-    bankName: settings?.bank_name || BANK_ACCOUNT.bankName,
-    accountName: settings?.bank_account_name || BANK_ACCOUNT.accountName,
-    accountNumber: settings?.bank_account_number || BANK_ACCOUNT.accountNumber,
+    bankName: settings?.bank_name?.trim() ?? '',
+    accountName: settings?.bank_account_name?.trim() ?? '',
+    accountNumber: settings?.bank_account_number?.trim() ?? '',
   }
+  const hasAccount = Boolean(account.bankName && account.accountName && account.accountNumber)
 
   const shell = 'flex flex-col gap-4 rounded-[10px] border border-[var(--border)] bg-[var(--bg-card)] p-5 md:p-6'
 
@@ -147,6 +148,23 @@ export function BankTransferPanel({ mode, amount, memo }: BankTransferPanelProps
           ))}
         </div>
         <p className="text-[13px] text-[var(--text-muted-strong)]">{BANK_COPY.loading}</p>
+      </section>
+    )
+  }
+
+  if (!hasAccount) {
+    return (
+      <section className={shell}>
+        {renderHeader(false)}
+        <p className="text-[14px] leading-[1.55] text-[var(--text-secondary)]">{BANK_COPY.pending}</p>
+        {mode === 'confirm' && (
+          <dl className="flex flex-col">
+            <div className="flex items-center justify-between gap-4 border-t border-[var(--border-soft)] py-3">
+              <dt className="text-[13px] text-[var(--text-muted-strong)]">{BANK_COPY.amountLabel}</dt>
+              <dd className="price-num text-[18px]">{formatVnd(amount)}</dd>
+            </div>
+          </dl>
+        )}
       </section>
     )
   }

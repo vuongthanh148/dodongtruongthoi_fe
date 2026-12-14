@@ -9,7 +9,6 @@ import { DeskHeader } from '@/components/layout/Header'
 import { MenuDrawer } from '@/components/layout/MenuDrawer'
 import { TopBar } from '@/components/layout/TopBar'
 import { SavedSync } from '@/components/saved/SavedSync'
-import { VisitBlock } from '@/components/sections/VisitBlock'
 import { Container } from '@/components/layout/Container'
 import { ProductCard, ProductCardSkeleton } from '@/components/ui/ProductCard'
 import { SAVED_COPY } from '@/lib/content-data'
@@ -99,7 +98,7 @@ export default function SavedPage() {
       <Container className="flex-1 pt-2 pb-12 md:pt-0 xl:pb-16">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-6">
           <div className="min-w-0">
-            <h1 className="m-0 text-[26px] leading-[1.1] font-semibold md:text-[30px] lg:text-[34px] xl:text-[36px]">
+            <h1 className="m-0 text-[22px] leading-[1.4] font-semibold md:text-[28px]">
               {SAVED_COPY.title}
             </h1>
             {loaded && (
@@ -160,7 +159,7 @@ export default function SavedPage() {
                     type="button"
                     onClick={() => removeSaved(product.id)}
                     aria-label={`${SAVED_COPY.remove} ${product.title}`}
-                    className="absolute top-2 right-2 z-10 grid h-9 w-9 place-items-center rounded-full border border-[var(--border)] bg-[var(--bg-card)] text-[var(--accent)]"
+                    className="absolute top-2 right-2 z-10 grid h-11 w-11 place-items-center rounded-full border border-[var(--border-control)] bg-[var(--bg-card)] text-[var(--accent)]"
                   >
                     <IconHeart size={16} color="currentColor" filled />
                   </button>
@@ -171,7 +170,6 @@ export default function SavedPage() {
         </div>
       </Container>
 
-      <VisitBlock />
       <Footer />
     </div>
   )

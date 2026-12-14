@@ -1,106 +1,41 @@
 'use client'
 
-import { IconClose, IconFacebook, IconMessenger, IconTiktok, IconZalo } from '@/components/icons'
-import { SOCIAL_LINKS } from '@/lib/constants'
-import { useState } from 'react'
+import { IconPhone } from '@/components/icons'
+import { HOTLINE, HOTLINE_TEL, SOCIAL_LINKS } from '@/lib/constants'
+import { formatPhone } from '@/lib/format'
 
-const links = [
-  { label: 'Zalo', href: SOCIAL_LINKS.zalo, Icon: IconZalo },
-  { label: 'Messenger', href: SOCIAL_LINKS.messenger, Icon: IconMessenger },
-  { label: 'Facebook', href: SOCIAL_LINKS.facebook, Icon: IconFacebook },
-  { label: 'TikTok', href: SOCIAL_LINKS.tiktok, Icon: IconTiktok },
-]
-
-export function ContactBubbles() {
-  const [open, setOpen] = useState(false)
-
+// Desktop: floating Zalo and call buttons. Mobile and tablet: fixed call/Zalo bar.
+export function ContactBubbles({ bar = true }: { bar?: boolean }) {
+  const round = 'grid h-12 w-12 place-items-center rounded-full text-[13px] font-bold text-white shadow-[0_6px_18px_rgba(20,14,9,0.3)]'
   return (
-    <div
-      style={{
-        position: 'fixed',
-        right: 12,
-        bottom: 'max(18px, env(safe-area-inset-bottom, 0px))',
-        maxHeight: 'calc(100dvh - 80px)',
-        overflowY: 'auto',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 8,
-        zIndex: 60,
-        alignItems: 'flex-end',
-      }}
-    >
-      {open
-        ? links.map(({ href, label, Icon }) => (
+    <>
+      <div className="fixed right-2 bottom-6 z-[60] hidden flex-col gap-3 lg:flex">
+        <a href={SOCIAL_LINKS.zalo} target="_blank" rel="noreferrer" aria-label="Nhắn Zalo" className={`${round} bg-[var(--brand-zalo)]`}>
+          Zalo
+        </a>
+        <a href={HOTLINE_TEL} aria-label={`Gọi ${formatPhone(HOTLINE)}`} className={`${round} bg-[var(--accent)]`}>
+          <IconPhone size={22} color="white" />
+        </a>
+      </div>
+      {bar && (
+        <>
+          <div className="h-16 lg:hidden" aria-hidden="true" />
+          <div className="fixed inset-x-0 bottom-0 z-[60] grid grid-cols-2 gap-2 border-t border-[var(--border)] bg-[var(--bg-card)] px-3 py-2 lg:hidden">
+            <a href={HOTLINE_TEL} className="dd-btn dd-btn-solid min-h-12">
+              <IconPhone size={18} />
+              Gọi {formatPhone(HOTLINE)}
+            </a>
             <a
-              key={label}
-              href={href}
+              href={SOCIAL_LINKS.zalo}
               target="_blank"
               rel="noreferrer"
-              style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}
+              className="dd-btn min-h-12 border-[var(--brand-zalo)] bg-[var(--brand-zalo)] text-white"
             >
-              <span
-                style={{
-                  fontSize: 12,
-                  color: 'var(--text-on-dark)',
-                  background: 'rgba(20,14,9,0.76)',
-                  backdropFilter: 'blur(8px)',
-                  padding: '4px 8px',
-                  borderRadius: 999,
-                  fontFamily: 'var(--font-be-vietnam), sans-serif',
-                  border: '1px solid rgba(244,237,224,0.14)',
-                }}
-              >
-                {label}
-              </span>
-              <span
-                style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: '50%',
-                  background: 'var(--accent)',
-                  boxShadow: '0 10px 24px rgba(0,0,0,0.28)',
-                  display: 'grid',
-                  placeItems: 'center',
-                }}
-              >
-                <Icon size={20} color="white" />
-              </span>
+              Nhắn Zalo
             </a>
-          ))
-        : null}
-      <button
-        type="button"
-        onClick={() => setOpen((state) => !state)}
-        style={{
-          width: 48,
-          height: 48,
-          borderRadius: '50%',
-          background: open ? 'var(--text-primary)' : 'var(--accent)',
-          border: 'none',
-          color: 'white',
-          boxShadow: '0 10px 24px rgba(0,0,0,0.32)',
-          display: 'grid',
-          placeItems: 'center',
-          cursor: 'pointer',
-        }}
-      >
-        {open ? (
-          <IconClose size={18} color="white" />
-        ) : (
-          <svg
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="white"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M21 12a8 8 0 1 1-3.2-6.4L21 4v5h-5" />
-          </svg>
-        )}
-      </button>
-    </div>
+          </div>
+        </>
+      )}
+    </>
   )
 }

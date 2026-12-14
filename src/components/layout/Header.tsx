@@ -1,35 +1,21 @@
 'use client'
 
 import Link from 'next/link'
-import { useRouter, usePathname } from 'next/navigation'
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { usePathname } from 'next/navigation'
+import { useEffect, useRef, useState } from 'react'
 import useSWR from 'swr'
-import { IconBox, IconCart, IconChevron, IconHeart, IconSearch } from '@/components/icons'
+import { IconCart, IconChevron, IconHeart, IconPhone } from '@/components/icons'
 import { Container } from '@/components/layout/Container'
 import { Logo } from '@/components/layout/Logo'
 import { MegaMenu } from '@/components/layout/MegaMenu'
-import { SearchResultsDropdown } from '@/components/ui/SearchResultsDropdown'
+import { HeaderSearch } from '@/components/layout/HeaderSearch'
+import { InfoBar } from '@/components/layout/InfoBar'
+import { HOTLINE, HOTLINE_TEL } from '@/lib/constants'
+import { formatPhone } from '@/lib/format'
 import { DESK_NAV_LINKS } from '@/lib/desktop-nav'
 import { getCartItems, getSavedProducts } from '@/lib/storage'
 import { fetchProducts } from '@/lib/storefront-api'
 import { SWR_KEYS } from '@/lib/swr-keys'
-
-const XL_QUERY = '(min-width: 1280px)'
-
-function subscribeXl(onChange: () => void) {
-  const mq = window.matchMedia(XL_QUERY)
-  mq.addEventListener('change', onChange)
-  return () => mq.removeEventListener('change', onChange)
-}
-
-// Placeholder copy differs at lg (narrow search pill) vs xl. Server snapshot is xl.
-function useIsXl() {
-  return useSyncExternalStore(
-    subscribeXl,
-    () => window.matchMedia(XL_QUERY).matches,
-    () => true,
-  )
-}
 
 function IconBtnLink({
   href,
@@ -46,7 +32,7 @@ function IconBtnLink({
     <Link
       href={href}
       aria-label={label}
-      className="relative grid h-10 w-10 place-items-center text-[var(--text-primary)]"
+      className="relative grid h-11 w-11 place-items-center text-[var(--text-primary)]"
     >
       <Icon size={22} />
       {typeof count === 'number' && count > 0 && (
@@ -62,18 +48,13 @@ function IconBtnLink({
 }
 
 export function DeskHeader() {
-  const router = useRouter()
   const pathname = usePathname()
   const [megaOpen, setMegaOpen] = useState(false)
   const [savedCount, setSavedCount] = useState(0)
   const [cartCount, setCartCount] = useState(0)
-  const [query, setQuery] = useState('')
-  const [searchFocused, setSearchFocused] = useState(false)
-  const searchBlurTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const headerRef = useRef<HTMLElement>(null)
-  const isXl = useIsXl()
 
   const { data: allProducts = [] } = useSWR(SWR_KEYS.products, fetchProducts)
   const bestSellers = allProducts.filter((p) => p.badge === 'best_seller')
@@ -118,130 +99,68 @@ export function DeskHeader() {
   }, [megaOpen])
 
   useEffect(() => () => clearTimeout(closeTimer.current), [])
-  useEffect(() => () => clearTimeout(searchBlurTimer.current), [])
-
-  function handleSearchSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    const q = query.trim()
-    setSearchFocused(false)
-    router.push(q ? `/products?q=${encodeURIComponent(q)}` : '/products')
-  }
 
   const isProductsActive = pathname?.startsWith('/products') || pathname?.startsWith('/categories')
 
   return (
-    <header ref={headerRef} className="sticky top-0 z-40 hidden border-b border-[var(--border)] bg-[var(--bg-page)] lg:block">
-      <Container className="relative grid h-[76px] grid-cols-[auto_minmax(0,1fr)_auto] items-stretch gap-5 xl:gap-9">
-        <div className="flex items-center">
-          <Logo size="lg" tagline="xl" />
-        </div>
+    <>
+      <div className="hidden lg:block">
+        <InfoBar />
+      </div>
+      <header ref={headerRef} className="sticky top-0 z-40 hidden border-b border-[var(--border)] bg-[var(--bg-page)] lg:block">
+        <Container className="flex h-[60px] items-center gap-6">
+          <Logo size="lg" tagline="none" />
+          <HeaderSearch id="desk-search" className="flex-1" />
+          <a href={HOTLINE_TEL} className="flex min-h-11 items-center gap-2 whitespace-nowrap">
+            <IconPhone size={22} color="var(--accent)" />
+            <span>
+              <span className="block text-[12px] text-[var(--text-muted-strong)]">Gọi đặt tranh</span>
+              <span className="price-num block text-[18px] leading-tight">{formatPhone(HOTLINE)}</span>
+            </span>
+          </a>
+          <div className="flex">
+            <IconBtnLink href="/saved" Icon={IconHeart} count={savedCount} label="Sản phẩm đã lưu" />
+            <IconBtnLink href="/cart" Icon={IconCart} count={cartCount} label="Giỏ hàng" />
+          </div>
+        </Container>
 
-        <nav className="flex min-w-0 items-stretch gap-5 overflow-hidden pl-2 xl:gap-7 xl:pl-6">
-          {DESK_NAV_LINKS.map((link) => {
-            const active = link.hasDropdown ? isProductsActive || megaOpen : pathname === link.href
-            if (link.hasDropdown) {
-              return (
-                <button
-                  key={link.id}
-                  ref={triggerRef}
-                  type="button"
-                  aria-expanded={megaOpen}
-                  aria-controls="desk-mega-menu"
-                  onMouseEnter={openMega}
-                  onMouseLeave={scheduleClose}
-                  onClick={() => (megaOpen ? closeMegaNow(false) : openMega())}
-                  className="desk-nav-link -mb-px flex items-center gap-1 whitespace-nowrap border-b-2 font-body text-sm font-medium cursor-pointer xl:text-[15px]"
-                  style={{
-                    color: active ? 'var(--accent)' : 'var(--text-primary)',
-                    borderBottomColor: active ? 'var(--accent)' : 'transparent',
-                    fontWeight: active ? 600 : 500,
-                  }}
-                >
-                  <span className="inline-grid">
-                    <span style={{ gridArea: '1 / 1', fontWeight: active ? 600 : 500 }}>{link.name}</span>
-                    <span aria-hidden style={{ gridArea: '1 / 1', fontWeight: 600, visibility: 'hidden' }}>
-                      {link.name}
+        <div className="border-t border-[var(--border)]">
+          <Container>
+            <nav className="flex h-11 items-stretch gap-8">
+              {DESK_NAV_LINKS.map((link) => {
+                const active = link.hasDropdown ? isProductsActive || megaOpen : pathname === link.href
+                const cls = `desk-nav-link flex items-center gap-1 whitespace-nowrap text-[14px] font-semibold ${
+                  active ? 'text-[var(--accent)]' : 'text-[var(--text-primary)]'
+                }`
+                if (link.hasDropdown) {
+                  return (
+                    <span key={link.id} className="flex items-stretch" onMouseEnter={openMega} onMouseLeave={scheduleClose}>
+                      <Link href={link.href} className={cls} onClick={() => closeMegaNow(false)}>
+                        {link.name}
+                      </Link>
+                      <button
+                        ref={triggerRef}
+                        type="button"
+                        aria-label="Xem nhóm sản phẩm"
+                        aria-expanded={megaOpen}
+                        aria-controls="desk-mega-menu"
+                        onClick={() => (megaOpen ? closeMegaNow(false) : openMega())}
+                        className="grid w-11 cursor-pointer place-items-center"
+                      >
+                        <IconChevron dir={megaOpen ? 'up' : 'down'} size={13} />
+                      </button>
                     </span>
-                  </span>
-                  <span
-                    className="inline-flex"
-                    style={{ transition: 'transform 220ms ease', transform: megaOpen ? 'rotate(180deg)' : 'none' }}
-                  >
-                    <IconChevron dir="down" size={13} />
-                  </span>
-                </button>
-              )
-            }
-            return (
-              <Link
-                key={link.id}
-                href={link.href}
-                className="desk-nav-link -mb-px flex items-center whitespace-nowrap border-b-2 font-body text-sm font-medium xl:text-[15px]"
-                style={{
-                  color: active ? 'var(--accent)' : 'var(--text-primary)',
-                  borderBottomColor: active ? 'var(--accent)' : 'transparent',
-                  fontWeight: active ? 600 : 500,
-                }}
-              >
-                <span className="inline-grid">
-                  <span style={{ gridArea: '1 / 1', fontWeight: active ? 600 : 500 }}>{link.name}</span>
-                  <span aria-hidden style={{ gridArea: '1 / 1', fontWeight: 600, visibility: 'hidden' }}>
+                  )
+                }
+                return (
+                  <Link key={link.id} href={link.href} aria-current={active ? 'page' : undefined} className={cls}>
                     {link.name}
-                  </span>
-                </span>
-              </Link>
-            )
-          })}
-        </nav>
-
-        <div className="flex items-center gap-2 xl:gap-3">
-          <form onSubmit={handleSearchSubmit} className="relative hidden lg:block">
-            <label className="sr-only" htmlFor="desk-search">
-              Tìm kiếm sản phẩm
-            </label>
-            <div className="brand-focus flex h-10 w-[170px] min-w-0 items-center gap-2 rounded-[20px] border border-[var(--border)] bg-[var(--bg-card)] px-3.5 xl:w-[220px]">
-              <IconSearch size={16} color="var(--text-muted)" />
-              <input
-                id="desk-search"
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onFocus={() => {
-                  window.clearTimeout(searchBlurTimer.current)
-                  setSearchFocused(true)
-                }}
-                onBlur={() => {
-                  searchBlurTimer.current = setTimeout(() => setSearchFocused(false), 150)
-                }}
-                placeholder={isXl ? 'Tìm tranh đồng, đỉnh đồng…' : 'Tìm sản phẩm…'}
-                className="min-w-0 flex-1 bg-transparent text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
-              />
-            </div>
-            <SearchResultsDropdown
-              query={query}
-              open={searchFocused}
-              onNavigate={() => {
-                setQuery('')
-                setSearchFocused(false)
-              }}
-            />
-          </form>
-          <Link
-            href="/orders"
-            aria-label="Tra cứu đơn hàng"
-            className="desk-nav-link flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full border px-2 xl:px-3"
-            style={{
-              borderColor: pathname?.startsWith('/orders') ? 'var(--accent)' : 'var(--border)',
-              color: pathname?.startsWith('/orders') ? 'var(--accent)' : 'var(--text-primary)',
-            }}
-          >
-            <IconBox size={18} />
-            <span className="hidden font-body text-[13px] font-medium xl:inline">Tra cứu đơn</span>
-          </Link>
-          <IconBtnLink href="/saved" Icon={IconHeart} count={savedCount} label="Sản phẩm đã lưu" />
-          <IconBtnLink href="/cart" Icon={IconCart} count={cartCount} label="Giỏ hàng" />
+                  </Link>
+                )
+              })}
+            </nav>
+          </Container>
         </div>
-      </Container>
 
       <MegaMenu
         id="desk-mega-menu"
@@ -251,6 +170,7 @@ export function DeskHeader() {
         onMouseLeave={scheduleClose}
       />
     </header>
+    </>
   )
 }
 

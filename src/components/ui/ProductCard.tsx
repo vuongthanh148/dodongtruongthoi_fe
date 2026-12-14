@@ -1,13 +1,13 @@
 'use client'
 
-import { useMemo, useState, useTransition } from 'react'
+import Link from 'next/link'
+import { useMemo, useTransition } from 'react'
 import { IconStar } from '@/components/icons'
 import { ArtPiece } from '@/components/ui/ArtPiece'
-import { Card } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Skeleton'
-import { VariantSwatch } from '@/components/ui/VariantSwatch'
 import { campaignEndLine, resolveProductSale } from '@/lib/campaign-price'
 import { formatVnd } from '@/lib/format'
+import { imgUrl } from '@/lib/image'
 import { useCampaigns } from '@/lib/use-campaigns'
 import type { Product } from '@/lib/types'
 
@@ -24,221 +24,88 @@ const badgeMap: Record<NonNullable<Product['badge']>, string> = {
   sale: 'Sale',
 }
 
-function getBgToneValues(product: Product): string[] {
-  return product.variantOptions.find((o) => o.key === 'bg_tone')?.values ?? []
+// "khổ 90×170 đến 155×255" from the product's own sizes.
+function sizeRange(product: Product): string | null {
+  const names = product.sizes.map((s) => s.name).filter(Boolean)
+  if (names.length === 0) return null
+  return names.length === 1 ? names[0] : `${names[0].replace(/\s*cm$/, '')} đến ${names[names.length - 1]}`
 }
 
-function getDefaultBgTone(product: Product): string {
-  return product.defaultVariant['bg_tone'] ?? 'gold'
-}
-
-function getDefaultFrame(product: Product): string {
-  return product.defaultVariant['frame'] ?? 'bronze'
-}
-
-function getPrimaryImage(product: Product): string | null {
-  return product.images[0]?.url ?? null
-}
-
-// One card for every listing. A product with a sale renders the campaign variant
-// (CampCard in the handoff): −n% badge, sale price, struck original, end-date line.
-export function ProductCard({ product, compact = false, noInnerPadding = false, onOpen }: ProductCardProps) {
-  const [bgTone, setBgTone] = useState(getDefaultBgTone(product))
-  // Product pages render on the server, so navigation takes seconds; show that the click registered.
+// One card for every listing. A live campaign adds −n%, the struck list price and the end date.
+export function ProductCard({ product, onOpen }: ProductCardProps) {
   const [opening, startOpening] = useTransition()
-  const open = () => startOpening(() => onOpen?.(bgTone))
   const { data: campaigns = [] } = useCampaigns()
   const sale = useMemo(() => resolveProductSale(product, campaigns), [product, campaigns])
-  const bgToneValues = getBgToneValues(product)
-  const defaultFrame = getDefaultFrame(product)
   const endLine = sale?.campaign ? campaignEndLine(sale.campaign) : null
+  const href = `/products/${product.id}`
+  const image = product.images[0]?.url ?? null
+  const range = sizeRange(product)
+
+  function handleClick(e: React.MouseEvent) {
+    if (!onOpen || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+    e.preventDefault()
+    startOpening(() => onOpen(product.defaultVariant['bg_tone']))
+  }
+
+  const chip = 'absolute top-2 rounded-[4px] px-2 py-0.5 text-[12px] font-semibold'
 
   return (
-    <Card
-      noPadding
-      role="button"
-      tabIndex={0}
+    <article
       aria-busy={opening}
-      onClick={open}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault()
-          open()
-        }
-      }}
-      onMouseDown={(event) => {
-        event.currentTarget.style.transform = 'scale(0.985)'
-      }}
-      onMouseUp={(event) => {
-        event.currentTarget.style.transform = ''
-      }}
-      onMouseLeave={(event) => {
-        event.currentTarget.style.transform = ''
-      }}
-      style={{
-        borderRadius: 10,
-        overflow: 'hidden',
-        cursor: opening ? 'progress' : 'pointer',
-        opacity: opening ? 0.55 : 1,
-        display: 'flex',
-        flexDirection: 'column',
-        transition: 'transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease',
-      }}
+      className="dd-card flex flex-col overflow-hidden"
+      style={{ opacity: opening ? 0.55 : 1 }}
     >
-      <div style={{ padding: noInnerPadding ? 0 : 8, background: 'var(--bg-surface-alt)', position: 'relative' }}>
-        <ArtPiece bg={bgTone as 'gold' | 'red' | 'bronze' | 'dark'} frame={defaultFrame as 'bronze' | 'gold' | 'dark' | 'carved'} label={product.title} pad={6} aspect="4/3" imgSrc={getPrimaryImage(product)} />
-        {sale ? (
-          <span
-            style={{
-              position: 'absolute',
-              top: 12,
-              left: 12,
-              display: 'inline-flex',
-              alignItems: 'center',
-              height: 24,
-              padding: '0 8px',
-              borderRadius: 4,
-              background: 'var(--accent)',
-              color: '#fff',
-              fontFamily: 'var(--font-body)',
-              fontSize: 13,
-              fontWeight: 700,
-              fontVariantNumeric: 'tabular-nums',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            −{sale.percent}%
-          </span>
-        ) : null}
+      <Link href={href} onClick={handleClick} aria-label={product.title} className="relative block aspect-[3/2] bg-[var(--bg-surface-alt)] lg:aspect-[16/10]">
+        {image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={imgUrl(image, { w: 800 })} alt={product.title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain" />
+        ) : (
+          <ArtPiece label="" pad={6} aspect="auto" style={{ height: '100%' }} />
+        )}
+        {sale ? <span className={`${chip} left-2 bg-[var(--accent)] text-white tabular-nums`}>−{sale.percent}%</span> : null}
         {product.badge && badgeMap[product.badge] ? (
-          <span
-            style={{
-              position: 'absolute',
-              top: 12,
-              right: 12,
-              fontFamily: 'var(--font-body)',
-              fontSize: 12,
-              fontWeight: 600,
-              color: 'var(--text-primary)',
-              background: 'var(--bg-card)',
-              padding: '3px 8px',
-              borderRadius: 4,
-              border: '1px solid var(--border)',
-            }}
-          >
+          <span className={`${chip} right-2 border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-primary)]`}>
             {badgeMap[product.badge]}
           </span>
         ) : null}
-      </div>
-      <div
-        style={{
-          padding: sale ? '12px 14px 14px' : '10px 12px 12px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 6,
-          flex: 1,
-        }}
-      >
-        <h3
-          style={{
-            margin: 0,
-            fontFamily: 'var(--font-body)',
-            fontSize: 16,
-            fontWeight: 600,
-            lineHeight: 1.25,
-            color: 'var(--text-primary)',
-            display: '-webkit-box',
-            WebkitLineClamp: 2,
-            WebkitBoxOrient: 'vertical',
-            overflow: 'hidden',
-          }}
-        >
-          {product.title}
+      </Link>
+      <div className="flex flex-1 flex-col gap-2 p-2 md:px-3 md:pb-3">
+        <h3 className="m-0 font-body text-[14px] font-semibold leading-5">
+          <Link href={href} onClick={handleClick}>
+            {product.title}
+          </Link>
         </h3>
-        {!compact ? (
-          <p
-            style={{
-              fontSize: 13,
-              color: 'var(--text-muted-strong)',
-              margin: 0,
-              lineHeight: 1.4,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {product.subtitle}
-          </p>
-        ) : null}
-        {bgToneValues.length > 0 && (
-          <div style={{ display: 'flex', gap: 4, alignItems: 'center', marginTop: 2 }}>
-            {bgToneValues.slice(0, 4).map((tone) => (
-              <VariantSwatch
-                key={tone}
-                tone={tone}
-                active={bgTone === tone}
-                size={compact ? 16 : 14}
-                onClick={(event) => {
-                  event.stopPropagation()
-                  setBgTone(tone)
-                }}
-              />
-            ))}
-          </div>
-        )}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'baseline',
-            gap: 8,
-            flexWrap: 'wrap',
-            marginTop: sale ? 'auto' : 4,
-            paddingTop: sale ? 4 : 0,
-          }}
-        >
-          <span className="price-num" style={{ fontSize: 16 }}>
-            {formatVnd(sale ? sale.sale : product.price)}
-          </span>
-          {sale ? (
-            <s style={{ fontSize: 13, color: 'var(--text-muted-strong)', fontVariantNumeric: 'tabular-nums' }}>
-              {formatVnd(product.price)}
-            </s>
-          ) : null}
-          {product.rating > 0 ? (
-            <div
-              style={{
-                marginLeft: 'auto',
-                fontSize: 12,
-                color: 'var(--text-muted-strong)',
-                display: 'flex',
-                gap: 3,
-                alignItems: 'center',
-              }}
-            >
-              <IconStar size={11} color="var(--gold)" /> {Number(product.rating.toFixed(1))}
+        <div className="mt-auto flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-baseline gap-x-2">
+              <span className="price-num text-[14px] leading-5 md:text-[18px]">{formatVnd(sale ? sale.sale : product.price)}</span>
+              {sale ? <s className="text-[12px] text-[var(--text-muted-strong)] tabular-nums">{formatVnd(product.price)}</s> : null}
             </div>
-          ) : null}
-        </div>
-        {endLine ? (
-          <div
-            style={{
-              fontSize: 12.5,
-              color: endLine.soon ? 'var(--accent)' : 'var(--text-muted-strong)',
-              fontWeight: endLine.soon ? 600 : 400,
-            }}
-          >
-            {endLine.text}
+            {range ? <span className="block text-[12px] leading-4 text-[var(--text-muted-strong)]">khổ {range}</span> : null}
+            {product.rating > 0 ? (
+              <span className="flex items-center gap-1 text-[12px] text-[var(--text-muted-strong)]">
+                <IconStar size={11} color="var(--gold-muted)" /> {Number(product.rating.toFixed(1))}
+              </span>
+            ) : null}
+            {endLine ? (
+              <span className={`block text-[12px] ${endLine.soon ? 'font-semibold text-[var(--accent)]' : 'text-[var(--text-muted-strong)]'}`}>
+                {endLine.text}
+              </span>
+            ) : null}
           </div>
-        ) : null}
+          <Link href={href} onClick={handleClick} className="dd-btn dd-btn-solid shrink-0">
+            Mua
+          </Link>
+        </div>
       </div>
-    </Card>
+    </article>
   )
 }
 
 export function ProductCardSkeleton({ compact = false }: { compact?: boolean }) {
   return (
-    <div style={{ borderRadius: 10, overflow: 'hidden', background: 'var(--bg-card)' }}>
-      <Skeleton style={{ aspectRatio: '4/3', borderRadius: 0 }} />
+    <div className="dd-card overflow-hidden">
+      <Skeleton style={{ aspectRatio: '3/2', borderRadius: 0 }} />
       <div style={{ padding: '10px 12px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
         <Skeleton style={{ height: 16, width: '75%' }} />
         {!compact && <Skeleton style={{ height: 13, width: '55%' }} />}

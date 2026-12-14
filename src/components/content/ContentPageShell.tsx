@@ -18,7 +18,7 @@ interface ContentPageShellProps {
 
 // Common frame for every content page (Cẩm nang, Bài viết, Liên hệ, FAQ, Hướng dẫn, Làng nghề):
 // header, mobile top bar, breadcrumbs, page body, showroom band and footer.
-export function ContentPageShell({ topTitle, crumbs, withVisit = true, onBack, children }: ContentPageShellProps) {
+export function ContentPageShell({ topTitle, crumbs, withVisit = false, onBack, children }: ContentPageShellProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   return (

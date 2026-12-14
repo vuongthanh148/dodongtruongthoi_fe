@@ -68,10 +68,10 @@ export default function CoiNguonPage() {
           { name: 'Tranh đồng Cội Nguồn Quê Hương', path: PATH },
         ])}
       />
-      <Container className="w-full pb-10 pt-4 md:pb-14 md:pt-6 lg:pb-16 xl:pb-[72px]">
+      <Container className="w-full pb-8 md:pb-10">
         <ReadColumn>
           <h1
-            className="text-[26px] md:text-[30px] lg:text-[34px] xl:text-[36px]"
+            className="text-[22px] md:text-[28px]"
             style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, lineHeight: 1.15, margin: 0, color: 'var(--text-primary)', textWrap: 'balance' }}
           >
             Tranh đồng Cội Nguồn Quê Hương
@@ -82,7 +82,7 @@ export default function CoiNguonPage() {
             <time dateTime={COI_NGUON_UPDATED}>{COI_NGUON_UPDATED_VI}</time>.
           </p>
 
-          <section className="mt-7 md:mt-8">
+          <section className="mt-6">
             <h2 className="m-0 text-[19px] md:text-[22px]" style={h2}>
               Thông tin chính
             </h2>
@@ -96,7 +96,7 @@ export default function CoiNguonPage() {
             </dl>
           </section>
 
-          <section className="mt-7 md:mt-8">
+          <section className="mt-6">
             <h2 className="m-0 text-[19px] md:text-[22px]" style={h2}>
               Bảng giá tranh đồng Cội Nguồn (triệu đồng)
             </h2>
@@ -138,7 +138,7 @@ export default function CoiNguonPage() {
             </p>
           </section>
 
-          <section className="mt-7 md:mt-8">
+          <section className="mt-6">
             <h2 className="m-0 text-[19px] md:text-[22px]" style={h2}>
               Câu hỏi thường gặp
             </h2>
@@ -154,7 +154,7 @@ export default function CoiNguonPage() {
             ))}
           </section>
 
-          <section className="mt-7 md:mt-8">
+          <section className="mt-6">
             <h2 className="m-0 text-[19px] md:text-[22px]" style={h2}>
               Đặt mua hoặc nhờ tư vấn
             </h2>

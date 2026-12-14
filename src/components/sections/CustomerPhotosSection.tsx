@@ -1,41 +1,26 @@
 import { Container } from '@/components/layout/Container'
 import { SectionTitle } from '@/components/ui/SectionTitle'
+import { SOCIAL_LINKS } from '@/lib/constants'
+import { imgUrl } from '@/lib/image'
 import type { CustomerPhoto } from '@/lib/storefront-api'
 
-interface CustomerPhotosSectionProps {
-  photos: CustomerPhoto[]
-}
-
-const TONES = ['dark', '', 'red', 'gold', ''] as const
-
-// "Trong nhà khách hàng": a wall of customer photos — grid at md+, horizontal
-// scroll on mobile — each a portrait card with a plain caption below.
-export function CustomerPhotosSection({ photos }: CustomerPhotosSectionProps) {
+export function CustomerPhotosSection({ photos, limit = 7 }: { photos: CustomerPhoto[]; limit?: number }) {
   if (photos.length === 0) {
     return null
   }
 
   return (
     <Container>
-      <section className="mt-8 md:mt-10 lg:mt-12 xl:mt-14">
-        <SectionTitle eyebrow="Đến đâu tranh đến" title="Trong nhà khách hàng" />
-        <div className="noscroll -mx-4 flex gap-2.5 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-5 md:gap-4 md:overflow-visible md:px-0 lg:gap-5">
-          {photos.map((photo, i) => (
-            <figure
-              key={photo.id}
-              className={`m-0 flex w-[62%] shrink-0 flex-col gap-2.5 md:w-auto ${i % 2 === 1 ? 'md:mt-8' : ''}`}
-            >
-              <div
-                className={`bronze-art relative aspect-[3/4] overflow-hidden rounded-[8px] ${TONES[i % TONES.length]}`}
-                style={{
-                  backgroundImage: `url(${photo.imageUrl})`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                }}
-              />
-              <figcaption className="text-[15px]" style={{ color: 'var(--text-secondary)' }}>
-                {photo.caption || 'Không gian thực tế của khách hàng'}
-              </figcaption>
+      <section className="mt-6 md:mt-8">
+        <SectionTitle title="Ảnh khách hàng" action={{ label: 'Gửi ảnh nhà bạn', href: SOCIAL_LINKS.zalo }} />
+        <div className="grid auto-rows-[114px] grid-cols-2 gap-2 md:auto-rows-[155px] md:grid-cols-3 lg:auto-rows-[180px] lg:grid-cols-[2fr_1fr_1fr_1fr] lg:gap-3">
+          {photos.slice(0, limit).map((photo, i) => (
+            <figure key={photo.id} className={`relative m-0 overflow-hidden rounded-lg ${i === 0 ? 'col-span-2 row-span-2 md:col-span-3 lg:col-span-1' : ''}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={imgUrl(photo.imageUrl, { w: i === 0 ? 1200 : 600 })} alt={photo.caption || 'Tranh đồng tại nhà khách hàng'} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+              {photo.caption && (
+                <figcaption className="absolute bottom-1 left-1 rounded-[6px] bg-[rgba(20,14,9,0.7)] px-2 py-0.5 text-[12px] text-white">{photo.caption}</figcaption>
+              )}
             </figure>
           ))}
         </div>

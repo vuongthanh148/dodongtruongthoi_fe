@@ -226,6 +226,7 @@ export default function AdminProductsPage() {
             href="/admin/products/new"
             data-testid="add-product"
             style={{
+              minHeight: 44,
               order: 2,
               height: 40,
               padding: '0 16px',
@@ -530,7 +531,7 @@ export default function AdminProductsPage() {
                   </div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <button
+                  <button type="button" className="adm-switch" aria-label="Đang bán"
                     onClick={() => handleToggleActive(p.id, p.is_active_optimistic ?? p.is_active)}
                     style={{
                       width: 40,
@@ -634,7 +635,7 @@ export default function AdminProductsPage() {
                     </td>
                     <td style={tableCell}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <button
+                        <button type="button" className="adm-switch" aria-label="Đang bán"
                           onClick={() => handleToggleActive(p.id, p.is_active_optimistic ?? p.is_active)}
                           style={{
                             width: 40,

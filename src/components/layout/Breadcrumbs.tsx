@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { IconChevron } from '@/components/icons'
+import { Container } from '@/components/layout/Container'
 
 export interface BreadcrumbItem {
   label: string
@@ -27,30 +27,29 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <nav
-        aria-label="Breadcrumb"
-        className="mx-auto hidden w-full max-w-[1344px] px-6 py-4 md:block lg:px-8 lg:py-5"
-      >
-        <ol className="flex flex-wrap items-center gap-2 text-[13px] text-[var(--text-muted-strong)]">
-          {items.map((item, i) => {
-            const isLast = i === items.length - 1
-            return (
-              <li key={i} className="flex items-center gap-2">
-                {i > 0 && <IconChevron size={12} color="var(--text-muted)" />}
-                {isLast || !item.href ? (
-                  <span aria-current={isLast ? 'page' : undefined} className="text-[var(--text-primary)]">
-                    {item.label}
-                  </span>
-                ) : (
-                  <Link href={item.href} className="hover:text-[var(--accent)]">
-                    {item.label}
-                  </Link>
-                )}
-              </li>
-            )
-          })}
-        </ol>
-      </nav>
+      <Container>
+        <nav aria-label="Đường dẫn">
+          <ol className="flex min-h-11 flex-wrap items-center gap-x-2 text-[13px] text-[var(--text-muted-strong)]">
+            {items.map((item, i) => {
+              const isLast = i === items.length - 1
+              return (
+                <li key={i} className="flex min-w-0 items-center gap-2">
+                  {i > 0 && <span aria-hidden="true">›</span>}
+                  {isLast || !item.href ? (
+                    <span aria-current={isLast ? 'page' : undefined} className={isLast ? 'text-[var(--text-primary)]' : undefined}>
+                      {item.label}
+                    </span>
+                  ) : (
+                    <Link href={item.href} className="dd-link min-w-6 hover:text-[var(--accent)]">
+                      {item.label}
+                    </Link>
+                  )}
+                </li>
+              )
+            })}
+          </ol>
+        </nav>
+      </Container>
     </>
   )
 }

@@ -157,7 +157,7 @@ export function ShareSheet({ title, path, image, bg = 'gold', frame = 'bronze', 
                 type="button"
                 onClick={closeSheet}
                 aria-label={SHARE_COPY.close}
-                className="grid h-10 w-10 place-items-center text-[var(--text-muted-strong)]"
+                className="grid h-11 w-11 place-items-center text-[var(--text-muted-strong)]"
               >
                 <IconClose size={18} />
               </button>
@@ -243,7 +243,7 @@ export function ShareSheet({ title, path, image, bg = 'gold', frame = 'bronze', 
                   onFocus={selectLink}
                   onClick={selectLink}
                   aria-label={SHARE_COPY.linkLabel}
-                  className="h-10 w-full min-w-0 rounded-[6px] border border-[var(--border)] bg-[var(--bg-card)] px-2.5 font-body text-[13px] text-[var(--text-primary)]"
+                  className="h-11 w-full min-w-0 rounded-[6px] border border-[var(--border)] bg-[var(--bg-card)] px-2.5 font-body text-[13px] text-[var(--text-primary)]"
                 />
               </div>
             )}

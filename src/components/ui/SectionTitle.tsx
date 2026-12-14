@@ -1,39 +1,29 @@
 import Link from 'next/link'
 
 interface SectionTitleProps {
-  eyebrow: string
+  /** Not rendered: the dense design drops the decorative eyebrow line. */
+  eyebrow?: string
   title: string
   action?: { label: string; href: string }
   light?: boolean
 }
 
-// Home and catalog section header per HANDOFF: eyebrow (.eyebrow) above a Playfair
-// title, optional text link at md+ (the board hides it on mobile).
-export function SectionTitle({ eyebrow, title, action, light = false }: SectionTitleProps) {
+export function SectionTitle({ title, action, light = false }: SectionTitleProps) {
   return (
-    <div className="mb-5 flex items-end justify-between gap-4 md:mb-6 lg:mb-7 xl:mb-8">
-      <div className="flex min-w-0 flex-col gap-2 md:gap-3">
-        <span className="eyebrow" style={light ? { color: 'var(--gold)' } : undefined}>
-          {eyebrow}
-        </span>
-        <h2
-          className="font-heading text-[28px] font-medium leading-[1.08] tracking-[-0.01em] md:text-[34px] lg:text-[38px] xl:text-[44px]"
-          style={{ color: light ? 'var(--text-on-dark)' : 'var(--text-primary)', textWrap: 'balance' }}
-        >
-          {title}
-        </h2>
-      </div>
+    <div className="mb-1 flex min-h-11 items-center justify-between gap-3 md:mb-2">
+      <h2
+        className="m-0 min-w-0 text-[22px] font-semibold leading-[30px]"
+        style={{ color: light ? 'var(--text-on-dark)' : 'var(--text-primary)' }}
+      >
+        {title}
+      </h2>
       {action ? (
         <Link
           href={action.href}
-          className="hidden whitespace-nowrap pb-1.5 text-base font-medium md:inline-block"
-          style={{
-            color: light ? 'var(--gold)' : 'var(--accent)',
-            borderBottom: '1px solid currentColor',
-            textDecoration: 'none',
-          }}
+          className="dd-link text-[14px] font-semibold"
+          style={{ color: light ? 'var(--gold)' : 'var(--accent)' }}
         >
-          {action.label}
+          {action.label.replace(/\s*→$/, '')} →
         </Link>
       ) : null}
     </div>
