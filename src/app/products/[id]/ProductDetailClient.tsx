@@ -419,12 +419,18 @@ function ProductDetailPageInner({
 
   const [cartState, setCartState] = useState<'idle' | 'adding' | 'added'>('idle')
   const [buying, setBuying] = useState(false)
+  // Synchronous guard: two clicks in the same frame both see state 'idle', a ref does not.
+  const cartLock = useRef(false)
 
   function addToCart() {
-    if (!product || !available || cartState !== 'idle') return
+    if (!product || !available || cartLock.current) return
+    cartLock.current = true
     setCartState('adding')
     window.setTimeout(() => setCartState('added'), 350)
-    window.setTimeout(() => setCartState('idle'), 2600)
+    window.setTimeout(() => {
+      setCartState('idle')
+      cartLock.current = false
+    }, 2600)
     upsertCartItem({
       productId: product.id,
       productTitle: product.title,
