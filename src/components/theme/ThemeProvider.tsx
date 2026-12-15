@@ -26,6 +26,7 @@ function clearPreview() {
   try {
     sessionStorage.removeItem(THEME_PREVIEW_KEY)
   } catch {}
+  document.documentElement.removeAttribute('data-preview')
   listeners.forEach((l) => l())
 }
 
@@ -66,10 +67,10 @@ export function ThemeProvider({
   return (
     <ThemeContext.Provider value={value}>
       {preview && (
-        // In the page flow at the very top, so it never covers content (it used to float over the corner).
+        // Top bar. The 40px it needs is reserved by `html[data-preview] body` (set before first paint), so it never covers content or shifts it.
         <div
           role="status"
-          className="flex min-h-9 items-center justify-center gap-2 px-3 py-1 text-[13px] font-semibold"
+          className="absolute inset-x-0 top-0 z-50 flex h-10 items-center justify-center gap-2 px-3 text-[13px] font-semibold"
           style={{ background: '#111827', color: '#fff' }}
         >
           Xem thử giao diện: {THEME_LABELS[preview]}

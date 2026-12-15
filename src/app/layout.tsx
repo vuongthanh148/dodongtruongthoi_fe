@@ -105,7 +105,7 @@ async function getThemeState(): Promise<{ theme: ThemeId; config: ThemeConfig }>
 }
 
 // Runs before first paint: applies a ?theme= preview (tab-only, sessionStorage) so there is no flash of the wrong theme.
-const PREVIEW_SCRIPT = `(function(){try{var K='ddtt-theme-preview',ok=['default','tet','christmas','dong-dem'],q=new URLSearchParams(location.search).get('theme');if(q==='auto')sessionStorage.removeItem(K);else if(ok.indexOf(q)>-1)sessionStorage.setItem(K,q);var v=sessionStorage.getItem(K);if(v&&ok.indexOf(v)>-1)document.documentElement.setAttribute('data-theme',v)}catch(e){}})()`
+const PREVIEW_SCRIPT = `(function(){try{var K='ddtt-theme-preview',ok=['default','tet','christmas','dong-dem'],q=new URLSearchParams(location.search).get('theme');if(q==='auto')sessionStorage.removeItem(K);else if(ok.indexOf(q)>-1)sessionStorage.setItem(K,q);var v=sessionStorage.getItem(K);if(v&&ok.indexOf(v)>-1){document.documentElement.setAttribute('data-theme',v);document.documentElement.setAttribute('data-preview','1')}}catch(e){}})()`
 
 export default async function RootLayout({
   children,
