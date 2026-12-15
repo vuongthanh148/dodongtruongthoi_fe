@@ -54,7 +54,7 @@ export function TopBar({ savedCount, onMenu, onOpenSaved }: TopBarProps) {
     // display:contents lets the sticky header stick against the page container.
     <div className="contents lg:hidden">
       <InfoBar />
-      <header className="sticky top-0 z-50 border-b border-[var(--border)] bg-[var(--bg-page)]">
+      <header className="sticky top-0 z-50 bg-[var(--bg-page)] shadow-[var(--shadow-head)]">
         <div className="flex h-[52px] items-center gap-1 px-3 md:h-[60px] md:gap-4 md:px-6">
           <button
             type="button"

@@ -19,8 +19,8 @@ export function ContactBubbles({ bar = true }: { bar?: boolean }) {
       </div>
       {bar && (
         <>
-          <div className="h-16 lg:hidden" aria-hidden="true" />
-          <div className="fixed inset-x-0 bottom-0 z-[60] grid grid-cols-2 gap-2 border-t border-[var(--border)] bg-[var(--bg-card)] px-3 py-2 lg:hidden">
+          <div className="h-[76px] lg:hidden" aria-hidden="true" />
+          <div className="fixed inset-x-0 bottom-0 z-[60] grid grid-cols-2 gap-2.5 rounded-t-[22px] bg-[var(--bg-card)] px-3 pt-2.5 pb-3 shadow-[var(--shadow-bar)] lg:hidden">
             <a href={HOTLINE_TEL} className="dd-btn dd-btn-solid min-h-12 whitespace-nowrap px-2 text-[13px]">
               <IconPhone size={18} />
               Hotline {formatPhone(HOTLINE)}

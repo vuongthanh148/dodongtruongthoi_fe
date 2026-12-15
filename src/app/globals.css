@@ -99,6 +99,15 @@
   --radius-md: 8px;
   --radius-lg: 12px;
 
+  /* Soft storefront scale: one set of radii and shadows for cards, controls and bars. */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --shadow-soft: 0 1px 2px rgba(74, 48, 22, 0.05), 0 8px 22px -12px rgba(74, 48, 22, 0.25);
+  --shadow-bar: 0 -8px 24px -12px rgba(74, 48, 22, 0.28);
+  --shadow-head: 0 8px 18px -14px rgba(74, 48, 22, 0.4);
+  --tint-accent: color-mix(in srgb, var(--accent) 12%, transparent);
+
   /* Fonts: one role per token. Next font variables are set on <html> in layout.tsx */
   --font-heading: var(--font-playfair), 'Playfair Display', serif;
   --font-body: var(--font-be-vietnam), 'Be Vietnam Pro', sans-serif;
@@ -648,8 +657,8 @@ footer :focus-visible {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 0 16px;
-    border-radius: 6px;
+    padding: 0 18px;
+    border-radius: var(--r-md);
     border: 1px solid var(--accent);
     background: transparent;
     color: var(--accent);
@@ -671,8 +680,9 @@ footer :focus-visible {
   }
   .dd-card {
     background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow-soft);
   }
 }
 

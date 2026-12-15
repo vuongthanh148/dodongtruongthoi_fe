@@ -54,7 +54,7 @@ export function ProductCard({ product, onOpen }: ProductCardProps) {
           <ArtPiece label="" pad={6} aspect="auto" style={{ height: '100%' }} />
         )}
         {sale ? (
-          <span className="absolute top-2 left-2 promo-badge rounded-[4px] px-2 py-0.5 text-[12px] font-semibold tabular-nums">−{sale.percent}%</span>
+          <span className="absolute top-2 left-2 promo-badge rounded-full px-2.5 py-0.5 text-[12px] font-semibold tabular-nums">−{sale.percent}%</span>
         ) : null}
       </Link>
       <div className="flex flex-1 flex-col gap-1 p-2 md:px-3 md:pb-3">

@@ -12,17 +12,17 @@ export function CraftDetailSection() {
         <div className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-3">
           {CRAFT_DETAIL_HOTSPOTS.map((h) => (
             <figure key={h.n} className="m-0">
-              <div className="relative aspect-[3/2] overflow-hidden rounded-lg bg-[var(--bg-surface-alt)]">
+              <div className="relative aspect-[3/2] overflow-hidden rounded-[var(--r-md)] bg-[var(--bg-surface-alt)] shadow-[var(--shadow-soft)]">
                 <Image src={h.image} alt={h.imageAlt} fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-contain" />
               </div>
-              <figcaption className="mt-1 text-[13px]">{h.title}</figcaption>
+              <figcaption className="mt-1.5 px-1 text-[13px]">{h.title}</figcaption>
             </figure>
           ))}
         </div>
-        <ol className="m-0 mt-3 grid list-none grid-cols-2 gap-2 p-0 md:grid-cols-3 lg:grid-cols-6">
+        <ol className="m-0 mt-4 grid list-none grid-cols-2 gap-2.5 p-0 md:grid-cols-3 lg:grid-cols-6">
           {CRAFT_STEPS.map((s, i) => (
-            <li key={s.title} className="flex min-h-10 items-center gap-2 border-t-2 border-[var(--accent)] bg-[var(--bg-card)] px-3 text-[13px]">
-              <b className="text-[var(--accent)]">{i + 1}</b>
+            <li key={s.title} className="flex min-h-11 items-center gap-2.5 rounded-[var(--r-md)] bg-[var(--bg-card)] px-3 py-1.5 text-[13px] shadow-[var(--shadow-soft)]">
+              <b className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[var(--tint-accent)] text-[12px] text-[var(--accent)]">{i + 1}</b>
               {s.title}
             </li>
           ))}

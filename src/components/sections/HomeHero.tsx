@@ -48,7 +48,7 @@ function BannerSlides({ banners }: { banners: Banner[] }) {
   const arrow = 'absolute top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-black/45'
 
   return (
-    <div className={`relative overflow-hidden rounded-lg bg-[var(--bg-dark-warm)] ${HEIGHT}`}>
+    <div className={`relative overflow-hidden rounded-[var(--r-lg)] bg-[var(--bg-dark-warm)] ${HEIGHT}`}>
       <Carousel
         items={banners}
         currentIndex={index}
@@ -99,7 +99,7 @@ function BannerSlides({ banners }: { banners: Banner[] }) {
 function ProductHero({ product }: { product: Product }) {
   const image = product.images[0]?.url
   return (
-    <div className={`grid overflow-hidden rounded-lg bg-[var(--bg-dark-warm)] text-[var(--text-on-dark)] md:grid-cols-[310px_minmax(0,1fr)] lg:grid-cols-[360px_minmax(0,1fr)] ${HEIGHT} grid-rows-[152px_64px] md:grid-rows-1`}>
+    <div className={`grid overflow-hidden rounded-[var(--r-lg)] bg-[var(--bg-dark-warm)] text-[var(--text-on-dark)] md:grid-cols-[310px_minmax(0,1fr)] lg:grid-cols-[360px_minmax(0,1fr)] ${HEIGHT} grid-rows-[152px_64px] md:grid-rows-1`}>
       <div className="flex min-w-0 items-center justify-between gap-2 px-3 md:order-1 md:flex-col md:items-start md:justify-center md:gap-3 md:px-7">
         <div className="min-w-0">
           <h1 className="m-0 text-[19px] font-semibold leading-tight md:text-[28px] lg:text-[34px]">{product.title}</h1>
@@ -134,7 +134,7 @@ function ProductHero({ product }: { product: Product }) {
 
 function SideTile({ title, body, cta, href }: { title: string; body: string; cta: string; href: string }) {
   return (
-    <a href={href} className="flex min-h-[80px] flex-col justify-center gap-1 rounded-lg border border-[var(--border-gold)] bg-[var(--bg-card)] px-3 py-2.5 lg:gap-2 lg:px-5">
+    <a href={href} className="flex min-h-[80px] flex-col justify-center gap-1 rounded-[var(--r-md)] border border-[var(--border-gold)] bg-[var(--bg-card)] shadow-[var(--shadow-soft)] px-3 py-2.5 lg:gap-2 lg:px-5">
       <span className="font-heading text-[16px] font-semibold leading-tight text-[var(--accent)] lg:text-[22px]">{title}</span>
       <span className="hidden text-[13px] leading-snug text-[var(--text-secondary)] lg:block">{body}</span>
       <span className="text-[14px] font-semibold text-[var(--accent)] underline">{cta} →</span>

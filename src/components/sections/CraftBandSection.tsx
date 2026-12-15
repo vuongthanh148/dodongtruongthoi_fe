@@ -9,7 +9,7 @@ export function CraftBandSection() {
       <Container>
         <div className="grid grid-cols-1 items-center gap-7 py-10 md:py-12 lg:grid-cols-2 lg:gap-16 xl:py-16">
           <div
-            className="bronze-art dark relative aspect-[16/10] overflow-hidden rounded-[10px] lg:aspect-[4/5]"
+            className="bronze-art dark relative aspect-[16/10] overflow-hidden rounded-[var(--r-lg)] lg:aspect-[4/5]"
             style={{ backgroundImage: `url(${CRAFT_BAND_COPY.imageUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
           />
           <div className="flex flex-col gap-4 md:gap-5">
@@ -27,7 +27,7 @@ export function CraftBandSection() {
             </p>
             <Link
               href="/lang-nghe"
-              className="mt-1 inline-flex h-[50px] w-fit items-center rounded-[6px] border px-[22px] text-[15px] font-semibold"
+              className="mt-1 inline-flex h-[50px] w-fit items-center rounded-full border px-[26px] text-[15px] font-semibold"
               style={{ color: 'var(--gold)', borderColor: 'rgba(201,169,97,0.5)', textDecoration: 'none' }}
             >
               {CRAFT_BAND_COPY.link}
