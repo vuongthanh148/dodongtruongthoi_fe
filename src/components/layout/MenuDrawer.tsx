@@ -16,6 +16,7 @@ import { fetchCategories } from '@/lib/storefront-api'
 import type { Category } from '@/lib/types'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import { formatPhone } from '@/lib/format'
 
 interface MenuDrawerProps {
   open: boolean
@@ -401,7 +402,7 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
                 color: 'var(--gold)',
               }}
             >
-              {HOTLINE}
+              {formatPhone(HOTLINE)}
             </div>
             <div style={{ fontSize: 12, color: 'var(--text-on-dark-muted)', marginTop: 3 }}>
               {SHOP_ADDRESS}

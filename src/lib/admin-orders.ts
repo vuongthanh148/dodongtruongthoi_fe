@@ -1,6 +1,7 @@
 import { adminGet, adminPutResult } from '@/lib/admin-api'
 import { ADMIN_COPY } from '@/lib/content-data'
 import type { AdminOrder, AdminOrderItem, OrderStatus } from '@/lib/types'
+import { attrLabels } from '@/lib/variant-labels'
 
 export const ORDER_STATUSES: OrderStatus[] = [
   'pending_confirm',
@@ -67,7 +68,7 @@ export function localDayKey(iso: string): string {
 }
 
 export function variantText(item: AdminOrderItem): string {
-  return [item.size_label, ...Object.values(item.selected_attrs ?? {})].filter(Boolean).join(' · ')
+  return [item.size_label, ...attrLabels(item.selected_attrs)].filter(Boolean).join(' · ')
 }
 
 export function firstItemTitle(items: AdminOrderItem[]): string {

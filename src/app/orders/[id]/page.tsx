@@ -19,11 +19,12 @@ import {
 } from '@/lib/order-lookup'
 import { fetchOrderDetail, verifyOrderLookup } from '@/lib/storefront-api'
 import type { Order } from '@/lib/types'
+import { formatPhone } from '@/lib/format'
 
 type Phase = 'loading' | 'verify' | 'locked' | 'ready' | 'offline' | 'error'
 type Session = { token: string; expiresAt: number }
 
-const HOTLINE_DISPLAY = HOTLINE.replace(/(\d{4})(\d{3})(\d{3})/, '$1 $2 $3')
+const HOTLINE_DISPLAY = formatPhone(HOTLINE)
 
 // Direct link to /orders/{id}. The page never shows order data without a token bound to this order.
 export default function OrderDetailPage() {

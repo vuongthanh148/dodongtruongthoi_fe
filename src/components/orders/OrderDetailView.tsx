@@ -9,6 +9,7 @@ import type { Order } from '@/lib/types'
 import { ContactActions } from './ContactActions'
 import { OrderStatusBadge } from './OrderStatusBadge'
 import { OrderStepper } from './OrderStepper'
+import { attrLabels } from '@/lib/variant-labels'
 
 const fmtVND = (n: number) => n.toLocaleString('vi-VN') + 'đ'
 
@@ -113,7 +114,7 @@ export function OrderDetailView({
             </h2>
             <div className="flex flex-col gap-4">
               {order.items.map((item, index) => {
-                const options = [item.sizeLabel, ...(item.selectedAttrs ? Object.values(item.selectedAttrs) : [])].filter(Boolean)
+                const options = [item.sizeLabel, ...attrLabels(item.selectedAttrs)].filter(Boolean)
                 return (
                   <div key={index} className="grid grid-cols-[96px_minmax(0,1fr)_auto] items-center gap-3.5 border-t pt-4 first:border-t-0 first:pt-0 md:grid-cols-[120px_minmax(0,1fr)_auto]" style={{ borderColor: 'var(--border-soft)' }}>
                     <div className="overflow-hidden rounded-lg">

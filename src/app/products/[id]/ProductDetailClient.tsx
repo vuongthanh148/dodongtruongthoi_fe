@@ -42,6 +42,8 @@ import { useRouter } from 'next/navigation'
 import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { SearchParamsBridge } from '@/components/SearchParamsBridge'
 import useSWR from 'swr'
+import { attrLabel } from '@/lib/variant-labels'
+import { formatPhone } from '@/lib/format'
 
 type TabId = 'description' | 'meaning' | 'specs' | 'reviews'
 type ReviewFormErrors = { name?: string; rating?: string; body?: string }
@@ -689,7 +691,7 @@ function ProductDetailPageInner({
               const value = resolvedAttrs[opt.key]
               const isTone = opt.key === 'bg_tone'
               return (
-                <OptionRow key={opt.key} label={opt.label} value={value ?? '—'}>
+                <OptionRow key={opt.key} label={opt.label} value={value ? attrLabel(opt.key, value, labelOverrides) : '—'}>
                   {opt.values.map((val) => {
                     const on = value === val
                     if (isTone) {
@@ -697,7 +699,7 @@ function ProductDetailPageInner({
                         <button
                           key={val}
                           type="button"
-                          aria-label={`${opt.label}: ${val}`}
+                          aria-label={`${opt.label}: ${attrLabel(opt.key, val, labelOverrides)}`}
                           aria-pressed={on}
                           onClick={() => setSelectedAttrs((a) => ({ ...a, [opt.key]: val }))}
                           className="grid h-11 w-11 place-items-center rounded-full"
@@ -767,7 +769,7 @@ function ProductDetailPageInner({
               <p className="m-0">
                 {PDP_COPY.consult}{' '}
                 <a href={HOTLINE_TEL} className="font-semibold text-[var(--accent)]">
-                  {HOTLINE}
+                  {formatPhone(HOTLINE)}
                 </a>{' '}
                 {PDP_COPY.consultOr}{' '}
                 <a href={SOCIAL_LINKS.zalo} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--accent)]">

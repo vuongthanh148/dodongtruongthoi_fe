@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { VisitBlock } from '@/components/sections/VisitBlock'
 import { HOTLINE, HOTLINE_TEL, SHOP_ADDRESS, SOCIAL_LINKS } from '@/lib/constants'
 import { CONTENT_PAGE_META, CONTENT_STATE_COPY, type ContentKind } from '@/lib/content-data'
+import { formatPhone } from '@/lib/format'
 
 interface ContentStateProps {
   kind: ContentKind
@@ -185,7 +186,7 @@ function ErrorBody({ kind, onRetry }: { kind: ContentKind; onRetry?: () => void 
           <div className="flex items-start gap-2.5">
             <IconPhone size={18} color="var(--accent)" />
             <span style={{ fontVariantNumeric: 'tabular-nums', fontFamily: 'var(--font-body)', fontWeight: 700, color: 'var(--accent)' }}>
-              {HOTLINE.replace(/(\d{4})(\d{3})(\d{3})/, '$1 $2 $3')}
+              {formatPhone(HOTLINE)}
             </span>
           </div>
           <div className="flex items-start gap-2.5">

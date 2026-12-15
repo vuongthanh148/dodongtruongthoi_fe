@@ -8,6 +8,7 @@ import { MapEmbed } from '@/components/ui/MapEmbed'
 import { CONTACT_COPY, CONTENT_PAGE_META } from '@/lib/content-data'
 import { HOTLINE, HOTLINE_TEL, SHOP_ADDRESS, SHOP_EMAIL, SOCIAL_LINKS, STORES } from '@/lib/constants'
 import { submitContactMessage } from '@/lib/storefront-api'
+import { formatPhone } from '@/lib/format'
 
 type ContactFieldErrors = { name?: string; phone?: string; message?: string }
 
@@ -134,7 +135,7 @@ export default function ContactPage() {
             <h2 className="mb-1.5 text-[22px]" style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, lineHeight: 1.2 }}>
               {CONTACT_COPY.infoTitle}
             </h2>
-            <InfoRow Icon={IconPhone} label={CONTACT_COPY.hotlineLabel} value={HOTLINE.replace(/(\d{4})(\d{3})(\d{3})/, '$1 $2 $3')} strong />
+            <InfoRow Icon={IconPhone} label={CONTACT_COPY.hotlineLabel} value={formatPhone(HOTLINE)} strong />
             <InfoRow Icon={IconMapPin} label={CONTACT_COPY.addressLabel} value={SHOP_ADDRESS} />
             <InfoRow Icon={IconBox} label={CONTACT_COPY.hoursLabel} value={store.hours || CONTACT_COPY.hoursFallback} />
             <InfoRow Icon={IconMail} label={CONTACT_COPY.emailLabel} value={SHOP_EMAIL} />

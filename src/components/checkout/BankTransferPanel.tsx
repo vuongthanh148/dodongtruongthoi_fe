@@ -8,6 +8,7 @@ import { formatVnd } from '@/lib/format'
 import { loadSettings } from '@/lib/storefront-api'
 import { SWR_KEYS } from '@/lib/swr-keys'
 import { cn } from '@/lib/utils'
+import { formatPhone } from '@/lib/format'
 
 const COPY_FEEDBACK_MS = 1500
 
@@ -123,7 +124,7 @@ export function BankTransferPanel({ mode, amount, memo }: BankTransferPanelProps
             href={HOTLINE_TEL}
             className="inline-flex h-[44px] flex-1 items-center justify-center rounded-[6px] bg-[var(--accent)] px-5 font-body text-[14px] font-semibold text-white no-underline md:flex-none"
           >
-            {BANK_COPY.callShop} {HOTLINE}
+            {BANK_COPY.callShop} {formatPhone(HOTLINE)}
           </a>
           <a
             href={SOCIAL_LINKS.zalo}

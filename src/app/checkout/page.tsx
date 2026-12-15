@@ -21,6 +21,7 @@ import { maskPhone } from '@/lib/order-lookup'
 import { canonicalPhone, formatPhone, normalizeText, validateAddress, validateName, validatePhone } from '@/lib/checkout-validation'
 import { PRIVACY_LINK, policyPath } from '@/lib/policies'
 import type { CartItem } from '@/lib/types'
+import { attrLabels } from '@/lib/variant-labels'
 
 type PaymentMethod = 'cod' | 'transfer' | 'showroom'
 
@@ -53,7 +54,7 @@ function OrderItemsCard({
       <h2 className="font-body text-[16px] font-semibold text-[var(--text-primary)]">{title}</h2>
       {items.map((item, index) => {
         const unitPrice = linePrices[index]?.price ?? item.unitPrice
-        const meta = [item.sizeLabel, ...(item.selectedAttrs ? Object.values(item.selectedAttrs) : [])]
+        const meta = [item.sizeLabel, ...attrLabels(item.selectedAttrs)]
           .filter(Boolean)
           .join(' · ')
         return (

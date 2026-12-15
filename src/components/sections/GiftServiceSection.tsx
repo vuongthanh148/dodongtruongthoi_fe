@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Container } from '@/components/layout/Container'
 import { GIFT_SERVICE_COPY } from '@/lib/content-data'
 import { HOTLINE, HOTLINE_TEL } from '@/lib/constants'
+import { formatPhone } from '@/lib/format'
 
 // "Quà biếu": name and logo engraving on request. Copy from content-data.ts.
 export function GiftServiceSection() {
@@ -39,7 +40,7 @@ export function GiftServiceSection() {
                 className="inline-flex h-[50px] items-center justify-center rounded-[6px] border px-[22px] text-[15px] font-semibold"
                 style={{ borderColor: 'var(--accent)', color: 'var(--accent)', textDecoration: 'none' }}
               >
-                Gọi {HOTLINE}
+                Gọi {formatPhone(HOTLINE)}
               </a>
             </div>
           </div>

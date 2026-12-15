@@ -1,8 +1,9 @@
 import { IconPhone, IconZalo } from '@/components/icons'
 import { HOTLINE, HOTLINE_TEL, SOCIAL_LINKS } from '@/lib/constants'
 
-const HOTLINE_DISPLAY = HOTLINE.replace(/(\d{4})(\d{3})(\d{3})/, '$1 $2 $3')
+const HOTLINE_DISPLAY = formatPhone(HOTLINE)
 import { ORDER_LOOKUP_COPY } from '@/lib/content-data'
+import { formatPhone } from '@/lib/format'
 
 // Gọi / Zalo pair used on the lock screen, the offline notice and the order detail.
 export function ContactActions({ className }: { className?: string }) {

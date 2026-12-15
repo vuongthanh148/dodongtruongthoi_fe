@@ -4,6 +4,7 @@ import { Container } from '@/components/layout/Container'
 import { MapEmbed } from '@/components/ui/MapEmbed'
 import { HOTLINE_TEL, STORES } from '@/lib/constants'
 import { cn } from '@/lib/utils'
+import { formatPhone } from '@/lib/format'
 
 const BTN =
   'flex h-[50px] items-center justify-center gap-2 whitespace-nowrap rounded-[6px] px-[22px] font-body text-[15px] font-semibold no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--accent-subtle)]'
@@ -23,7 +24,7 @@ function InfoRow({ icon, children }: { icon: ReactNode; children: ReactNode }) {
 // Values come only from STORES (and HOTLINE_TEL) in lib/constants.ts.
 export function VisitBlock() {
   const store = STORES[0]
-  const hotline = store.phone.replace(/(\d{4})(\d{3})(\d{3})/, '$1 $2 $3')
+  const hotline = formatPhone(store.phone)
 
   return (
     <section className="border-t border-[var(--border)] bg-[var(--bg-surface-alt)]">

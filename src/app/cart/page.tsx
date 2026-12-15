@@ -17,6 +17,7 @@ import { campaignEndLine } from '@/lib/campaign-price'
 import { formatVnd } from '@/lib/format'
 import { CART_COPY } from '@/lib/content-data'
 import type { CartItem } from '@/lib/types'
+import { attrLabels } from '@/lib/variant-labels'
 
 const CTA_LINK_CLASS =
   'inline-flex h-[50px] w-full items-center justify-center rounded-[6px] bg-[var(--accent)] px-5 font-body text-[15px] font-semibold text-white no-underline'
@@ -56,7 +57,7 @@ function CartLine({ item, line, onRemove, onQuantity }: CartLineProps) {
   // Stored at add-to-cart time on sale, and the campaign has since ended: show the list price.
   const expired = !!line && !campaign && item.unitPrice < line.listPrice
   const endLine = campaign ? campaignEndLine(campaign) : null
-  const attrs = item.selectedAttrs ? Object.values(item.selectedAttrs) : []
+  const attrs = attrLabels(item.selectedAttrs)
   const meta = [item.sizeLabel, ...attrs].filter(Boolean).join(' · ')
   const title = item.productTitle || item.productId
   const art = (pad: number) => (

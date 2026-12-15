@@ -20,12 +20,13 @@ import {
 } from '@/lib/order-lookup'
 import { fetchOrderDetail, getOrdersByPhone, verifyOrderLookup } from '@/lib/storefront-api'
 import type { Order, OrderSummary } from '@/lib/types'
+import { formatPhone } from '@/lib/format'
 
 type Step = 'phone' | 'list' | 'verify' | 'locked' | 'detail'
 
 const STEP_LABELS = ['Số điện thoại', 'Chọn đơn', 'Xác minh', 'Chi tiết']
 const STEP_INDEX: Record<Step, number> = { phone: 0, list: 1, verify: 2, locked: 2, detail: 3 }
-const HOTLINE_DISPLAY = HOTLINE.replace(/(\d{4})(\d{3})(\d{3})/, '$1 $2 $3')
+const HOTLINE_DISPLAY = formatPhone(HOTLINE)
 const COLS = 'minmax(0,1fr) 110px minmax(0,2fr) 150px 120px'
 
 // Board: phone → list (masked) → verify (code) → locked | detail (partly masked). Every decision

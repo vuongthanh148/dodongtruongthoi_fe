@@ -33,19 +33,19 @@ export const ZODIAC = [
 ]
 
 export const BG_TONES: { id: string; name: string; hex: string }[] = [
-  { id: 'gold', name: 'Nen Vang', hex: '#c9a961' },
-  { id: 'red', name: 'Nen Do', hex: '#8b2020' },
-  { id: 'bronze', name: 'Nen Nau Dong', hex: '#6b4423' },
-  { id: 'dark', name: 'Nen Den Co', hex: '#1e140a' },
+  { id: 'gold', name: 'Nền Vàng', hex: '#c9a961' },
+  { id: 'red', name: 'Nền Đỏ', hex: '#8b2020' },
+  { id: 'bronze', name: 'Nền Nâu Đồng', hex: '#6b4423' },
+  { id: 'dark', name: 'Nền Đen Cổ', hex: '#1e140a' },
 ]
 
 export const DEFAULT_BG_TONES = BG_TONES
 
 export const FRAME_STYLES: { id: string; name: string }[] = [
-  { id: 'bronze', name: 'Khung Nau Dong' },
+  { id: 'bronze', name: 'Khung Nâu Đồng' },
   { id: 'gold', name: 'Khung Vang Antique' },
-  { id: 'dark', name: 'Khung Den Mun' },
-  { id: 'carved', name: 'Khung Cham Khac' },
+  { id: 'dark', name: 'Khung Đen Mun' },
+  { id: 'carved', name: 'Khung Chạm Khắc' },
 ]
 
 export const DEFAULT_FRAME_STYLES = FRAME_STYLES
