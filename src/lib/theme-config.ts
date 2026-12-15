@@ -12,10 +12,15 @@ export interface ThemeColors {
   background: string
   surface: string
   text: string
+  // Dense-home (v2) colours. Kept on a CMS round-trip: the backend requires dark and darkWarm.
+  dark?: string
+  darkWarm?: string
+  inlay?: string
 }
 export interface ThemeBanner {
   active: boolean
   image: string
+  imageMobile?: string
   title: string
   subtitle: string
   ctaLabel: string
@@ -30,6 +35,9 @@ export interface ThemeEntry {
   colors: ThemeColors
   banner: ThemeBanner
   effect: ThemeEffect
+  /** Decorative slots (side1, hang, footL, footR) -> image path. Kept on a CMS round-trip. */
+  art?: Record<string, string>
+  sheen?: boolean
 }
 export interface ScheduleWindow {
   start: string
@@ -55,7 +63,7 @@ export const SCHEDULE_TIMEZONE = 'Asia/Ho_Chi_Minh'
 
 // Seeded defaults. Same values as BE migration 034; used when the API is unreachable or a field is missing.
 export const DEFAULT_THEME_CONFIG: ThemeConfig = {
-  "version": 1,
+  "version": 2,
   "schedule": {
     "enabled": true,
     "windows": {
@@ -76,7 +84,9 @@ export const DEFAULT_THEME_CONFIG: ThemeConfig = {
         "accent": "#c9a961",
         "background": "#f4ede0",
         "surface": "#fffdf7",
-        "text": "#2a1f1a"
+        "text": "#2a1f1a",
+        "dark": "#2a1f1a",
+        "darkWarm": "#1e140a"
       },
       "banner": {
         "active": false,
@@ -98,7 +108,10 @@ export const DEFAULT_THEME_CONFIG: ThemeConfig = {
         "accent": "#d4890a",
         "background": "#f8ebd8",
         "surface": "#fffaf0",
-        "text": "#2a1f1a"
+        "text": "#2a1f1a",
+        "dark": "#4c0503",
+        "darkWarm": "#6d0b08",
+        "inlay": "#d6ae63"
       },
       "banner": {
         "active": true,
@@ -120,7 +133,10 @@ export const DEFAULT_THEME_CONFIG: ThemeConfig = {
         "accent": "#c9a961",
         "background": "#f3efe6",
         "surface": "#fffdf8",
-        "text": "#1f2a24"
+        "text": "#1f2a24",
+        "dark": "#0a1f15",
+        "darkWarm": "#0d241a",
+        "inlay": "#cfaa5e"
       },
       "banner": {
         "active": true,
@@ -142,7 +158,9 @@ export const DEFAULT_THEME_CONFIG: ThemeConfig = {
         "accent": "#e8c07a",
         "background": "#15100b",
         "surface": "#211912",
-        "text": "#f1e6d2"
+        "text": "#f1e6d2",
+        "dark": "#0e0a07",
+        "darkWarm": "#2a1d10"
       },
       "banner": {
         "active": true,
@@ -186,12 +204,48 @@ function safeLink(v: string): boolean {
   return (v.startsWith('/') && !v.startsWith('//')) || v.startsWith('https://') || v.startsWith('http://')
 }
 
+// v2 fields the CMS must send back unchanged. A stored value that is valid wins; otherwise the default's.
+function optColors(c: Record<string, unknown>, d: ThemeColors): Partial<ThemeColors> {
+  const out: Partial<ThemeColors> = {}
+  for (const k of ['dark', 'darkWarm'] as const) {
+    const v = c[k]
+    const val = typeof v === 'string' && HEX.test(v) ? v : d[k]
+    if (val !== undefined) out[k] = val
+  }
+  // inlay may legitimately be empty ("none").
+  const inlay = c.inlay
+  if (typeof inlay === 'string' && (inlay === '' || HEX.test(inlay))) out.inlay = inlay
+  else if (d.inlay !== undefined) out.inlay = d.inlay
+  return out
+}
+
+function safePath(v: unknown): v is string {
+  return typeof v === 'string' && v.length <= 600 && (v.startsWith('https://') || (v.startsWith('/') && !v.startsWith('//')))
+}
+
+function optImageMobile(v: unknown, d: string | undefined): { imageMobile?: string } {
+  if (v === '' ) return { imageMobile: '' }
+  if (safePath(v)) return { imageMobile: v }
+  return d !== undefined ? { imageMobile: d } : {}
+}
+
+const ART_SLOTS: readonly string[] = ['side1', 'hang', 'footL', 'footR']
+
+function optArt(v: unknown, d: Record<string, string> | undefined): { art?: Record<string, string> } {
+  if (v && typeof v === 'object') {
+    const out: Record<string, string> = {}
+    for (const [k, u] of Object.entries(v as Record<string, unknown>)) if (ART_SLOTS.includes(k) && safePath(u)) out[k] = u
+    return { art: out }
+  }
+  return d ? { art: d } : {}
+}
+
 function mergeEntry(raw: unknown, d: ThemeEntry): ThemeEntry {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, Record<string, unknown> | undefined>
   const c = r.colors ?? {}
   const b = r.banner ?? {}
   const e = r.effect ?? {}
-  const color = (k: keyof ThemeColors) => (typeof c[k] === 'string' && HEX.test(c[k] as string) ? (c[k] as string) : d.colors[k])
+  const color = (k: 'primary' | 'accent' | 'background' | 'surface' | 'text') => (typeof c[k] === 'string' && HEX.test(c[k] as string) ? (c[k] as string) : d.colors[k])
   const link = str(b.ctaLink, d.banner.ctaLink, 300)
   const image = str(b.image, d.banner.image, 600)
   const intensity = typeof e.intensity === 'number' && e.intensity >= 0 && e.intensity <= 100 ? Math.round(e.intensity) : d.effect.intensity
@@ -202,9 +256,11 @@ function mergeEntry(raw: unknown, d: ThemeEntry): ThemeEntry {
       background: color('background'),
       surface: color('surface'),
       text: color('text'),
+      ...optColors(c, d.colors),
     },
     banner: {
       active: typeof b.active === 'boolean' ? b.active : d.banner.active,
+      ...optImageMobile(b.imageMobile, d.banner.imageMobile),
       image: image.startsWith('https://') || (image.startsWith('/') && !image.startsWith('//')) ? image : d.banner.image,
       title: text(b.title, d.banner.title, 120),
       subtitle: text(b.subtitle, d.banner.subtitle, 300),
@@ -216,6 +272,8 @@ function mergeEntry(raw: unknown, d: ThemeEntry): ThemeEntry {
       enabled: typeof e.enabled === 'boolean' ? e.enabled : d.effect.enabled,
       intensity,
     },
+    ...optArt(r.art, d.art),
+    ...(typeof r.sheen === 'boolean' ? { sheen: r.sheen } : d.sheen !== undefined ? { sheen: d.sheen } : {}),
   }
 }
 
@@ -241,7 +299,7 @@ export function parseThemeConfig(raw: unknown): ThemeConfig {
   const themes = {} as Record<ThemeId, ThemeEntry>
   for (const id of THEME_IDS) themes[id] = mergeEntry(o.themes?.[id], d.themes[id])
   return {
-    version: 1,
+    version: 2,
     schedule: {
       enabled: typeof o.schedule?.enabled === 'boolean' ? o.schedule.enabled : d.schedule.enabled,
       windows: {

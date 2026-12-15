@@ -109,3 +109,184 @@ test('dark theme gets light-on-dark footer tokens, light themes keep the dark fo
   a.match(light, /--bg-dark:#2a1f1a/)
   a.match(light, /--on-accent:#ffffff/)
 })
+
+// The CMS saves parseThemeConfig() output back. The stored (v2, dense-home) config must survive that
+// round trip with every field the backend validator requires, or saving an unchanged theme fails with
+// "colors.dark must be a #rrggbb colour". Fixture = the seeded theme_config as stored in the CMS.
+const STORED_V2 = {
+  "schedule": {
+    "enabled": false,
+    "windows": {
+      "christmas": {
+        "end": "2026-12-26",
+        "start": "2026-12-15"
+      },
+      "tet": {
+        "end": "2027-02-20",
+        "start": "2027-01-08"
+      }
+    }
+  },
+  "themes": {
+    "christmas": {
+      "art": {
+        "footL": "/themes/noel-pine.webp",
+        "footR": "/themes/noel-wreath.webp",
+        "hang": "/themes/noel-bell.webp",
+        "side1": "/themes/noel-gift.webp"
+      },
+      "banner": {
+        "active": true,
+        "ctaLabel": "",
+        "ctaLink": "",
+        "image": "/themes/noel-hero-d.webp",
+        "imageMobile": "/themes/noel-hero-m.webp",
+        "subtitle": "",
+        "title": ""
+      },
+      "colors": {
+        "accent": "#cfaa5e",
+        "background": "#faeede",
+        "dark": "#0a1f15",
+        "darkWarm": "#0d241a",
+        "inlay": "#cfaa5e",
+        "primary": "#831c20",
+        "surface": "#fdf4e6",
+        "text": "#2a1f1a"
+      },
+      "effect": {
+        "enabled": true,
+        "intensity": 50,
+        "type": "snow"
+      },
+      "sheen": true
+    },
+    "default": {
+      "art": {},
+      "banner": {
+        "active": false,
+        "ctaLabel": "",
+        "ctaLink": "",
+        "image": "",
+        "imageMobile": "",
+        "subtitle": "",
+        "title": ""
+      },
+      "colors": {
+        "accent": "#c9a961",
+        "background": "#f4ede0",
+        "dark": "#2a1f1a",
+        "darkWarm": "#1e140a",
+        "inlay": "",
+        "primary": "#8b1e1e",
+        "surface": "#fffdf7",
+        "text": "#2a1f1a"
+      },
+      "effect": {
+        "enabled": false,
+        "intensity": 0,
+        "type": "none"
+      },
+      "sheen": false
+    },
+    "dong-dem": {
+      "art": {},
+      "banner": {
+        "active": false,
+        "ctaLabel": "",
+        "ctaLink": "",
+        "image": "",
+        "imageMobile": "",
+        "subtitle": "",
+        "title": ""
+      },
+      "colors": {
+        "accent": "#e4c377",
+        "background": "#17110c",
+        "dark": "#0e0a07",
+        "darkWarm": "#2a1d10",
+        "inlay": "",
+        "primary": "#d9ac55",
+        "surface": "#221a13",
+        "text": "#f4ede0"
+      },
+      "effect": {
+        "enabled": false,
+        "intensity": 40,
+        "type": "embers"
+      },
+      "sheen": false
+    },
+    "tet": {
+      "art": {
+        "footL": "/themes/tet-dao.webp",
+        "footR": "/themes/tet-mai.webp",
+        "side1": "/themes/tet-banh-chung.webp"
+      },
+      "banner": {
+        "active": true,
+        "ctaLabel": "",
+        "ctaLink": "",
+        "image": "/themes/tet-hero-d.webp",
+        "imageMobile": "/themes/tet-hero-m.webp",
+        "subtitle": "",
+        "title": ""
+      },
+      "colors": {
+        "accent": "#d6ae63",
+        "background": "#faeede",
+        "dark": "#4c0503",
+        "darkWarm": "#6d0b08",
+        "inlay": "#d6ae63",
+        "primary": "#8a1a12",
+        "surface": "#fdf4e6",
+        "text": "#2a1f1a"
+      },
+      "effect": {
+        "enabled": true,
+        "intensity": 50,
+        "type": "petals"
+      },
+      "sheen": true
+    }
+  },
+  "version": 2
+}
+
+const HEX6 = /^#[0-9a-fA-F]{6}$/
+test('saving the stored theme config unchanged keeps the v2 fields the backend requires', () => {
+  const saved = JSON.parse(JSON.stringify(parseThemeConfig(JSON.stringify(STORED_V2))))
+  for (const id of ['default', 'tet', 'christmas', 'dong-dem'] as const) {
+    const was = STORED_V2.themes[id]
+    const now = saved.themes[id]
+    a.match(now.colors.dark, HEX6, `${id}.colors.dark`)
+    a.match(now.colors.darkWarm, HEX6, `${id}.colors.darkWarm`)
+    a.equal(now.colors.dark, was.colors.dark)
+    a.equal(now.colors.darkWarm, was.colors.darkWarm)
+    a.equal(now.colors.inlay, was.colors.inlay)
+    a.deepEqual(now.art, was.art)
+    a.equal(now.sheen, was.sheen)
+    a.equal(now.banner.imageMobile, was.banner.imageMobile)
+    if (was.banner.image !== '') a.equal(now.banner.image, was.banner.image)
+  }
+  a.deepEqual(saved.schedule, STORED_V2.schedule)
+})
+
+test('a config with no v2 fields still saves with valid dark colours', () => {
+  const saved = parseThemeConfig(JSON.stringify({ themes: { tet: { colors: { primary: '#8a1a12' } } } }))
+  for (const id of ['default', 'tet', 'christmas', 'dong-dem'] as const) {
+    a.match(saved.themes[id].colors.dark ?? '', HEX6)
+    a.match(saved.themes[id].colors.darkWarm ?? '', HEX6)
+  }
+})
+
+test('invalid v2 values are still rejected (fall back, never passed through)', () => {
+  const bad = JSON.parse(JSON.stringify(STORED_V2))
+  bad.themes.tet.colors.dark = 'red'
+  bad.themes.tet.art = { side1: 'javascript:alert(1)', nope: '/x.webp' }
+  bad.themes.tet.banner.imageMobile = '//evil.test/x.webp'
+  const saved = parseThemeConfig(JSON.stringify(bad)).themes.tet
+  a.equal(saved.colors.dark, '#4c0503')
+  a.deepEqual(saved.art, {})
+  a.notEqual(saved.banner.imageMobile, '//evil.test/x.webp')
+})
