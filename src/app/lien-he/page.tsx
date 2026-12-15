@@ -6,7 +6,7 @@ import { Container } from '@/components/layout/Container'
 import { ContentPageShell } from '@/components/content/ContentPageShell'
 import { MapEmbed } from '@/components/ui/MapEmbed'
 import { CONTACT_COPY, CONTENT_PAGE_META } from '@/lib/content-data'
-import { HOTLINE, HOTLINE_TEL, LEGAL_ENTITY, SHOP_ADDRESS, SHOP_EMAIL, SOCIAL_LINKS, STORES } from '@/lib/constants'
+import { HOTLINE, HOTLINE_TEL, BASE_2, LEGAL_ENTITY, SHOP_ADDRESS, SHOP_EMAIL, SOCIAL_LINKS, STORES } from '@/lib/constants'
 import { submitContactMessage } from '@/lib/storefront-api'
 import { formatPhone } from '@/lib/format'
 
@@ -118,7 +118,7 @@ export default function ContactPage() {
 
         {/* Map: the embed's own marker pins the showroom; "Chỉ đường" opens directions. */}
         <div className="relative mb-5 h-[240px] md:mb-6 md:h-[300px] lg:mb-7 lg:h-[340px] xl:mb-8 xl:h-[380px]">
-          <MapEmbed src={store.mapEmbedUrl} title={CONTACT_COPY.mapTitle(store.name)} height="100%" radius={10} />
+          <MapEmbed src={store.mapEmbedUrl} title={CONTACT_COPY.mapTitle()} height="100%" radius={10} />
           <a
             href={store.mapUrl}
             target="_blank"
@@ -137,6 +137,7 @@ export default function ContactPage() {
             </h2>
             <InfoRow Icon={IconPhone} label={CONTACT_COPY.hotlineLabel} value={formatPhone(HOTLINE)} strong />
             <InfoRow Icon={IconMapPin} label={CONTACT_COPY.addressLabel} value={SHOP_ADDRESS} />
+            <InfoRow Icon={IconMapPin} label={CONTACT_COPY.base2Label} value={BASE_2.place} />
             <InfoRow Icon={IconBox} label={CONTACT_COPY.registeredLabel} value={LEGAL_ENTITY.registeredAddress} />
             <InfoRow Icon={IconBox} label={CONTACT_COPY.hoursLabel} value={store.hours || CONTACT_COPY.hoursFallback} />
             <InfoRow Icon={IconMail} label={CONTACT_COPY.emailLabel} value={SHOP_EMAIL} />

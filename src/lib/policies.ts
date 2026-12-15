@@ -6,7 +6,7 @@
 //   - returns: period, conditions, who pays return shipping, engraved pieces
 //   - terms: cancellation, liability, disputes
 //   - delivery: what counts as "nearby", fee for far installation, transit damage
-//   - payment: official bank account, deposit for engraved pieces, invoices
+//   - payment: official bank account, invoices
 
 export interface PolicyBlock {
   title: string

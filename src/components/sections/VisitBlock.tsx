@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { IconBox, IconMapPin, IconPhone } from '@/components/icons'
 import { Container } from '@/components/layout/Container'
 import { MapEmbed } from '@/components/ui/MapEmbed'
-import { HOTLINE_TEL, STORES } from '@/lib/constants'
+import { BASE_2, HOTLINE_TEL, STORES } from '@/lib/constants'
 import { cn } from '@/lib/utils'
 import { formatPhone } from '@/lib/format'
 
@@ -39,7 +39,12 @@ export function VisitBlock() {
 
           <div className="flex flex-col gap-2.5 text-[15px] md:flex-row md:flex-wrap md:gap-x-8 md:gap-y-2.5">
             <InfoRow icon={<IconMapPin size={18} color="var(--bronze)" />}>
-              <span className="md:whitespace-nowrap">{store.address}</span>
+              <span className="md:whitespace-nowrap">Showroom: {store.address}</span>
+            </InfoRow>
+            <InfoRow icon={<IconMapPin size={18} color="var(--bronze)" />}>
+              <span className="md:whitespace-nowrap">
+                {BASE_2.label}: {BASE_2.place}
+              </span>
             </InfoRow>
             <InfoRow icon={<IconPhone size={18} color="var(--bronze)" />}>
               <span className="font-body text-[19px] font-bold whitespace-nowrap tabular-nums text-[var(--accent)]">
@@ -63,13 +68,13 @@ export function VisitBlock() {
               className={cn(BTN, BTN_SECONDARY)}
             >
               <IconMapPin size={16} color="var(--accent)" />
-              Chỉ đường
+              Chỉ đường đến {BASE_2.label}
             </a>
           </div>
         </div>
 
         <div className="h-[200px] min-w-0 md:h-[240px]">
-          <MapEmbed src={store.mapEmbedUrl} title={`Bản đồ ${store.name}`} height="100%" />
+          <MapEmbed src={store.mapEmbedUrl} title={`Bản đồ ${BASE_2.label} (${BASE_2.place})`} height="100%" />
         </div>
       </Container>
     </section>

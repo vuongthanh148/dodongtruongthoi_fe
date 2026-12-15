@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { IconFacebook, IconMessenger, IconTiktok, IconZalo } from '@/components/icons'
 import { Container } from '@/components/layout/Container'
 import { ContactBubbles } from '@/components/ui/ContactBubbles'
-import { HOTLINE, HOTLINE_TEL, LEGAL_ENTITY, SITE_NAME, SOCIAL_LINKS, STORES } from '@/lib/constants'
+import { BASE_2, HOTLINE, HOTLINE_TEL, LEGAL_ENTITY, SITE_NAME, SOCIAL_LINKS, STORES } from '@/lib/constants'
 import { formatPhone } from '@/lib/format'
 import { POLICY_LINKS } from '@/lib/policies'
 
@@ -29,10 +29,11 @@ export function Footer({ contactBar = true }: { contactBar?: boolean }) {
       <Container className="grid gap-6 py-6 text-[14px] leading-[1.8] md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <div className="font-accent text-[22px] font-semibold text-[var(--gold)]">{SITE_NAME}</div>
-          <div>Xưởng và showroom: {STORES[0].address}</div>
+          <div>Showroom: {STORES[0].address}</div>
+          <div>{BASE_2.label}: {BASE_2.place}</div>
           <div>{STORES[0].hours}</div>
           <a href={STORES[0].mapUrl} target="_blank" rel="noreferrer" className="dd-link underline">
-            Chỉ đường
+            Chỉ đường đến {BASE_2.label}
           </a>
         </div>
         <div className="grid grid-cols-2 content-start items-start gap-x-4 md:grid-cols-1 lg:grid-cols-2">
