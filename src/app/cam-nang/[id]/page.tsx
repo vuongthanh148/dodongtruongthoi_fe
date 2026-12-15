@@ -88,7 +88,7 @@ export default function BlogArticlePage() {
                 <figure style={{ margin: '0 0 24px' }}>
                   <ArticleImage src={section.image.src} alt={section.image.alt} className="rounded-lg" />
                   <figcaption style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 8 }}>
-                    {section.image.caption} Ảnh: Đồ Đồng Trường Thơi
+                    {section.image.caption}
                   </figcaption>
                 </figure>
               ) : null}

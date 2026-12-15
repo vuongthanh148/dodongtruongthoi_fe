@@ -175,11 +175,11 @@ export const GUIDE_STEPS: { n: number; title: string; subtitle: string; body: st
 
 export const CONTACT_COPY = {
   title: 'Liên hệ',
-  sub: 'Ghé xưởng tại làng Đại Bái hoặc nhắn cho chúng tôi, shop phản hồi 24/24.',
+  sub: 'Ghé showroom tại làng Đại Bái hoặc nhắn cho chúng tôi, shop phản hồi 24/24. Bản đồ bên dưới chỉ đến Cơ sở 2 (Thượng Vũ).',
   mapAction: 'Chỉ đường đến Cơ sở 2 →',
   mapTitle: () => 'Bản đồ Cơ sở 2 (Thượng Vũ)',
   infoTitle: 'Thông tin',
-  hotlineLabel: 'Hotline · Zalo',
+  hotlineLabel: 'Hotline',
   addressLabel: 'Showroom',
   base2Label: 'Cơ sở 2',
   registeredLabel: 'Địa chỉ đăng ký kinh doanh',
@@ -652,7 +652,7 @@ export const BANK_COPY = {
   loading: 'Đang tải thông tin tài khoản…',
   errorBody: 'Chưa tải được số tài khoản. Thử lại, hoặc gọi cửa hàng hoặc nhắn Zalo để nhận thông tin chuyển khoản.',
   retry: 'Thử lại',
-  callShop: 'Gọi cửa hàng',
+  callShop: 'Hotline',
   zalo: 'Nhắn Zalo',
   pendingPill: 'Chờ chuyển khoản',
   paidPill: 'Đã nhận thanh toán',

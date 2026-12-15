@@ -40,7 +40,7 @@ export default function NotFoundPage() {
             Nhắn Zalo
           </a>
           <a href={HOTLINE_TEL} className="dd-btn">
-            Gọi {formatPhone(HOTLINE)}
+            Hotline {formatPhone(HOTLINE)}
           </a>
         </div>
       </Container>

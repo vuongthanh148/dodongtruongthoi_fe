@@ -14,10 +14,10 @@ export function GiftServiceSection() {
       <Container>
         <div className="grid grid-cols-1 items-center gap-7 py-10 md:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16 xl:py-16">
           <div
-            className="relative aspect-[16/10] overflow-hidden rounded-[10px] lg:aspect-[5/6]"
+            className="relative aspect-[16/10] overflow-hidden rounded-[10px] bg-[var(--bg-card)] lg:aspect-[5/6]"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={GIFT_SERVICE_COPY.imageUrl} alt={GIFT_SERVICE_COPY.photoAlt} className="absolute inset-0 h-full w-full object-cover" />
+            <img src={GIFT_SERVICE_COPY.imageUrl} alt={GIFT_SERVICE_COPY.photoAlt} className="absolute inset-0 h-full w-full object-contain" />
           </div>
           <div className="flex flex-col gap-5 md:gap-6">
             <span className="eyebrow">{GIFT_SERVICE_COPY.eyebrow}</span>
@@ -40,7 +40,7 @@ export function GiftServiceSection() {
                 className="inline-flex h-[50px] items-center justify-center rounded-[6px] border px-[22px] text-[15px] font-semibold"
                 style={{ borderColor: 'var(--accent)', color: 'var(--accent)', textDecoration: 'none' }}
               >
-                Gọi {formatPhone(HOTLINE)}
+                Hotline {formatPhone(HOTLINE)}
               </a>
             </div>
           </div>

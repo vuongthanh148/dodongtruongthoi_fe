@@ -5,7 +5,7 @@ export function PolicyContact() {
   return (
     <div className="flex flex-wrap gap-2">
       <a href={HOTLINE_TEL} className="dd-btn dd-btn-solid">
-        Gọi {formatPhone(HOTLINE)}
+        Hotline {formatPhone(HOTLINE)}
       </a>
       <a href={SOCIAL_LINKS.zalo} target="_blank" rel="noreferrer" className="dd-btn">
         Nhắn Zalo

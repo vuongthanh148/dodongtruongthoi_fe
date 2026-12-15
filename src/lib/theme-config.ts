@@ -177,6 +177,11 @@ function str(v: unknown, fallback: string, max = 400): string {
   return typeof v === 'string' && v.length <= max ? v : fallback
 }
 
+// Banner copy: a blank CMS value (empty title) falls back to the repo's own default copy for that theme.
+function text(v: unknown, fallback: string, max = 400): string {
+  return typeof v === 'string' && v.trim() !== '' && v.length <= max ? v : fallback
+}
+
 function safeLink(v: string): boolean {
   return (v.startsWith('/') && !v.startsWith('//')) || v.startsWith('https://') || v.startsWith('http://')
 }
@@ -201,9 +206,9 @@ function mergeEntry(raw: unknown, d: ThemeEntry): ThemeEntry {
     banner: {
       active: typeof b.active === 'boolean' ? b.active : d.banner.active,
       image: image.startsWith('https://') || (image.startsWith('/') && !image.startsWith('//')) ? image : d.banner.image,
-      title: str(b.title, d.banner.title, 120),
-      subtitle: str(b.subtitle, d.banner.subtitle, 300),
-      ctaLabel: str(b.ctaLabel, d.banner.ctaLabel, 40),
+      title: text(b.title, d.banner.title, 120),
+      subtitle: text(b.subtitle, d.banner.subtitle, 300),
+      ctaLabel: text(b.ctaLabel, d.banner.ctaLabel, 40),
       ctaLink: safeLink(link) ? link : d.banner.ctaLink,
     },
     effect: {

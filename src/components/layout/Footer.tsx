@@ -50,7 +50,7 @@ export function Footer({ contactBar = true }: { contactBar?: boolean }) {
         </div>
         <div className="flex flex-col items-start gap-2">
           <a href={HOTLINE_TEL} className="dd-link text-[22px] font-bold text-[var(--gold)]">
-            {formatPhone(HOTLINE)}
+            Hotline {formatPhone(HOTLINE)}
           </a>
           <div className="flex flex-wrap gap-2">
             {SOCIALS.map(({ Icon, href, label }) => (

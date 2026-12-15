@@ -69,7 +69,7 @@ export function TopBar({ savedCount, onMenu, onOpenSaved }: TopBarProps) {
           </div>
           <HeaderSearch id="tablet-search" className="hidden flex-1 md:block" />
           <div className="flex items-center">
-            <a href={HOTLINE_TEL} aria-label={`Gọi ${formatPhone(HOTLINE)}`} className={`${ICON_BTN} text-[var(--accent)] md:hidden`}>
+            <a href={HOTLINE_TEL} aria-label={`Hotline ${formatPhone(HOTLINE)}`} className={`${ICON_BTN} text-[var(--accent)] md:hidden`}>
               <IconPhone size={22} />
             </a>
             <Link

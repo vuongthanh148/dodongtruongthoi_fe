@@ -402,7 +402,7 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
                 color: 'var(--gold)',
               }}
             >
-              {formatPhone(HOTLINE)}
+              Hotline {formatPhone(HOTLINE)}
             </div>
             <div style={{ fontSize: 12, color: 'var(--text-on-dark-muted)', marginTop: 3 }}>
               {SHOP_ADDRESS}

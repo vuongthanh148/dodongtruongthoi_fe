@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { Container } from '@/components/layout/Container'
-import { HOTLINE, SOCIAL_LINKS } from '@/lib/constants'
+import { HOTLINE, HOTLINE_TEL } from '@/lib/constants'
 import { formatPhone } from '@/lib/format'
 
 export function InfoBar() {
@@ -15,8 +15,8 @@ export function InfoBar() {
           <Link href="/huong-dan-mua-hang" className="dd-link hidden lg:inline-flex">
             Hướng dẫn mua hàng
           </Link>
-          <a href={SOCIAL_LINKS.zalo} target="_blank" rel="noreferrer" className="dd-link font-bold text-[var(--gold)]">
-            Zalo {formatPhone(HOTLINE)}
+          <a href={HOTLINE_TEL} className="dd-link font-bold text-[var(--gold)]">
+            Hotline {formatPhone(HOTLINE)}
           </a>
         </span>
       </Container>

@@ -13,7 +13,7 @@ export function ContactBubbles({ bar = true }: { bar?: boolean }) {
         <a href={SOCIAL_LINKS.zalo} target="_blank" rel="noreferrer" aria-label="Nhắn Zalo" className={`${round} bg-[var(--brand-zalo)]`}>
           Zalo
         </a>
-        <a href={HOTLINE_TEL} aria-label={`Gọi ${formatPhone(HOTLINE)}`} className={`${round} bg-[var(--accent)]`}>
+        <a href={HOTLINE_TEL} aria-label={`Hotline ${formatPhone(HOTLINE)}`} className={`${round} bg-[var(--accent)]`}>
           <IconPhone size={22} color="white" />
         </a>
       </div>
@@ -21,9 +21,9 @@ export function ContactBubbles({ bar = true }: { bar?: boolean }) {
         <>
           <div className="h-16 lg:hidden" aria-hidden="true" />
           <div className="fixed inset-x-0 bottom-0 z-[60] grid grid-cols-2 gap-2 border-t border-[var(--border)] bg-[var(--bg-card)] px-3 py-2 lg:hidden">
-            <a href={HOTLINE_TEL} className="dd-btn dd-btn-solid min-h-12">
+            <a href={HOTLINE_TEL} className="dd-btn dd-btn-solid min-h-12 whitespace-nowrap px-2 text-[13px]">
               <IconPhone size={18} />
-              Gọi {formatPhone(HOTLINE)}
+              Hotline {formatPhone(HOTLINE)}
             </a>
             <a
               href={SOCIAL_LINKS.zalo}

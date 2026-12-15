@@ -116,7 +116,7 @@ export default function ContactPage() {
           </p>
         </div>
 
-        {/* Map: the embed's own marker pins the showroom; "Chỉ đường" opens directions. */}
+        {/* Map: the embed pin and "Chỉ đường" both point at Cơ sở 2 (Thượng Vũ); the Đại Bái showroom is listed in the info rows. */}
         <div className="relative mb-5 h-[240px] md:mb-6 md:h-[300px] lg:mb-7 lg:h-[340px] xl:mb-8 xl:h-[380px]">
           <MapEmbed src={store.mapEmbedUrl} title={CONTACT_COPY.mapTitle()} height="100%" radius={10} />
           <a

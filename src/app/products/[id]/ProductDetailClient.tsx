@@ -551,7 +551,7 @@ function ProductDetailPageInner({
                             unoptimized
                             priority={index === 0}
                             loading={index === 0 ? 'eager' : 'lazy'}
-                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                            style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                           />
                         </ZoomImage>
                       </div>

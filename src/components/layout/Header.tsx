@@ -114,7 +114,7 @@ export function DeskHeader() {
           <a href={HOTLINE_TEL} className="flex min-h-11 items-center gap-2 whitespace-nowrap">
             <IconPhone size={22} color="var(--accent)" />
             <span>
-              <span className="block text-[12px] text-[var(--text-muted-strong)]">Gọi đặt tranh</span>
+              <span className="block text-[12px] text-[var(--text-muted-strong)]">Hotline</span>
               <span className="price-num block text-[18px] leading-tight">{formatPhone(HOTLINE)}</span>
             </span>
           </a>
