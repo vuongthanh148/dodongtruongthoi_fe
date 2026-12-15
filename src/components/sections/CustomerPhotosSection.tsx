@@ -4,7 +4,12 @@ import { SOCIAL_LINKS } from '@/lib/constants'
 import { imgUrl } from '@/lib/image'
 import type { CustomerPhoto } from '@/lib/storefront-api'
 
-export function CustomerPhotosSection({ photos, limit = 7 }: { photos: CustomerPhoto[]; limit?: number }) {
+// Only photos uploaded to the shop's own library count as customer photos. Stock images (Unsplash) that the CMS
+// carries are not customers' homes and show no painting, so they are left out until replaced with real photos.
+const isShopPhoto = (url: string) => url.startsWith('https://res.cloudinary.com/')
+
+export function CustomerPhotosSection({ photos: all, limit = 7 }: { photos: CustomerPhoto[]; limit?: number }) {
+  const photos = all.filter((p) => isShopPhoto(p.imageUrl))
   if (photos.length === 0) {
     return null
   }

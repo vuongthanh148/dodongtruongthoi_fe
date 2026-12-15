@@ -4,10 +4,12 @@ import { ContentPageShell } from '@/components/content/ContentPageShell'
 import { PolicyContact } from '@/components/content/PolicyContact'
 import { Container } from '@/components/layout/Container'
 import { PageHead } from '@/components/layout/PageHead'
+import { SITE_NAME } from '@/lib/constants'
 import { PRIVACY_LINK, PUBLISHED_POLICIES, policyPath } from '@/lib/policies'
 
 export const metadata: Metadata = {
-  title: 'Chính sách',
+  title: `Chính sách giao hàng, bảo hành, thanh toán | ${SITE_NAME}`,
+  description: 'Chính sách giao hàng và lắp đặt, bảo hành, thanh toán và bảo mật thông tin của Đồ Đồng Trường Thơi.',
   alternates: { canonical: '/chinh-sach' },
 }
 

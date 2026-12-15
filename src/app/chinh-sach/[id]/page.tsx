@@ -5,6 +5,7 @@ import { ContentPageShell } from '@/components/content/ContentPageShell'
 import { PolicyContact } from '@/components/content/PolicyContact'
 import { Container } from '@/components/layout/Container'
 import { PageHead } from '@/components/layout/PageHead'
+import { SITE_NAME } from '@/lib/constants'
 import { POLICY_LINKS, PUBLISHED_POLICIES, policyPath } from '@/lib/policies'
 
 type Props = { params: Promise<{ id: string }> }
@@ -19,7 +20,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
   const policy = PUBLISHED_POLICIES.find((p) => p.id === id)
-  return policy ? { title: policy.title, description: policy.summary, alternates: { canonical: policyPath(policy.id) } } : {}
+  return policy ? { title: `${policy.title} | ${SITE_NAME}`, description: policy.summary, alternates: { canonical: policyPath(policy.id) } } : {}
 }
 
 export default async function PolicyPage({ params }: Props) {

@@ -65,23 +65,20 @@ export function ThemeProvider({
 
   return (
     <ThemeContext.Provider value={value}>
-      {children}
       {preview && (
+        // In the page flow at the very top, so it never covers content (it used to float over the corner).
         <div
           role="status"
-          className="fixed bottom-3 left-3 z-[90] flex items-center gap-2 rounded-full px-3.5 py-2 text-[13px] font-semibold shadow-lg"
+          className="flex min-h-9 items-center justify-center gap-2 px-3 py-1 text-[13px] font-semibold"
           style={{ background: '#111827', color: '#fff' }}
         >
           Xem thử giao diện: {THEME_LABELS[preview]}
-          <button
-            type="button"
-            className="rounded-full px-2 py-0.5 text-[12px] underline"
-            onClick={clearPreview}
-          >
+          <button type="button" className="inline-flex min-h-8 items-center rounded-full px-2 text-[13px] underline" onClick={clearPreview}>
             Tắt
           </button>
         </div>
       )}
+      {children}
     </ThemeContext.Provider>
   )
 }

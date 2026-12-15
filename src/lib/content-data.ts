@@ -92,7 +92,7 @@ export const BLOG_COPY = {
 
 export const FAQ_COPY = {
   title: 'Câu hỏi thường gặp',
-  sub: 'Chưa thấy câu trả lời? Gọi 0912 015 596 hoặc nhắn Zalo.',
+  sub: 'Chưa thấy câu trả lời? Gọi 0912.015.596 hoặc nhắn Zalo.',
 }
 
 export const FAQ_ITEMS: { q: string; a: string }[] = [
@@ -118,11 +118,11 @@ export const FAQ_ITEMS: { q: string; a: string }[] = [
   },
   {
     q: 'Cách thanh toán?',
-    a: 'Bạn có thể chuyển khoản hoặc thanh toán theo hình thức được tư vấn khi xác nhận đơn hàng. Không thu phí thêm.',
+    a: 'Khi đặt hàng, bạn chọn thanh toán khi nhận hàng (sau khi kiểm tra hàng), chuyển khoản, hoặc thanh toán tại showroom. Không thu phí thêm.',
   },
   {
     q: 'Nhận hàng thấy có vấn đề thì sao?',
-    a: 'Bạn được kiểm tra hàng rồi mới thanh toán. Nếu có vấn đề khi nhận hàng, nhắn Zalo hoặc gọi hotline 0912 015 596, shop sẽ hỗ trợ.',
+    a: 'Bạn được kiểm tra hàng rồi mới thanh toán. Nếu có vấn đề khi nhận hàng, nhắn Zalo hoặc gọi hotline 0912.015.596, shop sẽ hỗ trợ.',
   },
 ]
 
@@ -157,8 +157,8 @@ export const GUIDE_STEPS: { n: number; title: string; subtitle: string; body: st
   {
     n: 4,
     title: 'Thanh toán',
-    subtitle: 'Chuyển khoản hoặc theo tư vấn',
-    body: 'Chuyển khoản hoặc theo hình thức được tư vấn. Không thu thêm phụ phí. Thông tin thanh toán được gửi sau khi xác nhận đơn.',
+    subtitle: 'Khi nhận hàng, chuyển khoản hoặc tại showroom',
+    body: 'Bạn chọn thanh toán khi nhận hàng, chuyển khoản hoặc tại showroom. Không thu thêm phụ phí. Nếu chuyển khoản, thông tin tài khoản hiện ngay sau khi đặt hàng.',
   },
   {
     n: 5,
@@ -181,6 +181,7 @@ export const CONTACT_COPY = {
   infoTitle: 'Thông tin',
   hotlineLabel: 'Hotline · Zalo',
   addressLabel: 'Xưởng & showroom',
+  registeredLabel: 'Địa chỉ đăng ký kinh doanh',
   hoursLabel: 'Giờ mở cửa',
   hoursFallback: 'Mở cửa 24/24 · mọi ngày',
   emailLabel: 'Email',
@@ -612,15 +613,15 @@ export const CHECKOUT_COPY = {
   nameLabel: 'Họ và tên',
   namePlaceholder: 'Nguyễn Văn A',
   phoneLabel: 'Số điện thoại',
-  phonePlaceholder: '0912 345 678',
+  phonePlaceholder: '0912.345.678',
   addressLabel: 'Địa chỉ giao hàng',
   addressPlaceholder: 'Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành',
   noteLabel: 'Ghi chú',
   notePlaceholder: 'Thời gian nhận, yêu cầu lắp đặt…',
   paymentTitle: 'Thanh toán',
   methods: {
-    cod: { label: 'Thanh toán khi nhận', desc: 'COD' },
-    transfer: { label: 'Chuyển khoản', desc: 'Thông tin gửi sau khi xác nhận đơn' },
+    cod: { label: 'Thanh toán khi nhận', desc: 'Kiểm tra hàng rồi mới thanh toán' },
+    transfer: { label: 'Chuyển khoản', desc: 'Thông tin tài khoản hiện sau khi đặt hàng' },
     showroom: { label: 'Tại showroom', desc: 'Làng Đại Bái' },
   },
   itemsTitle: 'Sản phẩm',
@@ -763,7 +764,7 @@ export const ORDER_DETAIL_COPY = {
   shipping: 'Phí giao hàng',
   shippingFree: 'Miễn phí',
   paymentMethod: 'Phương thức',
-  paymentCod: 'COD',
+  paymentCod: 'Thanh toán khi nhận',
   total: 'Tổng cộng',
   deliveryTitle: 'Giao đến',
   maskedNote: 'Địa chỉ và số điện thoại được che một phần kể cả sau khi xác minh.',

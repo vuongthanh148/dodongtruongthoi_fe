@@ -10,7 +10,7 @@ export const QUA_TAN_GIA_POST: BlogPost = {
   "excerpt": "Một món quà tân gia lý tưởng phải đủ ba điều: đẹp để trưng bày, bền để ở lại nhiều năm, và có ý nghĩa để chủ nhà nhớ đến người tặng mỗi khi nhìn thấy.",
   "heroImage": {
     "src": "/lang-nghe/coi-nguon-phong-khach.jpg",
-    "alt": "Bức tranh đồng Cội Nguồn Quê Hương khung gỗ có đèn nền treo trong phòng khách của một gia đình"
+    "alt": "Bức tranh đồng Cội Nguồn Quê Hương khung gỗ có đèn nền treo trong phòng khách, cạnh bộ bàn ghế gỗ"
   },
   "body": {
     "intro": "Nhận thiệp tân gia, nhiều người đau đầu không biết tặng gì. Phong bì thì thực tế nhưng nhanh quên. Đồ gia dụng thì sợ trùng với đồ chủ nhà đã sắm. Cây cảnh đẹp nhưng khó chăm, hoa tươi vài hôm là tàn. Một món quà tân gia lý tưởng phải đủ ba điều: đẹp để trưng bày, bền để ở lại nhiều năm, và có ý nghĩa để chủ nhà nhớ đến người tặng mỗi khi nhìn thấy.",
@@ -24,7 +24,7 @@ export const QUA_TAN_GIA_POST: BlogPost = {
         "image": {
           "src": "/lang-nghe/coi-nguon-tai-xuong.jpg",
           "alt": "Tranh đồng Cội Nguồn Quê Hương chạm thúc nổi: cây đa, đình làng, người và trâu nổi khối trên tấm đồng vàng",
-          "caption": "Tranh đồng chạm thúc nổi, chế tác tại làng nghề Đại Bái."
+          "caption": "Cận cảnh cây đa, đình làng và người trâu chạm nổi trên tấm đồng vàng."
         }
       },
       {
@@ -90,6 +90,6 @@ export const QUA_TAN_GIA_POST: BlogPost = {
         ]
       }
     ],
-    "note": "Đồ Đồng Trường Thơi — tranh đồng chạm tay tại làng nghề Đại Bái, Bắc Ninh. Liên hệ Zalo 0912.01.5596 để được tư vấn mẫu tranh và cỡ tranh phù hợp."
+    "note": "Đồ Đồng Trường Thơi — tranh đồng chạm tay tại làng nghề Đại Bái, Bắc Ninh. Liên hệ Zalo 0912.015.596 để được tư vấn mẫu tranh và cỡ tranh phù hợp."
   }
 }

@@ -43,6 +43,7 @@ import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } fr
 import { SearchParamsBridge } from '@/components/SearchParamsBridge'
 import useSWR from 'swr'
 import { attrLabel } from '@/lib/variant-labels'
+import { productImageAlt } from '@/lib/image-alt'
 import { formatPhone } from '@/lib/format'
 
 type TabId = 'description' | 'meaning' | 'specs' | 'reviews'
@@ -541,10 +542,10 @@ function ProductDetailPageInner({
                         className="relative flex w-full shrink-0 items-center justify-center"
                         style={{ flex: '0 0 100%', scrollSnapAlign: 'start', scrollSnapStop: 'always' }}
                       >
-                        <ZoomImage src={image.url} alt={image.name || product.title}>
+                        <ZoomImage src={image.url} alt={productImageAlt(product.title, index, product.images.length)}>
                           <Image
                             src={image.url}
-                            alt={image.name || product.title}
+                            alt={productImageAlt(product.title, index, product.images.length)}
                             width={1200}
                             height={900}
                             unoptimized
@@ -718,7 +719,7 @@ function ProductDetailPageInner({
                         onClick={() => setSelectedAttrs((a) => ({ ...a, [opt.key]: val }))}
                         className={`${optionClass(on)} disabled:cursor-not-allowed disabled:opacity-50`}
                       >
-                        <span>{val}</span>
+                        <span>{attrLabel(opt.key, val, labelOverrides)}</span>
                         <span className={`text-[12px] font-normal tabular-nums ${on ? '' : 'text-[var(--text-muted-strong)]'}`}>
                           {exact === null ? 'Không có' : formatVnd(exact)}
                         </span>

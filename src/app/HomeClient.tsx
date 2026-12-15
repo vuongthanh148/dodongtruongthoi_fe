@@ -44,7 +44,9 @@ export default function HomeClient({
   initialCustomerPhotos,
 }: HomeClientProps) {
   const { theme, config } = useTheme()
-  const themedHero = config.themes[theme].banner.active
+  // A themed hero needs its own heading. The CMS can leave it empty (an empty H1); then the normal hero shows.
+  const themeBanner = config.themes[theme].banner
+  const themedHero = themeBanner.active && themeBanner.title.trim() !== ''
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   const { data: productsData } = useSWR(SWR_KEYS.products, fetchProducts, {

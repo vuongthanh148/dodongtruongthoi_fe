@@ -11,7 +11,7 @@ export interface PrivacySection {
 export const PRIVACY_TITLE = 'Chính sách bảo mật'
 
 export const PRIVACY_INTRO =
-  'Đơn vị vận hành: HỘ KINH DOANH NGUYỄN CÔNG HOÀNG 1995 (mã số thuế 8670345942-001), vận hành website dodong.store dưới thương hiệu Đồ Đồng Trường Thơi. Liên hệ: 0912.01.5596 — support@dodong.store.'
+  'Đơn vị vận hành: HỘ KINH DOANH NGUYỄN CÔNG HOÀNG 1995 (mã số thuế 8670345942-001), vận hành website dodong.store dưới thương hiệu Đồ Đồng Trường Thơi. Liên hệ: 0912.015.596 — support@dodong.store.'
 
 export const PRIVACY_SECTIONS: PrivacySection[] = [
   {

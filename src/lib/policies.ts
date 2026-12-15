@@ -42,21 +42,21 @@ export const POLICIES: Policy[] = [
       { title: 'Thời hạn bảo hành', body: 'Tấm nền đồng bảo hành trọn đời, khung gỗ bảo hành 10 năm.' },
       {
         title: 'Khi nhận hàng',
-        body: 'Bạn được kiểm tra hàng rồi mới thanh toán. Nếu có vấn đề khi nhận hàng, nhắn Zalo hoặc gọi hotline 0912 015 596, shop sẽ hỗ trợ.',
+        body: 'Bạn được kiểm tra hàng rồi mới thanh toán. Nếu có vấn đề khi nhận hàng, nhắn Zalo hoặc gọi hotline 0912.015.596, shop sẽ hỗ trợ.',
       },
     ],
   },
   {
     id: 'thanh-toan',
     title: 'Thanh toán',
-    summary: 'Chuyển khoản hoặc theo hình thức được tư vấn.',
+    summary: 'Thanh toán khi nhận hàng, chuyển khoản hoặc tại showroom.',
     published: true,
     blocks: [
       {
         title: 'Cách thanh toán',
-        body: 'Chuyển khoản hoặc theo hình thức được tư vấn khi xác nhận đơn hàng. Không thu thêm phụ phí.',
+        body: 'Bạn chọn một trong ba cách khi đặt hàng: thanh toán khi nhận hàng (sau khi kiểm tra hàng), chuyển khoản, hoặc thanh toán tại showroom làng Đại Bái. Không thu thêm phụ phí.',
       },
-      { title: 'Thông tin thanh toán', body: 'Thông tin thanh toán được gửi sau khi xác nhận đơn.' },
+      { title: 'Thông tin chuyển khoản', body: 'Nếu chọn chuyển khoản, thông tin tài khoản hiện ngay sau khi đặt hàng; nội dung chuyển khoản là mã đơn hàng.' },
     ],
   },
   { id: 'doi-tra', title: 'Đổi trả', summary: '', published: false, blocks: [] },

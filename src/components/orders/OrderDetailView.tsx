@@ -150,10 +150,6 @@ export function OrderDetailView({
               <span style={{ color: 'var(--text-muted)' }}>{ORDER_DETAIL_COPY.shipping}</span>
               <span style={{ color: 'var(--text-primary)' }}>{ORDER_DETAIL_COPY.shippingFree}</span>
             </div>
-            <div className="flex justify-between py-1.5 text-[14px]">
-              <span style={{ color: 'var(--text-muted)' }}>{ORDER_DETAIL_COPY.paymentMethod}</span>
-              <span style={{ color: 'var(--text-primary)' }}>{ORDER_DETAIL_COPY.paymentCod}</span>
-            </div>
             <div className="dongson-rule my-3" />
             <div className="flex items-baseline justify-between gap-3">
               <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>{ORDER_DETAIL_COPY.total}</span>

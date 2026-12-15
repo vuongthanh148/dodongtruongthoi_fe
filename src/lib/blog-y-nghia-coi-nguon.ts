@@ -37,7 +37,7 @@ export const Y_NGHIA_COI_NGUON_POST: BlogPost = {
         ],
         "image": {
           "src": "/lang-nghe/coi-nguon-phong-khach.jpg",
-          "alt": "Bức tranh đồng Cội Nguồn Quê Hương khung gỗ có đèn nền treo trong phòng khách của một gia đình",
+          "alt": "Bức tranh đồng Cội Nguồn Quê Hương khung gỗ có đèn nền treo trong phòng khách, cạnh bộ bàn ghế gỗ",
           "caption": "Cội Nguồn Quê Hương treo ở phòng khách."
         }
       },
@@ -61,6 +61,6 @@ export const Y_NGHIA_COI_NGUON_POST: BlogPost = {
         ]
       }
     ],
-    "note": "Đồ Đồng Trường Thơi — tranh đồng chạm tay tại làng nghề Đại Bái, Bắc Ninh. Liên hệ Zalo 0912.01.5596 để được tư vấn cỡ tranh phù hợp với nhà mình."
+    "note": "Đồ Đồng Trường Thơi — tranh đồng chạm tay tại làng nghề Đại Bái, Bắc Ninh. Liên hệ Zalo 0912.015.596 để được tư vấn cỡ tranh phù hợp với nhà mình."
   }
 }

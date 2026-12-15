@@ -50,7 +50,7 @@ function OrderItemsCard({
   title: string
 }) {
   return (
-    <section className="flex flex-col gap-4 rounded-[10px] border border-[var(--border)] bg-[var(--bg-card)] p-4 md:p-5">
+    <section className="flex flex-col gap-4 rounded-[10px] border border-[var(--border)] bg-[var(--bg-card)] p-4">
       <h2 className="font-body text-[16px] font-semibold text-[var(--text-primary)]">{title}</h2>
       {items.map((item, index) => {
         const unitPrice = linePrices[index]?.price ?? item.unitPrice
@@ -361,7 +361,7 @@ export default function CheckoutPage() {
                 onBlur={() => {
                   if (phone.trim() === '') return
                   const canonical = canonicalPhone(phone)
-                  // A valid number is shown in one format: 0912 015 596.
+                  // A valid number is shown in one format: 0912.015.596.
                   if (canonical) setPhone(formatPhone(canonical))
                   setErrors((er) => ({ ...er, phone: validatePhone(phone) ?? undefined }))
                 }}

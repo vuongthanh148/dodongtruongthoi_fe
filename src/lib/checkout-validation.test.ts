@@ -5,8 +5,8 @@ import { canonicalPhone, formatPhone, validateAddress, validateName, validatePho
 test('phone: valid forms normalise to one canonical number', () => {
   const valid: Record<string, string> = {
     '0912015596': '0912015596',
-    '0912 015 596': '0912015596',
     '0912.015.596': '0912015596',
+    '0912 015 596': '0912015596',
     '0912-015-596': '0912015596',
     '+84912015596': '0912015596',
     '+84 912 015 596': '0912015596',
@@ -15,7 +15,7 @@ test('phone: valid forms normalise to one canonical number', () => {
     '0356789012': '0356789012',
     '0702345678': '0702345678',
     '0812345678': '0812345678',
-    '0243 123 4567': '02431234567',
+    '0243.123.4567': '02431234567',
   }
   for (const [input, want] of Object.entries(valid)) assert.equal(canonicalPhone(input), want, input)
 })
@@ -28,8 +28,8 @@ test('phone: invalid numbers are rejected', () => {
 })
 
 test('phone: display format', () => {
-  assert.equal(formatPhone('0912015596'), '0912 015 596')
-  assert.equal(formatPhone('02431234567'), '0243 123 4567')
+  assert.equal(formatPhone('0912015596'), '0912.015.596')
+  assert.equal(formatPhone('02431234567'), '0243.123.4567')
 })
 
 test('name: required and accepts Vietnamese names', () => {

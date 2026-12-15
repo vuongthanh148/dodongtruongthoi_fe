@@ -208,16 +208,6 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
               </div>
             </div>
           </Container>
-          {all.length > 0 && (
-            <Container className="mt-6 md:mt-8">
-              <SectionTitle title="Tranh đồng" />
-              <div className={GRID}>
-                {all.slice(0, 4).map((p) => (
-                  <ProductCard key={p.id} product={p} />
-                ))}
-              </div>
-            </Container>
-          )}
         </>
       ) : (
         <>

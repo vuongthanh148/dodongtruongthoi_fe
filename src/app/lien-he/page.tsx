@@ -6,7 +6,7 @@ import { Container } from '@/components/layout/Container'
 import { ContentPageShell } from '@/components/content/ContentPageShell'
 import { MapEmbed } from '@/components/ui/MapEmbed'
 import { CONTACT_COPY, CONTENT_PAGE_META } from '@/lib/content-data'
-import { HOTLINE, HOTLINE_TEL, SHOP_ADDRESS, SHOP_EMAIL, SOCIAL_LINKS, STORES } from '@/lib/constants'
+import { HOTLINE, HOTLINE_TEL, LEGAL_ENTITY, SHOP_ADDRESS, SHOP_EMAIL, SOCIAL_LINKS, STORES } from '@/lib/constants'
 import { submitContactMessage } from '@/lib/storefront-api'
 import { formatPhone } from '@/lib/format'
 
@@ -137,6 +137,7 @@ export default function ContactPage() {
             </h2>
             <InfoRow Icon={IconPhone} label={CONTACT_COPY.hotlineLabel} value={formatPhone(HOTLINE)} strong />
             <InfoRow Icon={IconMapPin} label={CONTACT_COPY.addressLabel} value={SHOP_ADDRESS} />
+            <InfoRow Icon={IconBox} label={CONTACT_COPY.registeredLabel} value={LEGAL_ENTITY.registeredAddress} />
             <InfoRow Icon={IconBox} label={CONTACT_COPY.hoursLabel} value={store.hours || CONTACT_COPY.hoursFallback} />
             <InfoRow Icon={IconMail} label={CONTACT_COPY.emailLabel} value={SHOP_EMAIL} />
             <div className="mt-4 grid grid-cols-2 gap-2.5">

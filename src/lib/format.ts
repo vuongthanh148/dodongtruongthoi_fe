@@ -8,7 +8,5 @@ export function formatPhone(phone: string): string {
   if (clean.length !== 10) {
     return phone
   }
-  // Non-breaking spaces (U+00A0): same look as "0912 015 596", but the number never wraps across lines.
-  const nb = '\u00A0'
-  return `${clean.slice(0, 4)}${nb}${clean.slice(4, 7)}${nb}${clean.slice(7)}`
+  return `${clean.slice(0, 4)}.${clean.slice(4, 7)}.${clean.slice(7)}`
 }

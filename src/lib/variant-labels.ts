@@ -23,9 +23,14 @@ export interface LabelSource {
 
 /** Label for one attribute value. Only bg_tone and frame hold codes; other values are already words. */
 export function attrLabel(key: string, value: string, overrides?: LabelSource): string {
-  if (key === 'bg_tone') return overrides?.bgTones?.[value] ?? BG_TONE[value] ?? value
-  if (key === 'frame') return overrides?.frames?.[value] ?? FRAME[value] ?? value
-  return value
+  if (key === 'bg_tone') return overrides?.bgTones?.[value] ?? BG_TONE[value] ?? capFirst(value)
+  if (key === 'frame') return overrides?.frames?.[value] ?? FRAME[value] ?? capFirst(value)
+  return capFirst(value)
+}
+
+// Option values are stored lowercase ("gỗ sồi"); shown with a capital first letter, like the size labels.
+function capFirst(v: string): string {
+  return v ? v.charAt(0).toLocaleUpperCase('vi') + v.slice(1) : v
 }
 
 /** Labels for a whole selectedAttrs map, in stored order. */

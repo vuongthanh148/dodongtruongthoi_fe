@@ -9,9 +9,9 @@ test('codes in bg_tone and frame become the approved labels', () => {
 })
 test('CMS overrides win; unknown codes and other keys stay as stored', () => {
   a.equal(attrLabel('bg_tone', 'gold', { bgTones: { gold: 'Nền Vàng Đồng' } }), 'Nền Vàng Đồng')
-  a.equal(attrLabel('bg_tone', 'teal'), 'teal')
-  a.equal(attrLabel('khung', 'gỗ sồi'), 'gỗ sồi')
-  a.equal(attrLabel('chat_lieu', 'gold'), 'gold')
+  a.equal(attrLabel('bg_tone', 'teal'), 'Teal')
+  a.equal(attrLabel('khung', 'gỗ sồi'), 'Gỗ sồi')
+  a.equal(attrLabel('chat_lieu', 'đồng vàng'), 'Đồng vàng')
 })
 test('attrLabels maps a whole selection', () => {
   a.deepEqual(attrLabels({ bg_tone: 'gold', frame: 'bronze' }), ['Nền Vàng', 'Khung Nâu Đồng'])

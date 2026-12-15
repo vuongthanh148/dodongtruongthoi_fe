@@ -24,17 +24,17 @@ export function canonicalPhone(raw: string): string | null {
   return MOBILE.test(s) || LANDLINE.test(s) ? s : null
 }
 
-/** Display form: "0912 015 596" (mobile) or "0243 123 4567" (landline). */
+/** Display form: "0912.015.596" (mobile) or "0243.123.4567" (landline). */
 export function formatPhone(canonical: string): string {
-  if (canonical.length === 10) return `${canonical.slice(0, 4)} ${canonical.slice(4, 7)} ${canonical.slice(7)}`
-  if (canonical.length === 11) return `${canonical.slice(0, 4)} ${canonical.slice(4, 7)} ${canonical.slice(7)}`
+  if (canonical.length === 10) return `${canonical.slice(0, 4)}.${canonical.slice(4, 7)}.${canonical.slice(7)}`
+  if (canonical.length === 11) return `${canonical.slice(0, 4)}.${canonical.slice(4, 7)}.${canonical.slice(7)}`
   return canonical
 }
 
 export function validatePhone(raw: string): string | null {
   if (raw.trim() === '') return 'Vui lòng nhập số điện thoại.'
   if (canonicalPhone(raw) === null) {
-    return 'Số điện thoại chưa đúng. Nhập số Việt Nam, ví dụ 0912 015 596 hoặc +84 912 015 596.'
+    return 'Số điện thoại chưa đúng. Nhập số Việt Nam, ví dụ 0912.015.596 hoặc +84 912 015 596.'
   }
   return null
 }

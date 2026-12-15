@@ -29,9 +29,9 @@ export const QUA_QUE_HUONG_POST: BlogPost = {
           "Bức tranh được chạm thúc nổi thủ công tại làng nghề đúc đồng Đại Bái, Bắc Ninh — làng nghề gần một nghìn năm tuổi. Từng chi tiết được nghệ nhân thúc từ mặt sau tấm đồng, chạm tỉa ở mặt trước bằng búa và đục. Treo trong phòng khách, tranh vừa là điểm nhấn sang trọng cho ngôi nhà mới xây hay mới sửa, vừa là câu chuyện để bố mẹ kể với khách: \"Tranh này con tôi ở bên Đài gửi về đấy.\""
         ],
         "image": {
-          "src": "https://res.cloudinary.com/dodongtruongthoi/image/upload/v1797265381/library/pwgxrbouv0djakq3a2t4.webp",
-          "alt": "Ông bà ở quê ngồi trong nhà, rưng rưng ôm bức tranh đồng chạm nổi con gửi về",
-          "caption": "Bức tranh con gửi về, ông bà đón nhận trong nhà."
+          "src": "https://res.cloudinary.com/dodongtruongthoi/image/upload/v1797127623/library/vrczgvkbyheo0z7gg2sw.jpg",
+          "alt": "Tranh đồng Cội Nguồn Quê Hương treo giữa phòng khách",
+          "caption": "Tranh đồng Cội Nguồn Quê Hương treo ở phòng khách."
         },
         "links": [
           {
@@ -53,7 +53,7 @@ export const QUA_QUE_HUONG_POST: BlogPost = {
         "image": {
           "src": "https://res.cloudinary.com/dodongtruongthoi/image/upload/v1797265426/library/sl2ay03myewmztkj1sde.webp",
           "alt": "Người con làm trên công trường nhìn ảnh bố mẹ ngồi dưới gốc đa làng hiện trên máy tính bảng",
-          "caption": "Nhờ người nhà chụp ảnh mảng tường, xưởng sẽ tư vấn cỡ phù hợp."
+          "caption": "Người con ở xa xem ảnh bố mẹ ở quê trên máy tính bảng."
         },
         "links": [
           {
@@ -82,6 +82,6 @@ export const QUA_QUE_HUONG_POST: BlogPost = {
         ]
       }
     ],
-    "note": "Đồ Đồng Trường Thơi — tranh đồng chạm tay tại làng nghề Đại Bái, Bắc Ninh. Giao hàng toàn quốc 3–7 ngày, kiểm tra hàng rồi mới thanh toán. Liên hệ Zalo 0912.01.5596 để được tư vấn cỡ tranh phù hợp với nhà mình."
+    "note": "Đồ Đồng Trường Thơi — tranh đồng chạm tay tại làng nghề Đại Bái, Bắc Ninh. Giao hàng toàn quốc 3–7 ngày, kiểm tra hàng rồi mới thanh toán. Liên hệ Zalo 0912.015.596 để được tư vấn cỡ tranh phù hợp với nhà mình."
   }
 }

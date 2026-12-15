@@ -35,7 +35,7 @@ export function Footer({ contactBar = true }: { contactBar?: boolean }) {
             Chỉ đường
           </a>
         </div>
-        <div className="flex flex-col items-start">
+        <div className="grid grid-cols-2 content-start items-start gap-x-4 md:grid-cols-1 lg:grid-cols-2">
           {SUPPORT_LINKS.map((l) => (
             <Link key={l.href} href={l.href} className="dd-link hover:text-[var(--gold)]">
               {l.label}
