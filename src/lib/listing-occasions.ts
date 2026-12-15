@@ -14,7 +14,7 @@ export const OCCASIONS: Occasion[] = [
   { label: 'Khai trương', ids: ['ma-dao-thanh-cong', 'thuan-buom-xuoi-gio'] },
   { label: 'Mừng thọ', ids: ['coi-nguon-que-huong', 'ngoc-duong-phu-quy'] },
   { label: 'Treo phòng thờ', ids: ['vinh-quy-bai-to', 'coi-nguon-que-huong'] },
-  { label: 'Treo phòng khách', ids: ['ngoc-duong-phu-quy', 'chim-cong', 'ma-dao-thanh-cong', 'thuan-buom-xuoi-gio'] },
+  { label: 'Treo phòng khách', ids: ['coi-nguon-que-huong', 'ngoc-duong-phu-quy', 'chim-cong', 'ma-dao-thanh-cong', 'thuan-buom-xuoi-gio'] },
 ]
 
 export function inOccasion(productId: string, occasion: Occasion): boolean {
