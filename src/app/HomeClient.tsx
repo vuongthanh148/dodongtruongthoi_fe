@@ -4,6 +4,7 @@ import { Footer } from '@/components/layout/Footer'
 import { DeskHeader } from '@/components/layout/Header'
 import { MenuDrawer } from '@/components/layout/MenuDrawer'
 import { TopBar } from '@/components/layout/TopBar'
+import { TetEdgeDecor } from '@/components/theme/TetEdgeDecor'
 import { ThemeHero } from '@/components/theme/ThemeHero'
 import { useTheme } from '@/components/theme/ThemeProvider'
 import { CampaignsSection } from '@/components/sections/CampaignsSection'
@@ -67,7 +68,15 @@ export default function HomeClient({
       <DeskHeader />
       <TopBar onMenu={() => setIsMenuOpen(true)} />
 
-      {themedHero ? <ThemeHero products={allProducts} /> : <HomeHero banners={banners} products={allProducts} />}
+      {theme === 'tet' ? (
+        <TetEdgeDecor>
+          <HomeHero banners={banners} products={allProducts} />
+        </TetEdgeDecor>
+      ) : themedHero ? (
+        <ThemeHero />
+      ) : (
+        <HomeHero banners={banners} products={allProducts} />
+      )}
 
       <TrustStrip />
 

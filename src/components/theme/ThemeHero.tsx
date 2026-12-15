@@ -4,8 +4,6 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useState } from 'react'
 import type { ThemeId } from '@/lib/theme-config'
-import type { Product } from '@/lib/types'
-import { TetHero } from './TetHero'
 import { useTheme } from './ThemeProvider'
 
 // Seasonal scene: the shop's own Cội Nguồn Quê Hương painting framed on the right, flat 2D decorations around it at the
@@ -58,7 +56,7 @@ function resized(url: string, w: number): string {
   return `${url.slice(0, i + marker.length)}w_${w},q_auto,f_auto/${url.slice(i + marker.length)}`
 }
 
-export function ThemeHero({ products = [] }: { products?: Product[] }) {
+export function ThemeHero() {
   const { theme, config } = useTheme()
   const banner = config.themes[theme].banner
   // A banner image that fails to load (missing CMS asset) falls back to the default theme's known-good image.
@@ -69,9 +67,6 @@ export function ThemeHero({ products = [] }: { products?: Product[] }) {
   const scene = SCENES[theme]
   const isCloud = image.startsWith('https://res.cloudinary.com/')
   const srcSet = isCloud ? [640, 1024, 1600].map((w) => `${resized(image, w)} ${w}w`).join(', ') : undefined
-
-  // Tết hero follows the Claude Design handoff (TetHero); its price is the Cội Nguồn product's own price.
-  const tetPrice = products.find((p) => p.id === 'coi-nguon-que-huong')?.price ?? null
 
   const copy = (
     <>
@@ -91,8 +86,6 @@ export function ThemeHero({ products = [] }: { products?: Product[] }) {
       )}
     </>
   )
-
-  if (theme === 'tet') return <TetHero price={tetPrice} />
 
   return (
     <div className="mx-auto mb-4 mt-2 w-full px-4 md:px-6 lg:mb-6 lg:max-w-[1344px] lg:px-8 lg:pt-7" data-theme-hero={theme}>
