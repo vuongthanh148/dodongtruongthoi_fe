@@ -6,13 +6,55 @@ import { useState } from 'react'
 import type { ThemeId } from '@/lib/theme-config'
 import { useTheme } from './ThemeProvider'
 
-// Decorative item per seasonal theme (transparent WebP, 360w / 720w). Đồng đêm and Mặc định have none.
-// Tết composition: the shop's own Cội Nguồn Quê Hương painting framed on the right, a peach-blossom branch growing from the
-// painting's right edge toward its centre, a bánh chưng at the painting's foot. Lanterns are part of the banner artwork.
-const TET_PAINTING = { src: '/craft-detail/coi-nguon-tong-the.jpg', w: 1600, h: 821, alt: 'Tranh đồng Cội Nguồn Quê Hương trong khung gỗ' }
+// Seasonal scene: the shop's own Cội Nguồn Quê Hương painting framed on the right, flat 2D decorations around it at the
+// edges only (never over the painting or the text). `cluster` items are placed against the painting's frame, `hero` items
+// against the hero's corners. A branch/pine has its root at the painting's right edge and grows toward the painting's centre.
+const PAINTING = { src: '/craft-detail/coi-nguon-tong-the.jpg', w: 1600, h: 821, alt: 'Tranh đồng Cội Nguồn Quê Hương trong khung gỗ' }
 
-const ITEMS: Partial<Record<ThemeId, { src: string; src2x: string; ratio: number }>> = {
-  christmas: { src: '/themes/christmas-vong-nguyet-que-360.webp', src2x: '/themes/christmas-vong-nguyet-que-720.webp', ratio: 1463 / 1447 },
+type Deco = {
+  src: string
+  w: number
+  h: number
+  cls: string
+  at: 'cluster' | 'hero'
+  /** Larger variants swapped in by breakpoint (same placement classes). */
+  sources?: { media: string; src: string }[]
+}
+
+const SHADOW = 'drop-shadow(0 5px 9px rgba(0,0,0,0.38))'
+
+const SCENES: Partial<Record<ThemeId, Deco[]>> = {
+  tet: [
+    // Branch: root (thick end, right) on the painting's right edge, blossoms growing left toward the centre, above the frame.
+    { at: 'cluster', src: '/themes/tet-canh-dao-ngan.webp', w: 380, h: 211, cls: 'bottom-[calc(100%-5px)] right-0 w-[118px] md:w-[126px] lg:w-[250px]', sources: [{ media: '(min-width: 1024px)', src: '/themes/tet-canh-dao-dai.webp' }, { media: '(min-width: 768px)', src: '/themes/tet-canh-dao.webp' }] },
+    { at: 'cluster', src: '/themes/tet-li-xi.webp', w: 560, h: 339, cls: 'bottom-[calc(100%+6px)] left-0 w-[96px] md:w-[92px] lg:w-[128px]' },
+    { at: 'cluster', src: '/themes/tet-lan.webp', w: 520, h: 687, cls: '-bottom-1 -right-[98px] w-[80px] md:hidden xl:-left-[146px] xl:right-auto xl:bottom-0 xl:block xl:w-[108px]' },
+    { at: 'cluster', src: '/themes/tet-banh-chung.webp', w: 300, h: 254, cls: '-right-[84px] bottom-[116px] w-[46px] md:-bottom-1 md:-right-[56px] md:w-[50px] lg:-right-[96px] lg:w-[78px]' },
+    { at: 'hero', src: '/themes/tet-den-long.webp', w: 110, h: 534, cls: 'right-3 top-0 w-[28px] md:w-[32px] lg:right-5 lg:w-[44px]' },
+    { at: 'hero', src: '/themes/tet-cau-doi.webp', w: 200, h: 344, cls: 'left-3 top-3 w-[38px] lg:left-5 lg:top-4 lg:w-[62px]' },
+  ],
+  christmas: [
+    // Wreath above the frame's right end, star above its left end, gifts at its foot, tree in the hero's bottom-right corner.
+    { at: 'cluster', src: '/themes/noel-wreath.webp', w: 300, h: 419, cls: 'bottom-[calc(100%-5px)] right-0 w-[68px] md:w-[74px] lg:w-[96px]' },
+    { at: 'cluster', src: '/themes/noel-star.webp', w: 240, h: 358, cls: 'bottom-[calc(100%+6px)] left-3 w-[38px] md:w-[40px] lg:w-[52px]' },
+    { at: 'cluster', src: '/themes/noel-gift.webp', w: 260, h: 495, cls: '-bottom-1 -right-[92px] w-[44px] md:hidden xl:-left-[96px] xl:right-auto xl:bottom-0 xl:block xl:w-[66px]' },
+    { at: 'hero', src: '/themes/noel-tree.webp', w: 300, h: 488, cls: 'bottom-[112px] right-3 w-[46px] md:bottom-4 md:w-[54px] lg:right-5 lg:w-[70px]' },
+  ],
+}
+
+function DecoImg({ d }: { d: Deco }) {
+  const img = (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={d.src} alt="" aria-hidden="true" width={d.w} height={d.h} loading="lazy" decoding="async" className={`pointer-events-none absolute h-auto select-none ${d.cls}`} style={{ filter: SHADOW }} />
+  )
+  if (!d.sources) return img
+  // <picture> keeps one element (and one set of placement classes) while swapping the artwork per breakpoint.
+  return (
+    <picture>
+      {d.sources.map((s) => <source key={s.media} media={s.media} srcSet={s.src} />)}
+      {img}
+    </picture>
+  )
 }
 
 // Cloudinary URLs get width/quality/format transforms so the hero ships at the size it is shown.
@@ -31,7 +73,7 @@ export function ThemeHero() {
   const image = failedSrc === banner.image ? config.themes.default.banner.image : banner.image
   // Phone-framed banner (lanterns at the edges). Shown at full width on phones; desktop keeps `image`.
   const mobileImage = failedSrc === banner.image ? undefined : banner.imageMobile || undefined
-  const item = ITEMS[theme]
+  const scene = SCENES[theme]
   const isCloud = image.startsWith('https://res.cloudinary.com/')
   const srcSet = isCloud ? [640, 1024, 1600].map((w) => `${resized(image, w)} ${w}w`).join(', ') : undefined
 
@@ -56,7 +98,7 @@ export function ThemeHero() {
 
   return (
     <div className="mx-auto mb-4 mt-2 w-full px-4 md:px-6 lg:mb-6 lg:max-w-[1344px] lg:px-8 lg:pt-7" data-theme-hero={theme}>
-      <div className={`relative isolate overflow-hidden rounded-[var(--r-lg)] ${theme === 'tet' ? 'md:h-[420px] lg:h-[460px] xl:h-[480px]' : 'h-[340px] md:h-[400px] lg:h-[440px] xl:h-[480px]'} ${mobileImage ? 'bg-[var(--bg-dark-warm)] md:bg-[var(--bg-dark)]' : 'bg-[var(--bg-dark)]'} lg:rounded-xl`}>
+      <div className={`relative isolate overflow-hidden rounded-[var(--r-lg)] ${scene ? 'md:h-[420px] lg:h-[460px] xl:h-[480px]' : 'h-[340px] md:h-[400px] lg:h-[440px] xl:h-[480px]'} ${mobileImage ? 'bg-[var(--bg-dark-warm)] md:bg-[var(--bg-dark)]' : 'bg-[var(--bg-dark)]'} lg:rounded-xl`}>
         <picture>
           {mobileImage && <source media="(max-width: 767px)" srcSet={mobileImage} />}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -76,40 +118,21 @@ export function ThemeHero() {
           className="absolute inset-0 -z-10"
           style={{
             background:
-              theme === 'tet'
+              theme === 'christmas'
+                ? 'linear-gradient(90deg, rgba(4,16,10,0.4) 0%, rgba(4,16,10,0.28) 45%, rgba(4,16,10,0) 100%)'
+                : scene
                 ? 'linear-gradient(90deg, rgba(20,12,6,0.62) 0%, rgba(20,12,6,0.5) 40%, rgba(20,12,6,0.08) 100%)'
                 : 'linear-gradient(90deg, rgba(20,12,6,0.86) 0%, rgba(20,12,6,0.6) 45%, rgba(20,12,6,0.12) 100%)',
           }}
         />
-        {item && (
-          // Decoration: fixed to the right edge, never over the text column; shrinks on tablet, off on phones.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={item.src}
-            srcSet={`${item.src} 360w, ${item.src2x} 720w`}
-            sizes="(min-width: 1024px) 300px, 200px"
-            alt=""
-            aria-hidden="true"
-            loading="lazy"
-            decoding="async"
-            width={360}
-            height={Math.round(360 / item.ratio)}
-            className="pointer-events-none absolute right-0 top-0 hidden h-auto w-[190px] select-none md:block lg:w-[280px] xl:w-[320px]"
-            style={{ filter: 'drop-shadow(0 8px 18px rgba(0,0,0,0.35))' }}
-          />
-        )}
-        {theme === 'tet' ? (
+        {scene ? (
           <div className="flex h-full flex-col gap-6 px-5 pb-7 pt-[88px] md:flex-row md:items-center md:gap-4 md:px-10 md:py-0 lg:px-14">
             <div className="max-w-[560px] md:w-[42%] md:max-w-none">{copy}</div>
-            <div className="relative ml-0 mr-14 mt-10 w-[min(100%,260px)] md:ml-auto md:mr-14 md:mt-20 md:w-[48%] lg:mr-24 lg:w-[460px]">
-              <div className="overflow-hidden rounded-[var(--r-md)] shadow-[0_10px_30px_rgba(0,0,0,0.45)] ring-1 ring-[rgba(214,174,99,0.55)]">
-                <Image src={TET_PAINTING.src} alt={TET_PAINTING.alt} width={TET_PAINTING.w} height={TET_PAINTING.h} sizes="(min-width: 1024px) 460px, (min-width: 768px) 48vw, 260px" priority className="block h-auto w-full" />
+            <div className="relative ml-0 mr-[104px] mt-24 w-[min(100%,236px)] md:ml-auto md:mr-14 md:mt-20 md:w-[48%] lg:mr-28 lg:w-[460px]">
+              <div className="overflow-hidden rounded-[var(--r-md)] shadow-[0_10px_30px_rgba(0,0,0,0.45)] ring-1 ring-[var(--accent)]/55">
+                <Image src={PAINTING.src} alt={PAINTING.alt} width={PAINTING.w} height={PAINTING.h} sizes="(min-width: 1024px) 460px, (min-width: 768px) 48vw, 236px" priority className="block h-auto w-full" />
               </div>
-              {/* Branch: flipped so its root (stem end) sits at the painting's right edge and the blossoms grow up and toward the centre. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/themes/tet-dao.webp" alt="" aria-hidden="true" width={240} height={288} loading="lazy" className="pointer-events-none absolute bottom-[calc(100%-12px)] right-0 h-auto w-[84px] -scale-x-100 select-none md:w-[120px] lg:w-[150px]" style={{ filter: 'drop-shadow(0 6px 10px rgba(0,0,0,0.35))' }} />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/themes/tet-banh-chung.webp" alt="" aria-hidden="true" width={180} height={162} loading="lazy" className="pointer-events-none absolute -bottom-1 -right-[52px] h-auto w-[48px] select-none md:-right-[56px] md:w-[52px] lg:-right-[88px] lg:w-[80px]" style={{ filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.4))' }} />
+              {scene.filter((d) => d.at === 'cluster').map((d) => <DecoImg key={d.src} d={d} />)}
             </div>
           </div>
         ) : (
@@ -117,6 +140,7 @@ export function ThemeHero() {
             <div className="max-w-[560px] md:max-w-[52%] lg:max-w-[560px]">{copy}</div>
           </div>
         )}
+        {scene?.filter((d) => d.at === 'hero').map((d) => <DecoImg key={d.src} d={d} />)}
       </div>
     </div>
   )
