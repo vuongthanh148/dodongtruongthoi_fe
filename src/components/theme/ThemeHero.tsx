@@ -30,8 +30,8 @@ export function ThemeHero() {
   const srcSet = isCloud ? [640, 1024, 1600].map((w) => `${resized(image, w)} ${w}w`).join(', ') : undefined
 
   return (
-    <div className="mx-auto mb-4 w-full lg:mb-6 lg:max-w-[1344px] lg:px-8 lg:pt-7" data-theme-hero={theme}>
-      <div className="relative isolate h-[340px] overflow-hidden bg-[var(--bg-dark)] md:h-[400px] lg:h-[440px] lg:rounded-xl xl:h-[480px]">
+    <div className="mx-auto mb-4 mt-2 w-full px-4 md:px-6 lg:mb-6 lg:max-w-[1344px] lg:px-8 lg:pt-7" data-theme-hero={theme}>
+      <div className="relative isolate h-[340px] overflow-hidden rounded-[var(--r-lg)] bg-[var(--bg-dark)] md:h-[400px] lg:h-[440px] lg:rounded-xl xl:h-[480px]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={isCloud ? resized(image, 1024) : image}
