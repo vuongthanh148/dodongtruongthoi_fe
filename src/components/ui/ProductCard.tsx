@@ -6,6 +6,7 @@ import { ArtPiece } from '@/components/ui/ArtPiece'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { campaignEndLine, resolveProductSale } from '@/lib/campaign-price'
 import { formatVnd } from '@/lib/format'
+import { defaultVariantRange, formatRange } from '@/lib/listing-price'
 import { imgUrl } from '@/lib/image'
 import { useCampaigns } from '@/lib/use-campaigns'
 import type { Product } from '@/lib/types'
@@ -17,13 +18,10 @@ interface ProductCardProps {
   onOpen?: (bgTone?: string) => void
 }
 
-// Design: "5,0–13,5 triệu" from the product's own priced SKUs; a single price when they all match.
-const million = (n: number) => (n / 1_000_000).toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+// Design: "5.5 – 14.5 triệu" across the sizes of the default variant (see listing-price.ts).
 function priceText(product: Product): string {
-  const prices = product.skus.map((k) => k.list_price ?? k.price).filter((n) => n > 0)
-  const min = prices.length ? Math.min(...prices) : product.price
-  const max = prices.length ? Math.max(...prices) : product.price
-  return max > min ? `${million(min)}–${million(max)} triệu` : formatVnd(min)
+  const { min, max } = defaultVariantRange(product.skus, product.defaultVariant, product.price)
+  return formatRange(min, max)
 }
 
 // One card for every listing. A live campaign adds −n%, the struck list price and the end date.
