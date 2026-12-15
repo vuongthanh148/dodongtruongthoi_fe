@@ -718,3 +718,30 @@ select:disabled {
   border-color: #1f5f3a;
   background: color-mix(in srgb, #1f5f3a 10%, transparent);
 }
+
+/* Homepage banner photo. Landscape: fills the banner, crop biased to the lower part. */
+.banner-photo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: 50% 86%;
+  background-repeat: no-repeat;
+}
+/* Portrait photo: anchored right, product (lower part) in view, faded in from the left under the copy.
+   Desktop 70% wide, phone 90%; y 94% / 100% keeps the burned-in caption (about 44-57% down) out of frame. */
+.banner-photo-portrait {
+  inset: 0 0 0 auto;
+  width: 70%;
+  background-position: 50% 94%;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28%);
+  mask-image: linear-gradient(to right, transparent 0, #000 28%);
+}
+@media (max-width: 767px) {
+  .banner-photo-portrait {
+    width: 90%;
+    background-size: 118% auto;
+    background-position: 50% 100%;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%);
+    mask-image: linear-gradient(to right, transparent 0, #000 22%);
+  }
+}

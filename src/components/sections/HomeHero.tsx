@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { IconChevron } from '@/components/icons'
 import { Container } from '@/components/layout/Container'
 import { Carousel } from '@/components/ui/Carousel'
@@ -15,6 +15,31 @@ const HEIGHT = 'h-[216px] md:h-[260px] lg:h-[320px]'
 
 function goldButton() {
   return 'dd-btn border-[var(--gold)] bg-[var(--gold)] text-[var(--primitive-ink-900)]'
+}
+
+// Banner photo. Landscape photos fill the banner. Portrait shop photos (product in the lower part,
+// caption and sky above) would crop to the wrong middle band, so they sit on the right, fade in from the
+// left under the copy, and show their lower part: the product stays visible beside the headline.
+function BannerPhoto({ url }: { url: string }) {
+  const [portrait, setPortrait] = useState(false)
+  useEffect(() => {
+    let alive = true
+    const img = new window.Image()
+    img.onload = () => {
+      if (alive) setPortrait(img.naturalHeight > img.naturalWidth * 1.1)
+    }
+    img.src = url
+    return () => {
+      alive = false
+    }
+  }, [url])
+  return (
+    <div
+      aria-hidden="true"
+      className={portrait ? 'banner-photo banner-photo-portrait' : 'banner-photo'}
+      style={{ backgroundImage: `url(${url})` }}
+    />
+  )
 }
 
 function BannerSlides({ banners }: { banners: Banner[] }) {
@@ -38,9 +63,9 @@ function BannerSlides({ banners }: { banners: Banner[] }) {
           const href = banner.linkUrl?.trim()
           return (
             <div
-              className="relative h-full w-full bg-cover bg-center text-[var(--text-on-dark)]"
-              style={banner.imageUrl ? { backgroundImage: `url(${imgUrl(banner.imageUrl, { w: 1400 })})` } : undefined}
+              className="relative h-full w-full overflow-hidden text-[var(--text-on-dark)]"
             >
+              {banner.imageUrl ? <BannerPhoto url={imgUrl(banner.imageUrl, { w: 1400 })} /> : null}
               <div className="absolute inset-0 bg-gradient-to-r from-[rgba(20,14,9,0.86)] via-[rgba(20,14,9,0.45)] to-transparent" />
               <div className="relative flex h-full max-w-[420px] flex-col items-start justify-center gap-2 px-4 md:gap-3 md:px-7">
                 {banner.title && (
