@@ -23,7 +23,7 @@ export function HeaderSearch({ id, className = '' }: { id: string; className?: s
       <label className="sr-only" htmlFor={id}>
         Tìm tranh
       </label>
-      <div className="flex h-12 min-w-0 items-center overflow-hidden rounded-lg border-[1.5px] border-[var(--accent)] bg-[var(--bg-card)] focus-within:shadow-[0_0_0_3px_var(--accent-subtle)]">
+      <div className="search-field flex h-12 min-w-0 items-center overflow-hidden rounded-lg border-[1.5px] border-[var(--accent)] bg-[var(--bg-card)]">
         <span className="flex shrink-0 pl-3">
           <IconSearch size={16} color="var(--text-muted)" />
         </span>

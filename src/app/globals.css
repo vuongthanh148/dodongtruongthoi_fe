@@ -620,6 +620,14 @@ footer :focus-visible {
 footer :focus-visible {
   outline-color: var(--gold);
 }
+/* Search box: the whole field takes the focus ring, not the inner input (its ring was clipped into a bar). */
+.paper .search-field input:focus-visible {
+  outline: none;
+}
+.paper .search-field:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
 .paper input::placeholder,
 .paper textarea::placeholder {
   color: var(--text-muted);
