@@ -67,7 +67,7 @@ export default function HomeClient({
       <DeskHeader />
       <TopBar onMenu={() => setIsMenuOpen(true)} />
 
-      {themedHero ? <ThemeHero /> : <HomeHero banners={banners} products={allProducts} />}
+      {themedHero ? <ThemeHero products={allProducts} /> : <HomeHero banners={banners} products={allProducts} />}
 
       <TrustStrip />
 

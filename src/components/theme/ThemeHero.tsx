@@ -4,6 +4,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useState } from 'react'
 import type { ThemeId } from '@/lib/theme-config'
+import type { Product } from '@/lib/types'
+import { TetHero } from './TetHero'
 import { useTheme } from './ThemeProvider'
 
 // Seasonal scene: the shop's own Cội Nguồn Quê Hương painting framed on the right, flat 2D decorations around it at the
@@ -24,15 +26,6 @@ type Deco = {
 const SHADOW = 'drop-shadow(0 5px 9px rgba(0,0,0,0.38))'
 
 const SCENES: Partial<Record<ThemeId, Deco[]>> = {
-  tet: [
-    // Branch: root (thick end, right) on the painting's right edge, blossoms growing left toward the centre, above the frame.
-    { at: 'cluster', src: '/themes/tet-canh-dao-ngan.webp', w: 380, h: 211, cls: 'bottom-[calc(100%-8px)] -right-1 w-[118px] md:w-[126px] lg:bottom-[calc(100%-26px)] lg:-right-3 lg:w-[250px]', sources: [{ media: '(min-width: 1024px)', src: '/themes/tet-canh-dao-dai.webp' }, { media: '(min-width: 768px)', src: '/themes/tet-canh-dao.webp' }] },
-    { at: 'cluster', src: '/themes/tet-li-xi.webp', w: 560, h: 339, cls: 'bottom-[calc(100%+6px)] left-0 w-[96px] md:w-[92px] lg:bottom-0 lg:left-auto lg:-right-[108px] lg:w-[98px]' },
-    { at: 'cluster', src: '/themes/tet-lan.webp', w: 520, h: 687, cls: '-bottom-1 -right-[98px] w-[80px] md:hidden xl:-left-[146px] xl:right-auto xl:bottom-0 xl:block xl:w-[108px]' },
-    { at: 'cluster', src: '/themes/tet-banh-chung.webp', w: 300, h: 254, cls: '-right-[84px] bottom-[116px] w-[46px] md:-bottom-1 md:-right-[56px] md:w-[50px] lg:-right-[172px] lg:bottom-0 lg:w-[58px]' },
-    { at: 'hero', src: '/themes/tet-den-long.webp', w: 110, h: 534, cls: 'right-3 top-0 w-[28px] md:w-[32px] lg:right-5 lg:w-[44px]' },
-    { at: 'hero', src: '/themes/tet-cau-doi.webp', w: 200, h: 344, cls: 'left-3 top-3 w-[38px] lg:left-6 lg:top-5 lg:w-[68px]' },
-  ],
   christmas: [
     // Wreath above the frame's right end, star above its left end, gifts at its foot, tree in the hero's bottom-right corner.
     { at: 'cluster', src: '/themes/noel-wreath.webp', w: 300, h: 419, cls: 'bottom-[calc(100%-5px)] right-0 w-[68px] md:w-[74px] lg:w-[96px]' },
@@ -65,7 +58,7 @@ function resized(url: string, w: number): string {
   return `${url.slice(0, i + marker.length)}w_${w},q_auto,f_auto/${url.slice(i + marker.length)}`
 }
 
-export function ThemeHero() {
+export function ThemeHero({ products = [] }: { products?: Product[] }) {
   const { theme, config } = useTheme()
   const banner = config.themes[theme].banner
   // A banner image that fails to load (missing CMS asset) falls back to the default theme's known-good image.
@@ -76,6 +69,9 @@ export function ThemeHero() {
   const scene = SCENES[theme]
   const isCloud = image.startsWith('https://res.cloudinary.com/')
   const srcSet = isCloud ? [640, 1024, 1600].map((w) => `${resized(image, w)} ${w}w`).join(', ') : undefined
+
+  // Tết hero follows the Claude Design handoff (TetHero); its price is the Cội Nguồn product's own price.
+  const tetPrice = products.find((p) => p.id === 'coi-nguon-que-huong')?.price ?? null
 
   const copy = (
     <>
@@ -95,6 +91,8 @@ export function ThemeHero() {
       )}
     </>
   )
+
+  if (theme === 'tet') return <TetHero price={tetPrice} />
 
   return (
     <div className="mx-auto mb-4 mt-2 w-full px-4 md:px-6 lg:mb-6 lg:max-w-[1344px] lg:px-8 lg:pt-7" data-theme-hero={theme}>
