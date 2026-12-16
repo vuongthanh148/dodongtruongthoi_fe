@@ -69,13 +69,15 @@ export default function HomeClient({
       <TopBar onMenu={() => setIsMenuOpen(true)} />
 
       {theme === 'tet' ? (
-        <TetEdgeDecor>
-          <HomeHero banners={banners} products={allProducts} />
-        </TetEdgeDecor>
+        banners.length > 0 && (
+          <TetEdgeDecor>
+            <HomeHero banners={banners} />
+          </TetEdgeDecor>
+        )
       ) : themedHero ? (
         <ThemeHero />
       ) : (
-        <HomeHero banners={banners} products={allProducts} />
+        <HomeHero banners={banners} />
       )}
 
       <TrustStrip />

@@ -6,10 +6,8 @@ import { IconChevron } from '@/components/icons'
 import { Container } from '@/components/layout/Container'
 import { Carousel } from '@/components/ui/Carousel'
 import { HOTLINE_TEL, SOCIAL_LINKS } from '@/lib/constants'
-import { formatVnd } from '@/lib/format'
 import { imgUrl } from '@/lib/image'
 import type { Banner } from '@/lib/storefront-api'
-import type { Product } from '@/lib/types'
 
 const HEIGHT = 'h-[216px] md:h-[260px] lg:h-[320px]'
 
@@ -96,42 +94,6 @@ function BannerSlides({ banners }: { banners: Banner[] }) {
   )
 }
 
-function ProductHero({ product }: { product: Product }) {
-  const image = product.images[0]?.url
-  return (
-    <div className={`grid overflow-hidden rounded-[var(--r-lg)] bg-[var(--bg-dark-warm)] text-[var(--text-on-dark)] md:grid-cols-[310px_minmax(0,1fr)] lg:grid-cols-[360px_minmax(0,1fr)] ${HEIGHT} grid-rows-[152px_64px] md:grid-rows-1`}>
-      <div className="flex min-w-0 items-center justify-between gap-2 px-3 md:order-1 md:flex-col md:items-start md:justify-center md:gap-3 md:px-7">
-        <div className="min-w-0">
-          <h1 className="m-0 text-[19px] font-semibold leading-tight md:text-[28px] lg:text-[34px]">{product.title}</h1>
-          <p className="m-0 mt-2 hidden text-[14px] leading-normal text-[var(--text-on-dark-muted)] md:block">Chạm nổi trên đồng, làm tại Đại Bái.</p>
-          <div className="text-[14px] font-bold text-[var(--gold)] md:mt-2 md:text-[22px]">
-            {formatVnd(product.price)}
-            {product.sizes[0] && <span className="ml-2 text-[13px] font-normal text-[var(--text-on-dark-muted)]">khổ {product.sizes[0].name}</span>}
-          </div>
-        </div>
-        <div className="flex shrink-0 gap-2">
-          <Link href={`/products/${product.id}`} className={goldButton()}>
-            Mua ngay
-          </Link>
-          {product.id.includes('coi-nguon') && (
-            <Link href="/tranh-dong-coi-nguon" className="dd-btn hidden border-[var(--text-on-dark-subtle)] text-[var(--text-on-dark)] md:inline-flex">
-              Xem kỹ tranh
-            </Link>
-          )}
-        </div>
-      </div>
-      <Link href={`/products/${product.id}`} aria-label={product.title} className="relative order-first min-h-0 md:order-2 md:m-4">
-        {image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={imgUrl(image, { w: 1200 })} alt={product.title} className="absolute inset-0 h-full w-full object-contain" />
-        ) : (
-          <span className="bronze-art absolute inset-0 rounded" />
-        )}
-      </Link>
-    </div>
-  )
-}
-
 function SideTile({ title, body, cta, href }: { title: string; body: string; cta: string; href: string }) {
   return (
     <a href={href} className="flex min-h-[80px] flex-col justify-center gap-1 rounded-[var(--r-md)] border border-[var(--border-gold)] bg-[var(--bg-card)] shadow-[var(--shadow-soft)] px-3 py-2.5 lg:gap-2 lg:px-5">
@@ -151,22 +113,15 @@ export function HomeSideTiles({ className = '' }: { className?: string }) {
   )
 }
 
-// CMS banners fill the main slot; without banners the Cội Nguồn painting does.
-export function HomeHero({ banners, products }: { banners: Banner[]; products: Product[] }) {
-  const lead = products.find((p) => p.id.includes('coi-nguon')) ?? products[0]
-  if (banners.length === 0 && !lead) return null
+// The CMS banner fills the main slot. With no banner there is no hero (no fallback).
+export function HomeHero({ banners }: { banners: Banner[] }) {
+  if (banners.length === 0) return null
   return (
     <Container className="mt-2 md:mt-3">
       <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-[minmax(0,1fr)_344px] lg:gap-4">
         <div className="min-w-0">
-          {banners.length > 0 ? (
-            <>
-              <h1 className="sr-only">Tranh đồng Đại Bái · Đồ Đồng Trường Thơi</h1>
-              <BannerSlides banners={banners} />
-            </>
-          ) : (
-            <ProductHero product={lead} />
-          )}
+          <h1 className="sr-only">Tranh đồng Đại Bái · Đồ Đồng Trường Thơi</h1>
+          <BannerSlides banners={banners} />
         </div>
         <HomeSideTiles className="hidden grid-cols-2 gap-2 md:grid lg:grid-cols-1 lg:grid-rows-2 lg:gap-4" />
       </div>
