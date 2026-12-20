@@ -142,7 +142,7 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
   )
 
   return (
-    <div className="paper flex min-h-screen flex-col bg-[var(--bg-page)]">
+    <div className="paper dd-page flex min-h-screen flex-col bg-[var(--bg-page)]">
       <Suspense fallback={null}>
         <SearchParamsBridge onParams={handleUrlParams} />
       </Suspense>

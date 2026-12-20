@@ -94,7 +94,7 @@ export default function SavedPage() {
   const showEmpty = loaded && !productsLoading && count === 0 && savedVariants.length === 0
 
   return (
-    <div className="paper flex min-h-screen flex-col" style={{ background: 'var(--bg-page)' }}>
+    <div className="paper dd-page flex min-h-screen flex-col" style={{ backgroundColor: 'var(--bg-page)' }}>
       <DeskHeader />
       <TopBar title={SAVED_COPY.title} onMenu={() => setIsMenuOpen(true)} />
       <MenuDrawer open={isMenuOpen} onClose={() => setIsMenuOpen(false)} />

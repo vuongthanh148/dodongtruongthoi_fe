@@ -22,7 +22,7 @@ export function ContentPageShell({ topTitle, crumbs, withVisit = false, onBack, 
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: 'var(--bg-page)' }}>
+    <div className="dd-page" style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: 'var(--bg-page)' }}>
       <DeskHeader />
       <TopBar title={topTitle} onBack={onBack} onMenu={() => setIsMenuOpen(true)} />
       <MenuDrawer open={isMenuOpen} onClose={() => setIsMenuOpen(false)} />

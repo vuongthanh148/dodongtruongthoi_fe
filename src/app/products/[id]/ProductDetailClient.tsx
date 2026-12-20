@@ -457,7 +457,7 @@ function ProductDetailPageInner({
 
   if (!product) {
     return (
-      <div className="paper flex min-h-screen items-center justify-center" style={{ background: 'var(--bg-page)' }}>
+      <div className="paper dd-page flex min-h-screen items-center justify-center" style={{ backgroundColor: 'var(--bg-page)' }}>
         <div className="text-[15px] text-[var(--text-muted-strong)]">Không tìm thấy sản phẩm</div>
       </div>
     )
@@ -495,7 +495,7 @@ function ProductDetailPageInner({
   )
 
   return (
-    <div className="paper pb-24 md:pb-0" style={{ background: 'var(--bg-page)', minHeight: '100vh' }}>
+    <div className="paper dd-page pb-24 md:pb-0" style={{ backgroundColor: 'var(--bg-page)', minHeight: '100vh' }}>
       <Suspense fallback={null}>
         <SearchParamsBridge onParams={handleUrlParams} />
       </Suspense>

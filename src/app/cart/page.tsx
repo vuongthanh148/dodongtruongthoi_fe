@@ -229,7 +229,7 @@ export default function CartPage() {
   )
 
   return (
-    <div className="paper flex min-h-screen flex-col bg-[var(--bg-page)] pb-24 md:pb-0">
+    <div className="paper dd-page flex min-h-screen flex-col bg-[var(--bg-page)] pb-24 md:pb-0">
       <DeskHeader />
       <TopBar
         title={CART_COPY.title}

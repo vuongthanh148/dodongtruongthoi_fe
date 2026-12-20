@@ -14,7 +14,7 @@ type Crumb = { label: string; href?: string }
 export function OrderPageShell({ topBarTitle, crumbs, children }: { topBarTitle: string; crumbs: Crumb[]; children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false)
   return (
-    <div className="flex min-h-screen flex-col" style={{ background: 'var(--bg-page)' }}>
+    <div className="dd-page flex min-h-screen flex-col" style={{ backgroundColor: 'var(--bg-page)' }}>
       <DeskHeader />
       <TopBar title={topBarTitle} onMenu={() => setMenuOpen(true)} />
       <MenuDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />

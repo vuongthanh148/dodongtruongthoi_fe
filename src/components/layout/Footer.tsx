@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { IconFacebook, IconMessenger, IconTiktok, IconZalo } from '@/components/icons'
 import { Container } from '@/components/layout/Container'
+import { FooterStrip } from '@/components/theme/seasonal/FooterStrip'
 import { FooterOrnaments } from '@/components/theme/seasonal/FooterOrnaments'
 import { FxToggle } from '@/components/theme/seasonal/FxToggle'
 import { ContactBubbles } from '@/components/ui/ContactBubbles'
@@ -24,9 +25,11 @@ const SOCIALS = [
   { Icon: IconTiktok, href: SOCIAL_LINKS.tiktok, label: 'TikTok' },
 ]
 
-/** contactBar={false} on pages that have their own bottom action bar. */
-export function Footer({ contactBar = true }: { contactBar?: boolean }) {
+/** contactBar={false} on pages that have their own bottom action bar. strip={false} drops the seasonal ornament band above the footer (checkout). */
+export function Footer({ contactBar = true, strip = true }: { contactBar?: boolean; strip?: boolean }) {
   return (
+    <>
+    {strip && <FooterStrip />}
     <footer className="dd-bar-foot mt-6 bg-[var(--bg-dark)] text-[var(--text-on-dark)] md:mt-8">
       <FooterOrnaments />
       <Container className="relative grid gap-6 py-6 text-[14px] leading-[1.8] md:grid-cols-[1.4fr_1fr_1fr]">
@@ -90,5 +93,6 @@ export function Footer({ contactBar = true }: { contactBar?: boolean }) {
       </div>
       <ContactBubbles bar={contactBar} />
     </footer>
+    </>
   )
 }

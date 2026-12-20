@@ -830,19 +830,23 @@ svg.dd-orn {
   border-top: 1px solid var(--border-gold);
   box-shadow: 0 -3px 0 -2px var(--gold), var(--shadow-bar);
 }
-/* Home page: gold glow at the top; cloud / snowflake pattern down both gutters from 440px (only when the gutter is >= 72px) */
-:is([data-theme='tet'], [data-theme='christmas']) .dd-season-home {
+/* Every storefront page (class .dd-page on the outer wrapper): gold glow at the top; cloud / snowflake pattern down both gutters from 440px (only when the gutter is >= 72px) */
+:is([data-theme='tet'], [data-theme='christmas']) .dd-page {
   background-image: var(--page-wash);
   background-repeat: no-repeat;
   background-position: center top;
 }
 @media (min-width: 1424px) {
-  :is([data-theme='tet'], [data-theme='christmas']) .dd-season-home {
+  :is([data-theme='tet'], [data-theme='christmas']) .dd-page {
     background-image: var(--page-wash), var(--gutter-pattern), var(--gutter-pattern);
     background-repeat: no-repeat, repeat-y, repeat-y;
     background-position: center top, left -14px top 440px, right -14px top 440px;
     background-size: auto, 96px 96px, 96px 96px;
   }
+}
+/* Site-wide margin ornaments (SiteGutter): top of <body>, below the preview bar when present */
+html[data-preview] .dd-gutter-page {
+  top: 40px;
 }
 /* CMS banner on a clean seasonal background; the CMS photo stays out of the right-hand zone (--hr) where the branch sits */
 .dd-hero-season {

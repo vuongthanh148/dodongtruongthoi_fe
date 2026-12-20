@@ -9,6 +9,7 @@ import { localBusinessJsonLd } from '@/lib/seo'
 import SWRProvider from '@/components/providers/SWRProvider'
 import { GoogleAnalytics } from '@next/third-parties/google'
 import GAPageview from '@/components/providers/GAPageview'
+import { SiteGutter } from '@/components/theme/seasonal/SiteGutter'
 import ScrollToTop from '@/components/providers/ScrollToTop'
 
 const beVietnam = Be_Vietnam_Pro({
@@ -146,6 +147,7 @@ export default async function RootLayout({
         <ScrollToTop />
         <ThemeProvider serverTheme={activeTheme} config={themeConfig}>
           <ThemeEffects />
+          <SiteGutter />
           <SWRProvider>
             <main>{children}</main>
           </SWRProvider>

@@ -25,7 +25,7 @@ Add `?theme=christmas` (or `tet`, `default`, `dong-dem`) to any URL. It is store
 |---|---|
 | `src/lib/theme-config.ts` | Theme ids, schedule, `resolveTheme`, lock, `FALLBACK_THEME`, CSS tokens (`themeVars`) and `seasonalVars()` (dark paint, `--inlay`, `--bar-pattern`, `--gutter-pattern`, `--page-wash`, `--nav-rule`, `--surface-sheen`, gold border…) for tet/christmas only |
 | `src/lib/seasonal.ts` | Pure data: every ornament path, size, offset and copy per theme (`SEASONAL.tet` / `SEASONAL.christmas`) |
-| `src/components/theme/seasonal/` | `useSeasonal()` (null for default/dong-dem), `Orn`, `LightString`, `Glyphs` (blossom/holly), `TitleRule`, `GoldLine`, `GutterOrnaments`, `HeroOrnaments`, `GreetingTile`, `FooterStrip`, `FooterOrnaments`, `FxToggle`, `fx.ts` |
+| `src/components/theme/seasonal/` | `useSeasonal()` (null for default/dong-dem), `Orn`, `LightString`, `Glyphs` (blossom/holly), `TitleRule`, `GoldLine`, `GutterOrnaments`, `SiteGutter`, `HeroOrnaments`, `GreetingTile`, `FooterStrip`, `FooterOrnaments`, `FxToggle`, `fx.ts` |
 | `src/app/globals.css` (bottom section) | Theme-scoped CSS: info bar / footer pattern + inlay, nav rule, gold borders, hero background + reserved zone, quick-pick tile switching |
 | `public/themes/v3/{tet,christmas}/*.webp` | Assets (below) |
 
@@ -33,6 +33,16 @@ Rules every ornament follows: `<img data-orn alt="" aria-hidden>`, `pointer-even
 
 Zones: side gutters (only ≥1424px viewport, gutter ≥72px), the banner's reserved right zone (180px desktop / 130–136 tablet / 54 phone; the framed CMS photo and the text are kept out of it), empty cells at the end of the product grid, the 128/72px strip above the footer, the footer watermark, the tile "Khắc tên, khắc logo" corner (not on phones). The hero stays the CMS banner (title, subtitle, button, photo from the CMS); the seasonal background (`hero-d/m.webp`) shows across the whole banner, with no dark overlay. Layout: desktop/tablet = text on the left, the CMS photo in a framed box (radius 4px, light inner line) in the middle, branch in the reserved zone; phone = photo on top, then a row with the title and "Xem ngay" (subtitle hidden). Portrait CMS photos are cropped to their lower part (burned-in caption stays out of the frame); landscape photos use cover. Styles: `.dd-hero-*` in `globals.css`.
 The "Chọn nhanh theo dịp" tiles show a 56x42 thumbnail on tablet/desktop in these themes (`thumbUrl` in `HOME_OCCASIONS`, Cloudinary crops of the shop's own paintings with captions and phone numbers cropped out; decorative, `alt=""`).
+
+### Site-wide vs homepage-only
+**Site-wide (every storefront page; tet/christmas only, other themes render nothing):**
+- Page glow + gutter pattern: class `.dd-page` (CSS in `globals.css`, scoped to `[data-theme tet|christmas]`) on the outer wrapper of home (`HomeClient`), `ListingView`, `CategoriesPageClient`, `ProductDetailClient` (main + loading), cart, checkout, saved, `OrderPageShell`, `ContentPageShell` (also 404, FAQ, guides, contact, policies…). Wrappers that need the page colour use inline `backgroundColor` (not the `background` shorthand), so the class can set `background-image`. A new page wrapper needs `dd-page` to get the glow.
+- Margin ornaments (≥1424px): `SiteGutter` mounted once in `app/layout.tsx` inside `ThemeProvider`; an absolute 440px box at the top of `<body>` (`.dd-gutter-page`, shifted 40px under the preview bar). Skipped on `/admin` and `/checkout`.
+- Ornament strip above the footer: rendered by the shared `Footer` (`FooterStrip`, prop `strip`, default true).
+
+**Checkout exception:** theme colours, info bar and footer only (`.dd-page` glow stays, `<Footer strip={false}>`, no `SiteGutter`).
+
+**Homepage only:** hero ornaments, trust-row glyphs, occasion thumbnails, the "Khắc tên" tile decor, the greeting tile, and the Tết firecrackers beside "Ảnh khách hàng" (`<GutterOrnaments anchored />` inside `CustomerPhotosSection`).
 
 Retired for tet/christmas: `TetEdgeDecor`, the old seasonal `ThemeHero` art (`ThemeHero` still serves other themes with a themed banner), falling petals/snow (`ThemeEffects` returns nothing for them; Đồng đêm embers remain). Old files in `public/themes/*` are kept (CMS records may reference them) but unused by code.
 

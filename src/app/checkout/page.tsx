@@ -488,7 +488,7 @@ export default function CheckoutPage() {
   )
 
   return (
-    <div className="paper flex min-h-screen flex-col bg-[var(--bg-page)] pb-24 md:pb-0">
+    <div className="paper dd-page flex min-h-screen flex-col bg-[var(--bg-page)] pb-24 md:pb-0">
       <DeskHeader />
       <TopBar
         title={CHECKOUT_COPY.title}
@@ -517,7 +517,7 @@ export default function CheckoutPage() {
       </Container>
 
       <div className="flex-1" />
-      <Footer contactBar={false} />
+      <Footer contactBar={false} strip={false} />
 
       {!submitted && items.length > 0 && (
         <BottomActionBar

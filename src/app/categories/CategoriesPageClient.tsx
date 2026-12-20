@@ -33,7 +33,7 @@ export default function CategoriesPageClient({ initialCategories }: { initialCat
   const failed = !!error && !data
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: 'var(--bg-page)' }}>
+    <div className="dd-page" style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: 'var(--bg-page)' }}>
       <DeskHeader />
       <TopBar
         title="Danh mục"
