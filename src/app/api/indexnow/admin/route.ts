@@ -27,6 +27,10 @@ export async function POST(request: Request) {
   const urls = Array.isArray(body.urls) ? body.urls.filter((u): u is string => typeof u === 'string') : []
   if (urls.length === 0) return NextResponse.json({ error: 'urls required' }, { status: 400 })
 
-  const result = await submitToIndexNow(urls)
-  return NextResponse.json(result, { status: result.ok ? 200 : result.submitted === 0 ? 400 : 502 })
+  try {
+    const result = await submitToIndexNow(urls)
+    return NextResponse.json(result, { status: result.ok ? 200 : result.submitted === 0 ? 400 : 502 })
+  } catch {
+    return NextResponse.json({ error: 'indexnow unreachable' }, { status: 502 })
+  }
 }
