@@ -65,9 +65,9 @@ export const POLICIES: Policy[] = [
 
 export const PUBLISHED_POLICIES = POLICIES.filter((p) => p.published && p.blocks.length > 0)
 
-export const PRIVACY_LINK = { title: 'Chính sách bảo mật', href: '/chinh-sach-bao-mat' }
+export const PRIVACY_LINK = { title: 'Chính sách bảo mật', href: '/privacy-policy' }
 
-export const policyPath = (id: Policy['id']) => `/chinh-sach/${id}`
+export const policyPath = (id: Policy['id']) => `/policies/${id}`
 
 export const POLICY_LINKS = [
   ...PUBLISHED_POLICIES.map((p) => ({ title: p.title, href: policyPath(p.id) })),

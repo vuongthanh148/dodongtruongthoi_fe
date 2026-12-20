@@ -18,7 +18,7 @@ import {
 } from '@/lib/coi-nguon'
 import { JsonLd, breadcrumbJsonLd, faqJsonLd, pageMeta } from '@/lib/seo'
 
-const PATH = '/tranh-dong-coi-nguon'
+const PATH = '/coi-nguon'
 const TITLE = 'Tranh đồng Cội Nguồn Quê Hương: bảng giá, kích thước, bảo hành'
 
 export const metadata: Metadata = pageMeta({
@@ -161,9 +161,9 @@ export default function CoiNguonPage() {
             <p className="mb-0 mt-2.5 text-[15px] md:text-base" style={body}>
               Gọi <a href={HOTLINE_TEL} style={{ textDecoration: 'underline' }}>{HOTLINE}</a>, nhắn{' '}
               <a href={SOCIAL_LINKS.zalo} style={{ textDecoration: 'underline' }}>Zalo</a> hoặc xem{' '}
-              <Link href="/lien-he" style={{ textDecoration: 'underline' }}>địa chỉ xưởng và showroom</Link>. Xem thêm{' '}
+              <Link href="/contact" style={{ textDecoration: 'underline' }}>địa chỉ xưởng và showroom</Link>. Xem thêm{' '}
               <Link href="/products" style={{ textDecoration: 'underline' }}>toàn bộ sản phẩm</Link> và{' '}
-              <Link href="/lang-nghe" style={{ textDecoration: 'underline' }}>làng nghề Đại Bái</Link>.
+              <Link href="/craft-village" style={{ textDecoration: 'underline' }}>làng nghề Đại Bái</Link>.
             </p>
           </section>
         </ReadColumn>

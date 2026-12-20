@@ -31,12 +31,12 @@ const BG_TONE_COLORS: Record<string, string> = {
 }
 
 const infoLinks = [
-  { id: 'craft', href: '/lang-nghe', label: 'Câu chuyện làng nghề' },
-  { id: 'guide', href: '/huong-dan-mua-hang', label: 'Hướng dẫn mua hàng' },
+  { id: 'craft', href: '/craft-village', label: 'Câu chuyện làng nghề' },
+  { id: 'guide', href: '/how-to-buy', label: 'Hướng dẫn mua hàng' },
   { id: 'faq', href: '/faq', label: 'Câu hỏi thường gặp' },
-  { id: 'blog', href: '/cam-nang', label: 'Cẩm nang' },
-  { id: 'contact', href: '/lien-he', label: 'Liên hệ' },
-  { id: 'policy', href: '/chinh-sach', label: 'Chính sách' },
+  { id: 'blog', href: '/guides', label: 'Cẩm nang' },
+  { id: 'contact', href: '/contact', label: 'Liên hệ' },
+  { id: 'policy', href: '/policies', label: 'Chính sách' },
 ]
 
 const prefersReduced =

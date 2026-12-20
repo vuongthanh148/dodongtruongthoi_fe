@@ -10,7 +10,7 @@ import { PRIVACY_LINK, PUBLISHED_POLICIES, policyPath } from '@/lib/policies'
 export const metadata: Metadata = {
   title: `Chính sách giao hàng, bảo hành, thanh toán | ${SITE_NAME}`,
   description: 'Chính sách giao hàng và lắp đặt, bảo hành, thanh toán và bảo mật thông tin của Đồ Đồng Trường Thơi.',
-  alternates: { canonical: '/chinh-sach' },
+  alternates: { canonical: '/policies' },
 }
 
 export default function PolicyIndexPage() {

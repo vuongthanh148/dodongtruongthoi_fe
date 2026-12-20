@@ -29,7 +29,7 @@ export function GiftServiceSection() {
             </p>
             <div className="flex flex-col gap-2.5 sm:flex-row">
               <Link
-                href="/lien-he"
+                href="/contact"
                 className="inline-flex h-[50px] items-center justify-center rounded-[6px] px-[22px] text-[15px] font-semibold text-white"
                 style={{ background: 'var(--accent)', textDecoration: 'none' }}
               >

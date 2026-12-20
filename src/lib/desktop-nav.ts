@@ -21,10 +21,10 @@ export interface MegaMenuGroup {
 
 export const DESK_NAV_LINKS: DeskNavLink[] = [
   { id: 'products', name: 'Tất cả sản phẩm', href: '/products', hasDropdown: true },
-  { id: 'coinguon', name: 'Tranh Cội Nguồn', href: '/tranh-dong-coi-nguon' },
-  { id: 'craft', name: 'Giới thiệu', href: '/lang-nghe' },
-  { id: 'blog', name: 'Cẩm nang', href: '/cam-nang' },
-  { id: 'contact', name: 'Liên hệ', href: '/lien-he' },
+  { id: 'coinguon', name: 'Tranh Cội Nguồn', href: '/coi-nguon' },
+  { id: 'craft', name: 'Giới thiệu', href: '/craft-village' },
+  { id: 'blog', name: 'Cẩm nang', href: '/guides' },
+  { id: 'contact', name: 'Liên hệ', href: '/contact' },
 ]
 
 // Mega-menu: only what the shop sells. Empty categories (trống đồng, đồ thờ cúng, ...) are not listed.
@@ -34,7 +34,7 @@ export const MEGA_MENU_GROUPS: MegaMenuGroup[] = [
     allLabel: 'Tất cả tranh đồng',
     allHref: '/products',
     items: [
-      { label: 'Cội Nguồn Quê Hương', href: '/tranh-dong-coi-nguon' },
+      { label: 'Cội Nguồn Quê Hương', href: '/coi-nguon' },
       { label: 'Mã Đáo Thành Công', href: '/products/ma-dao-thanh-cong' },
       { label: 'Thuận Buồm Xuôi Gió', href: '/products/thuan-buom-xuoi-gio' },
       { label: 'Chim Công', href: '/products/chim-cong' },
@@ -46,8 +46,8 @@ export const MEGA_MENU_GROUPS: MegaMenuGroup[] = [
   {
     title: 'Quà tặng',
     allLabel: 'Nhờ tư vấn quà tặng',
-    allHref: '/lien-he',
-    items: [{ label: 'Khắc tên, khắc logo theo yêu cầu', href: '/lien-he' }],
+    allHref: '/contact',
+    items: [{ label: 'Khắc tên, khắc logo theo yêu cầu', href: '/contact' }],
     note: 'Quà tân gia, quà biếu bố mẹ, quà doanh nghiệp',
   },
 ]

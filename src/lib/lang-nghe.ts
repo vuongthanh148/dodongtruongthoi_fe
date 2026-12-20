@@ -1,9 +1,9 @@
-// The /lang-nghe article, exactly as written by Muse (sources credited at the end). Do not reword here.
+// The /craft-village article, exactly as written by Muse (sources credited at the end). Do not reword here.
 
 export const LANG_NGHE_ARTICLE = {
   "title": "Làng nghề đúc đồng Đại Bái — gần một nghìn năm giữ lửa nghề đồng",
   "description": "Làng nghề đúc đồng Đại Bái (Gia Bình, Bắc Ninh): tổ nghề Nguyễn Công Truyền, giỗ tổ, mỗi xóm một nghề, các công đoạn đúc đồng, lò đúc dừng năm 2025 và cách một bức tranh đồng chạm thúc nổi ra đời.",
-  "path": "/lang-nghe",
+  "path": "/craft-village",
   "intro": [
     "Có một ngôi làng ở Bắc Ninh mà bước chân vào, người ta nghe thấy tiếng búa trước khi nhìn thấy nhà. Tiếng búa gõ vào đồng, đều đặn từ sáng sớm đến chiều muộn, vang ra từ những xưởng nhỏ nằm san sát nhau dọc con đường làng. Đó là Đại Bái, xã Gia Bình, bên bờ sông Bái Giang — một trong những làng nghề đúc và gò đồng lâu đời nhất Việt Nam."
   ],
@@ -70,7 +70,7 @@ export const LANG_NGHE_ARTICLE = {
       ],
       "links": [
         {
-          "href": "/tranh-dong-coi-nguon",
+          "href": "/coi-nguon",
           "label": "Xem tranh đồng Cội Nguồn Quê Hương: kích thước, khung, giá"
         },
         {

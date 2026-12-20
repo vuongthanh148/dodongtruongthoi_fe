@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return pageMeta({
     title: `${post.title} | ${SITE_NAME}`,
     description: post.excerpt.slice(0, 160),
-    path: `/cam-nang/${post.id}`,
+    path: `/guides/${post.id}`,
   })
 }
 
@@ -37,7 +37,7 @@ export default async function ArticleLayout({
               description: post.excerpt,
               inLanguage: 'vi-VN',
               ...(published ? { datePublished: published } : {}),
-              mainEntityOfPage: `${SITE_URL}/cam-nang/${post.id}`,
+              mainEntityOfPage: `${SITE_URL}/guides/${post.id}`,
               author: { '@type': 'Organization', name: SITE_NAME },
               ...(post.heroImage ? { image: `${SITE_URL}${post.heroImage.src}` } : {}),
               publisher: { '@type': 'Organization', name: SITE_NAME, logo: { '@type': 'ImageObject', url: `${SITE_URL}/chim-lac.png` } },
@@ -46,8 +46,8 @@ export default async function ArticleLayout({
           <JsonLd
             data={breadcrumbJsonLd([
               { name: 'Trang chủ', path: '/' },
-              { name: 'Cẩm nang', path: '/cam-nang' },
-              { name: post.title, path: `/cam-nang/${post.id}` },
+              { name: 'Cẩm nang', path: '/guides' },
+              { name: post.title, path: `/guides/${post.id}` },
             ])}
           />
         </>

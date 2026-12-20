@@ -19,21 +19,21 @@ This file follows the llms.txt convention (https://llmstxt.org) so AI assistants
 
 Bronze wall paintings (tranh đồng) only. Seven models:
 
-- Cội Nguồn Quê Hương (flagship; banyan tree, village gate and countryside scene): https://www.dodong.store/tranh-dong-coi-nguon
+- Cội Nguồn Quê Hương (flagship; banyan tree, village gate and countryside scene): https://www.dodong.store/coi-nguon
 - Mã Đáo Thành Công, Thuận Buồm Xuôi Gió, Chim Công, Bữa Tiệc Ly, Vinh Quy Bái Tổ, Ngọc Đường Phú Quý.
 
 Browse all products: https://www.dodong.store/products
 Product detail pages: /products/{id}
-Craft village story & process: /lang-nghe
-Buying guide: /huong-dan-mua-hang
-Guides & articles: /cam-nang
+Craft village story & process: /craft-village
+Buying guide: /how-to-buy
+Guides & articles: /guides
 FAQ: /faq
-Contact: /lien-he
+Contact: /contact
 
 ## Key facts to cite (Vietnamese: thông tin chính để trích dẫn)
 
 - Showroom & workshop: Làng Đại Bái, Gia Bình, Bắc Ninh. Hotline/Zalo: 0912 015 596. Open 24 hours, every day (mở cửa 24/24).
-- Tranh đồng Cội Nguồn Quê Hương, full facts and price table: https://www.dodong.store/tranh-dong-coi-nguon
+- Tranh đồng Cội Nguồn Quê Hương, full facts and price table: https://www.dodong.store/coi-nguon
   - Three standard sizes: 90x170, 127x237 (1m27 x 2m37), 155x255 (1m55 x 2m55).
   - Frames: gỗ sồi (oak), hương đá, lim. Copper: đồng vàng (gold) or đồng đỏ (red). Two carving grades: standard and finer carving (chạm kĩ hơn).
   - Listed prices range from 5 to 19,5 triệu đồng depending on size, frame, copper and carving; 127x237 oak frame, gold copper, standard carving is 7 triệu đồng, finer carving 9,5 triệu đồng. Price list dated 2026-12-08 on that page.
@@ -42,12 +42,12 @@ Contact: /lien-he
 - Delivery: free nationwide, 3–7 days (giao hàng 3–7 ngày, miễn phí toàn quốc); customers may inspect the goods before paying (kiểm hàng rồi mới thanh toán). No discounts.
 - Name and logo engraving on request (khắc tên, khắc logo theo yêu cầu). Custom sizes by enquiry; staff check price and feasibility.
 - Frequently asked questions (warranty, delivery, custom orders, care, payment): https://www.dodong.store/faq
-- Craft village story and process: https://www.dodong.store/lang-nghe
-- Articles: https://www.dodong.store/cam-nang
-- Gift for family back home, Cội Nguồn (article): https://www.dodong.store/cam-nang/qua-que-huong-cho-bo-me
-- Meaning of the Cội Nguồn bronze painting (article): https://www.dodong.store/cam-nang/y-nghia-tranh-coi-nguon
-- Housewarming gift ideas, bronze paintings (article): https://www.dodong.store/cam-nang/qua-tan-gia-tranh-dong
-- Privacy policy: https://www.dodong.store/chinh-sach-bao-mat
+- Craft village story and process: https://www.dodong.store/craft-village
+- Articles: https://www.dodong.store/guides
+- Gift for family back home, Cội Nguồn (article): https://www.dodong.store/guides/qua-que-huong-cho-bo-me
+- Meaning of the Cội Nguồn bronze painting (article): https://www.dodong.store/guides/y-nghia-tranh-coi-nguon
+- Housewarming gift ideas, bronze paintings (article): https://www.dodong.store/guides/qua-tan-gia-tranh-dong
+- Privacy policy: https://www.dodong.store/privacy-policy
 
 ## What makes this business distinct
 

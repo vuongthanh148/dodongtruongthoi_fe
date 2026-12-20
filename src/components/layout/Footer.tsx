@@ -12,9 +12,9 @@ import { POLICY_LINKS } from '@/lib/policies'
 
 const SUPPORT_LINKS = [
   { label: 'Tra cứu đơn', href: '/orders' },
-  { label: 'Hướng dẫn mua hàng', href: '/huong-dan-mua-hang' },
+  { label: 'Hướng dẫn mua hàng', href: '/how-to-buy' },
   { label: 'Câu hỏi thường gặp', href: '/faq' },
-  { label: 'Chính sách', href: '/chinh-sach' },
+  { label: 'Chính sách', href: '/policies' },
 ]
 
 const SOCIALS = [

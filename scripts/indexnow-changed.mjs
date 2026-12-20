@@ -11,8 +11,8 @@ const dryRun = args.includes('--dry-run')
 const rest = args.filter((a) => a !== '--dry-run')
 
 // Segments under src/app that are not public landing pages (or are covered by data/sitemap, not code).
-const SKIP_SEGMENTS = new Set(['admin', 'api', 'components', 'cart', 'checkout', 'orders', 'saved', 'cam-nang'])
-const ARTICLE_SOURCES = [/^src\/lib\/blog-[^/]+\.ts$/, /^src\/lib\/content-data\.ts$/, /^src\/app\/cam-nang\//]
+const SKIP_SEGMENTS = new Set(['admin', 'api', 'components', 'cart', 'checkout', 'orders', 'saved', 'guides'])
+const ARTICLE_SOURCES = [/^src\/lib\/blog-[^/]+\.ts$/, /^src\/lib\/content-data\.ts$/, /^src\/app\/guides\//]
 
 function normalise(u) {
   try {
@@ -27,7 +27,7 @@ async function sitemapArticleUrls() {
   const res = await fetch(`${SITE}/sitemap.xml`)
   if (!res.ok) throw new Error(`sitemap HTTP ${res.status}`)
   const xml = await res.text()
-  return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).filter((u) => new URL(u).pathname.startsWith('/cam-nang/'))
+  return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).filter((u) => new URL(u).pathname.startsWith('/guides/'))
 }
 
 let urls = new Set()
@@ -61,11 +61,11 @@ if (urlsFlag !== -1) {
     if (m && !SKIP_SEGMENTS.has(m[1]) && !/^[\[(_@]/.test(m[1])) urls.add(`${SITE}/${m[1]}`)
   }
   if (articles) {
-    urls.add(`${SITE}/cam-nang`)
+    urls.add(`${SITE}/guides`)
     try {
       for (const u of await sitemapArticleUrls()) urls.add(u)
     } catch (e) {
-      console.warn(`could not read sitemap articles (${e.message}); submitting /cam-nang only`)
+      console.warn(`could not read sitemap articles (${e.message}); submitting /guides only`)
     }
   }
 }

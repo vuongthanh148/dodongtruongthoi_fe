@@ -73,7 +73,7 @@ export const QUA_TAN_GIA_POST: BlogPost = {
         ],
         "links": [
           {
-            "href": "/tranh-dong-coi-nguon",
+            "href": "/coi-nguon",
             "label": "Bảng giá tranh đồng Cội Nguồn theo cỡ, khung và loại đồng"
           },
           {

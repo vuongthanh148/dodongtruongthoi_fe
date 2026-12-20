@@ -50,7 +50,7 @@ export function faqJsonLd(items: { q: string; a: string }[]) {
   }
 }
 
-// Local business: the workshop and showroom, with the address, phone and hours shown on /lien-he.
+// Local business: the workshop and showroom, with the address, phone and hours shown on /contact.
 export const localBusinessJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'LocalBusiness',

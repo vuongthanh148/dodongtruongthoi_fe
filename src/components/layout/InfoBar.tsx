@@ -13,7 +13,7 @@ export function InfoBar() {
           <Link href="/orders" className="dd-link hidden lg:inline-flex">
             Tra cứu đơn
           </Link>
-          <Link href="/huong-dan-mua-hang" className="dd-link hidden lg:inline-flex">
+          <Link href="/how-to-buy" className="dd-link hidden lg:inline-flex">
             Hướng dẫn mua hàng
           </Link>
           <FxToggle className="dd-link" />

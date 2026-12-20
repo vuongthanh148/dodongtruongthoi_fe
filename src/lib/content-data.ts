@@ -46,7 +46,7 @@ export const CONTENT_PAGE_META = {
   },
   article: {
     topTitle: 'Cẩm nang',
-    crumbs: [{ label: 'Trang chủ', href: '/' }, { label: 'Cẩm nang', href: '/cam-nang' }, { label: '…' }],
+    crumbs: [{ label: 'Trang chủ', href: '/' }, { label: 'Cẩm nang', href: '/guides' }, { label: '…' }],
     withVisit: true,
   },
   contact: {

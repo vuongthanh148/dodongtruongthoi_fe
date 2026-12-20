@@ -18,11 +18,11 @@ const ROUTES = [
   '/checkout',
   '/orders',
   '/faq',
-  '/huong-dan-mua-hang',
-  '/lang-nghe',
-  '/cam-nang',
-  '/cam-nang/kich-thuoc-tranh',
-  '/lien-he',
+  '/how-to-buy',
+  '/craft-village',
+  '/guides',
+  '/guides/kich-thuoc-tranh',
+  '/contact',
 ]
 
 for (const route of ROUTES) {

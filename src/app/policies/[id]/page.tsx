@@ -31,7 +31,7 @@ export default async function PolicyPage({ params }: Props) {
   return (
     <ContentPageShell
       topTitle={policy.title}
-      crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'Chính sách', href: '/chinh-sach' }, { label: policy.title }]}
+      crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'Chính sách', href: '/policies' }, { label: policy.title }]}
     >
       <PageHead title={policy.title} />
       <Container>

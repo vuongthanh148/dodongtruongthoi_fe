@@ -18,7 +18,7 @@ export function PostCard({ post, featured = false, compact = false }: { post: Bl
   if (compact) {
     return (
       <Link
-        href={`/cam-nang/${post.id}`}
+        href={`/guides/${post.id}`}
         className="mm-tile grid min-w-0 grid-cols-[96px_minmax(0,1fr)] items-center gap-3 rounded-[10px] border border-[var(--border-soft)] bg-[var(--bg-card)] p-2 md:grid-cols-[160px_minmax(0,1fr)] lg:grid-cols-[200px_minmax(0,1fr)]"
       >
         <div className="aspect-[3/2] overflow-hidden rounded-[6px] lg:aspect-auto lg:h-full lg:min-h-[130px]">
@@ -38,7 +38,7 @@ export function PostCard({ post, featured = false, compact = false }: { post: Bl
   }
   return (
     <Link
-      href={`/cam-nang/${post.id}`}
+      href={`/guides/${post.id}`}
       className={
         featured
           ? 'mm-tile flex min-w-0 flex-col gap-4 md:gap-5 '

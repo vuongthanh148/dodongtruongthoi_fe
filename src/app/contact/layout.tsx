@@ -3,9 +3,9 @@ import { pageMeta } from '@/lib/seo'
 import { SITE_NAME } from '@/lib/constants'
 
 export const metadata: Metadata = pageMeta({
-  title: `Cẩm nang tranh đồng, đồ đồng và phong thủy | ${SITE_NAME}`,
-  description: 'Bài viết về tranh đồng Cội Nguồn Quê Hương, quà tân gia, quà gửi về quê và làng nghề Đại Bái.',
-  path: '/cam-nang',
+  title: `Liên hệ và địa chỉ xưởng, showroom | ${SITE_NAME}`,
+  description: 'Xưởng và showroom tại làng Đại Bái, Gia Bình, Bắc Ninh. Hotline 0912.015.596, mở cửa 24/24 mọi ngày.',
+  path: '/contact',
 })
 
 export default function Layout({ children }: { children: React.ReactNode }) {

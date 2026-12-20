@@ -35,7 +35,7 @@ export const QUA_QUE_HUONG_POST: BlogPost = {
         },
         "links": [
           {
-            "href": "/tranh-dong-coi-nguon",
+            "href": "/coi-nguon",
             "label": "Tranh đồng Cội Nguồn Quê Hương: kích thước, khung và giá"
           },
           {
@@ -57,7 +57,7 @@ export const QUA_QUE_HUONG_POST: BlogPost = {
         },
         "links": [
           {
-            "href": "/tranh-dong-coi-nguon",
+            "href": "/coi-nguon",
             "label": "Bảng giá theo cỡ, khung gỗ và loại đồng"
           },
           {

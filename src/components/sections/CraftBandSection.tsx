@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { Container } from '@/components/layout/Container'
 import { CRAFT_BAND_COPY } from '@/lib/content-data'
 
-// "Làng nghề" band: dark warm band with the village story. Links to /lang-nghe.
+// "Làng nghề" band: dark warm band with the village story. Links to /craft-village.
 export function CraftBandSection() {
   return (
     <section className="mt-8 md:mt-10 lg:mt-12 xl:mt-14" style={{ background: 'var(--bg-dark-warm)', color: 'var(--text-on-dark)' }}>
@@ -26,7 +26,7 @@ export function CraftBandSection() {
               {CRAFT_BAND_COPY.body}
             </p>
             <Link
-              href="/lang-nghe"
+              href="/craft-village"
               className="mt-1 inline-flex h-[50px] w-fit items-center rounded-full border px-[26px] text-[15px] font-semibold"
               style={{ color: 'var(--gold)', borderColor: 'rgba(201,169,97,0.5)', textDecoration: 'none' }}
             >

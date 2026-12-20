@@ -22,7 +22,7 @@ export default function BlogArticlePage() {
   const related = BLOG_POSTS.filter((p) => p.id !== post.id).slice(0, 3)
   const crumbs = [
     CONTENT_PAGE_META.article.crumbs[0],
-    { label: 'Cẩm nang', href: '/cam-nang' },
+    { label: 'Cẩm nang', href: '/guides' },
     { label: post.tag },
   ]
   const infoRows = [

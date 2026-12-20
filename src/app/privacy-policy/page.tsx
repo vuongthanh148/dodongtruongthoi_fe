@@ -13,7 +13,7 @@ import {
 export const metadata: Metadata = {
   title: `${PRIVACY_TITLE} | ${SITE_NAME}`,
   description: `${PRIVACY_TITLE} của website dodong.store: dữ liệu thu thập, mục đích sử dụng, lưu trữ và quyền của bạn.`,
-  alternates: { canonical: `${SITE_URL}/chinh-sach-bao-mat` },
+  alternates: { canonical: `${SITE_URL}/privacy-policy` },
 }
 
 const bodyText = { lineHeight: 1.75, color: 'var(--text-secondary)', textWrap: 'pretty' } as const

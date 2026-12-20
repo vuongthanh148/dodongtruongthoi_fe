@@ -75,7 +75,7 @@ export function CraftDetailSection() {
   return (
     <Container>
       <section className="mt-6 md:mt-8">
-        <SectionTitle title={CRAFT_DETAIL_COPY.title} action={{ label: 'Xem làng nghề', href: '/lang-nghe' }} />
+        <SectionTitle title={CRAFT_DETAIL_COPY.title} action={{ label: 'Xem làng nghề', href: '/craft-village' }} />
 
         <div className="mt-2 grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center lg:gap-8">
           <div className="relative overflow-hidden rounded-[var(--r-lg)] bg-[var(--bg-surface-alt)] shadow-[var(--shadow-soft)]">

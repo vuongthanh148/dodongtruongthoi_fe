@@ -20,7 +20,7 @@ function InfoRow({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   )
 }
 
-// Showroom band above the footer. Every page renders it except /lien-he.
+// Showroom band above the footer. Every page renders it except /contact.
 // Values come only from STORES (and HOTLINE_TEL) in lib/constants.ts.
 export function VisitBlock() {
   const store = STORES[0]
