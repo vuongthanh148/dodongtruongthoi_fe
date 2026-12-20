@@ -6,6 +6,8 @@ import { AdminGuard } from '@/components/admin/AdminGuard'
 import { AdminLayout } from '@/components/admin/AdminLayout'
 import { Field } from '@/components/admin/Field'
 import { adminGet, adminPostResult } from '@/lib/admin-api'
+import { getAdminToken } from '@/lib/admin-auth'
+import { notifyProductIndexNow } from '@/lib/indexnow'
 import { previewSlug } from '@/lib/slug'
 import type { AdminCategory, AdminProduct } from '@/lib/types'
 
@@ -93,6 +95,7 @@ export default function AdminProductCreatePage() {
       return
     }
 
+    notifyProductIndexNow(result.data?.id || id, getAdminToken())
     router.replace(`/admin/products/${result.data?.id || id}`)
   }
 

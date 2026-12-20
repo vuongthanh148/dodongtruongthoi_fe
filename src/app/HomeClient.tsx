@@ -4,7 +4,9 @@ import { Footer } from '@/components/layout/Footer'
 import { DeskHeader } from '@/components/layout/Header'
 import { MenuDrawer } from '@/components/layout/MenuDrawer'
 import { TopBar } from '@/components/layout/TopBar'
-import { TetEdgeDecor } from '@/components/theme/TetEdgeDecor'
+import { FooterStrip } from '@/components/theme/seasonal/FooterStrip'
+import { GutterOrnaments } from '@/components/theme/seasonal/GutterOrnaments'
+import { useSeasonal } from '@/components/theme/seasonal/useSeasonal'
 import { ThemeHero } from '@/components/theme/ThemeHero'
 import { useTheme } from '@/components/theme/ThemeProvider'
 import { CampaignsSection } from '@/components/sections/CampaignsSection'
@@ -45,6 +47,7 @@ export default function HomeClient({
   initialCustomerPhotos,
 }: HomeClientProps) {
   const { theme, config } = useTheme()
+  const seasonal = useSeasonal()
   // A themed hero needs its own heading. The CMS can leave it empty (an empty H1); then the normal hero shows.
   const themeBanner = config.themes[theme].banner
   const themedHero = themeBanner.active && themeBanner.title.trim() !== ''
@@ -64,16 +67,15 @@ export default function HomeClient({
   })
 
   return (
-    <div className="paper" style={{ background: 'var(--bg-page)', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div className={`paper ${seasonal ? 'dd-season-home relative' : ''}`} style={{ backgroundColor: 'var(--bg-page)', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <DeskHeader />
       <TopBar onMenu={() => setIsMenuOpen(true)} />
+      {/* Tết / Giáng sinh: lanterns, couplets, hanging baubles in the side gutters (desktop >= 1424px) */}
+      <GutterOrnaments />
 
-      {theme === 'tet' ? (
-        banners.length > 0 && (
-          <TetEdgeDecor>
-            <HomeHero banners={banners} />
-          </TetEdgeDecor>
-        )
+      {seasonal ? (
+        // Seasonal themes keep the CMS banner as the hero; their ornaments sit in its reserved right zone.
+        <HomeHero banners={banners} />
       ) : themedHero ? (
         <ThemeHero />
       ) : (
@@ -99,6 +101,8 @@ export default function HomeClient({
       <CamNangSection />
 
       <div style={{ flex: 1 }} />
+
+      <FooterStrip />
 
       <Footer />
 

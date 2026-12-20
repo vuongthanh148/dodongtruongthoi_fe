@@ -3,6 +3,8 @@
 import Link from 'next/link'
 import { IconFacebook, IconMessenger, IconTiktok, IconZalo } from '@/components/icons'
 import { Container } from '@/components/layout/Container'
+import { FooterOrnaments } from '@/components/theme/seasonal/FooterOrnaments'
+import { FxToggle } from '@/components/theme/seasonal/FxToggle'
 import { ContactBubbles } from '@/components/ui/ContactBubbles'
 import { BASE_2, HOTLINE, HOTLINE_TEL, LEGAL_ENTITY, SITE_NAME, SOCIAL_LINKS, STORES } from '@/lib/constants'
 import { formatPhone } from '@/lib/format'
@@ -25,8 +27,9 @@ const SOCIALS = [
 /** contactBar={false} on pages that have their own bottom action bar. */
 export function Footer({ contactBar = true }: { contactBar?: boolean }) {
   return (
-    <footer className="mt-6 bg-[var(--bg-dark)] text-[var(--text-on-dark)] md:mt-8">
-      <Container className="grid gap-6 py-6 text-[14px] leading-[1.8] md:grid-cols-[1.4fr_1fr_1fr]">
+    <footer className="dd-bar-foot mt-6 bg-[var(--bg-dark)] text-[var(--text-on-dark)] md:mt-8">
+      <FooterOrnaments />
+      <Container className="relative grid gap-6 py-6 text-[14px] leading-[1.8] md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <div className="font-accent text-[22px] font-semibold text-[var(--gold)]">{SITE_NAME}</div>
           <div>Showroom: {STORES[0].address}</div>
@@ -35,6 +38,10 @@ export function Footer({ contactBar = true }: { contactBar?: boolean }) {
           <a href={STORES[0].mapUrl} target="_blank" rel="noreferrer" className="dd-link underline">
             Chỉ đường đến {BASE_2.label}
           </a>
+          {/* phones: the info bar link is hidden there, so the effects toggle lives here (seasonal themes only) */}
+          <div className="md:hidden">
+            <FxToggle className="dd-link" />
+          </div>
         </div>
         <div className="grid grid-cols-2 content-start items-start gap-x-4 md:grid-cols-1 lg:grid-cols-2">
           {SUPPORT_LINKS.map((l) => (
@@ -70,7 +77,7 @@ export function Footer({ contactBar = true }: { contactBar?: boolean }) {
       </Container>
 
       <div className="border-t border-[var(--border-on-dark)]">
-        <Container className="flex flex-col gap-3 py-3.5 text-[12px] leading-[1.7] text-[var(--text-on-dark-muted)] md:flex-row md:items-end md:justify-between">
+        <Container className="relative flex flex-col gap-3 py-3.5 text-[12px] leading-[1.7] text-[var(--text-on-dark-muted)] md:flex-row md:items-end md:justify-between">
           <div className="flex flex-col">
             <span className="font-semibold">{LEGAL_ENTITY.name}</span>
             <span>Đơn vị vận hành website dodong.store dưới thương hiệu {SITE_NAME}.</span>

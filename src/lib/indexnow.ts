@@ -22,3 +22,21 @@ export async function submitToIndexNow(urls: string[]): Promise<{ ok: boolean; s
   })
   return { ok: res.ok, status: res.status, submitted: list.length }
 }
+
+/**
+ * Admin UI helper: fire-and-forget IndexNow ping for a saved product (+ the product list).
+ * Never throws and never blocks the caller; failures are only console.warn'ed.
+ */
+export function notifyProductIndexNow(productId: string, token: string | null): void {
+  if (!token || !productId || typeof window === 'undefined') return
+  const urls = [`${SITE_URL}/products/${encodeURIComponent(productId)}`, `${SITE_URL}/products`]
+  void fetch('/api/indexnow/admin', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ urls }),
+  })
+    .then((res) => {
+      if (!res.ok) console.warn('IndexNow ping failed', res.status)
+    })
+    .catch((err) => console.warn('IndexNow ping failed', err))
+}

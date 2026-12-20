@@ -25,7 +25,9 @@ export function ThemeEffects() {
   const effect = config.themes[theme].effect
   const ref = useRef<HTMLCanvasElement>(null)
   const inAdmin = usePathname().startsWith('/admin')
-  const active = !inAdmin && effect.enabled && effect.type !== 'none' && effect.intensity > 0
+  // Tết and Giáng sinh use the static full-page ornaments (no falling petals or snow); only Đồng đêm embers remain.
+  const seasonalFull = theme === 'tet' || theme === 'christmas'
+  const active = !inAdmin && !seasonalFull && effect.enabled && effect.type !== 'none' && effect.intensity > 0
 
   useEffect(() => {
     const canvas = ref.current

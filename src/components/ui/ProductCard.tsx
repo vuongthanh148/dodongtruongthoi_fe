@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useMemo, useTransition } from 'react'
+import { GoldLine } from '@/components/theme/seasonal/GoldLine'
 import { ArtPiece } from '@/components/ui/ArtPiece'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { campaignEndLine, resolveProductSale } from '@/lib/campaign-price'
@@ -57,6 +58,7 @@ export function ProductCard({ product, onOpen }: ProductCardProps) {
           <span className="absolute top-2 left-2 promo-badge rounded-full px-2.5 py-0.5 text-[12px] font-semibold tabular-nums">−{sale.percent}%</span>
         ) : null}
       </Link>
+      <GoldLine />
       <div className="flex flex-1 flex-col gap-1 p-2 md:px-3 md:pb-3">
         <h3 className="m-0 line-clamp-2 min-h-10 font-body text-[14px] font-semibold leading-5">
           <Link href={href} onClick={handleClick}>

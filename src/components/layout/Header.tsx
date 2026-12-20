@@ -107,7 +107,7 @@ export function DeskHeader() {
       <div className="hidden lg:block">
         <InfoBar />
       </div>
-      <header ref={headerRef} className="sticky top-0 z-40 hidden border-b border-[var(--border)] bg-[var(--bg-page)] lg:block">
+      <header ref={headerRef} className="dd-deskhead sticky top-0 z-40 hidden border-b border-[var(--border)] bg-[var(--bg-page)] lg:block">
         <Container className="flex h-[60px] items-center gap-6">
           <Logo size="lg" tagline="none" />
           <HeaderSearch id="desk-search" className="flex-1" />

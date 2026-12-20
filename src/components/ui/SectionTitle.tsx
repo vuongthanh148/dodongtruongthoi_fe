@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { TitleRule } from '@/components/theme/seasonal/TitleRule'
 
 interface SectionTitleProps {
   /** Not rendered: the dense design drops the decorative eyebrow line. */
@@ -12,11 +13,13 @@ export function SectionTitle({ title, action, light = false }: SectionTitleProps
   return (
     <div className="mb-1 flex min-h-11 items-center justify-between gap-3 md:mb-2">
       <h2
-        className="m-0 min-w-0 text-[22px] font-semibold leading-[30px]"
+        className="dd-sec-title m-0 min-w-0 text-[22px] font-semibold leading-[30px]"
         style={{ color: light ? 'var(--text-on-dark)' : 'var(--text-primary)' }}
       >
         {title}
       </h2>
+      {/* seasonal themes only (renders nothing otherwise) */}
+      <TitleRule />
       {action ? (
         <Link
           href={action.href}

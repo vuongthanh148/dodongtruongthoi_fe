@@ -88,9 +88,9 @@ const GA_ID = process.env.NEXT_PUBLIC_GA_ID || 'G-BCT2BFZE58'
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080'
 
-// Theme = manual override (active_theme) > schedule (theme_config) > default. Fetched with no-store on every
+// Theme = lock (Christmas switch) > CMS override (active_theme) > schedule (theme_config) > FALLBACK_THEME (see lib/theme-config.ts). Fetched with no-store on every
 // request, so a CMS change shows up on the next page load without a redeploy. If the API is down, the seeded
-// defaults (including the Giáng sinh / Tết schedule) still apply.
+// defaults (including the Giáng sinh / Tết schedule and the fallback theme) still apply.
 async function getThemeState(): Promise<{ theme: ThemeId; config: ThemeConfig }> {
   let mode: unknown
   let configRaw: unknown
@@ -110,7 +110,7 @@ async function getThemeState(): Promise<{ theme: ThemeId; config: ThemeConfig }>
 }
 
 // Runs before first paint: applies a ?theme= preview (tab-only, sessionStorage) so there is no flash of the wrong theme.
-const PREVIEW_SCRIPT = `(function(){try{var K='ddtt-theme-preview',ok=['default','tet','christmas','dong-dem'],q=new URLSearchParams(location.search).get('theme');if(q==='auto')sessionStorage.removeItem(K);else if(ok.indexOf(q)>-1)sessionStorage.setItem(K,q);var v=sessionStorage.getItem(K);if(v&&ok.indexOf(v)>-1){document.documentElement.setAttribute('data-theme',v);document.documentElement.setAttribute('data-preview','1')}}catch(e){}})()`
+const PREVIEW_SCRIPT = `(function(){try{if(sessionStorage.getItem('ddtt-fx-off')==='1')document.documentElement.setAttribute('data-fx','off');var K='ddtt-theme-preview',ok=['default','tet','christmas','dong-dem'],q=new URLSearchParams(location.search).get('theme');if(q==='auto')sessionStorage.removeItem(K);else if(ok.indexOf(q)>-1)sessionStorage.setItem(K,q);var v=sessionStorage.getItem(K);if(v&&ok.indexOf(v)>-1){document.documentElement.setAttribute('data-theme',v);document.documentElement.setAttribute('data-preview','1')}}catch(e){}})()`
 
 export default async function RootLayout({
   children,

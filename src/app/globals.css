@@ -769,3 +769,124 @@ select:disabled {
     mask-image: linear-gradient(to right, transparent 0, #000 22%);
   }
 }
+
+/* ── Seasonal full-page themes (tet, christmas) ──────────────────────────────────────────────────────────────
+   Tokens (--bar-pattern, --inlay, --page-wash, --nav-rule, --gutter-pattern, --surface-sheen, dark colours) come from
+   seasonalVars() in lib/theme-config.ts via the inline <style id="theme-vars">. Everything below is scoped to these two
+   themes, so default and dong-dem are untouched. Ornaments are <img data-orn> / <svg data-orn>: decorative, no pointer events,
+   hidden (not removed) by the visitor toggle <html data-fx="off">, so layout never shifts. See docs/THEMES.md. */
+.dd-orn {
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 3px 5px rgba(70, 15, 8, 0.16));
+}
+svg.dd-orn {
+  filter: none;
+}
+[data-fx='off'] [data-orn] {
+  visibility: hidden;
+}
+
+/* Info bar and footer: sunk pattern over the dark paint, 1px gold inlay */
+:is([data-theme='tet'], [data-theme='christmas']) .dd-bar {
+  background-image: var(--bar-pattern), var(--surface-sheen);
+  box-shadow: inset 0 -1px 0 var(--inlay);
+}
+:is([data-theme='tet'], [data-theme='christmas']) .dd-bar-foot {
+  position: relative;
+  overflow: hidden;
+  background-image: var(--bar-pattern), var(--surface-sheen);
+  box-shadow: inset 0 1px 0 var(--inlay), inset 0 4px 0 var(--bg-dark), inset 0 5px 0 var(--inlay);
+}
+/* Navigation rule in gold; mobile: gold rule under the search row */
+:is([data-theme='tet'], [data-theme='christmas']) .dd-deskhead {
+  border-bottom-color: var(--nav-rule);
+}
+:is([data-theme='tet'], [data-theme='christmas']) .dd-navrow,
+:is([data-theme='tet'], [data-theme='christmas']) .dd-searchrow {
+  border-bottom: 1px solid var(--nav-rule);
+}
+/* Headings, cards, trust row, guide cards */
+:is([data-theme='tet'], [data-theme='christmas']) .dd-sec-title {
+  color: var(--accent-hover) !important;
+}
+:is([data-theme='tet'], [data-theme='christmas']) .dd-card {
+  border-color: var(--border-gold);
+}
+:is([data-theme='tet'], [data-theme='christmas']) .dd-guide {
+  border-left: 3px solid var(--accent);
+}
+:is([data-theme='tet'], [data-theme='christmas']) .dd-trust-li {
+  box-shadow: var(--shadow-soft), inset 0 0 0 1px var(--border-gold);
+}
+:is([data-theme='tet'], [data-theme='christmas']) .dd-check {
+  background: transparent;
+}
+:is([data-theme='tet'], [data-theme='christmas']) .dd-check-mark {
+  display: none;
+}
+/* Mobile call / Zalo bar: gold top line (Zalo button keeps Zalo blue) */
+:is([data-theme='tet'], [data-theme='christmas']) .dd-callbar {
+  border-top: 1px solid var(--border-gold);
+  box-shadow: 0 -3px 0 -2px var(--gold), var(--shadow-bar);
+}
+/* Home page: gold glow at the top; cloud / snowflake pattern down both gutters from 440px (only when the gutter is >= 72px) */
+:is([data-theme='tet'], [data-theme='christmas']) .dd-season-home {
+  background-image: var(--page-wash);
+  background-repeat: no-repeat;
+  background-position: center top;
+}
+@media (min-width: 1424px) {
+  :is([data-theme='tet'], [data-theme='christmas']) .dd-season-home {
+    background-image: var(--page-wash), var(--gutter-pattern), var(--gutter-pattern);
+    background-repeat: no-repeat, repeat-y, repeat-y;
+    background-position: center top, left -14px top 440px, right -14px top 440px;
+    background-size: auto, 96px 96px, 96px 96px;
+  }
+}
+/* CMS banner on a clean seasonal background; the CMS photo stays out of the right-hand zone (--hr) where the branch sits */
+.dd-hero-season {
+  --hr: var(--hr-sm);
+  background-image: var(--hero-m);
+  background-size: cover;
+  background-position: center;
+  outline: 1px solid var(--inlay);
+  outline-offset: -4px;
+}
+@media (min-width: 768px) {
+  .dd-hero-season {
+    --ht: var(--ht-md, 0px);
+    --hr: var(--hr-md);
+    background-image: var(--hero-d);
+    outline-offset: -6px;
+  }
+}
+@media (min-width: 1024px) {
+  .dd-hero-season {
+    --ht: var(--ht-lg, 0px);
+    --hr: var(--hr-lg);
+  }
+}
+.dd-hero-season .banner-photo {
+  right: var(--hr);
+  top: var(--ht, 0px);
+}
+.dd-hero-season .dd-hero-copy {
+  padding-right: var(--hr);
+}
+/* Greeting tile takes the empty cells at the end of the product grid; the quick-pick tile steps aside at those widths */
+@media (max-width: 767px) {
+  :is([data-theme='tet'], [data-theme='christmas']) .dd-quick-h2 {
+    display: none;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  :is([data-theme='tet'], [data-theme='christmas']) .dd-quick-h3 {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  :is([data-theme='tet'], [data-theme='christmas']) .dd-quick-h4 {
+    display: none;
+  }
+}

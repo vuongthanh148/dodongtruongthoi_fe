@@ -13,6 +13,8 @@ import {
   adminPutResult,
 } from '@/lib/admin-api'
 import { toast } from 'sonner'
+import { getAdminToken } from '@/lib/admin-auth'
+import { notifyProductIndexNow } from '@/lib/indexnow'
 import { DEFAULT_PLACE_LABELS, ZODIAC } from '@/lib/data'
 import type {
   AdminCategory,
@@ -315,6 +317,7 @@ export default function AdminProductEditPage() {
     const saved = result.data
 
     setSavedProductId(saved.id)
+    notifyProductIndexNow(saved.id, getAdminToken())
     const sizesResult = await adminPutResult(`/products/${saved.id}/sizes`, {
       sizes: sizes.map((row, index) => ({
         id: row.id,

@@ -3,6 +3,10 @@ import test from 'node:test'
 import { strict as a } from 'node:assert'
 import {
   DEFAULT_THEME_CONFIG,
+  FALLBACK_THEME,
+  SEASONAL_CHRISTMAS_CONSTANT,
+  seasonalVars,
+  themesCss,
   contrastWarnings,
   parseThemeConfig,
   resolveTheme,
@@ -14,41 +18,68 @@ import {
 void assert
 const cfg = DEFAULT_THEME_CONFIG
 
-// Auto-schedule boundary dates (Asia/Ho_Chi_Minh), inclusive on both ends.
+// Auto-schedule boundary dates (Asia/Ho_Chi_Minh), inclusive on both ends. Christmas unlocked here; outside any window = FALLBACK_THEME (tet).
 const AUTO: Array<[string, string]> = [
-  ['2026-12-14', 'default'],
+  ['2026-12-14', FALLBACK_THEME],
   ['2026-12-15', 'christmas'],
   ['2026-12-26', 'christmas'],
-  ['2026-12-27', 'default'],
-  ['2027-01-07', 'default'],
+  ['2026-12-27', FALLBACK_THEME],
+  ['2027-01-07', FALLBACK_THEME],
   ['2027-01-08', 'tet'],
   ['2027-02-20', 'tet'],
-  ['2027-02-21', 'default'],
+  ['2027-02-21', FALLBACK_THEME],
 ]
 for (const [day, want] of AUTO) {
-  test(`auto on ${day} -> ${want}`, () => {
-    a.equal(resolveTheme('auto', cfg, day), want)
+  test(`auto on ${day} -> ${want} (christmas unlocked)`, () => {
+    a.equal(resolveTheme('auto', cfg, day, true), want)
   })
 }
 
+test('fallback theme is tet for the 2027 season', () => {
+  a.equal(FALLBACK_THEME, 'tet')
+})
+
+test('Christmas is locked by default (constant false, env unset in tests)', () => {
+  a.equal(SEASONAL_CHRISTMAS_CONSTANT, false)
+})
+
+test('lock: christmas never reaches visitors while disabled', () => {
+  a.equal(resolveTheme('christmas', cfg, '2026-12-20', false), 'tet') // CMS override
+  a.equal(resolveTheme('auto', cfg, '2026-12-20', false), 'tet') // schedule window
+  a.equal(resolveTheme(undefined, cfg, '2026-12-20', false), 'tet')
+  a.equal(resolveTheme('christmas', cfg, '2027-03-01', false), 'tet')
+  a.equal(scheduledTheme(cfg, '2026-12-20', false), 'tet')
+  // the lock only affects christmas
+  a.equal(resolveTheme('default', cfg, '2026-12-20', false), 'default')
+  a.equal(resolveTheme('dong-dem', cfg, '2026-12-20', false), 'dong-dem')
+  a.equal(resolveTheme('tet', cfg, '2026-12-20', false), 'tet')
+})
+
+test('lock off (enabled): christmas override and window work', () => {
+  a.equal(resolveTheme('christmas', cfg, '2026-12-14', true), 'christmas')
+  a.equal(resolveTheme('auto', cfg, '2026-12-20', true), 'christmas')
+})
+
 test('manual override beats the schedule, both ways', () => {
-  a.equal(resolveTheme('dong-dem', cfg, '2026-12-20'), 'dong-dem') // inside Giáng sinh
-  a.equal(resolveTheme('default', cfg, '2026-12-20'), 'default')
-  a.equal(resolveTheme('christmas', cfg, '2026-12-14'), 'christmas') // outside any window
-  a.equal(resolveTheme('tet', cfg, '2027-03-01'), 'tet')
+  a.equal(resolveTheme('dong-dem', cfg, '2026-12-20', true), 'dong-dem') // inside Giáng sinh
+  a.equal(resolveTheme('default', cfg, '2026-12-20', true), 'default')
+  a.equal(resolveTheme('christmas', cfg, '2026-12-14', true), 'christmas') // outside any window
+  a.equal(resolveTheme('tet', cfg, '2027-03-01', true), 'tet')
 })
 
 test('unknown or missing mode behaves like auto', () => {
-  a.equal(resolveTheme(undefined, cfg, '2026-12-15'), 'christmas')
-  a.equal(resolveTheme('independence', cfg, '2026-12-15'), 'christmas')
-  a.equal(resolveTheme('', cfg, '2027-01-08'), 'tet')
+  a.equal(resolveTheme(undefined, cfg, '2026-12-15', true), 'christmas')
+  a.equal(resolveTheme('independence', cfg, '2026-12-15', true), 'christmas')
+  a.equal(resolveTheme('', cfg, '2027-01-08', true), 'tet')
+  a.equal(resolveTheme('', cfg, '2026-06-01', true), FALLBACK_THEME)
 })
 
-test('schedule disabled -> default everywhere, override still works', () => {
+test('schedule disabled -> fallback everywhere, override still works', () => {
   const off = { ...cfg, schedule: { ...cfg.schedule, enabled: false } }
-  a.equal(scheduledTheme(off, '2026-12-20'), 'default')
-  a.equal(resolveTheme('auto', off, '2026-12-20'), 'default')
-  a.equal(resolveTheme('tet', off, '2026-12-20'), 'tet')
+  a.equal(scheduledTheme(off, '2026-12-20', true), FALLBACK_THEME)
+  a.equal(resolveTheme('auto', off, '2026-12-20', true), FALLBACK_THEME)
+  a.equal(resolveTheme('default', off, '2026-12-20', true), 'default')
+  a.equal(resolveTheme('tet', off, '2026-12-20', true), 'tet')
 })
 
 test('today is read in Asia/Ho_Chi_Minh, not UTC', () => {
@@ -56,14 +87,14 @@ test('today is read in Asia/Ho_Chi_Minh, not UTC', () => {
   a.equal(todayInVietnam(new Date('2026-12-14T17:30:00Z')), '2026-12-15')
   a.equal(todayInVietnam(new Date('2026-12-14T16:59:59Z')), '2026-12-14')
   // 16:59 UTC on 26/12 is 23:59 on 26/12 (still Giáng sinh); one minute later it is 27/12.
-  a.equal(resolveTheme('auto', cfg, todayInVietnam(new Date('2026-12-26T16:59:00Z'))), 'christmas')
-  a.equal(resolveTheme('auto', cfg, todayInVietnam(new Date('2026-12-26T17:00:00Z'))), 'default')
+  a.equal(resolveTheme('auto', cfg, todayInVietnam(new Date('2026-12-26T16:59:00Z')), true), 'christmas')
+  a.equal(resolveTheme('auto', cfg, todayInVietnam(new Date('2026-12-26T17:00:00Z')), true), FALLBACK_THEME)
 })
 
 test('CMS-edited window dates are honoured', () => {
   const moved = parseThemeConfig({ schedule: { windows: { christmas: { start: '2026-12-01', end: '2026-12-05' } } } })
-  a.equal(scheduledTheme(moved, '2026-12-03'), 'christmas')
-  a.equal(scheduledTheme(moved, '2026-12-15'), 'default')
+  a.equal(scheduledTheme(moved, '2026-12-03', true), 'christmas')
+  a.equal(scheduledTheme(moved, '2026-12-15', true), FALLBACK_THEME)
 })
 
 test('parseThemeConfig falls back field by field and never throws', () => {
@@ -289,4 +320,17 @@ test('invalid v2 values are still rejected (fall back, never passed through)', (
   a.equal(saved.colors.dark, '#4c0503')
   a.deepEqual(saved.art, {})
   a.notEqual(saved.banner.imageMobile, '//evil.test/x.webp')
+})
+
+test('seasonal tokens: only tet and christmas get extras; default and dong-dem output is unchanged', () => {
+  a.deepEqual(seasonalVars('default', cfg.themes.default.colors), {})
+  a.deepEqual(seasonalVars('dong-dem', cfg.themes['dong-dem'].colors), {})
+  const tet = seasonalVars('tet', cfg.themes.tet.colors)
+  a.equal(tet['--bg-dark'], '#4c0503')
+  a.match(tet['--bar-pattern'], /^url\("data:image\/svg\+xml,/)
+  a.equal(seasonalVars('christmas', cfg.themes.christmas.colors)['--bg-dark'], '#0a1f15')
+  const css = themesCss(cfg)
+  a.match(css, /\[data-theme='default'\]\{[^}]*\}/)
+  a.ok(!/\[data-theme='default'\]\{[^}]*--bar-pattern/.test(css))
+  a.ok(!/\[data-theme='dong-dem'\]\{[^}]*--bar-pattern/.test(css))
 })

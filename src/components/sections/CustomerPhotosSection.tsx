@@ -1,3 +1,4 @@
+import { GutterOrnaments } from '@/components/theme/seasonal/GutterOrnaments'
 import { Container } from '@/components/layout/Container'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { SOCIAL_LINKS } from '@/lib/constants'
@@ -17,7 +18,12 @@ export function CustomerPhotosSection({ photos: all, limit = 8 }: { photos: Cust
   }
 
   return (
-    <Container>
+    <div className="relative">
+      {/* Tết firecracker strings hang in the gutters level with this section (desktop >= 1424px only) */}
+      <div className="absolute inset-x-0 top-6 bottom-0 md:top-8">
+        <GutterOrnaments anchored />
+      </div>
+      <Container>
       <section className="mt-6 md:mt-8">
         <SectionTitle title="Ảnh khách hàng" action={{ label: 'Gửi ảnh nhà bạn', href: SOCIAL_LINKS.zalo }} />
         {/* Uniform grid: every card is the same 4:5 frame; photos are cropped to it, centred slightly above the middle
@@ -34,6 +40,7 @@ export function CustomerPhotosSection({ photos: all, limit = 8 }: { photos: Cust
           ))}
         </div>
       </section>
-    </Container>
+      </Container>
+    </div>
   )
 }

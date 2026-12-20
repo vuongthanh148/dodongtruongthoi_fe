@@ -20,5 +20,34 @@ See the report in chat; keep this list in sync with it.
 7. Confirm facts on `/tranh-dong-coi-nguon` (prices, warranty, free shipping) match what the shop will honour; tell the developers when prices change.
 
 ## Measurement (GA4 + IndexNow)
-- GA4: `@next/third-parties` `<GoogleAnalytics>` in `src/app/layout.tsx`, ID from `NEXT_PUBLIC_GA_ID` (G-BCT2BFZE58; set it in Vercel Production env, code falls back to the same ID). Route-change pageviews come from GA4 enhanced measurement (history events). No GTM.
-- IndexNow: key file `public/db051e699be897f5aaf8da2177e5ad24.txt` → https://www.dodong.store/db051e699be897f5aaf8da2177e5ad24.txt. Submit with `node scripts/indexnow-submit.mjs [url ...]` (no args = whole sitemap), or `POST /api/indexnow` with `Authorization: Bearer $INDEXNOW_SUBMIT_TOKEN` and `{"urls":[...]}` (set that env var in Vercel; endpoint is disabled without it). Call it after publishing/updating articles or products.
+
+### GA4
+`@next/third-parties` `<GoogleAnalytics>` in `src/app/layout.tsx`, ID from `NEXT_PUBLIC_GA_ID` with a code fallback to `G-BCT2BFZE58` (so GA works even without the env var). Route-change pageviews come from GA4 enhanced measurement (history events). No GTM.
+
+Set the env var explicitly in Vercel (Thành). `NEXT_PUBLIC_*` is inlined at **build** time, so a redeploy is required:
+1. Vercel dashboard → project (dodongtruongthoi_fe) → **Settings** → **Environment Variables**.
+2. **Create new**: Key `NEXT_PUBLIC_GA_ID`, Value `G-BCT2BFZE58`, Environments: tick **Production** only (add Preview if wanted) → **Save**.
+3. **Deployments** tab → latest Production deployment → **⋯** → **Redeploy** → untick "Use existing Build Cache" → **Redeploy**.
+4. Check: open https://www.dodong.store, DevTools → Network, filter `collect` (requests to `google-analytics.com/g/collect` with `tid=G-BCT2BFZE58`); or GA4 → Reports → Realtime.
+
+### IndexNow
+Key file: `public/db051e699be897f5aaf8da2177e5ad24.txt` → https://www.dodong.store/db051e699be897f5aaf8da2177e5ad24.txt. Only `https://www.dodong.store` URLs are ever submitted.
+
+**Trigger 1 – products (automatic, admin UI).** After a successful save in `/admin/products/new` and `/admin/products/[id]`, the browser fires (non-blocking, failures only `console.warn`) `POST /api/indexnow/admin` with `Authorization: Bearer <admin token>` and `{"urls":["https://www.dodong.store/products/<id>","https://www.dodong.store/products"]}`. The route verifies the token server-side with `GET ${NEXT_PUBLIC_API_URL}/api/v1/admin/categories`; only a 2xx lets the submission through (401 otherwise). Returns `{ok,status,submitted}`.
+
+**Trigger 2 – articles / static pages (GitHub Action, on deploy).** `.github/workflows/indexnow.yml` runs on `deployment_status` when `state == success` and `environment == Production` (how Vercel reports to GitHub). It checks out the deployed sha (depth 2) and runs `node scripts/indexnow-changed.mjs <sha>`, which maps the commit's changed files to URLs:
+- `src/lib/blog-*.ts`, `src/lib/content-data.ts`, `src/app/cam-nang/**` → `/cam-nang` + every `/cam-nang/...` URL in the live sitemap;
+- other `src/app/<segment>/**` → `https://www.dodong.store/<segment>` (admin, api, components, cart, checkout, orders, saved, dynamic `[x]` segments ignored);
+- nothing mapped → logs "nothing to submit", exit 0. The HTTP status is logged.
+
+**Manual.**
+- Workflow: GitHub → Actions → IndexNow → **Run workflow**, optional `urls` (space-separated).
+- Script: `node scripts/indexnow-changed.mjs <sha> [--dry-run]` or `node scripts/indexnow-changed.mjs --urls "<url> <url>"`; `--dry-run` prints URLs without POSTing. `node scripts/indexnow-submit.mjs [url ...]` (no args = whole sitemap) is unchanged.
+- Endpoint: `POST /api/indexnow` with `Authorization: Bearer $INDEXNOW_SUBMIT_TOKEN` and `{"urls":[...]}` (env var in Vercel; disabled without it; no urls = whole sitemap).
+
+
+### Activating the article trigger (one-time, needs GitHub access)
+The workflow file is kept at `docs/ci/indexnow.yml` because the deploy bot's GitHub token cannot create workflow files.
+To turn it on: GitHub → vuongthanh148/dodongtruongthoi_fe → Add file → Create new file → name `.github/workflows/indexnow.yml` → paste the contents of `docs/ci/indexnow.yml` → Commit to `main`.
+Test it: Actions → IndexNow → Run workflow → urls = `https://www.dodong.store/cam-nang` → the log should end with `IndexNow: 1 URLs -> HTTP 200` (or 202).
+Until then, after publishing an article run `node scripts/indexnow-submit.mjs https://www.dodong.store/cam-nang/<slug>`.

@@ -1,5 +1,5 @@
 // Theme system: pure logic (no imports, so `node --test` can run it directly).
-// Manual override (settings key active_theme) > schedule (theme_config.schedule) > default.
+// Resolution order: lock (Christmas switch) > CMS override (settings key active_theme) > schedule (theme_config.schedule) > FALLBACK_THEME.
 
 export const THEME_IDS = ['default', 'tet', 'christmas', 'dong-dem'] as const
 export type ThemeId = (typeof THEME_IDS)[number]
@@ -61,6 +61,17 @@ export const THEME_LABELS: Record<ThemeId, string> = {
 
 export const SCHEDULE_TIMEZONE = 'Asia/Ho_Chi_Minh'
 
+// Theme served when nothing else applies (no CMS override, outside every schedule window, schedule off or API down).
+// Tết 2027 season: `tet`. Change to 'default' after the season.
+export const FALLBACK_THEME: ThemeId = 'tet'
+
+// Christmas lock. While false, visitors never get the `christmas` theme (CMS "Giáng sinh", "auto" in the Christmas
+// window and the schedule all resolve to `tet`). A tab-only `?theme=christmas` preview still works: it is client-side.
+// To enable: set NEXT_PUBLIC_ENABLE_CHRISTMAS=1 in Vercel and redeploy, or flip this constant to true.
+export const SEASONAL_CHRISTMAS_CONSTANT = false
+export const SEASONAL_CHRISTMAS_ENABLED: boolean =
+  SEASONAL_CHRISTMAS_CONSTANT || (typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_ENABLE_CHRISTMAS === '1')
+
 // Seeded defaults. Same values as BE migration 034; used when the API is unreachable or a field is missing.
 export const DEFAULT_THEME_CONFIG: ThemeConfig = {
   "version": 2,
@@ -104,10 +115,10 @@ export const DEFAULT_THEME_CONFIG: ThemeConfig = {
     },
     "tet": {
       "colors": {
-        "primary": "#c0392b",
-        "accent": "#d4890a",
-        "background": "#f8ebd8",
-        "surface": "#fffaf0",
+        "primary": "#8a1a12",
+        "accent": "#d6ae63",
+        "background": "#faeede",
+        "surface": "#fdf4e6",
         "text": "#2a1f1a",
         "dark": "#4c0503",
         "darkWarm": "#6d0b08",
@@ -129,11 +140,11 @@ export const DEFAULT_THEME_CONFIG: ThemeConfig = {
     },
     "christmas": {
       "colors": {
-        "primary": "#a61e2b",
-        "accent": "#c9a961",
-        "background": "#f3efe6",
-        "surface": "#fffdf8",
-        "text": "#1f2a24",
+        "primary": "#831c20",
+        "accent": "#cfaa5e",
+        "background": "#faeede",
+        "surface": "#fdf4e6",
+        "text": "#2a1f1a",
         "dark": "#0a1f15",
         "darkWarm": "#0d241a",
         "inlay": "#cfaa5e"
@@ -321,18 +332,24 @@ export function todayInVietnam(now: Date): string {
   }).format(now)
 }
 
-export function scheduledTheme(config: ThemeConfig, today: string): ThemeId {
-  if (!config.schedule.enabled) return 'default'
-  const w = config.schedule.windows
-  // Christmas is checked first; the windows never overlap in the seeded config.
-  if (today >= w.christmas.start && today <= w.christmas.end) return 'christmas'
-  if (today >= w.tet.start && today <= w.tet.end) return 'tet'
-  return 'default'
+function lockChristmas(id: ThemeId, christmasEnabled: boolean): ThemeId {
+  return id === 'christmas' && !christmasEnabled ? 'tet' : id
 }
 
-export function resolveTheme(mode: unknown, config: ThemeConfig, today: string): ThemeId {
-  if (isThemeId(mode)) return mode
-  return scheduledTheme(config, today)
+// Schedule only: the theme whose window contains `today`, else FALLBACK_THEME (also when the schedule is off).
+export function scheduledTheme(config: ThemeConfig, today: string, christmasEnabled: boolean = SEASONAL_CHRISTMAS_ENABLED): ThemeId {
+  if (!config.schedule.enabled) return FALLBACK_THEME
+  const w = config.schedule.windows
+  // Christmas is checked first; the windows never overlap in the seeded config.
+  if (today >= w.christmas.start && today <= w.christmas.end) return lockChristmas('christmas', christmasEnabled)
+  if (today >= w.tet.start && today <= w.tet.end) return 'tet'
+  return FALLBACK_THEME
+}
+
+// lock > CMS override > schedule > fallback.
+export function resolveTheme(mode: unknown, config: ThemeConfig, today: string, christmasEnabled: boolean = SEASONAL_CHRISTMAS_ENABLED): ThemeId {
+  if (isThemeId(mode)) return lockChristmas(mode, christmasEnabled)
+  return scheduledTheme(config, today, christmasEnabled)
 }
 
 // ---- colour helpers (used for CSS generation and the CMS contrast warning) ----
@@ -422,7 +439,70 @@ export function themeVars(c: ThemeColors): string {
     .join(';')
 }
 
+// ---- seasonal (tet, christmas) extras: tokens from the approved full-page design -------------------------------------
+const svgUrl = (w: number, h: number, body: string) =>
+  `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${body}</svg>`)}")`
+
+function flake(x: number, y: number, r: number): string {
+  const lines = [0, 60, 120].map((a) => `<line x1='${-r}' y1='0' x2='${r}' y2='0' transform='rotate(${a})'/>`).join('')
+  const tips = [0, 60, 120, 180, 240, 300]
+    .map((a) => `<path d='M${r * 0.55} ${-r * 0.22}L${r * 0.75} 0L${r * 0.55} ${r * 0.22}' transform='rotate(${a})'/>`)
+    .join('')
+  return `<g transform='translate(${x} ${y})'>${lines}${tips}</g>`
+}
+
+const TET_CLOUD_BAR =
+  "<g fill='none' stroke='#d6ae63' stroke-opacity='.1' stroke-width='1.1' stroke-linecap='round'><path d='M6 30c0-5 4-8 9-6 1-6 9-8 13-3 4-4 12-2 12 4 5 0 8 3 7 7H6zM20 30c0-2 2-4 4-2'/><path d='M66 12c0-5 4-8 9-6 1-6 9-8 13-3 4-4 12-2 12 4 5 0 8 3 7 7H66zM80 12c0-2 2-4 4-2'/></g>"
+const TET_CLOUD_GUTTER =
+  "<g fill='none' stroke='#b0863e' stroke-opacity='.22' stroke-width='1.1' stroke-linecap='round'><path d='M22 30c0-5 4-8 9-6 1-6 9-8 13-3 4-4 12-2 12 4 5 0 8 3 7 7H22zM36 30c0-2 2-4 4-2'/><path d='M30 78c0-4 3-6 7-5 1-4 7-6 10-2 3-3 9-1 9 3 4 0 6 2 5 5H30z'/></g>"
+
+export function seasonalVars(id: ThemeId, c: ThemeColors): Record<string, string> {
+  if (id !== 'tet' && id !== 'christmas') return {}
+  const out: Record<string, string> = {}
+  if (c.dark) out['--bg-dark'] = c.dark
+  if (c.darkWarm) out['--bg-dark-warm'] = c.darkWarm
+  if (c.inlay) out['--inlay'] = `color-mix(in srgb, ${c.inlay} ${id === 'tet' ? 45 : 40}%, transparent)`
+  out['--nav-rule'] = 'var(--border-gold)'
+  if (id === 'tet') {
+    Object.assign(out, {
+      '--bg-surface-alt': '#f3e2c8',
+      '--bg-surface-sunk': '#ecd6b4',
+      '--bronze': '#7a5425',
+      '--border': 'rgba(110,30,16,0.15)',
+      '--border-gold': 'rgba(176,134,62,0.42)',
+      '--text-on-dark-muted': 'rgba(251,236,208,0.8)',
+      '--on-accent': '#fbf0d8',
+      '--on-gold': '#3a0604',
+      '--surface-sheen': 'linear-gradient(135deg, rgba(255,200,150,0.08) 0%, rgba(255,200,150,0) 36%, rgba(0,0,0,0) 64%, rgba(0,0,0,0.22) 100%)',
+      '--bar-pattern': svgUrl(120, 48, TET_CLOUD_BAR),
+      '--gutter-pattern': svgUrl(96, 96, TET_CLOUD_GUTTER),
+      '--page-wash': 'radial-gradient(1100px 560px at 50% 0%, rgba(214,174,99,0.16), rgba(214,174,99,0) 72%)',
+    })
+  } else {
+    Object.assign(out, {
+      '--bg-surface-alt': '#ece5d0',
+      '--bg-surface-sunk': '#dfdac2',
+      '--bronze': '#6e5228',
+      '--border': 'rgba(22,53,40,0.15)',
+      '--border-gold': 'rgba(166,132,66,0.4)',
+      '--text-on-dark-muted': 'rgba(244,237,224,0.78)',
+      '--on-accent': '#f9f0dd',
+      '--on-gold': '#0a1f15',
+      '--surface-sheen': 'linear-gradient(160deg, rgba(255,214,140,0.08) 0%, rgba(255,214,140,0) 40%, rgba(0,0,0,0) 65%, rgba(0,0,0,0.2) 100%)',
+      '--bar-pattern': svgUrl(120, 48, `<g fill='none' stroke='#cfaa5e' stroke-opacity='.12' stroke-width='1' stroke-linecap='round'>${flake(24, 16, 7)}${flake(84, 34, 5)}</g>`),
+      '--gutter-pattern': svgUrl(96, 96, `<g fill='none' stroke='#a68442' stroke-opacity='.16' stroke-width='1' stroke-linecap='round'>${flake(40, 26, 8)}${flake(58, 74, 5)}</g>`),
+      '--page-wash': 'radial-gradient(1100px 560px at 50% 0%, rgba(166,132,66,0.13), rgba(166,132,66,0) 72%)',
+    })
+  }
+  return out
+}
+
 // One <style> body covering every theme, so a ?theme= preview only has to flip data-theme.
 export function themesCss(config: ThemeConfig): string {
-  return THEME_IDS.map((id) => `[data-theme='${id}']{${themeVars(config.themes[id].colors)}}`).join('\n')
+  return THEME_IDS.map((id) => {
+    const extra = Object.entries(seasonalVars(id, config.themes[id].colors))
+      .map(([k, v]) => `;${k}:${v}`)
+      .join('')
+    return `[data-theme='${id}']{${themeVars(config.themes[id].colors)}${extra}}`
+  }).join('\n')
 }

@@ -1,0 +1,36 @@
+name: IndexNow
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: 'Space-separated URLs to submit (leave empty to use the latest commit)'
+        required: false
+        default: ''
+
+jobs:
+  submit:
+    # Vercel reports deployments to GitHub with environment "Production".
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.deployment.sha || github.sha }}
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Submit to IndexNow
+        env:
+          INPUT_URLS: ${{ github.event.inputs.urls }}
+          DEPLOY_SHA: ${{ github.event.deployment.sha || github.sha }}
+        run: |
+          if [ -n "$INPUT_URLS" ]; then
+            node scripts/indexnow-changed.mjs --urls "$INPUT_URLS"
+          else
+            node scripts/indexnow-changed.mjs "$DEPLOY_SHA"
+          fi
