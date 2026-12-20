@@ -937,7 +937,8 @@ svg.dd-orn {
   position: absolute;
   z-index: 10;
   display: flex;
-  right: calc(var(--hr) + (100% - 16px - var(--hr) - var(--hs-h) * 1.6) / 2 - 8px);
+  left: calc(16px + (100% - 16px - var(--hr)) / 2);
+  transform: translateX(-50%);
   top: calc(14px + var(--hs-h) - 40px);
 }
 .dd-hs-arrow-dot {
@@ -982,7 +983,7 @@ svg.dd-orn {
     display: -webkit-box;
   }
   .dd-hs-arrows {
-    right: calc(var(--hr) + var(--hs-gr) - 8px);
+    left: 50%;
     top: auto;
     bottom: calc((100% - var(--ht, 0px) - var(--hs-h)) / 4 - 22px);
   }
