@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import { ContentPageShell } from '@/components/content/ContentPageShell'
 import { Container } from '@/components/layout/Container'
@@ -19,6 +20,7 @@ import {
 import { JsonLd, breadcrumbJsonLd, faqJsonLd, pageMeta } from '@/lib/seo'
 
 const PATH = '/coi-nguon'
+const PRODUCT_PATH = '/products/coi-nguon-que-huong'
 const TITLE = 'Tranh đồng Cội Nguồn Quê Hương: bảng giá, kích thước, bảo hành'
 
 export const metadata: Metadata = pageMeta({
@@ -81,6 +83,31 @@ export default function CoiNguonPage() {
             tóm tắt kích thước, khung, loại đồng, bảo hành và giá niêm yết để bạn so sánh trước khi chọn. Giá cập nhật ngày{' '}
             <time dateTime={COI_NGUON_UPDATED}>{COI_NGUON_UPDATED_VI}</time>.
           </p>
+
+          <div className="mt-5 overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--bg-card)]">
+            <Link href={PRODUCT_PATH} className="block">
+              <Image
+                src="/lang-nghe/coi-nguon-phong-khach.jpg"
+                alt="Tranh đồng Cội Nguồn Quê Hương treo phòng khách"
+                width={1200}
+                height={506}
+                preload
+                sizes="(min-width: 800px) 760px, 100vw"
+                className="block h-auto w-full"
+              />
+            </Link>
+            <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+              <p className="m-0">
+                <span className="block text-sm text-[var(--text-secondary)]">Giá niêm yết</span>
+                <span className="price-num block text-[22px] leading-tight">
+                  {COI_NGUON_LOW_VND / 1_000_000} – {formatMillion(COI_NGUON_HIGH_VND / 1_000_000)}
+                </span>
+              </p>
+              <Link href={PRODUCT_PATH} className="dd-btn dd-btn-solid">
+                Xem sản phẩm
+              </Link>
+            </div>
+          </div>
 
           <section className="mt-6">
             <h2 className="m-0 text-[19px] md:text-[22px]" style={h2}>

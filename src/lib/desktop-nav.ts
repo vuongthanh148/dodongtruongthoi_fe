@@ -21,7 +21,6 @@ export interface MegaMenuGroup {
 
 export const DESK_NAV_LINKS: DeskNavLink[] = [
   { id: 'products', name: 'Tất cả sản phẩm', href: '/products', hasDropdown: true },
-  { id: 'coinguon', name: 'Tranh Cội Nguồn', href: '/coi-nguon' },
   { id: 'craft', name: 'Giới thiệu', href: '/craft-village' },
   { id: 'blog', name: 'Cẩm nang', href: '/guides' },
   { id: 'contact', name: 'Liên hệ', href: '/contact' },
@@ -34,7 +33,7 @@ export const MEGA_MENU_GROUPS: MegaMenuGroup[] = [
     allLabel: 'Tất cả tranh đồng',
     allHref: '/products',
     items: [
-      { label: 'Cội Nguồn Quê Hương', href: '/coi-nguon' },
+      { label: 'Cội Nguồn Quê Hương', href: '/products/coi-nguon-que-huong' },
       { label: 'Mã Đáo Thành Công', href: '/products/ma-dao-thanh-cong' },
       { label: 'Thuận Buồm Xuôi Gió', href: '/products/thuan-buom-xuoi-gio' },
       { label: 'Chim Công', href: '/products/chim-cong' },
