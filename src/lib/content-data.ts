@@ -269,7 +269,13 @@ export interface OccasionCard {
   dark?: boolean
   href: string
   imageUrl?: string
+  /** Small crop of the shop's own painting (caption and phone number cropped out); shown in the seasonal-theme tiles. */
+  thumbUrl?: string
 }
+
+const CLD = 'https://res.cloudinary.com/dodongtruongthoi/image/upload/'
+// Crop first (pixels of the original), then resize to 168x126 (3x of the 56x42 tile thumbnail).
+const thumb = (crop: string, path: string) => `${CLD}c_crop,${crop}/c_fill,w_168,h_126/f_auto,q_auto/${path}`
 
 // imageUrl: clean (no-watermark) stock photos standing in for a featured
 // piece until real product photography exists — our only real product
@@ -284,6 +290,7 @@ export const HOME_OCCASIONS: OccasionCard[] = [
     dark: true,
     href: '/products/ma-dao-thanh-cong',
     imageUrl: '/lang-nghe/thuan-buom-xuoi-gio.jpg',
+    thumbUrl: thumb('x_1160,y_1900,w_1080,h_810', 'v1797128085/library/yzhfdjwcsvyio4orqc5b.jpg'),
   },
   {
     id: 'bome',
@@ -293,6 +300,7 @@ export const HOME_OCCASIONS: OccasionCard[] = [
     fromPrice: 5000000,
     href: '/products/coi-nguon-que-huong',
     imageUrl: 'https://images.unsplash.com/photo-1612704057720-e8f66bade6ca?w=600&h=450&fit=crop&q=80',
+    thumbUrl: thumb('x_350,y_1140,w_330,h_248', 'v1797127545/library/fezuy1fwqjhjidagouog.jpg'),
   },
   {
     id: 'tangia',
@@ -302,6 +310,7 @@ export const HOME_OCCASIONS: OccasionCard[] = [
     fromPrice: 5000000,
     href: '/products',
     imageUrl: 'https://images.unsplash.com/photo-1771795639001-a084a0d1045e?w=600&h=450&fit=crop&q=80',
+    thumbUrl: thumb('x_907,y_2197,w_1007,h_756', 'v1797128120/library/haszqcujjxouskyxqhwj.jpg'),
   },
   {
     id: 'doanhnghiep',
@@ -309,8 +318,9 @@ export const HOME_OCCASIONS: OccasionCard[] = [
     subtitle: 'Khắc tên, khắc logo theo yêu cầu',
     picks: 'Mã Đáo Thành Công · Cội Nguồn Quê Hương',
     fromPrice: 5000000,
-    href: '/lien-he',
+    href: '/products',
     imageUrl: 'https://images.unsplash.com/photo-1769647097493-b2b891eb21bb?w=600&h=450&fit=crop&q=80',
+    thumbUrl: thumb('x_90,y_300,w_250,h_188', 'v1785686232/library/ghebbfu6xwvsjdt8g6nf.png'),
   },
 ]
 

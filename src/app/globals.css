@@ -867,12 +867,149 @@ svg.dd-orn {
     --hr: var(--hr-lg);
   }
 }
-.dd-hero-season .banner-photo {
-  right: var(--hr);
-  top: var(--ht, 0px);
+/* Seasonal banner layout. Tablet/desktop: text left, framed CMS photo in the middle, branch in the reserved zone (--hr).
+   Phone: framed photo on top, title + button below. --hs-* are tuned per breakpoint; --ht is the Christmas light string. */
+.dd-hero-season {
+  --hs-h: 132px;
+  --hs-gr: 12px;
 }
-.dd-hero-season .dd-hero-copy {
+.dd-hs {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 16px 0 16px;
   padding-right: var(--hr);
+  gap: 8px;
+}
+.dd-hs-frame {
+  position: relative;
+  flex: none;
+  height: var(--hs-h);
+  aspect-ratio: 1.6 / 1;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(40, 8, 4, 0.28);
+}
+.dd-hs-frame::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(255, 253, 247, 0.35);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.dd-hs-img {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: 50% 86%;
+  background-repeat: no-repeat;
+}
+/* Portrait shop photo (e.g. 1206x1608): show the painting band (about x 8-81%, y 60-94%) so the burned-in caption (44-57% down) stays out */
+.dd-hs-img-portrait {
+  background-size: 137% auto;
+  background-position: 29.6% 91%;
+}
+.dd-hs-copy {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+.dd-hs-title {
+  min-width: 0;
+  font-size: 16px;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.dd-hs-sub {
+  display: none;
+}
+.dd-hs-cta {
+  flex: none;
+}
+.dd-hs-arrows {
+  position: absolute;
+  z-index: 10;
+  display: flex;
+  right: calc(var(--hr) + (100% - 16px - var(--hr) - var(--hs-h) * 1.6) / 2 - 8px);
+  top: calc(14px + var(--hs-h) - 40px);
+}
+.dd-hs-arrow-dot {
+  display: grid;
+  place-items: center;
+  height: 24px;
+  width: 24px;
+  border-radius: 9999px;
+  background: rgba(20, 14, 9, 0.55);
+}
+@media (min-width: 768px) {
+  .dd-hero-season {
+    --hs-h: 140px;
+  }
+  .dd-hs {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 20px;
+    padding: var(--ht, 0px) calc(var(--hr) + var(--hs-gr)) 0 72px; /* left: clears the painted lantern / bauble */
+  }
+  .dd-hs-frame {
+    order: 2;
+    margin-left: auto;
+  }
+  .dd-hs-copy {
+    order: 1;
+    flex: 1 1 0;
+    max-width: 300px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    align-self: center;
+    gap: 12px;
+  }
+  .dd-hs-title {
+    font-size: 24px;
+    line-height: 1.2;
+    -webkit-line-clamp: 3;
+  }
+  .dd-hs-sub {
+    display: -webkit-box;
+  }
+  .dd-hs-arrows {
+    right: calc(var(--hr) + var(--hs-gr) - 8px);
+    top: auto;
+    bottom: calc((100% - var(--ht, 0px) - var(--hs-h)) / 4 - 22px);
+  }
+}
+@media (min-width: 1024px) {
+  .dd-hero-season {
+    --hs-h: 120px;
+  }
+  .dd-hs {
+    padding-left: 36px;
+    gap: 16px;
+  }
+  .dd-hs-title {
+    font-size: 20px;
+  }
+}
+@media (min-width: 1280px) {
+  .dd-hero-season {
+    --hs-h: 200px;
+  }
+  .dd-hs {
+    padding-left: 104px;
+    gap: 20px;
+  }
+  .dd-hs-title {
+    font-size: 26px;
+  }
 }
 /* Greeting tile takes the empty cells at the end of the product grid; the quick-pick tile steps aside at those widths */
 @media (max-width: 767px) {

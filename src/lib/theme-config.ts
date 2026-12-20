@@ -65,10 +65,10 @@ export const SCHEDULE_TIMEZONE = 'Asia/Ho_Chi_Minh'
 // Tết 2027 season: `tet`. Change to 'default' after the season.
 export const FALLBACK_THEME: ThemeId = 'tet'
 
-// Christmas lock. While false, visitors never get the `christmas` theme (CMS "Giáng sinh", "auto" in the Christmas
-// window and the schedule all resolve to `tet`). A tab-only `?theme=christmas` preview still works: it is client-side.
-// To enable: set NEXT_PUBLIC_ENABLE_CHRISTMAS=1 in Vercel and redeploy, or flip this constant to true.
-export const SEASONAL_CHRISTMAS_CONSTANT = false
+// Christmas switch. true = enabled: CMS "Giáng sinh" and "auto" in the Christmas window serve `christmas`.
+// To lock again set it to false and leave NEXT_PUBLIC_ENABLE_CHRISTMAS unset: visitors then get `tet` instead
+// (a tab-only `?theme=christmas` preview still works: it is client-side).
+export const SEASONAL_CHRISTMAS_CONSTANT = true
 export const SEASONAL_CHRISTMAS_ENABLED: boolean =
   SEASONAL_CHRISTMAS_CONSTANT || (typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_ENABLE_CHRISTMAS === '1')
 

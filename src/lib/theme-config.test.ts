@@ -39,8 +39,8 @@ test('fallback theme is tet for the 2027 season', () => {
   a.equal(FALLBACK_THEME, 'tet')
 })
 
-test('Christmas is locked by default (constant false, env unset in tests)', () => {
-  a.equal(SEASONAL_CHRISTMAS_CONSTANT, false)
+test('Christmas is enabled by the constant', () => {
+  a.equal(SEASONAL_CHRISTMAS_CONSTANT, true)
 })
 
 test('lock: christmas never reaches visitors while disabled', () => {

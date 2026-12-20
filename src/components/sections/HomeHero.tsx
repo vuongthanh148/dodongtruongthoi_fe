@@ -21,7 +21,9 @@ function goldButton() {
 // Banner photo. Landscape photos fill the banner. Portrait shop photos (product in the lower part,
 // caption and sky above) would crop to the wrong middle band, so they sit on the right, fade in from the
 // left under the copy, and show their lower part: the product stays visible beside the headline.
-function BannerPhoto({ url }: { url: string }) {
+// In the seasonal themes the photo sits in a framed box instead (.dd-hs-img): landscape = cover, portrait = the
+// painting's band (below the burned-in caption), no fade.
+function BannerPhoto({ url, framed }: { url: string; framed?: boolean }) {
   const [portrait, setPortrait] = useState(false)
   useEffect(() => {
     let alive = true
@@ -37,7 +39,7 @@ function BannerPhoto({ url }: { url: string }) {
   return (
     <div
       aria-hidden="true"
-      className={portrait ? 'banner-photo banner-photo-portrait' : 'banner-photo'}
+      className={framed ? (portrait ? 'dd-hs-img dd-hs-img-portrait' : 'dd-hs-img') : portrait ? 'banner-photo banner-photo-portrait' : 'banner-photo'}
       style={{ backgroundImage: `url(${url})` }}
     />
   )
@@ -48,6 +50,7 @@ function BannerSlides({ banners }: { banners: Banner[] }) {
   const [index, setIndex] = useState(0)
   const go = (i: number) => setIndex(((i % banners.length) + banners.length) % banners.length)
   const arrow = 'absolute top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-black/45'
+  const sArrow = 'grid h-11 w-11 place-items-center'
 
   return (
     <div
@@ -77,19 +80,40 @@ function BannerSlides({ banners }: { banners: Banner[] }) {
         scrollContainerStyle={{ height: '100%', touchAction: 'pan-y' }}
         renderItem={(banner) => {
           const href = banner.linkUrl?.trim()
+          const link = href && href !== 'null' && href !== 'undefined' ? href : null
+          if (art) {
+            return (
+              <div className="dd-hs relative h-full w-full overflow-hidden text-[var(--text-on-dark)]">
+                {banner.imageUrl ? (
+                  <div className="dd-hs-frame" aria-hidden="true">
+                    <BannerPhoto url={imgUrl(banner.imageUrl, { w: 1400 })} framed />
+                  </div>
+                ) : null}
+                <div className="dd-hs-copy">
+                  {banner.title && <div className="dd-hs-title font-heading font-semibold">{banner.title}</div>}
+                  {banner.subtitle && <p className="dd-hs-sub m-0 line-clamp-3 text-[14px] leading-normal">{banner.subtitle}</p>}
+                  {link && (
+                    <Link href={link} className={`${goldButton()} dd-hs-cta`}>
+                      Xem ngay
+                    </Link>
+                  )}
+                </div>
+              </div>
+            )
+          }
           return (
             <div
               className="relative h-full w-full overflow-hidden text-[var(--text-on-dark)]"
             >
               {banner.imageUrl ? <BannerPhoto url={imgUrl(banner.imageUrl, { w: 1400 })} /> : null}
               <div className="absolute inset-0 bg-gradient-to-r from-[rgba(20,14,9,0.86)] via-[rgba(20,14,9,0.45)] to-transparent" />
-              <div className="dd-hero-copy relative flex h-full max-w-[420px] flex-col items-start justify-center gap-2 px-4 md:gap-3 md:px-7">
+              <div className="relative flex h-full max-w-[420px] flex-col items-start justify-center gap-2 px-4 md:gap-3 md:px-7">
                 {banner.title && (
                   <div className="font-heading text-[19px] font-semibold leading-tight md:text-[28px] lg:text-[34px]">{banner.title}</div>
                 )}
                 {banner.subtitle && <p className="m-0 line-clamp-3 text-[13px] leading-normal md:text-[14px]">{banner.subtitle}</p>}
-                {href && href !== 'null' && href !== 'undefined' && (
-                  <Link href={href} className={goldButton()}>
+                {link && (
+                  <Link href={link} className={goldButton()}>
                     Xem ngay
                   </Link>
                 )}
@@ -99,16 +123,30 @@ function BannerSlides({ banners }: { banners: Banner[] }) {
         }}
       />
       <HeroOrnaments />
-      {banners.length > 1 && (
-        <>
-          <button type="button" onClick={() => go(index - 1)} aria-label="Ảnh trước" className={`${arrow} right-16`} style={{ top: 'auto', bottom: -14, ...(art ? { right: 'calc(var(--hr) + 64px)' } : null) }}>
-            <IconChevron dir="left" size={14} color="white" />
-          </button>
-          <button type="button" onClick={() => go(index + 1)} aria-label="Ảnh tiếp" className={`${arrow} right-3`} style={{ top: 'auto', bottom: -14, ...(art ? { right: 'calc(var(--hr) + 12px)' } : null) }}>
-            <IconChevron dir="right" size={14} color="white" />
-          </button>
-        </>
-      )}
+      {banners.length > 1 &&
+        (art ? (
+          <div className="dd-hs-arrows">
+            <button type="button" onClick={() => go(index - 1)} aria-label="Ảnh trước" className={sArrow}>
+              <span className="dd-hs-arrow-dot">
+                <IconChevron dir="left" size={12} color="white" />
+              </span>
+            </button>
+            <button type="button" onClick={() => go(index + 1)} aria-label="Ảnh tiếp" className={sArrow}>
+              <span className="dd-hs-arrow-dot">
+                <IconChevron dir="right" size={12} color="white" />
+              </span>
+            </button>
+          </div>
+        ) : (
+          <>
+            <button type="button" onClick={() => go(index - 1)} aria-label="Ảnh trước" className={`${arrow} right-16`} style={{ top: 'auto', bottom: -14 }}>
+              <IconChevron dir="left" size={14} color="white" />
+            </button>
+            <button type="button" onClick={() => go(index + 1)} aria-label="Ảnh tiếp" className={`${arrow} right-3`} style={{ top: 'auto', bottom: -14 }}>
+              <IconChevron dir="right" size={14} color="white" />
+            </button>
+          </>
+        ))}
     </div>
   )
 }

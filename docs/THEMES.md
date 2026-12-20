@@ -7,18 +7,17 @@ Four theme ids: `default | tet | christmas | dong-dem`. `tet` and `christmas` re
 
 Resolved on the server in `src/app/layout.tsx` via `resolveTheme()` (`src/lib/theme-config.ts`), on every request (no-store), so a CMS change shows on the next page load.
 
-1. **Lock** – `SEASONAL_CHRISTMAS_ENABLED`. While `false`, `christmas` is never served to visitors: a CMS choice of "Giáng sinh", "auto" inside the Christmas window, or the schedule all resolve to `tet`.
+1. **Christmas switch** – `SEASONAL_CHRISTMAS_ENABLED`, currently **on** via `SEASONAL_CHRISTMAS_CONSTANT = true` in `src/lib/theme-config.ts`. If it is turned off, `christmas` is never served to visitors: a CMS choice of "Giáng sinh", "auto" inside the Christmas window, or the schedule all resolve to `tet`.
 2. **CMS override** – `/admin/themes` → `active_theme`: auto / default / tet / christmas / dong-dem.
 3. **Schedule** – `theme_config.schedule` windows (seeded: Christmas 15/12–26/12, Tết 08/01–20/02; Asia/Ho_Chi_Minh).
 4. **Fallback** – `FALLBACK_THEME = 'tet'` (outside every window, schedule off, or API down). After the season change it to `'default'` in `src/lib/theme-config.ts`.
 
 ### Preview without going live
-Add `?theme=christmas` (or `tet`, `default`, `dong-dem`) to any URL. It is stored in `sessionStorage` for that tab only and shows a dark bar "Xem thử giao diện: … · Tắt". `?theme=auto` clears it. The preview works **even while Christmas is locked** (it is client side and does not go through the lock).
+Add `?theme=christmas` (or `tet`, `default`, `dong-dem`) to any URL. It is stored in `sessionStorage` for that tab only and shows a dark bar "Xem thử giao diện: … · Tắt". `?theme=auto` clears it. The preview works **even when Christmas is locked** (it is client side and does not go through the lock).
 
-### Enable Christmas (next year)
-- Vercel → project → Settings → Environment Variables → `NEXT_PUBLIC_ENABLE_CHRISTMAS` = `1` (Production) → redeploy (NEXT_PUBLIC_* is baked at build time); **or** set `SEASONAL_CHRISTMAS_CONSTANT = true` in `src/lib/theme-config.ts`.
-- Then in CMS choose "Giáng sinh" (forced) or "Tự động theo lịch" (15/12–26/12). Update the greeting year in `src/lib/seasonal.ts` (`tile.sub`).
-- To lock again: remove the env var (or set it to anything but `1`) and redeploy.
+### Christmas switch
+- Christmas is **enabled** by `SEASONAL_CHRISTMAS_CONSTANT = true` in `src/lib/theme-config.ts`. In CMS choose "Giáng sinh" (forced) or "Tự động theo lịch" (15/12–26/12). Update the greeting year in `src/lib/seasonal.ts` (`tile.sub`) each year.
+- To lock again: set the constant to `false` and leave `NEXT_PUBLIC_ENABLE_CHRISTMAS` unset (that env var = `1` would also enable it; it is baked at build time), then redeploy.
 
 ## 2. Architecture
 
@@ -32,7 +31,8 @@ Add `?theme=christmas` (or `tet`, `default`, `dong-dem`) to any URL. It is store
 
 Rules every ornament follows: `<img data-orn alt="" aria-hidden>`, `pointer-events:none`, absolutely positioned in an empty zone, shared shadow `drop-shadow(0 3px 5px rgba(70,15,8,.16))`.
 
-Zones: side gutters (only ≥1424px viewport, gutter ≥72px), the banner's reserved right zone (180px desktop / 130–136 tablet / 54 phone; the CMS banner photo is kept out of it), empty cells at the end of the product grid, the 128/72px strip above the footer, the footer watermark, the tile "Khắc tên, khắc logo" corner (not on phones). The hero stays the CMS banner (title, copy, button, photo from the CMS); the seasonal clean background (`hero-d/m.webp`) shows behind it.
+Zones: side gutters (only ≥1424px viewport, gutter ≥72px), the banner's reserved right zone (180px desktop / 130–136 tablet / 54 phone; the framed CMS photo and the text are kept out of it), empty cells at the end of the product grid, the 128/72px strip above the footer, the footer watermark, the tile "Khắc tên, khắc logo" corner (not on phones). The hero stays the CMS banner (title, subtitle, button, photo from the CMS); the seasonal background (`hero-d/m.webp`) shows across the whole banner, with no dark overlay. Layout: desktop/tablet = text on the left, the CMS photo in a framed box (radius 4px, light inner line) in the middle, branch in the reserved zone; phone = photo on top, then a row with the title and "Xem ngay" (subtitle hidden). Portrait CMS photos are cropped to their lower part (burned-in caption stays out of the frame); landscape photos use cover. Styles: `.dd-hero-*` in `globals.css`.
+The "Chọn nhanh theo dịp" tiles show a 56x42 thumbnail on tablet/desktop in these themes (`thumbUrl` in `HOME_OCCASIONS`, Cloudinary crops of the shop's own paintings with captions and phone numbers cropped out; decorative, `alt=""`).
 
 Retired for tet/christmas: `TetEdgeDecor`, the old seasonal `ThemeHero` art (`ThemeHero` still serves other themes with a themed banner), falling petals/snow (`ThemeEffects` returns nothing for them; Đồng đêm embers remain). Old files in `public/themes/*` are kept (CMS records may reference them) but unused by code.
 
