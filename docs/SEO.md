@@ -18,3 +18,7 @@ See the report in chat; keep this list in sync with it.
 5. Backlinks / mentions: Facebook, TikTok, YouTube, Zalo OA profiles linking to the site; local directories; press or blog mentions about làng nghề Đại Bái; craft-village associations.
 6. Content: more real articles (care, choosing size, meaning of the motif, how the piece is cast), each with real photos and the workshop's own facts.
 7. Confirm facts on `/tranh-dong-coi-nguon` (prices, warranty, free shipping) match what the shop will honour; tell the developers when prices change.
+
+## Measurement (GA4 + IndexNow)
+- GA4: `@next/third-parties` `<GoogleAnalytics>` in `src/app/layout.tsx`, ID from `NEXT_PUBLIC_GA_ID` (G-BCT2BFZE58; set it in Vercel Production env, code falls back to the same ID). Route-change pageviews come from GA4 enhanced measurement (history events). No GTM.
+- IndexNow: key file `public/db051e699be897f5aaf8da2177e5ad24.txt` → https://www.dodong.store/db051e699be897f5aaf8da2177e5ad24.txt. Submit with `node scripts/indexnow-submit.mjs [url ...]` (no args = whole sitemap), or `POST /api/indexnow` with `Authorization: Bearer $INDEXNOW_SUBMIT_TOKEN` and `{"urls":[...]}` (set that env var in Vercel; endpoint is disabled without it). Call it after publishing/updating articles or products.

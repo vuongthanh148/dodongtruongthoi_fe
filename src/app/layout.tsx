@@ -7,6 +7,7 @@ import { ThemeProvider } from '@/components/theme/ThemeProvider'
 import { ThemeEffects } from '@/components/theme/ThemeEffects'
 import { localBusinessJsonLd } from '@/lib/seo'
 import SWRProvider from '@/components/providers/SWRProvider'
+import { GoogleAnalytics } from '@next/third-parties/google'
 import ScrollToTop from '@/components/providers/ScrollToTop'
 
 const beVietnam = Be_Vietnam_Pro({
@@ -81,6 +82,9 @@ const websiteJsonLd = {
   inLanguage: 'vi-VN',
 }
 
+// GA4 property dodong.store. Set NEXT_PUBLIC_GA_ID in the Vercel env; the fallback keeps tracking on if it is missing.
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID || 'G-BCT2BFZE58'
+
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080'
 
 // Theme = manual override (active_theme) > schedule (theme_config) > default. Fetched with no-store on every
@@ -146,6 +150,7 @@ export default async function RootLayout({
           </SWRProvider>
         </ThemeProvider>
       </body>
+      {GA_ID ? <GoogleAnalytics gaId={GA_ID} /> : null}
     </html>
   )
 }
