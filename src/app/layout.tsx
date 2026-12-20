@@ -8,6 +8,7 @@ import { ThemeEffects } from '@/components/theme/ThemeEffects'
 import { localBusinessJsonLd } from '@/lib/seo'
 import SWRProvider from '@/components/providers/SWRProvider'
 import { GoogleAnalytics } from '@next/third-parties/google'
+import GAPageview from '@/components/providers/GAPageview'
 import ScrollToTop from '@/components/providers/ScrollToTop'
 
 const beVietnam = Be_Vietnam_Pro({
@@ -150,7 +151,12 @@ export default async function RootLayout({
           </SWRProvider>
         </ThemeProvider>
       </body>
-      {GA_ID ? <GoogleAnalytics gaId={GA_ID} /> : null}
+      {GA_ID ? (
+        <>
+          <GoogleAnalytics gaId={GA_ID} />
+          <GAPageview />
+        </>
+      ) : null}
     </html>
   )
 }
