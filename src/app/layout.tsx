@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Noto_Sans, Noto_Serif } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
 import { SHOP_EMAIL, SITE_DESCRIPTION, SITE_NAME, SITE_URL, SOCIAL_LINKS } from '@/lib/constants'
 import { parseThemeConfig, resolveTheme, themesCss, todayInVietnam, type ThemeConfig, type ThemeId } from '@/lib/theme-config'
@@ -12,18 +12,43 @@ import GAPageview from '@/components/providers/GAPageview'
 import { SiteGutter } from '@/components/theme/seasonal/SiteGutter'
 import ScrollToTop from '@/components/providers/ScrollToTop'
 
-const notoSerif = Noto_Serif({
-  subsets: ['latin', 'vietnamese'],
-  weight: ['500', '600', '700'],
-  style: ['normal', 'italic'],
-  variable: '--font-noto-serif',
+// Noto Serif and Noto Sans live in ./fonts (SIL Open Font License, fonts/OFL.txt), so a build never needs Google Fonts.
+// Each family is two files, Vietnamese letters and Latin; globals.css lists both in --font-heading and --font-body.
+const serifVietnamese = localFont({
+  src: [
+    { path: './fonts/noto-serif-vietnamese.woff2', weight: '500 700', style: 'normal' },
+    { path: './fonts/noto-serif-vietnamese-italic.woff2', weight: '500 700', style: 'italic' },
+  ],
+  variable: '--font-noto-serif-vi',
+  adjustFontFallback: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB' }],
 })
-
-const notoSans = Noto_Sans({
-  subsets: ['latin', 'vietnamese'],
-  weight: ['400', '500', '600', '700'],
-  style: ['normal', 'italic'],
-  variable: '--font-noto-sans',
+const serifLatin = localFont({
+  src: [
+    { path: './fonts/noto-serif-latin.woff2', weight: '500 700', style: 'normal' },
+    { path: './fonts/noto-serif-latin-italic.woff2', weight: '500 700', style: 'italic' },
+  ],
+  variable: '--font-noto-serif-latin',
+  adjustFontFallback: 'Times New Roman',
+  declarations: [{ prop: 'unicode-range', value: 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD' }],
+})
+const sansVietnamese = localFont({
+  src: [
+    { path: './fonts/noto-sans-vietnamese.woff2', weight: '400 700', style: 'normal' },
+    { path: './fonts/noto-sans-vietnamese-italic.woff2', weight: '400 700', style: 'italic' },
+  ],
+  variable: '--font-noto-sans-vi',
+  adjustFontFallback: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB' }],
+})
+const sansLatin = localFont({
+  src: [
+    { path: './fonts/noto-sans-latin.woff2', weight: '400 700', style: 'normal' },
+    { path: './fonts/noto-sans-latin-italic.woff2', weight: '400 700', style: 'italic' },
+  ],
+  variable: '--font-noto-sans-latin',
+  adjustFontFallback: 'Arial',
+  declarations: [{ prop: 'unicode-range', value: 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD' }],
 })
 
 export const metadata: Metadata = {
@@ -112,7 +137,7 @@ export default async function RootLayout({
       lang="vi"
       data-theme={activeTheme}
       suppressHydrationWarning
-      className={`${notoSerif.variable} ${notoSans.variable}`}
+      className={`${serifVietnamese.variable} ${serifLatin.variable} ${sansVietnamese.variable} ${sansLatin.variable}`}
     >
       <head>
         <style id="theme-vars" dangerouslySetInnerHTML={{ __html: themesCss(themeConfig) }} />

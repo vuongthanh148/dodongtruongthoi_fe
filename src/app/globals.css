@@ -109,9 +109,9 @@
   --tint-accent: color-mix(in srgb, var(--accent) 12%, transparent);
 
   /* Fonts: one role per token. Next font variables are set on <html> in layout.tsx */
-  --font-heading: var(--font-noto-serif), 'Noto Serif', serif;
-  --font-body: var(--font-noto-sans), 'Noto Sans', sans-serif;
-  --font-accent: var(--font-noto-serif), 'Noto Serif', serif;
+  --font-heading: var(--font-noto-serif-vi), var(--font-noto-serif-latin), 'Noto Serif', serif;
+  --font-body: var(--font-noto-sans-vi), var(--font-noto-sans-latin), 'Noto Sans', sans-serif;
+  --font-accent: var(--font-noto-serif-vi), var(--font-noto-serif-latin), 'Noto Serif', serif;
 
   /* Admin (CMS) */
   --admin-sidebar-bg: #111827;
@@ -167,9 +167,9 @@
 
   --font-sans: var(--font-body);
   --font-mono: var(--font-body);
-  --font-heading: var(--font-noto-serif), 'Noto Serif', serif;
-  --font-body: var(--font-noto-sans), 'Noto Sans', sans-serif;
-  --font-accent: var(--font-noto-serif), 'Noto Serif', serif;
+  --font-heading: var(--font-noto-serif-vi), var(--font-noto-serif-latin), 'Noto Serif', serif;
+  --font-body: var(--font-noto-sans-vi), var(--font-noto-sans-latin), 'Noto Sans', sans-serif;
+  --font-accent: var(--font-noto-serif-vi), var(--font-noto-serif-latin), 'Noto Serif', serif;
 
   --color-bg-page: var(--bg-page);
   --color-bg-surface: var(--bg-surface);
