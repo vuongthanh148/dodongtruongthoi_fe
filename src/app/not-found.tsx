@@ -10,7 +10,7 @@ import { GIFT_OCCASIONS, metaList } from '@/lib/listing-occasions'
 
 export default function NotFoundPage() {
   return (
-    <ContentPageShell topTitle="Không tìm thấy trang" crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'Lỗi 404' }]}>
+    <ContentPageShell topTitle="Không tìm thấy trang" crumbs={[]}>
       <Container className="pt-6 text-center md:pt-8">
         <div className="text-[16px] font-bold text-[var(--accent)]">Lỗi 404</div>
         <h1 className="my-2 text-[22px] font-semibold leading-[1.35] md:text-[34px]">Không tìm thấy trang</h1>

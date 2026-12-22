@@ -121,7 +121,7 @@ export function DeskHeader() {
           <Container>
             <nav className="flex h-11 items-stretch gap-8">
               {DESK_NAV_LINKS.map((link) => {
-                const active = link.hasDropdown ? isProductsActive || megaOpen : pathname === link.href
+                const active = link.hasDropdown ? isProductsActive || megaOpen : pathname === link.href || !!pathname?.startsWith(`${link.href}/`)
                 const cls = `desk-nav-link flex items-center gap-1 whitespace-nowrap text-[14px] font-semibold ${
                   active ? 'text-[var(--accent)]' : 'text-[var(--text-primary)]'
                 }`

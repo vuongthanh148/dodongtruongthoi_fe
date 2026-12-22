@@ -196,7 +196,7 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
       <PageHead
         title={title}
         intro={
-          searching && qParam ? (
+          searching && qParam && !noMatch ? (
             <>
               Từ khoá “{qParam}”.{' '}
               <Link href="/products" className="dd-link text-[var(--accent)] underline" onClick={() => setUrlParams(null)}>

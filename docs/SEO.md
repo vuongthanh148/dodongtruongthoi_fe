@@ -9,6 +9,13 @@
 - `public/llms.txt`: facts to cite, absolute URLs, price range, warranty, "no reviews published" rule.
 - `/coi-nguon`: plain-text facts + full price table (data in `src/lib/coi-nguon.ts`, same list as the Messenger bot's price matrix; update both).
 
+### Content pages (design 22/12, phase 8)
+- Routes (English slugs, Vietnamese only in displayed text): `/guides`, `/guides/<slug>`, `/faq`, `/policies`, `/policies/{delivery,warranty,payment}`, `/privacy-policy`, `/how-to-buy`, `/contact`, `/craft-village`. Returns and terms stay unpublished (`src/lib/policies.ts`).
+- Articles live in `BLOG_POSTS` (`src/lib/content-data.ts`), in this order: `how-to-choose-coi-nguon`, `how-to-hang-a-painting`, `meaning-of-coi-nguon`, `gifts-for-parents`, `housewarming-gifts`. List, sitemap and Article JSON-LD read that one list. Old Vietnamese slugs redirect (`src/lib/redirects.ts`).
+- `how-to-hang-a-painting` (22/12/2026, tag "Kinh nghiệm", draft text, shop to confirm the hook type): data in `src/lib/blog-how-to-hang.ts`, drawn by `HangArticleBody` (`BlogPost.custom = 'how-to-hang'`), cover = the living-room drawing (127×237 on 3 m), card/OG/Article image `/craft-detail/khung-go-va-nen-dong.jpg`. Meta description = first sentence of the intro (<=160). Unit test: `src/lib/blog-how-to-hang.test.ts`.
+- `/faq` list = `siteFaq()` (`src/lib/pdp-faq.ts`, shares `BUY_FAQ` and the product-page answers); FAQPage JSON-LD uses the same `FAQ_ITEMS`, so visible text and data match.
+- `/how-to-buy` has no HowTo JSON-LD (it never had one); add it only if it mirrors the five visible steps.
+
 ## Not code (Thành / staff)
 See the report in chat; keep this list in sync with it.
 1. Google Search Console: add `https://www.dodong.store`, verify (env var above or DNS), submit `/sitemap.xml`, request indexing of the home page and `/coi-nguon`. Also Bing Webmaster Tools (feeds ChatGPT search and Copilot).

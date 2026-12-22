@@ -1,6 +1,7 @@
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { IconSearch } from '@/components/icons'
+import { SearchParamsBridge } from '@/components/SearchParamsBridge'
 import { SearchResultsDropdown } from '@/components/ui/SearchResultsDropdown'
 
 export function HeaderSearch({
@@ -19,6 +20,9 @@ export function HeaderSearch({
 
   useEffect(() => () => clearTimeout(blurTimer.current), [])
 
+  // On the results page the box shows the searched words (?q=), and empties when the search is cleared.
+  const syncQuery = useCallback((params: URLSearchParams) => setQuery(params.get('q') ?? ''), [])
+
   function submit(e: React.FormEvent) {
     e.preventDefault()
     const q = query.trim()
@@ -28,6 +32,9 @@ export function HeaderSearch({
 
   return (
     <form role="search" onSubmit={submit} className={`relative min-w-0 ${className}`}>
+      <Suspense fallback={null}>
+        <SearchParamsBridge onParams={syncQuery} />
+      </Suspense>
       <label className="sr-only" htmlFor={id}>
         Tìm tranh
       </label>

@@ -1,4 +1,6 @@
 import { INSTALL_FAQ_A, INSTALL_FAQ_Q } from '@/lib/delivery'
+import { BUY_FAQ } from '@/lib/faq-common'
+import { SHOW_ENGRAVE } from '@/lib/features'
 
 // "Hỏi đáp" on the product page. Answers copied from the approved design.
 export type PdpFaqKey = 'grades' | 'installation' | 'customSize' | 'realCopper' | 'care'
@@ -45,4 +47,26 @@ export function uniqueFaq(...lists: FaqItem[][]): FaqItem[] {
     out.push(item)
   }
   return out
+}
+
+// Questions that only the /faq page asks (the product page keeps its five). Answers copied from the approved design.
+const SITE_FAQ = {
+  problem: {
+    q: 'Hàng bị lỗi khi nhận thì sao?',
+    a: 'Xem kỹ trước khi thanh toán. Có vấn đề thì gọi 0912.015.596 hoặc nhắn Zalo, shop hỗ trợ.',
+  },
+  engraving: { q: 'Có khắc tên, khắc logo được không?', a: 'Được. Nhắn Zalo nội dung cần khắc trước khi xưởng làm.' },
+} satisfies Record<string, FaqItem>
+
+/** Every question on /faq (FAQ_ALL in the design), in order. Engraving only while SHOW_ENGRAVE is on. */
+export function siteFaq(): FaqItem[] {
+  return [
+    ...BUY_FAQ, // delivery, installation, payment, warranty
+    SITE_FAQ.problem,
+    PDP_FAQ.grades,
+    PDP_FAQ.customSize,
+    PDP_FAQ.realCopper,
+    PDP_FAQ.care,
+    ...(SHOW_ENGRAVE ? [SITE_FAQ.engraving] : []),
+  ]
 }

@@ -11,6 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     title: post.seoTitle ?? `${post.title} | ${SITE_NAME}`,
     description: post.metaDescription ?? post.excerpt.slice(0, 160),
     path: `/guides/${post.id}`,
+    image: post.heroImage ? `${SITE_URL}${post.heroImage.src}` : undefined,
   })
 }
 

@@ -41,24 +41,21 @@ export const POLICIES: Policy[] = [
     summary: 'Khung gỗ 10 năm, nền đồng trọn đời.',
     published: true,
     blocks: [
-      { title: 'Thời hạn bảo hành', body: 'Tấm nền đồng bảo hành trọn đời, khung gỗ bảo hành 10 năm.' },
-      {
-        title: 'Khi nhận hàng',
-        body: 'Bạn được kiểm tra hàng rồi mới thanh toán. Nếu có vấn đề khi nhận hàng, nhắn Zalo hoặc gọi hotline 0912.015.596, shop sẽ hỗ trợ.',
-      },
+      { title: 'Thời hạn', body: 'Tấm nền đồng bảo hành trọn đời, khung gỗ bảo hành 10 năm.' },
+      { title: 'Hàng bị lỗi khi nhận', body: 'Gọi 0912.015.596 hoặc nhắn Zalo, shop hỗ trợ.' },
     ],
   },
   {
     id: 'payment',
     title: 'Thanh toán',
-    summary: 'Thanh toán khi nhận hàng, chuyển khoản hoặc tại showroom.',
+    summary: 'Khi nhận hàng, chuyển khoản hoặc tại showroom.',
     published: true,
     blocks: [
       {
-        title: 'Cách thanh toán',
-        body: 'Bạn chọn một trong ba cách khi đặt hàng: thanh toán khi nhận hàng (sau khi kiểm tra hàng), chuyển khoản, hoặc thanh toán tại showroom làng Đại Bái. Không thu thêm phụ phí.',
+        title: 'Phương thức',
+        body: 'Khi nhận hàng (sau khi kiểm tra), chuyển khoản, hoặc tại showroom làng Đại Bái. Không thu thêm phí.',
       },
-      { title: 'Thông tin chuyển khoản', body: 'Nếu chọn chuyển khoản, thông tin tài khoản hiện ngay sau khi đặt hàng; nội dung chuyển khoản là mã đơn hàng.' },
+      { title: 'Chuyển khoản', body: 'Số tài khoản hiện ngay sau khi đặt hàng. Nội dung chuyển khoản là mã đơn.' },
     ],
   },
   { id: 'returns', title: 'Đổi trả', summary: '', published: false, blocks: [] },
@@ -69,9 +66,18 @@ export const PUBLISHED_POLICIES = POLICIES.filter((p) => p.published && p.blocks
 
 export const PRIVACY_LINK = { title: 'Chính sách bảo mật', href: '/privacy-policy' }
 
+// Card and chip on /policies (design name). The full text stays on /privacy-policy.
+export const PRIVACY_CARD = { title: 'Bảo mật thông tin', summary: 'Thông tin bạn nhập khi đặt hàng.', href: PRIVACY_LINK.href }
+
 export const policyPath = (id: Policy['id']) => `/policies/${id}`
 
 export const POLICY_LINKS = [
   ...PUBLISHED_POLICIES.map((p) => ({ title: p.title, href: policyPath(p.id) })),
   PRIVACY_LINK,
+]
+
+/** Cards on /policies and chips on a policy page: the published policies, then the privacy page. */
+export const POLICY_CARDS = [
+  ...PUBLISHED_POLICIES.map((p) => ({ title: p.title, summary: p.summary, href: policyPath(p.id) })),
+  PRIVACY_CARD,
 ]

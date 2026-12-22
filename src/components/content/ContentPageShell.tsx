@@ -26,7 +26,7 @@ export function ContentPageShell({ topTitle, crumbs, withVisit = false, onBack, 
       <DeskHeader />
       <TopBar title={topTitle} onBack={onBack} onMenu={() => setIsMenuOpen(true)} />
       <MenuDrawer open={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
-      <Breadcrumbs items={crumbs} />
+      {crumbs.length > 0 ? <Breadcrumbs items={crumbs} /> : null}
       {children}
       {withVisit ? <VisitBlock /> : null}
       <div style={{ flex: 1 }} />

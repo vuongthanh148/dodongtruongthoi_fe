@@ -25,7 +25,10 @@ export function ContactBubbles({ bar = true }: { bar?: boolean }) {
               <span className="shrink-0 max-[359px]:hidden">
                 <IconPhone size={18} />
               </span>
-              Hotline {formatPhone(HOTLINE)}
+              <span>
+                <span className="md:hidden">Gọi</span>
+                <span className="max-md:hidden">Hotline</span> {formatPhone(HOTLINE)}
+              </span>
             </a>
             <a
               href={SOCIAL_LINKS.zalo}

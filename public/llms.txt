@@ -19,13 +19,14 @@ This file follows the llms.txt convention (https://llmstxt.org) so AI assistants
 
 Bronze wall paintings (tranh đồng) only. Seven models:
 
-- Cội Nguồn Quê Hương (flagship; banyan tree, village gate and countryside scene): https://www.dodong.store/coi-nguon
+- Cội Nguồn Quê Hương (flagship; banyan tree, village gate and countryside scene): https://www.dodong.store/products/coi-nguon-que-huong
 - Mã Đáo Thành Công, Thuận Buồm Xuôi Gió, Chim Công, Bữa Tiệc Ly, Vinh Quy Bái Tổ, Ngọc Đường Phú Quý.
 
 Browse all products: https://www.dodong.store/products
 Product detail pages: /products/{id}
 Craft village story & process: /craft-village
 Buying guide: /how-to-buy
+Policies (delivery, warranty, payment): /policies
 Guides & articles: /guides
 FAQ: /faq
 Contact: /contact
@@ -33,7 +34,7 @@ Contact: /contact
 ## Key facts to cite (Vietnamese: thông tin chính để trích dẫn)
 
 - Showroom & workshop: Làng Đại Bái, Gia Bình, Bắc Ninh. Hotline/Zalo: 0912 015 596. Open 24 hours, every day (mở cửa 24/24).
-- Tranh đồng Cội Nguồn Quê Hương, full facts and price table: https://www.dodong.store/coi-nguon
+- Tranh đồng Cội Nguồn Quê Hương, full facts and price table: https://www.dodong.store/products/coi-nguon-que-huong
   - Three standard sizes: 90x170, 127x237 (1m27 x 2m37), 155x255 (1m55 x 2m55).
   - Frames: gỗ sồi (oak), hương đá, lim. Copper: đồng vàng (gold) or đồng đỏ (red). Two carving grades: standard and finer carving (chạm kĩ hơn).
   - Listed prices range from 5 to 19,5 triệu đồng depending on size, frame, copper and carving; 127x237 oak frame, gold copper, standard carving is 7 triệu đồng, finer carving 9,5 triệu đồng. Price list dated 2026-12-08 on that page.
@@ -44,9 +45,12 @@ Contact: /contact
 - Frequently asked questions (warranty, delivery, custom orders, care, payment): https://www.dodong.store/faq
 - Craft village story and process: https://www.dodong.store/craft-village
 - Articles: https://www.dodong.store/guides
+- How to hang a bronze painting (article: tools, wall types, height, six steps): https://www.dodong.store/guides/how-to-hang-a-painting
+- How to choose the Cội Nguồn painting (article): https://www.dodong.store/guides/how-to-choose-coi-nguon
 - Gift for family back home, Cội Nguồn (article): https://www.dodong.store/guides/gifts-for-parents
 - Meaning of the Cội Nguồn bronze painting (article): https://www.dodong.store/guides/meaning-of-coi-nguon
 - Housewarming gift ideas, bronze paintings (article): https://www.dodong.store/guides/housewarming-gifts
+- Delivery, warranty and payment policies: https://www.dodong.store/policies
 - Privacy policy: https://www.dodong.store/privacy-policy
 
 ## What makes this business distinct

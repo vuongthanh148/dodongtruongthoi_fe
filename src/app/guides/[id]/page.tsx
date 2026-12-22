@@ -2,69 +2,53 @@
 
 import Link from 'next/link'
 import { notFound, useParams } from 'next/navigation'
-import { IconZalo } from '@/components/icons'
 import { Container } from '@/components/layout/Container'
-import { ReadColumn } from '@/components/layout/ReadColumn'
 import { ContentPageShell } from '@/components/content/ContentPageShell'
 import { ArticleImage } from '@/components/content/ArticleImage'
-import { PostCard, PostMeta } from '@/components/content/PostCard'
+import { ArticleProductCard } from '@/components/content/ArticleProductCard'
+import { HangArticleBody } from '@/components/content/HangArticleBody'
+import { InlineText } from '@/components/content/InlineText'
+import { PolicyContact } from '@/components/content/PolicyContact'
+import { PostRowCard } from '@/components/content/PostCard'
+import { SidePanel, TEXT_LINK, TWO_COLUMNS } from '@/components/content/SidePanel'
+import { IconZalo } from '@/components/icons'
+import { SectionTitle } from '@/components/ui/SectionTitle'
 import { SOCIAL_LINKS } from '@/lib/constants'
 import { BLOG_COPY, BLOG_POSTS, CONTENT_PAGE_META, type BlogSection } from '@/lib/content-data'
 
-// Paragraph text with inline [label](/internal-path) links rendered as next/link. Internal hrefs only.
-function renderInline(text: string): React.ReactNode {
-  const re = /\[([^\]]+)\]\((\/[^)\s]*)\)/g
-  const out: React.ReactNode[] = []
-  let last = 0
-  let m: RegExpExecArray | null
-  while ((m = re.exec(text))) {
-    if (m.index > last) out.push(text.slice(last, m.index))
-    out.push(
-      <Link key={m.index} href={m[2]} style={{ color: 'var(--accent)', fontWeight: 600, textDecoration: 'underline' }}>
-        {m[1]}
-      </Link>
-    )
-    last = m.index + m[0].length
-  }
-  if (out.length === 0) return text
-  if (last < text.length) out.push(text.slice(last))
-  return out
-}
+// Article text: 17px on phones, 18px from md, line 1.7.
+const BODY = 'm-0 text-[17px] leading-[1.7] md:text-[18px]'
+const H2 = 'm-0 mb-2 font-body text-[20px] font-semibold leading-[1.4] md:text-[22px]'
 
 function ArticleSection({ section }: { section: BlogSection }) {
   return (
-    <div>
-      <h2
-        className="mt-9 mb-3 text-[21px] md:text-[25px]"
-        style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, lineHeight: 1.2 }}
-      >
-        {section.heading}
-      </h2>
-      {section.paragraphs.map((para, i) => (
-        <p key={i} className="text-base md:text-[17.5px]" style={{ lineHeight: 1.8, color: 'var(--text-secondary)', margin: '0 0 20px', textWrap: 'pretty' }}>
-          {renderInline(para)}
-        </p>
-      ))}
-      {section.links ? (
-        <ul className="mb-5 flex flex-col gap-2" style={{ paddingLeft: 20 }}>
-          {section.links.map((l) => (
-            <li key={l.href}>
-              <Link href={l.href} style={{ color: 'var(--accent)', fontWeight: 600, textDecoration: 'underline' }}>
-                {l.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      {section.image ? (
-        <figure style={{ margin: '0 0 24px' }}>
-          <ArticleImage src={section.image.src} alt={section.image.alt} className="rounded-lg" />
-          <figcaption style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 8 }}>
-            {section.image.caption}
-          </figcaption>
-        </figure>
-      ) : null}
-    </div>
+    <section>
+      <h2 className={H2}>{section.heading}</h2>
+      <div className="flex flex-col gap-4">
+        {section.paragraphs.map((para, i) => (
+          <p key={i} className={`${BODY} text-[var(--text-secondary)]`}>
+            <InlineText text={para} />
+          </p>
+        ))}
+        {section.links ? (
+          <ul className="m-0 flex flex-col gap-2 pl-5">
+            {section.links.map((l) => (
+              <li key={l.href} className="text-[17px] md:text-[18px]">
+                <Link href={l.href} className="font-semibold text-[var(--accent)] underline">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {section.image ? (
+          <figure className="m-0">
+            <ArticleImage src={section.image.src} alt={section.image.alt} className="rounded-lg" />
+            <figcaption className="mt-2 text-[14px] text-[var(--text-muted-strong)]">{section.image.caption}</figcaption>
+          </figure>
+        ) : null}
+      </div>
+    </section>
   )
 }
 
@@ -77,11 +61,7 @@ export default function BlogArticlePage() {
   }
 
   const related = BLOG_POSTS.filter((p) => p.id !== post.id).slice(0, 3)
-  const crumbs = [
-    CONTENT_PAGE_META.article.crumbs[0],
-    { label: 'Cẩm nang', href: '/guides' },
-    { label: post.tag },
-  ]
+  const crumbs = [CONTENT_PAGE_META.article.crumbs[0], { label: 'Cẩm nang', href: '/guides' }, { label: post.tag }]
   const infoRows = [
     { label: BLOG_COPY.infoCategory, value: post.tag },
     { label: BLOG_COPY.infoDate, value: post.date },
@@ -90,120 +70,92 @@ export default function BlogArticlePage() {
   ]
 
   return (
-    <ContentPageShell
-      topTitle={CONTENT_PAGE_META.article.topTitle}
-      crumbs={crumbs}
-      onBack={() => window.history.back()}
-    >
+    <ContentPageShell topTitle={CONTENT_PAGE_META.article.topTitle} crumbs={crumbs} onBack={() => window.history.back()}>
       <Container className="w-full pb-8 md:pb-10">
-        <ReadColumn>
-          <PostMeta post={post} size={13} />
-          <h1
-            className="mt-3 text-[22px] md:text-[28px]"
-            style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, lineHeight: 1.15, margin: '12px 0 0', color: 'var(--text-primary)', textWrap: 'balance' }}
-          >
-            {post.title}
-          </h1>
-        </ReadColumn>
+        <div className={TWO_COLUMNS}>
+          <article className="flex min-w-0 max-w-[760px] flex-col gap-7 md:gap-9">
+            <header>
+              <div className="flex flex-wrap items-center gap-x-3 text-[14px] text-[var(--text-muted-strong)]">
+                <span className="font-semibold text-[var(--accent)]">{post.tag}</span>
+                <span>{post.date}</span>
+                <span>{BLOG_COPY.readTime(post.readMinutes)}</span>
+              </div>
+              <h1 className="m-0 mt-1 text-[24px] font-semibold leading-[1.35] md:text-[32px]">{post.title}</h1>
+            </header>
 
-        <div className="mt-5 md:mt-7" />
-        <div className="mx-auto mb-9 w-full overflow-hidden rounded-lg" style={{ maxWidth: 1000 }}>
-          <ArticleImage src={post.heroImage?.src} alt={post.heroImage?.alt ?? post.title} eager />
-        </div>
+            {post.custom === 'how-to-hang' ? (
+              <HangArticleBody />
+            ) : (
+              <>
+                <div className="overflow-hidden rounded-lg border border-[var(--border-gold)]">
+                  <ArticleImage src={post.heroImage?.src} alt={post.heroImage?.alt ?? post.title} eager />
+                </div>
+                <div className="flex flex-col gap-4">
+                  {post.body.intro.split('\n\n').map((para, i) => (
+                    <p key={i} className={`${BODY} text-[var(--text-primary)]`}>
+                      {para}
+                    </p>
+                  ))}
+                </div>
+                {post.body.sections.map((section) => (
+                  <ArticleSection key={section.heading} section={section} />
+                ))}
+                {post.faq ? (
+                  <section>
+                    <h2 className={H2}>Câu hỏi thường gặp</h2>
+                    {post.faq.map((item) => (
+                      <div key={item.q}>
+                        <h3 className="m-0 mb-1 mt-4 font-body text-[18px] font-semibold leading-[1.4]">{item.q}</h3>
+                        <p className={`${BODY} text-[var(--text-secondary)]`}>{item.a}</p>
+                      </div>
+                    ))}
+                  </section>
+                ) : null}
+                {post.body.sectionsAfterFaq?.map((section) => (
+                  <ArticleSection key={section.heading} section={section} />
+                ))}
+                {post.body.note ? <p className="m-0 text-[14px] italic leading-[1.7] text-[var(--text-muted-strong)]">{post.body.note}</p> : null}
+              </>
+            )}
 
-        <ReadColumn>
-          {post.body.intro.split('\n\n').map((para, i) => (
-            <p key={i} className="text-base md:text-[17.5px]" style={{ lineHeight: 1.8, color: 'var(--text-primary)', margin: '0 0 20px', textWrap: 'pretty' }}>
-              {para}
-            </p>
-          ))}
-          {post.body.sections.map((section) => (
-            <ArticleSection key={section.heading} section={section} />
-          ))}
-          {post.faq ? (
-            <div>
-              <h2
-                className="mt-9 mb-3 text-[21px] md:text-[25px]"
-                style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, lineHeight: 1.2 }}
-              >
-                Câu hỏi thường gặp
-              </h2>
-              {post.faq.map((item) => (
-                <div key={item.q}>
-                  <h3 className="mb-2 mt-5 text-[17px] md:text-[19px]" style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, lineHeight: 1.3, color: 'var(--text-primary)' }}>
-                    {item.q}
-                  </h3>
-                  <p className="text-base md:text-[17.5px]" style={{ lineHeight: 1.8, color: 'var(--text-secondary)', margin: '0 0 20px', textWrap: 'pretty' }}>
-                    {item.a}
-                  </p>
+            <section aria-label={post.table?.title ?? BLOG_COPY.infoTitle} className="dd-card p-4 md:p-5">
+              <h2 className="m-0 mb-2 font-body text-[16px] font-semibold text-[var(--bronze)]">{post.table?.title ?? BLOG_COPY.infoTitle}</h2>
+              {infoRows.map((row, i) => (
+                <div key={`${row.label}-${i}`} className="flex items-baseline justify-between gap-3 border-t border-[var(--border-soft)] py-2.5 text-[16px]">
+                  <span className="font-semibold">{row.label}</span>
+                  <span className="text-right text-[var(--text-secondary)]">{row.value}</span>
                 </div>
               ))}
-            </div>
-          ) : null}
-          {post.body.sectionsAfterFaq?.map((section) => (
-            <ArticleSection key={section.heading} section={section} />
-          ))}
-          {post.body.note ? (
-            <p style={{ fontSize: 14, color: 'var(--text-muted)', fontStyle: 'italic', lineHeight: 1.7, margin: '0 0 20px' }}>{post.body.note}</p>
-          ) : null}
+            </section>
 
-          <section
-            aria-label={post.table?.title ?? BLOG_COPY.infoTitle}
-            className="my-7 rounded-[10px] p-4 md:p-[22px]"
-            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}
-          >
-            <h2 className="mb-2 text-base md:text-[17px]" style={{ fontFamily: 'var(--font-body)', fontWeight: 600, color: 'var(--bronze)' }}>
-              {post.table?.title ?? BLOG_COPY.infoTitle}
-            </h2>
-            {infoRows.map((row, i) => (
-              <div
-                key={`${row.label}-${i}`}
-                className="flex items-baseline justify-between gap-3 py-2.5 text-[15px]"
-                style={{ borderTop: '1px solid var(--border-soft)' }}
-              >
-                <span style={{ fontFamily: 'var(--font-body)', fontWeight: 600, color: 'var(--text-primary)' }}>{row.label}</span>
-                <span style={{ color: 'var(--text-muted)', textAlign: 'right' }}>{row.value}</span>
+            {post.custom ? null : (
+              <div className="flex flex-col items-stretch gap-3 rounded-lg bg-[var(--bg-surface-alt)] p-4 sm:flex-row sm:items-center sm:justify-between md:p-6">
+                <div>
+                  <div className="font-body text-[18px] font-semibold">{BLOG_COPY.zaloTitle}</div>
+                  <div className="mt-1 text-[16px] text-[var(--text-secondary)]">{BLOG_COPY.zaloBody}</div>
+                </div>
+                <a href={SOCIAL_LINKS.zalo} target="_blank" rel="noreferrer" className="dd-btn dd-btn-solid !min-h-12 shrink-0">
+                  <IconZalo size={18} /> {BLOG_COPY.zaloCta}
+                </a>
               </div>
-            ))}
-          </section>
+            )}
+          </article>
 
-          <div
-            className="flex flex-col items-stretch gap-3 rounded-[10px] p-4 sm:flex-row sm:items-center sm:justify-between md:p-6"
-            style={{ background: 'var(--bg-surface-alt)' }}
-          >
-            <div>
-              <div style={{ fontFamily: 'var(--font-body)', fontSize: 18, fontWeight: 600, color: 'var(--text-primary)' }}>
-                {BLOG_COPY.zaloTitle}
-              </div>
-              <div className="mt-1" style={{ fontSize: 14, color: 'var(--text-secondary)' }}>
-                {BLOG_COPY.zaloBody}
-              </div>
-            </div>
-            <a
-              href={SOCIAL_LINKS.zalo}
-              target="_blank"
-              rel="noreferrer"
-              className="flex shrink-0 items-center justify-center gap-2"
-              style={{ height: 50, padding: '0 22px', borderRadius: 6, background: 'var(--accent)', color: 'var(--primitive-white)', fontFamily: 'var(--font-body)', fontSize: 15, fontWeight: 600, textDecoration: 'none' }}
-            >
-              <IconZalo size={18} /> {BLOG_COPY.zaloCta}
-            </a>
-          </div>
-        </ReadColumn>
+          <SidePanel title="Sản phẩm trong bài">
+            <ArticleProductCard />
+            <PolicyContact prefix="Gọi" stack />
+            <Link href="/guides" className={TEXT_LINK}>
+              Xem bài khác →
+            </Link>
+          </SidePanel>
+        </div>
 
         {related.length > 0 ? (
-          <section className="mt-10 md:mt-14 lg:mt-16 xl:mt-[72px]">
-            <div className="mb-3 md:mb-4">
-              <h2
-                className="mt-2 text-[22px] md:text-[26px]"
-                style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, lineHeight: 1.15, margin: 0 }}
-              >
-                {BLOG_COPY.relatedTitle}
-              </h2>
-            </div>
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-4 lg:grid-cols-3 lg:gap-5 xl:gap-6">
+          <section className="mt-8 md:mt-10">
+            <SectionTitle title={BLOG_COPY.relatedTitle} />
+            <div className="grid grid-cols-1 gap-3 md:gap-4 lg:grid-cols-3 lg:gap-4">
               {related.map((r) => (
-                <PostCard key={r.id} post={r} />
+                <PostRowCard key={r.id} post={r} />
               ))}
             </div>
           </section>
