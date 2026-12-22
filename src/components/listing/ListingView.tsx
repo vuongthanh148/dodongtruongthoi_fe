@@ -9,42 +9,90 @@ import { Footer } from '@/components/layout/Footer'
 import { DeskHeader } from '@/components/layout/Header'
 import { PageHead } from '@/components/layout/PageHead'
 import { TopBar } from '@/components/layout/TopBar'
+import { CardSkeletonGrid, Contacts, PANEL_ACTIONS, StatePanel } from '@/components/listing/StatePanel'
+import { ProductFaq } from '@/components/product/ProductFaq'
 import { SearchParamsBridge } from '@/components/SearchParamsBridge'
-import { TrustStrip } from '@/components/sections/TrustStrip'
-import { PRODUCT_GRID, ProductCard, ProductCardSkeleton } from '@/components/ui/ProductCard'
+import { PRODUCT_GRID, ProductCard } from '@/components/ui/ProductCard'
 import { SectionTitle } from '@/components/ui/SectionTitle'
-import { FAQ_ITEMS, LISTING_COPY } from '@/lib/content-data'
-import { HOTLINE_TEL, SOCIAL_LINKS } from '@/lib/constants'
-import { defaultVariantRange } from '@/lib/listing-price'
-import { OCCASIONS, inOccasion, occasionIndex } from '@/lib/listing-occasions'
+import { LISTING_COPY } from '@/lib/content-data'
+import { BUY_FAQ } from '@/lib/faq-common'
+import { isOakGoldDefault, priceAtSize } from '@/lib/listing-price'
+import { OCCASIONS, inOccasion } from '@/lib/listing-occasions'
+import { listingSearch, parseListingParams } from '@/lib/listing-params'
+import { ROOM_SIZES } from '@/lib/room-fit'
+import { matchesAny } from '@/lib/search-text'
 import { fetchCategories, loadProducts } from '@/lib/storefront-api'
 import { SWR_KEYS } from '@/lib/swr-keys'
 import type { Category, Product } from '@/lib/types'
 
 const PAGE_SIZE = 11
 const SEARCH_SUGGESTIONS = ['Cội Nguồn', 'Mã Đáo', 'Chim Công', 'Thuận Buồm', 'Vinh Quy']
-
-type Sort = 'featured' | 'price-asc' | 'name'
-
-const SORTS: [Sort, string][] = [
-  ['featured', 'Mặc định'],
-  ['price-asc', 'Giá thấp đến cao'],
-  ['name', 'Tên A–Z'],
-]
+const GAP_TOP = 'mt-10 md:mt-12 lg:mt-8'
 
 function chipClass(on: boolean) {
-  return `inline-flex min-h-11 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border px-4 text-[14px] font-semibold ${
+  return `inline-flex min-h-11 h-11 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border px-4 text-[16px] font-semibold ${
     on
       ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent,#fffdf7)]'
       : 'border-[var(--border-control)] bg-[var(--bg-card)] text-[var(--text-primary)]'
   }`
 }
 
-const SELECT =
-  'h-11 min-w-0 rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-card)] px-2 text-[14px] text-[var(--text-primary)]'
+function SelectBox({
+  value,
+  onChange,
+  children,
+  className = '',
+}: {
+  value: number
+  onChange: (v: number) => void
+  children: React.ReactNode
+  className?: string
+}) {
+  return (
+    <span className={`relative inline-flex ${className}`}>
+      <select
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="h-12 w-full min-w-0 cursor-pointer appearance-none truncate rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-card)] pr-10 pl-3.5 text-[16px] text-[var(--text-primary)]"
+      >
+        {children}
+      </select>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 20 20"
+        width="16"
+        height="16"
+        className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-[var(--accent)]"
+      >
+        <path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
+  )
+}
 
-// Lowest price on the card (same figure the card prints), used for sorting.
-const fromPrice = (p: Product) => defaultVariantRange(p.skus, p.defaultVariant, p.price).min
+const sizeOptions = (
+  <>
+    <option value={-1}>Tất cả</option>
+    {ROOM_SIZES.map((s, i) => (
+      <option key={s.code} value={i}>
+        {s.label} cm
+      </option>
+    ))}
+  </>
+)
+
+/** Cards of other products: 4 on phone (2 columns), 3 on tablet, 4 on desktop. */
+function MoreGrid({ products }: { products: Product[] }) {
+  return (
+    <div className={PRODUCT_GRID}>
+      {products.slice(0, 4).map((p, i) => (
+        <div key={p.id} className={i === 3 ? 'md:max-lg:hidden' : undefined}>
+          <ProductCard product={p} />
+        </div>
+      ))}
+    </div>
+  )
+}
 
 interface ListingViewProps {
   initialProducts: Product[]
@@ -57,15 +105,24 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
   const [urlParams, setUrlParams] = useState<URLSearchParams | null>(null)
   const handleUrlParams = useCallback((params: URLSearchParams) => setUrlParams(params), [])
   const campaignId = urlParams?.get('campaign') ?? undefined
-  const qParam = urlParams?.get('q')?.trim() || undefined
+  const searching = !!urlParams?.has('q')
+  const qParam = urlParams?.get('q')?.trim() ?? ''
 
-  // The chip starts from ?occasion=<id> (unknown or missing = "Tất cả"); a click on a chip overrides it.
-  const [pickedOccasion, setOccasion] = useState<number | null>(null)
-  const occasion = pickedOccasion ?? occasionIndex(urlParams?.get('occasion'))
+  // Occasion and size start from ?occasion= and ?size=; a choice overrides them and is written back with replaceState.
+  const fromUrl = parseListingParams(urlParams)
+  const [picked, setPicked] = useState<{ occasion?: number; size?: number | null }>({})
+  const occasion = picked.occasion ?? fromUrl.occasion
+  const size = picked.size !== undefined ? picked.size : fromUrl.size
   const activeCategoryId = categoryId ?? urlParams?.get('category') ?? 'all'
-
-  const [sort, setSort] = useState<Sort>('featured')
   const [expanded, setExpanded] = useState({ key: '', count: PAGE_SIZE })
+
+  function choose(next: { occasion?: number; size?: number | null }) {
+    const o = next.occasion ?? occasion
+    const s = next.size !== undefined ? next.size : size
+    setPicked((prev) => ({ ...prev, ...next }))
+    const search = listingSearch(window.location.search, o, s)
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${search ? `?${search}` : ''}${window.location.hash}`)
+  }
 
   const {
     data: productsData,
@@ -82,64 +139,44 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
 
   const scoped = useMemo(() => {
     let ps = activeCategoryId === 'all' ? all : all.filter((p) => p.categoryId === activeCategoryId)
-    if (qParam) {
-      const q = qParam.toLocaleLowerCase('vi')
-      ps = ps.filter(
-        (p) =>
-          p.title.toLocaleLowerCase('vi').includes(q) ||
-          p.subtitle?.toLocaleLowerCase('vi').includes(q)
-      )
-    }
+    if (searching) ps = qParam ? ps.filter((p) => matchesAny([p.title, p.subtitle], qParam)) : []
     return ps
-  }, [all, activeCategoryId, qParam])
+  }, [all, activeCategoryId, searching, qParam])
 
-  const filtered = useMemo(() => {
-    const list = scoped.filter((p) => inOccasion(p.id, OCCASIONS[occasion]))
-    if (sort === 'price-asc') list.sort((a, b) => fromPrice(a) - fromPrice(b))
-    if (sort === 'name') list.sort((a, b) => a.title.localeCompare(b.title, 'vi'))
-    return list
-  }, [scoped, occasion, sort])
+  const filtered = useMemo(
+    () => (searching ? scoped : scoped.filter((p) => inOccasion(p.id, OCCASIONS[occasion]))),
+    [scoped, occasion, searching]
+  )
+  const rest = useMemo(() => all.filter((p) => !filtered.includes(p)), [all, filtered])
 
-  const filterKey = JSON.stringify([activeCategoryId, sort, occasion, qParam])
+  const filterKey = JSON.stringify([activeCategoryId, occasion, qParam])
   const count = expanded.key === filterKey ? expanded.count : PAGE_SIZE
   const visible = filtered.slice(0, count)
 
+  // The price note is true only when every card that shows a size price is "khung gỗ sồi, đồng vàng".
+  const sizeNote = useMemo(() => {
+    if (size === null) return null
+    const priced = visible.filter((p) => priceAtSize(p.skus, p.defaultVariant, ROOM_SIZES[size].code) !== null)
+    return priced.length > 0 && priced.every((p) => isOakGoldDefault(p.defaultVariant))
+      ? `Giá ${ROOM_SIZES[size].label.replace('x', '×')} cm, khung gỗ sồi, đồng vàng.`
+      : null
+  }, [visible, size])
+
   const category = categories.find((c) => c.id === categoryId)
-  const title = qParam
+  const title = searching
     ? 'Kết quả tìm kiếm'
     : campaignId
       ? campaignId.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
       : categoryId
         ? (category?.name ?? 'Danh mục')
         : 'Tranh đồng'
-  const noMatch = !!qParam && !!productsData && scoped.length === 0
+  const noMatch = searching && !!productsData && filtered.length === 0
+  const guide = !searching ? OCCASIONS[occasion].guide : undefined
 
-  const chips = (
-    <div role="group" aria-label="Dịp tặng" className="flex flex-wrap gap-2">
-      {OCCASIONS.map((o, i) => (
-        <button
-          key={o.id}
-          type="button"
-          aria-pressed={occasion === i}
-          onClick={() => setOccasion(i)}
-          className={chipClass(occasion === i)}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  )
-  const sortSelect = (
-    <label className="flex items-center gap-2 whitespace-nowrap text-[14px] text-[var(--text-muted-strong)]">
-      Sắp xếp
-      <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className={SELECT}>
-        {SORTS.map(([v, label]) => (
-          <option key={v} value={v}>
-            {label}
-          </option>
-        ))}
-      </select>
-    </label>
+  const countLabel = (
+    <b aria-live="polite" className="text-[16px] lg:ml-auto">
+      {filtered.length} mẫu
+    </b>
   )
 
   return (
@@ -153,20 +190,16 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
         items={[
           { label: 'Trang chủ', href: '/' },
           ...(categoryId ? [{ label: 'Danh mục', href: '/categories' }] : []),
-          { label: qParam ? 'Tìm kiếm' : categoryId ? title : 'Tất cả sản phẩm' },
+          { label: searching ? 'Tìm kiếm' : categoryId ? title : 'Tất cả sản phẩm' },
         ]}
       />
       <PageHead
         title={title}
         intro={
-          qParam ? (
+          searching && qParam ? (
             <>
               Từ khoá “{qParam}”.{' '}
-              <Link
-                href="/products"
-                className="dd-link text-[var(--accent)] underline"
-                onClick={() => setUrlParams(null)}
-              >
+              <Link href="/products" className="dd-link text-[var(--accent)] underline" onClick={() => setUrlParams(null)}>
                 Xoá tìm kiếm
               </Link>
             </>
@@ -177,92 +210,138 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
       {noMatch ? (
         <>
           <Container>
-            <div className="dd-card flex flex-col items-center gap-3 px-4 py-8 text-center">
-              <h2 className="m-0 text-[22px] font-semibold leading-snug">
-                Không tìm thấy “{qParam}”
-              </h2>
-              <p className="m-0 max-w-[480px] text-[14px] text-[var(--text-secondary)]">
-                0 kết quả. Thử tên tranh ngắn hơn, hoặc chọn một từ khoá bên dưới.
-              </p>
-              <div className="flex flex-wrap justify-center gap-2">
+            <StatePanel
+              title={qParam ? `Không tìm thấy “${qParam}”` : 'Bạn đang tìm tranh nào?'}
+              text={
+                qParam
+                  ? '0 kết quả. Thử tên tranh ngắn hơn, hoặc chọn một từ khoá bên dưới.'
+                  : 'Chọn một từ khoá bên dưới hoặc gõ tên tranh vào ô tìm.'
+              }
+            >
+              <div className={PANEL_ACTIONS}>
                 {SEARCH_SUGGESTIONS.map((s) => (
-                  <Link
-                    key={s}
-                    href={`/products?q=${encodeURIComponent(s)}`}
-                    className={chipClass(false)}
-                  >
+                  <Link key={s} href={`/products?q=${encodeURIComponent(s)}`} className={chipClass(false)}>
                     {s}
                   </Link>
                 ))}
               </div>
-              <div className="flex flex-wrap justify-center gap-2">
-                <Link
-                  href="/products"
-                  className="dd-btn dd-btn-solid"
-                  onClick={() => setUrlParams(null)}
-                >
+              <div className={PANEL_ACTIONS}>
+                {qParam ? (
+                  <Link href="/products" className="dd-btn" onClick={() => setUrlParams(null)}>
+                    Xoá tìm kiếm
+                  </Link>
+                ) : null}
+                <Link href="/products" className="dd-btn dd-btn-solid" onClick={() => setUrlParams(null)}>
                   Xem tất cả sản phẩm
                 </Link>
-                <a href={SOCIAL_LINKS.zalo} target="_blank" rel="noreferrer" className="dd-btn">
-                  Nhắn Zalo
-                </a>
               </div>
-            </div>
+            </StatePanel>
+          </Container>
+          <Container className={GAP_TOP}>
+            <SectionTitle title="Tranh đồng" />
+            <MoreGrid products={all} />
           </Container>
         </>
       ) : (
         <>
           <Container>
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              {chips}
+            {/* phone: two labelled selects side by side, then the count */}
+            <div className="mb-4 md:hidden">
+              <div className={`grid gap-3 ${searching ? 'grid-cols-1' : 'grid-cols-2'}`}>
+                {!searching && (
+                  <label className="grid gap-1 text-[16px] text-[var(--text-muted-strong)]">
+                    Dịp tặng
+                    <SelectBox value={occasion} onChange={(v) => choose({ occasion: v })}>
+                      {OCCASIONS.map((o, i) => (
+                        <option key={o.id} value={i}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </SelectBox>
+                  </label>
+                )}
+                <label className="grid gap-1 text-[16px] text-[var(--text-muted-strong)]">
+                  Kích thước
+                  <SelectBox value={size ?? -1} onChange={(v) => choose({ size: v < 0 ? null : v })}>
+                    {sizeOptions}
+                  </SelectBox>
+                </label>
+              </div>
+              <b aria-live="polite" className="mt-4 block text-[16px]">
+                {filtered.length} mẫu
+              </b>
+            </div>
+            {/* tablet and desktop: chips left, count and size select right */}
+            <div className="mb-3 hidden flex-wrap items-center justify-between gap-2 md:flex">
+              {!searching && (
+                <div role="group" aria-label="Dịp tặng" className="flex flex-wrap gap-2">
+                  {OCCASIONS.map((o, i) => (
+                    <button
+                      key={o.id}
+                      type="button"
+                      aria-pressed={occasion === i}
+                      onClick={() => choose({ occasion: i })}
+                      className={chipClass(occasion === i)}
+                    >
+                      {o.label}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="flex flex-1 shrink-0 items-center justify-between gap-4">
-                <b aria-live="polite" className="text-[14px] lg:ml-auto">
-                  {filtered.length} mẫu
-                </b>
-                {sortSelect}
+                {countLabel}
+                <label className="flex items-center gap-2 whitespace-nowrap text-[16px] text-[var(--text-muted-strong)]">
+                  Kích thước
+                  <SelectBox value={size ?? -1} onChange={(v) => choose({ size: v < 0 ? null : v })}>
+                    {sizeOptions}
+                  </SelectBox>
+                </label>
               </div>
             </div>
+
+            {guide ? (
+              <p className="m-0 mb-2 text-[16px] text-[var(--text-secondary)]">
+                Đọc thêm:{' '}
+                <Link href={guide.href} className="dd-link font-semibold text-[var(--accent)] underline">
+                  {guide.title}
+                </Link>
+              </p>
+            ) : null}
+
             {!productsData && !failed ? (
-              <div className={PRODUCT_GRID}>
-                {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-                  <ProductCardSkeleton key={i} />
-                ))}
-              </div>
+              <CardSkeletonGrid />
             ) : failed ? (
-              <StateBox title={LISTING_COPY.error.title} body={LISTING_COPY.error.body}>
-                <button type="button" onClick={() => mutate()} className="dd-btn dd-btn-solid">
-                  {LISTING_COPY.error.retry}
-                </button>
-                <a href={HOTLINE_TEL} className="dd-btn">
-                  {LISTING_COPY.error.call}
-                </a>
-              </StateBox>
+              <StatePanel tone="error" title="Không tải được trang" text="Lỗi kết nối. Vui lòng thử lại.">
+                <div className={PANEL_ACTIONS}>
+                  <button type="button" onClick={() => mutate()} className="dd-btn">
+                    Thử lại
+                  </button>
+                </div>
+                <Contacts />
+              </StatePanel>
             ) : filtered.length === 0 ? (
               all.length === 0 || scoped.length === 0 ? (
-                <StateBox title={LISTING_COPY.empty.title} body={LISTING_COPY.empty.body}>
-                  <Link href="/products" className="dd-btn dd-btn-solid">
-                    {LISTING_COPY.empty.secondary}
-                  </Link>
-                </StateBox>
+                <StatePanel title="Chưa có sản phẩm" text="Chọn mục khác hoặc nhắn Zalo.">
+                  <div className={PANEL_ACTIONS}>
+                    <Link href="/products" className="dd-btn dd-btn-solid">
+                      Xem tất cả sản phẩm
+                    </Link>
+                    <Contacts />
+                  </div>
+                </StatePanel>
               ) : (
-                <StateBox title={LISTING_COPY.filtered.title} body={LISTING_COPY.filtered.body}>
-                  <button
-                    type="button"
-                    onClick={() => setOccasion(0)}
-                    className="dd-btn dd-btn-solid"
-                  >
-                    {LISTING_COPY.filtered.primary}
+                <div className="dd-card flex flex-wrap items-center justify-between gap-3 p-4">
+                  <span className="text-[16px]">Chưa có mẫu cho dịp này.</span>
+                  <button type="button" onClick={() => choose({ occasion: 0 })} className="dd-btn">
+                    Xem tất cả tranh
                   </button>
-                  <a href={SOCIAL_LINKS.zalo} target="_blank" rel="noreferrer" className="dd-btn">
-                    Nhắn Zalo
-                  </a>
-                </StateBox>
+                </div>
               )
             ) : (
               <>
                 <div className={PRODUCT_GRID}>
                   {visible.map((p) => (
-                    <ProductCard key={p.id} product={p} />
+                    <ProductCard key={p.id} product={p} sizeIndex={size} />
                   ))}
                 </div>
                 {visible.length < filtered.length && (
@@ -278,82 +357,39 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
                 )}
               </>
             )}
+            {sizeNote && filtered.length > 0 ? (
+              <p className="m-0 mt-2 text-[16px] leading-5 text-[var(--text-muted-strong)]">{sizeNote}</p>
+            ) : null}
           </Container>
+
+          {searching ? (
+            rest.length > 0 && (
+              <Container className={GAP_TOP}>
+                <SectionTitle title="Sản phẩm khác" action={{ label: 'Xem tất cả', href: '/products' }} />
+                <MoreGrid products={rest} />
+              </Container>
+            )
+          ) : (
+            <>
+              <Container className={GAP_TOP}>
+                <Link
+                  href="/#size-picker"
+                  className="dd-card flex min-h-16 items-center justify-between gap-3 border-[var(--border-gold)] px-3 py-3 text-[16px] leading-6 md:px-5"
+                >
+                  <b>Chọn kích thước theo tường</b>
+                  <span className="whitespace-nowrap font-semibold text-[var(--accent)] underline">Xem gợi ý →</span>
+                </Link>
+              </Container>
+              <Container className={GAP_TOP}>
+                <ProductFaq items={BUY_FAQ} />
+              </Container>
+            </>
+          )}
         </>
       )}
 
-      <TrustStrip />
-
-      <Container className="mt-6 grid gap-4 md:mt-8 lg:grid-cols-2 lg:items-start lg:gap-8">
-        <section>
-          <SectionTitle title="Chọn tranh thế nào" />
-          <ol className="dd-card m-0 list-none px-3 py-1">
-            {[
-              ['Đo chỗ treo', 'Rồi chọn kích thước 90×170, 127×237 hoặc 155×255 cm.'],
-              [
-                'Chọn khung và đồng',
-                'Khung gỗ sồi, hương đá hoặc lim. Nền đồng vàng hoặc đồng đỏ.',
-              ],
-              ['Đặt tranh', 'Đặt trên web, gọi hoặc nhắn Zalo.'],
-            ].map(([t, b], i) => (
-              <li
-                key={t}
-                className={`flex gap-3 py-3 text-[13px] leading-normal ${i ? 'border-t border-[var(--border-soft)]' : ''}`}
-              >
-                <b className="text-[var(--accent)]">{i + 1}</b>
-                <span>
-                  <b>{t}.</b> {b}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </section>
-        <section>
-          <SectionTitle title="Hỏi đáp" action={{ label: 'Xem thêm', href: '/faq' }} />
-          <div className="dd-card overflow-hidden">
-            {FAQ_ITEMS.slice(0, 3).map((f, i) => (
-              <details
-                key={f.q}
-                open={i === 0}
-                className={i ? 'border-t border-[var(--border-soft)]' : ''}
-              >
-                <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 px-3 text-[14px] font-semibold">
-                  {f.q}
-                  <span aria-hidden="true" className="text-[var(--accent)]">
-                    +
-                  </span>
-                </summary>
-                <p className="m-0 px-3 pb-3 text-[13px] leading-relaxed text-[var(--text-secondary)]">
-                  {f.a}
-                </p>
-              </details>
-            ))}
-          </div>
-        </section>
-      </Container>
-
       <div className="flex-1" />
       <Footer />
-    </div>
-  )
-}
-
-function StateBox({
-  title,
-  body,
-  children,
-}: {
-  title: string
-  body: string
-  children: React.ReactNode
-}) {
-  return (
-    <div className="dd-card flex flex-col items-center gap-3 px-4 py-8 text-center">
-      <h2 className="m-0 text-[22px] font-semibold leading-snug">{title}</h2>
-      <p className="m-0 max-w-[520px] text-[14px] leading-relaxed text-[var(--text-secondary)]">
-        {body}
-      </p>
-      <div className="flex flex-wrap justify-center gap-2">{children}</div>
     </div>
   )
 }

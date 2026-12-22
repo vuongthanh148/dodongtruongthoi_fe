@@ -2,7 +2,10 @@
 
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { IconHeart } from '@/components/icons'
+import { CardSkeletonGrid, PANEL_ACTIONS, StatePanel } from '@/components/listing/StatePanel'
+import { PageHead } from '@/components/layout/PageHead'
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
 import { Footer } from '@/components/layout/Footer'
 import { DeskHeader } from '@/components/layout/Header'
@@ -10,7 +13,7 @@ import { MenuDrawer } from '@/components/layout/MenuDrawer'
 import { TopBar } from '@/components/layout/TopBar'
 import { SavedSync } from '@/components/saved/SavedSync'
 import { Container } from '@/components/layout/Container'
-import { PRODUCT_GRID, ProductCard, ProductCardSkeleton } from '@/components/ui/ProductCard'
+import { PRODUCT_GRID, ProductCard } from '@/components/ui/ProductCard'
 import { SAVED_COPY } from '@/lib/content-data'
 import { variantSale } from '@/lib/campaign-price'
 import { productPath } from '@/lib/product-links'
@@ -100,79 +103,57 @@ export default function SavedPage() {
       <MenuDrawer open={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
       <Breadcrumbs items={[{ label: 'Trang chủ', href: '/' }, { label: SAVED_COPY.title }]} />
 
-      <Container className="flex-1 pt-2 pb-12 md:pt-0 xl:pb-16">
-        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-6">
-          <div className="min-w-0">
-            <h1 className="m-0 text-[22px] leading-[1.4] font-semibold md:text-[28px]">
-              {SAVED_COPY.title}
-            </h1>
-            {loaded && (
-              <p className="m-0 mt-1.5 text-[15px] text-[var(--text-muted-strong)]">
-                {savedVariants.length} {SAVED_COPY.countSuffix} · {SAVED_COPY.deviceNote}
-              </p>
-            )}
-          </div>
-          {count > 0 && (
-            <button
-              type="button"
-              onClick={addAllToCart}
-              className="hidden h-[50px] shrink-0 items-center justify-center rounded-[6px] bg-[var(--accent)] px-[22px] font-body text-[15px] font-semibold text-white md:inline-flex"
-            >
-              {SAVED_COPY.addAll}
-            </button>
-          )}
-        </div>
+      <PageHead
+        title={SAVED_COPY.title}
+        intro={loaded ? `${savedVariants.length} ${SAVED_COPY.countSuffix} · ${SAVED_COPY.deviceNote}` : undefined}
+      />
 
-        <div className="mt-5 md:mt-6 lg:mt-7 xl:mt-8">
+      <Container className="flex-1">
+        <div className="mb-4">
           <SavedSync localVariants={savedVariants} onMerged={(list) => {
             setSavedProducts(list)
             setSavedVariants(list)
           }} />
         </div>
 
-        <div className="mt-5 md:mt-6 lg:mt-7 xl:mt-8">
-          {!loaded || productsLoading ? (
-            <div className={PRODUCT_GRID}>
-              {[0, 1, 2, 3].map((i) => (
-                <ProductCardSkeleton key={i} />
-              ))}
+        {count > 0 && (
+          <div className="mb-4">
+            <button type="button" onClick={addAllToCart} className="dd-btn dd-btn-solid">
+              {SAVED_COPY.addAll}
+            </button>
+          </div>
+        )}
+
+        {!loaded || productsLoading ? (
+          <CardSkeletonGrid />
+        ) : showEmpty ? (
+          <StatePanel title="Chưa có sản phẩm đã lưu" text="Bấm hình trái tim để lưu sản phẩm.">
+            <div className={PANEL_ACTIONS}>
+              <Link href="/products" className="dd-btn dd-btn-solid">
+                Xem tranh
+              </Link>
             </div>
-          ) : showEmpty ? (
-            <div className="flex flex-col items-center gap-3 rounded-[10px] border border-[var(--border)] bg-[var(--bg-card)] px-6 py-12 text-center md:py-14">
-              <span className="grid h-14 w-14 place-items-center rounded-full bg-[var(--bg-surface-alt)] text-[var(--bronze)]">
-                <IconHeart size={26} color="currentColor" />
-              </span>
-              <p className="m-0 font-heading text-[24px] leading-[1.2] font-semibold">{SAVED_COPY.emptyTitle}</p>
-              <p className="m-0 max-w-[480px] text-[15px] leading-[1.6] text-[var(--text-secondary)]">{SAVED_COPY.emptyBody}</p>
-              <button
-                type="button"
-                onClick={() => router.push('/')}
-                className="mt-2 h-[46px] rounded-[6px] bg-[var(--accent)] px-6 font-body text-[15px] font-semibold text-white"
-              >
-                {SAVED_COPY.emptyCta}
-              </button>
-            </div>
-          ) : (
-            <div className={PRODUCT_GRID}>
-              {entries.map(({ product, variant }) => (
-                <div key={product.id} className="relative">
-                  <ProductCard
-                    product={{ ...product, defaultVariant: { ...product.defaultVariant, ...(variant.attrs ?? {}) } }}
-                    onOpen={() => router.push(productPath(product.id, { sizeId: variant.sizeId, attrs: variant.attrs }))}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => removeSaved(product.id)}
-                    aria-label={`${SAVED_COPY.remove} ${product.title}`}
-                    className="absolute top-2 right-2 z-10 grid h-11 w-11 place-items-center rounded-full border border-[var(--border-control)] bg-[var(--bg-card)] text-[var(--accent)]"
-                  >
-                    <IconHeart size={16} color="currentColor" filled />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+          </StatePanel>
+        ) : (
+          <div className={PRODUCT_GRID}>
+            {entries.map(({ product, variant }) => (
+              <div key={product.id} className="relative">
+                <ProductCard
+                  product={{ ...product, defaultVariant: { ...product.defaultVariant, ...(variant.attrs ?? {}) } }}
+                  onOpen={() => router.push(productPath(product.id, { sizeId: variant.sizeId, attrs: variant.attrs }))}
+                />
+                <button
+                  type="button"
+                  onClick={() => removeSaved(product.id)}
+                  aria-label={`${SAVED_COPY.remove} ${product.title}`}
+                  className="absolute top-2 right-2 z-10 grid h-11 w-11 place-items-center rounded-full border border-[var(--border-control)] bg-[var(--bg-card)] text-[var(--accent)]"
+                >
+                  <IconHeart size={16} color="currentColor" filled />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </Container>
 
       <Footer />

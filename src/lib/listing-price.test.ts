@@ -42,3 +42,39 @@ test('falls back to all SKUs, then to the base price', () => {
   a.deepEqual(defaultVariantRange([sku('90', 'lim', 'đồng đỏ', 9_000_000)], { khung: 'gỗ sồi' }, 5_000_000), { min: 9_000_000, max: 9_000_000 })
   a.deepEqual(defaultVariantRange([], {}, 5_000_000), { min: 5_000_000, max: 5_000_000 })
 })
+
+import { isOakGoldDefault, priceAtSize } from './listing-price.ts'
+
+const sized = (code: string, frame: string, copper: string, price: number, hang?: string, list?: number) => ({
+  size_code: code,
+  attrs: { khung: frame, chat_lieu: copper, ...(hang ? { hang } : {}) },
+  price,
+  ...(list ? { list_price: list } : {}),
+})
+
+test('priceAtSize picks the default variant at that size', () => {
+  const skus = [
+    sized('90-170', 'gỗ sồi', 'đồng vàng', 5_000_000, 'thường'),
+    sized('127-237', 'gỗ sồi', 'đồng vàng', 7_000_000, 'thường'),
+    sized('127-237', 'gỗ sồi', 'đồng vàng', 10_000_000, 'chạm kĩ hơn'),
+    sized('127-237', 'lim', 'đồng vàng', 12_800_000, 'thường'),
+  ]
+  const dv = { khung: 'gỗ sồi', chat_lieu: 'đồng vàng', hang: 'thường' }
+  a.equal(priceAtSize(skus, dv, '127-237'), 7_000_000)
+  a.equal(priceAtSize(skus, dv, '90-170'), 5_000_000)
+})
+
+test('priceAtSize: no such size gives null, list price wins over a campaign price', () => {
+  const skus = [sized('90-170', 'gỗ sồi', 'đồng vàng', 4_500_000, undefined, 5_000_000)]
+  const dv = { khung: 'gỗ sồi', chat_lieu: 'đồng vàng' }
+  a.equal(priceAtSize(skus, dv, '155-255'), null)
+  a.equal(priceAtSize(skus, dv, '90-170'), 5_000_000)
+  a.equal(priceAtSize([], dv, '90-170'), null)
+})
+
+test('isOakGoldDefault is true only for khung gỗ sồi + đồng vàng', () => {
+  a.equal(isOakGoldDefault({ khung: 'gỗ sồi', chat_lieu: 'đồng vàng', hang: 'thường' }), true)
+  a.equal(isOakGoldDefault({ khung: 'lim', chat_lieu: 'đồng vàng' }), false)
+  a.equal(isOakGoldDefault({ khung: 'gỗ sồi' }), false)
+  a.equal(isOakGoldDefault({}), false)
+})
