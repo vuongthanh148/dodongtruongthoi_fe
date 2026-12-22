@@ -41,6 +41,7 @@ import type { Product, SavedProductVariant, VariantOption } from '@/lib/types'
 import { useCampaigns } from '@/lib/use-campaigns'
 import { useRouter } from 'next/navigation'
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { galleryImages } from '@/lib/front-photo'
 import { fetchQuickProducts } from '@/lib/product-list'
 import { SearchParamsBridge } from '@/components/SearchParamsBridge'
 import useSWR from 'swr'
@@ -285,7 +286,7 @@ function ProductDetailPageInner({
         {/* lg+: photos, description and specs on the left, buy box sticks on the right. Below lg: photos, buy box, description, specs. */}
         <div className="grid grid-cols-1 gap-3 md:gap-6 lg:grid-cols-[minmax(0,1fr)_440px] lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-12">
           <div className="min-w-0 lg:col-start-1 lg:row-start-1">
-            <ProductGallery title={product.title} images={product.images} attrs={resolvedAttrs} cameraHref={cameraHref} />
+            <ProductGallery title={product.title} images={galleryImages(product.images, selectedSize?.code)} attrs={resolvedAttrs} cameraHref={cameraHref} />
           </div>
           <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <BuyBox
@@ -315,7 +316,7 @@ function ProductDetailPageInner({
 
         <div className="mt-8 grid gap-8 md:mt-10 md:gap-10 lg:mt-12 lg:gap-12">
           <ProductFaq items={pdpFaq(hasGrade)} />
-          <ProductCustomerPhotos photos={customerPhotos} />
+          <ProductCustomerPhotos photos={customerPhotos} productId={productId} />
           <RelatedProducts products={relatedProducts} loading={relatedLoading} />
           <ProductReviews product={product} reviews={reviews} />
         </div>

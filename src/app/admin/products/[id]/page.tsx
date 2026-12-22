@@ -4,6 +4,7 @@ import { AdminLayout } from '@/components/admin/AdminLayout'
 import { AdminGuard } from '@/components/admin/AdminGuard'
 import { CMS_INPUT, CMS_SUMMARY, CmsCard, CmsField, CmsSwitchRow } from '@/components/admin/cms'
 import { PriceTable, type SKUFormRow, type SizeFormRow } from '@/components/admin/products/PriceTable'
+import { SizePhotos } from '@/components/admin/products/SizePhotos'
 import { Field } from '@/components/admin/Field'
 import {
   adminGet,
@@ -16,6 +17,7 @@ import {
 } from '@/lib/admin-api'
 import { toast } from 'sonner'
 import { getAdminToken } from '@/lib/admin-auth'
+import { GIFT_OCCASIONS } from '@/lib/listing-occasions'
 import { missingPrice } from '@/lib/admin-price-table'
 import { shortTitle } from '@/lib/short-title'
 import { notifyProductIndexNow } from '@/lib/indexnow'
@@ -46,6 +48,8 @@ interface ProductFormState {
   purpose_place: string[]
   purpose_use: string
   purpose_avoid: string
+  /** null while the API does not send occasions: the checkboxes stay hidden and nothing is saved. */
+  occasions: string[] | null
   specs: string
   requires_size: boolean
   is_active: boolean
@@ -75,6 +79,7 @@ const emptyForm: ProductFormState = {
   purpose_place: [],
   purpose_use: '',
   purpose_avoid: '',
+  occasions: null,
   specs: '',
   requires_size: false,
   is_active: true,
@@ -187,6 +192,7 @@ export default function AdminProductEditPage() {
       purpose_place: product.purpose_place ?? [],
       purpose_use: joinList(product.purpose_use),
       purpose_avoid: joinList(product.purpose_avoid),
+      occasions: product.occasions ?? null,
       specs: stringifySpecs(product.specs),
       requires_size: product.requires_size,
       is_active: product.is_active,
@@ -293,6 +299,7 @@ export default function AdminProductEditPage() {
       purpose_place: form.purpose_place,
       purpose_use: splitList(form.purpose_use),
       purpose_avoid: splitList(form.purpose_avoid),
+      ...(form.occasions ? { occasions: form.occasions } : {}),
       specs: parseSpecs(form.specs),
       requires_size: form.requires_size,
       is_active: form.is_active,
@@ -480,6 +487,8 @@ export default function AdminProductEditPage() {
             </CmsCard>
 
             <PriceTable sizes={sizes} variantOptions={parsedVariantOptions} defaultVariant={defaultVariant} skus={skus} onSkusChange={setSkus} showMissing={priceError !== ''} />
+
+            {effectiveProductId ? <SizePhotos productId={effectiveProductId} sizes={sizes} images={images} onChange={() => reloadImages(effectiveProductId)} /> : null}
 
           {/* Images */}
           <section style={sectionStyle}>
@@ -840,6 +849,26 @@ export default function AdminProductEditPage() {
             <CmsCard>
               <CmsSwitchRow first title="Hiển thị" sub="Bán trên website" on={form.is_active} onChange={(next) => setForm((p) => ({ ...p, is_active: next }))} />
             </CmsCard>
+            {form.occasions ? (
+              <CmsCard title="Dịp tặng">
+                <div className="grid">
+                  {GIFT_OCCASIONS.map((occasion) => (
+                    <label key={occasion.id} className="flex cursor-pointer items-center gap-3 text-[15px]">
+                      <input
+                        type="checkbox"
+                        checked={form.occasions?.includes(occasion.id) ?? false}
+                        onChange={(e) => {
+                          const on = e.target.checked
+                          setForm((p) => ({ ...p, occasions: (p.occasions ?? []).filter((id) => id !== occasion.id).concat(on ? occasion.id : []) }))
+                        }}
+                        className="accent-[var(--admin-primary)]"
+                      />
+                      {occasion.label}
+                    </label>
+                  ))}
+                </div>
+              </CmsCard>
+            ) : null}
             <CmsCard title="Ý nghĩa tranh">
               <textarea aria-label="Ý nghĩa tranh" rows={4} value={form.meaning} onChange={(e) => setForm((p) => ({ ...p, meaning: e.target.value }))} className={TEXTAREA} />
             </CmsCard>

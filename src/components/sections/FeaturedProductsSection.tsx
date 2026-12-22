@@ -32,7 +32,7 @@ export function FeaturedProductsSection({ products, loading }: { products: Produ
                 </div>
               ))}
           {!loading && art && <GreetingTile e2={0} e3={0} e4={e4} />}
-          {!loading && !art && e4 > 0 && <QuickPickTile span={e4} />}
+          {!loading && !art && e4 > 0 && <QuickPickTile products={products} span={e4} />}
         </div>
         {!loading && products.length > 0 && (
           <Link href="/products" className="dd-btn mt-6 flex h-12 w-full md:mx-auto md:mt-8 md:w-[320px] lg:hidden">

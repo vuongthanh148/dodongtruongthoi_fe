@@ -7,21 +7,24 @@ import { AdminGuard } from '@/components/admin/AdminGuard'
 import { AdminLayout } from '@/components/admin/AdminLayout'
 import { CMS_BTN, CMS_BTN_DANGER, CMS_BTN_PRIMARY, CMS_INPUT, CmsField, CmsSwitch } from '@/components/admin/cms'
 import { adminDelete, adminGet, adminPut, adminUpload } from '@/lib/admin-api'
-import type { AdminCustomerPhoto } from '@/lib/types'
+import { shortTitle } from '@/lib/short-title'
+import type { AdminCustomerPhoto, AdminProduct } from '@/lib/types'
 
-type Patch = Partial<Pick<AdminCustomerPhoto, 'caption' | 'sort_order' | 'is_active'>>
+type Patch = Partial<Pick<AdminCustomerPhoto, 'caption' | 'sort_order' | 'is_active' | 'product_id'>>
 
-function photoForm(file: File, caption: string, sortOrder: number, isActive: boolean): FormData {
+function photoForm(file: File, caption: string, sortOrder: number, isActive: boolean, productId?: string | null): FormData {
   const data = new FormData()
   data.append('file', file)
   data.append('caption', caption)
   data.append('sortOrder', String(sortOrder))
   data.append('isActive', String(isActive))
+  if (productId) data.append('productId', productId)
   return data
 }
 
 export default function AdminCustomerPhotosPage() {
   const [rows, setRows] = useState<AdminCustomerPhoto[] | null>(null)
+  const [products, setProducts] = useState<Pick<AdminProduct, 'id' | 'title'>[]>([])
   const [failed, setFailed] = useState(false)
   const [busyId, setBusyId] = useState<string | null>(null)
   const addRef = useRef<HTMLInputElement>(null)
@@ -34,7 +37,12 @@ export default function AdminCustomerPhotosPage() {
 
   useEffect(() => {
     queueMicrotask(load)
+    adminGet<AdminProduct[]>('/products').then((list) => setProducts(list ?? []))
   }, [load])
+
+  // The API sends product_id once it can store it.
+  const canLink = (rows ?? []).some((row) => row.product_id !== undefined)
+  const unlinked = canLink ? (rows ?? []).filter((row) => row.is_active && !row.product_id).length : 0
 
   // A new photo starts hidden, so the place can be filled in before customers see it.
   async function add(file: File) {
@@ -57,6 +65,7 @@ export default function AdminCustomerPhotosPage() {
       caption: (next.caption ?? '').trim(),
       sort_order: next.sort_order,
       is_active: next.is_active,
+      ...(canLink ? { product_id: next.product_id ?? '' } : {}),
     })
     setBusyId(null)
     if (!saved) {
@@ -71,7 +80,7 @@ export default function AdminCustomerPhotosPage() {
   // The API cannot change the file of a photo: upload the new one with the same details, then delete the old one.
   async function replaceFile(photo: AdminCustomerPhoto, file: File) {
     setBusyId(photo.id)
-    const created = await adminUpload<AdminCustomerPhoto>('/customer-photos', photoForm(file, photo.caption ?? '', photo.sort_order, photo.is_active))
+    const created = await adminUpload<AdminCustomerPhoto>('/customer-photos', photoForm(file, photo.caption ?? '', photo.sort_order, photo.is_active, photo.product_id))
     if (!created) toast.error('Không tải được ảnh mới, ảnh cũ vẫn còn.')
     else if (await adminDelete(`/customer-photos/${photo.id}`)) toast.success('Đã đổi ảnh.')
     else toast.error('Đã thêm ảnh mới nhưng chưa xoá được ảnh cũ.')
@@ -118,11 +127,15 @@ export default function AdminCustomerPhotosPage() {
         {failed ? <p role="alert">Không tải được danh sách ảnh. Vui lòng tải lại trang.</p> : null}
         {!failed && rows === null ? <p>Đang tải…</p> : null}
         {rows?.length === 0 ? <p>Chưa có ảnh nào.</p> : null}
+        {unlinked > 0 ? (
+          <p className="m-0 mb-4 rounded-lg border border-[var(--admin-warn)] bg-[var(--admin-warn-bg)] px-4 py-3 text-[14px] font-semibold text-[var(--admin-warn)]">{unlinked} ảnh chưa gắn sản phẩm</p>
+        ) : null}
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
           {(rows ?? []).map((photo) => (
             <PhotoCard
               key={photo.id}
               photo={photo}
+              products={canLink ? products : null}
               busy={busyId !== null}
               onUpdate={(patch) => update(photo, patch)}
               onReplace={(file) => void replaceFile(photo, file)}
@@ -137,12 +150,15 @@ export default function AdminCustomerPhotosPage() {
 
 function PhotoCard({
   photo,
+  products,
   busy,
   onUpdate,
   onReplace,
   onDelete,
 }: {
   photo: AdminCustomerPhoto
+  /** Paintings to choose from; null = the API cannot store the link. */
+  products: Pick<AdminProduct, 'id' | 'title'>[] | null
   busy: boolean
   onUpdate: (patch: Patch) => Promise<boolean>
   onReplace: (file: File) => void
@@ -174,6 +190,23 @@ function PhotoCard({
             <input type="number" value={order} onChange={(e) => setOrder(e.target.value)} className={CMS_INPUT} />
           </CmsField>
         </div>
+        {products ? (
+          <CmsField label="Sản phẩm" hint={photo.product_id ? undefined : 'Chưa chọn'}>
+            <select
+              value={photo.product_id ?? ''}
+              disabled={busy}
+              onChange={(e) => void onUpdate({ product_id: e.target.value || null })}
+              className={`${CMS_INPUT} ${photo.product_id ? '' : '!border-[var(--admin-warn)] !bg-[var(--admin-warn-bg)]'}`}
+            >
+              <option value="">Chọn sản phẩm</option>
+              {products.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {shortTitle(p.title)}
+                </option>
+              ))}
+            </select>
+          </CmsField>
+        ) : null}
         {changed ? (
           <button type="submit" disabled={busy} className={CMS_BTN_PRIMARY}>
             Lưu

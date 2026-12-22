@@ -7,9 +7,10 @@ import type { CustomerPhoto } from '@/lib/storefront-api'
 
 const SHOWN = 4
 
-// Real customer photos from the CMS only (uploaded to the shop's own library). Nothing at all when there are none.
-export function ProductCustomerPhotos({ photos }: { photos: CustomerPhoto[] }) {
-  const real = photos.filter((p) => p.isActive && isShopPhoto(p.imageUrl)).slice(0, SHOWN)
+// Customer photos that the shop linked to this painting. No linked photo, no section: under one painting, a photo of
+// another one would be taken for it.
+export function ProductCustomerPhotos({ photos, productId }: { photos: CustomerPhoto[]; productId: string }) {
+  const real = photos.filter((p) => p.isActive && p.productId === productId && isShopPhoto(p.imageUrl)).slice(0, SHOWN)
   if (real.length === 0) return null
   return (
     <section>

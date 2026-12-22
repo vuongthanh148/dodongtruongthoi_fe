@@ -2,16 +2,18 @@ import Link from 'next/link'
 import { Container } from '@/components/layout/Container'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { OCCASION_THUMBS } from '@/lib/content-data'
-import { GIFT_OCCASIONS } from '@/lib/listing-occasions'
+import { giftOccasions } from '@/lib/listing-occasions'
+import type { Product } from '@/lib/types'
 
 // The home page renders this twice and CSS picks one: `tiles` (lg and up, right under the trust strip) and `list`
-// (below lg, after the paintings). Both read GIFT_OCCASIONS and link to /products?occasion=<id>.
-export function OccasionSection({ variant }: { variant: 'tiles' | 'list' }) {
+// (below lg, after the paintings). Both read giftOccasions and link to /products?occasion=<id>.
+export function OccasionSection({ variant, products }: { variant: 'tiles' | 'list'; products: Product[] }) {
+  const occasions = giftOccasions(products)
   if (variant === 'tiles') {
     return (
       <Container className="mt-3 max-lg:hidden">
         <nav aria-label="Quà tặng theo dịp" className="grid grid-cols-4 gap-4">
-          {GIFT_OCCASIONS.map((o) => (
+          {occasions.map((o) => (
             <Link
               key={o.id}
               href={`/products?occasion=${o.id}`}
@@ -34,7 +36,7 @@ export function OccasionSection({ variant }: { variant: 'tiles' | 'list' }) {
       <section className="mt-10 md:mt-12">
         <SectionTitle title="Tranh theo dịp" />
         <nav aria-label="Tranh theo dịp" className="grid grid-cols-1 md:grid-cols-2 md:gap-x-8">
-          {GIFT_OCCASIONS.map((o, i) => (
+          {occasions.map((o, i) => (
             <Link
               key={o.id}
               href={`/products?occasion=${o.id}`}

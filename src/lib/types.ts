@@ -81,6 +81,8 @@ export interface Product {
     use: string[]
     avoid: string[]
   }
+  /** Gift occasions ticked in the CMS. Missing while the API does not send them. */
+  occasions?: string[]
   images: ProductImage[]
   sizes: ProductSize[]
   skus: ProductSKU[]
@@ -99,6 +101,8 @@ export interface CustomerPhoto {
   id: string
   imageUrl: string
   caption: string | null
+  /** The painting in the photo, when the shop has linked one. */
+  productId?: string | null
   sortOrder: number
   isActive: boolean
   createdAt: string
@@ -213,6 +217,7 @@ export interface AdminProduct {
   variant_options: VariantOption[]
   default_variant: Record<string, string>
   zodiac_ids: string[]
+  occasions?: string[]
   purpose_place: string[]
   purpose_use: string[]
   purpose_avoid: string[]
@@ -298,6 +303,8 @@ export interface AdminCustomerPhoto {
   id: string
   image_url: string
   caption: string | null
+  /** Painting in the photo. null = not linked; missing = the API does not support it yet. */
+  product_id?: string | null
   sort_order: number
   is_active: boolean
   created_at: string
