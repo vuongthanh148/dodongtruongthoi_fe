@@ -33,7 +33,6 @@ import {
   fetchCustomerPhotos,
   fetchProduct,
   fetchProductReviews,
-  fetchProducts,
   fetchSettings,
   parseLabelOverrides,
 } from '@/lib/storefront-api'
@@ -42,6 +41,7 @@ import type { Product, SavedProductVariant, VariantOption } from '@/lib/types'
 import { useCampaigns } from '@/lib/use-campaigns'
 import { useRouter } from 'next/navigation'
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { fetchQuickProducts } from '@/lib/product-list'
 import { SearchParamsBridge } from '@/components/SearchParamsBridge'
 import useSWR from 'swr'
 
@@ -92,8 +92,7 @@ function ProductDetailPageInner({
     product ? () => fetchProductReviews(product.id) : null
   )
 
-  // The whole list under the shared key: already in the cache after the home page or the listing, so this block shows at once.
-  const { data: allProducts = [], isLoading: relatedLoading } = useSWR(SWR_KEYS.products, fetchProducts, { revalidateOnFocus: false })
+  const { data: allProducts = [], isLoading: relatedLoading } = useSWR(SWR_KEYS.quickProducts, fetchQuickProducts, { revalidateOnFocus: false })
   const relatedProducts = useMemo(
     () => allProducts.filter((p) => p.id !== product?.id && p.categoryId === product?.categoryId).slice(0, 4),
     [allProducts, product?.id, product?.categoryId]

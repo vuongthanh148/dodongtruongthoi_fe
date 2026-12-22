@@ -96,7 +96,7 @@ export default function AdminCustomerPhotosPage() {
     <AdminGuard>
       <AdminLayout
         title="Ảnh khách hàng"
-        subtitle="Hiển thị ở trang chủ"
+        subtitle="Hiển thị ở trang chủ và trang sản phẩm"
         actions={
           <button type="button" disabled={busyId !== null} onClick={() => addRef.current?.click()} className={CMS_BTN_PRIMARY}>
             <Plus size={16} aria-hidden />

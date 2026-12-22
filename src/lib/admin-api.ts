@@ -5,6 +5,8 @@ import {
   setAdminTokens,
 } from '@/lib/admin-auth'
 import { ADMIN_API_BASE } from '@/lib/api-config'
+import { PRODUCT_LIST_URL } from '@/lib/product-list'
+import { changesProductList, scheduleProductListRefresh } from '@/lib/product-list-refresh'
 
 const ADMIN_BASE = ADMIN_API_BASE
 let refreshPromise: Promise<boolean> | null = null
@@ -74,7 +76,13 @@ async function tryRefreshToken(): Promise<boolean> {
   }
 }
 
-async function adminFetch(path: string, init?: RequestInit) {
+async function adminFetch(path: string, init?: RequestInit): Promise<Response> {
+  const response = await sendAdminRequest(path, init)
+  if (response.ok && changesProductList(init?.method, path)) scheduleProductListRefresh(PRODUCT_LIST_URL, getAdminToken())
+  return response
+}
+
+async function sendAdminRequest(path: string, init?: RequestInit) {
   const token = getAdminToken()
 
   const buildHeaders = (accessToken: string | null): HeadersInit => ({

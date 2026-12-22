@@ -5,7 +5,7 @@ import { SITE_NAME } from '@/lib/constants'
 import { parsePreviewQuery } from '@/lib/preview-query'
 import { roomPhoto } from '@/lib/room-photos'
 import { shortTitle } from '@/lib/short-title'
-import { fetchProducts } from '@/lib/storefront-api'
+import { fetchProductList } from '@/lib/product-list'
 
 export const metadata: Metadata = {
   title: `Xem tranh bằng camera | ${SITE_NAME}`,
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { viewportFit: 'cover' }
 
 export default async function PreviewPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const [query, products] = await Promise.all([searchParams, fetchProducts()])
+  const [query, products] = await Promise.all([searchParams, fetchProductList()])
   const options: PreviewOption[] = products.flatMap((p) => {
     const photo = roomPhoto(p)
     return photo ? [{ id: p.id, name: shortTitle(p.title), src: photo.src, ratio: photo.ratio }] : []

@@ -10,7 +10,7 @@ import { PageHead } from '@/components/layout/PageHead'
 import { PRODUCT_GRID, ProductCard, ProductCardSkeleton } from '@/components/ui/ProductCard'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { BLOG_COPY, BLOG_POSTS, BLOG_TAGS, CONTENT_PAGE_META } from '@/lib/content-data'
-import { fetchProducts } from '@/lib/storefront-api'
+import { fetchQuickProducts } from '@/lib/product-list'
 import { SWR_KEYS } from '@/lib/swr-keys'
 
 // "Sản phẩm liên quan": Cội Nguồn, Ngọc Đường, Chim Công (the three in DenseBlog), then the occasion tile.
@@ -18,7 +18,7 @@ const RELATED_IDS = ['coi-nguon-que-huong', 'ngoc-duong-phu-quy', 'chim-cong']
 
 export default function BlogListPage() {
   const [tag, setTag] = useState<string>(BLOG_COPY.allTag)
-  const { data: products, isLoading } = useSWR(SWR_KEYS.products, () => fetchProducts(), { revalidateOnFocus: false })
+  const { data: products, isLoading } = useSWR(SWR_KEYS.quickProducts, fetchQuickProducts, { revalidateOnFocus: false })
 
   const filtered = useMemo(() => (tag === BLOG_COPY.allTag ? BLOG_POSTS : BLOG_POSTS.filter((p) => p.tag === tag)), [tag])
   const [lead, ...rest] = filtered
