@@ -14,6 +14,7 @@ import { FeaturedProductsSection } from '@/components/sections/FeaturedProductsS
 import { CamNangSection } from '@/components/sections/CamNangSection'
 import { OccasionSection } from '@/components/sections/OccasionSection'
 import { HomeHero } from '@/components/sections/HomeHero'
+import { SizePicker } from '@/components/sections/SizePicker'
 import { TrustStrip } from '@/components/sections/TrustStrip'
 import {
   fetchBanners,
@@ -88,7 +89,7 @@ export default function HomeClient({
 
       <OccasionSection variant="list" />
 
-      {/* Phase 3: size picker ("Chọn kích thước tranh", #chon-kho) goes here. */}
+      <SizePicker products={allProducts} />
 
       <CustomerPhotosSection photos={customerPhotos} />
 

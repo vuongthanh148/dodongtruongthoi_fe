@@ -1056,3 +1056,61 @@ html[data-preview] .dd-gutter-page {
     font-size: 26px;
   }
 }
+
+/* Size picker ("Chọn kích thước tranh"): wall-width slider, 36px thumb, 48px hit height. */
+.dd-range {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.dd-range::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--border-gold, #dcc59a);
+}
+.dd-range::-moz-range-track {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--border-gold, #dcc59a);
+}
+.dd-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 36px;
+  height: 36px;
+  margin-top: -13px;
+  border-radius: 50%;
+  background: var(--accent, #8a1a14);
+  border: 3px solid #fffdf7;
+  box-shadow: 0 1px 5px rgba(40, 18, 8, 0.45);
+}
+.dd-range::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent, #8a1a14);
+  border: 3px solid #fffdf7;
+  box-shadow: 0 1px 5px rgba(40, 18, 8, 0.45);
+}
+.dd-range:focus-visible {
+  outline: none;
+}
+.dd-range:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid #d6ae63;
+}
+.dd-range:focus-visible::-moz-range-thumb {
+  outline: 3px solid #d6ae63;
+}
+/* The picker's painting select draws its own chevron and has no box: override the global select look. */
+select.dd-select-plain {
+  background-image: none;
+  padding: 0 26px 0 8px !important;
+  border: none;
+  background-color: transparent;
+}

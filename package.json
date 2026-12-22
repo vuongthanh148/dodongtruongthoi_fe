@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:themes": "node --experimental-strip-types --test src/lib/theme-config.test.ts src/lib/promo-theme.test.ts src/lib/listing-price.test.ts src/lib/variant-labels.test.ts src/lib/image-alt.test.ts src/lib/short-title.test.ts",
-    "test:unit": "node --experimental-strip-types --test src/lib/theme-config.test.ts src/lib/promo-theme.test.ts src/lib/listing-price.test.ts src/lib/variant-labels.test.ts src/lib/image-alt.test.ts src/lib/short-title.test.ts src/lib/checkout-validation.test.ts src/lib/sku.test.ts src/lib/redirects.test.ts src/lib/listing-occasions.test.ts"
+    "test:unit": "node --experimental-strip-types --test src/lib/theme-config.test.ts src/lib/promo-theme.test.ts src/lib/listing-price.test.ts src/lib/variant-labels.test.ts src/lib/image-alt.test.ts src/lib/short-title.test.ts src/lib/checkout-validation.test.ts src/lib/sku.test.ts src/lib/redirects.test.ts src/lib/listing-occasions.test.ts src/lib/room-fit.test.ts"
   },
   "dependencies": {
     "@next/third-parties": "^16.2.4",

@@ -15,6 +15,7 @@ import { ShareSheet } from '@/components/ui/ShareSheet'
 import { VariantSwatch } from '@/components/ui/VariantSwatch'
 import { campaignEndLine, variantSale } from '@/lib/campaign-price'
 import { formatVnd } from '@/lib/format'
+import { ROOM_SIZES, parseKho } from '@/lib/room-fit'
 import { HOTLINE_TEL, HOTLINE, SOCIAL_LINKS } from '@/lib/constants'
 import { DEFAULT_PLACE_LABELS, DEFAULT_SPEC_LABELS, ZODIAC } from '@/lib/data'
 import { PDP_COPY } from '@/lib/content-data'
@@ -342,7 +343,10 @@ function ProductDetailPageInner({
     () => (product ? pickVariantImage(product.images, resolvedAttrs) : null),
     [product, resolvedAttrs]
   )
-  const resolvedSizeId = sizeId || querySizeId || (product?.sizes[0]?.id ?? '')
+  // ?kho=127x237 (from the size picker) preselects the size with that code, under the customer's own pick and ?sizeId.
+  const khoIndex = parseKho(urlParams?.get('kho'))
+  const khoSizeId = khoIndex !== null ? (product?.sizes.find((size) => size.code === ROOM_SIZES[khoIndex].code)?.id ?? '') : ''
+  const resolvedSizeId = sizeId || querySizeId || khoSizeId || (product?.sizes[0]?.id ?? '')
   const selectedSize = product?.sizes.find((size) => size.id === resolvedSizeId) ?? product?.sizes[0]
 
   // List price for this size and these options, then the campaign that applies to it.
