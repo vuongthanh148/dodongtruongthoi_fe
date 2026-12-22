@@ -7,7 +7,7 @@ import { ArtPiece } from '@/components/ui/ArtPiece'
 import { Price } from '@/components/ui/Price'
 import { SearchNoResults } from '@/components/ui/SearchNoResults'
 import { matchesAny } from '@/lib/search-text'
-import { fetchProducts } from '@/lib/storefront-api'
+import { fetchQuickProducts } from '@/lib/product-list'
 import { SWR_KEYS } from '@/lib/swr-keys'
 
 interface SearchResultsDropdownProps {
@@ -19,7 +19,7 @@ interface SearchResultsDropdownProps {
 const MAX_RESULTS = 6
 
 export function SearchResultsDropdown({ query, open, onNavigate }: SearchResultsDropdownProps) {
-  const { data: products = [] } = useSWR(SWR_KEYS.products, () => fetchProducts())
+  const { data: products = [] } = useSWR(SWR_KEYS.quickProducts, fetchQuickProducts)
   const q = query.trim()
 
   const results = useMemo(() => {

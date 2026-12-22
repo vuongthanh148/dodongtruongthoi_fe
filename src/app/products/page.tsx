@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { SITE_NAME, SITE_URL } from '@/lib/constants'
-import { fetchCategories, loadProducts } from '@/lib/storefront-api'
+import { fetchProductList } from '@/lib/product-list'
+import { fetchCategories } from '@/lib/storefront-api'
 import { ProductsPageClient } from './ProductsPageClient'
 
 export const metadata: Metadata = {
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 
 export default async function ProductsPage() {
   const [products, categories] = await Promise.all([
-    loadProducts({ limit: 100 }).catch(() => []),
+    fetchProductList(),
     fetchCategories(),
   ])
 

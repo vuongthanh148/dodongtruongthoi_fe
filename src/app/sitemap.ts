@@ -2,12 +2,13 @@ import type { MetadataRoute } from 'next'
 import { SITE_URL } from '@/lib/constants'
 import { BLOG_POSTS } from '@/lib/content-data'
 import { PUBLISHED_POLICIES, policyPath } from '@/lib/policies'
-import { fetchCategories, fetchProducts } from '@/lib/storefront-api'
+import { fetchProductList } from '@/lib/product-list'
+import { fetchCategories } from '@/lib/storefront-api'
 
 const STATIC_ROUTES = ['', '/products', '/categories', '/craft-village', '/how-to-buy', '/guides', '/faq', '/contact', '/privacy-policy', '/policies', ...PUBLISHED_POLICIES.map((p) => policyPath(p.id))]
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [products, categories] = await Promise.all([fetchProducts(), fetchCategories()])
+  const [products, categories] = await Promise.all([fetchProductList(), fetchCategories()])
 
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((path) => ({
     url: `${SITE_URL}${path}`,

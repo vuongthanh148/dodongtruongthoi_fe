@@ -293,7 +293,7 @@ type ProductListParams = {
 }
 
 /** Throws on network or HTTP failure, so SWR can show an error state. */
-export async function loadProducts(params?: ProductListParams): Promise<Product[]> {
+export async function loadProducts(params?: ProductListParams, init?: RequestInit): Promise<Product[]> {
   const qs = new URLSearchParams()
   if (params?.category) qs.set('category', params.category)
   if (params?.sort) qs.set('sort', params.sort)
@@ -301,7 +301,7 @@ export async function loadProducts(params?: ProductListParams): Promise<Product[
   if (params?.offset) qs.set('offset', params.offset.toString())
   const suffix = qs.toString() ? `?${qs.toString()}` : ''
 
-  const res = await apiFetch(`${API_BASE}/products${suffix}`)
+  const res = await apiFetch(`${API_BASE}/products${suffix}`, init)
   if (!res.ok) throw new Error(`products ${res.status}`)
   const data = (await res.json()) as { data?: AdminProduct[] } | AdminProduct[]
   const products = Array.isArray(data) ? data : data.data || []

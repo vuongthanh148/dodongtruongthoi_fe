@@ -1,27 +1,13 @@
 import { NextResponse } from 'next/server'
-import { ADMIN_API_BASE } from '@/lib/api-config'
 import { submitToIndexNow } from '@/lib/indexnow'
+import { verifyAdmin } from '@/lib/verify-admin'
 
 // POST /api/indexnow/admin  { "urls": ["https://www.dodong.store/products/x"] }
 // Auth: "Authorization: Bearer <admin token>" (the token the admin UI stores). The token is verified
 // server-side with a cheap authenticated backend GET; only a 2xx lets the submission go through.
 export async function POST(request: Request) {
-  const auth = request.headers.get('authorization') ?? ''
-  if (!/^Bearer\s+\S+/.test(auth)) {
-    return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
-  }
-
-  let verified = false
-  try {
-    const check = await fetch(`${ADMIN_API_BASE}/categories`, {
-      headers: { Authorization: auth },
-      cache: 'no-store',
-    })
-    verified = check.ok
-  } catch {
-    return NextResponse.json({ error: 'auth check unavailable' }, { status: 502 })
-  }
-  if (!verified) return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
+  const denied = await verifyAdmin(request)
+  if (denied) return NextResponse.json({ error: denied === 502 ? 'auth check unavailable' : 'unauthorized' }, { status: denied })
 
   const body = (await request.json().catch(() => ({}))) as { urls?: unknown }
   const urls = Array.isArray(body.urls) ? body.urls.filter((u): u is string => typeof u === 'string') : []

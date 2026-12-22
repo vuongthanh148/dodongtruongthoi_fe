@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { SITE_NAME, SITE_URL } from '@/lib/constants'
 import { JsonLd, breadcrumbJsonLd } from '@/lib/seo'
-import { fetchCategories, fetchCategory, fetchProducts } from '@/lib/storefront-api'
+import { fetchProductList } from '@/lib/product-list'
+import { fetchCategories, fetchCategory } from '@/lib/storefront-api'
 import { CategoryPageClient } from './CategoryPageClient'
 
 export async function generateMetadata({
@@ -27,12 +28,13 @@ export default async function CategoryPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  const [category, categories, products] = await Promise.all([
+  const [category, categories, allProducts] = await Promise.all([
     fetchCategory(id),
     fetchCategories(),
-    fetchProducts({ category: id }),
+    fetchProductList(),
   ])
   if (!category) notFound()
+  const products = allProducts.filter((product) => product.categoryId === id)
 
   const itemListJsonLd = {
     '@context': 'https://schema.org',
