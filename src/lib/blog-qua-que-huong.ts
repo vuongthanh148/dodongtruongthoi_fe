@@ -35,10 +35,6 @@ export const QUA_QUE_HUONG_POST: BlogPost = {
         },
         "links": [
           {
-            "href": "/coi-nguon",
-            "label": "Tranh đồng Cội Nguồn Quê Hương: kích thước, khung và giá"
-          },
-          {
             "href": "/products/coi-nguon-que-huong",
             "label": "Xem sản phẩm Cội Nguồn Quê Hương"
           }
@@ -56,10 +52,6 @@ export const QUA_QUE_HUONG_POST: BlogPost = {
           "caption": "Người con ở xa xem ảnh bố mẹ ở quê trên máy tính bảng."
         },
         "links": [
-          {
-            "href": "/coi-nguon",
-            "label": "Bảng giá theo cỡ, khung gỗ và loại đồng"
-          },
           {
             "href": "/products",
             "label": "Xem tất cả mẫu tranh đồng"

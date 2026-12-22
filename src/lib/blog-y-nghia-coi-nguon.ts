@@ -51,10 +51,6 @@ export const Y_NGHIA_COI_NGUON_POST: BlogPost = {
         ],
         "links": [
           {
-            "href": "/coi-nguon",
-            "label": "Tranh đồng Cội Nguồn Quê Hương: kích thước, khung và giá"
-          },
-          {
             "href": "/products/coi-nguon-que-huong",
             "label": "Xem sản phẩm Cội Nguồn Quê Hương"
           },

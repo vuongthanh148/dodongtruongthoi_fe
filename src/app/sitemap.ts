@@ -4,7 +4,7 @@ import { BLOG_POSTS } from '@/lib/content-data'
 import { PUBLISHED_POLICIES, policyPath } from '@/lib/policies'
 import { fetchCategories, fetchProducts } from '@/lib/storefront-api'
 
-const STATIC_ROUTES = ['', '/products', '/categories', '/craft-village', '/how-to-buy', '/guides', '/faq', '/contact', '/coi-nguon', '/privacy-policy', '/policies', ...PUBLISHED_POLICIES.map((p) => policyPath(p.id))]
+const STATIC_ROUTES = ['', '/products', '/categories', '/craft-village', '/how-to-buy', '/guides', '/faq', '/contact', '/privacy-policy', '/policies', ...PUBLISHED_POLICIES.map((p) => policyPath(p.id))]
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [products, categories] = await Promise.all([fetchProducts(), fetchCategories()])

@@ -31,3 +31,8 @@ test('taken-down articles go straight to the list, before the :id pattern', () =
 test('image folder URLs are never redirected', () => {
   a.equal(resolve('/lang-nghe/coi-nguon-phong-khach.jpg'), undefined)
 })
+
+test('both Cội Nguồn info URLs go straight to the product page', () => {
+  a.equal(resolve('/coi-nguon')?.destination, '/products/coi-nguon-que-huong')
+  a.equal(resolve('/tranh-dong-coi-nguon')?.destination, '/products/coi-nguon-que-huong')
+})

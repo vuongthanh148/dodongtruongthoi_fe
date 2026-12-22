@@ -70,7 +70,7 @@ export const LANG_NGHE_ARTICLE = {
       ],
       "links": [
         {
-          "href": "/coi-nguon",
+          "href": "/products/coi-nguon-que-huong",
           "label": "Xem tranh đồng Cội Nguồn Quê Hương: kích thước, khung, giá"
         },
         {

@@ -20,5 +20,7 @@ export const REDIRECTS: Redirect[] = [
   { source: '/chinh-sach', destination: '/policies', permanent: true },
   { source: '/chinh-sach/:id', destination: '/policies/:id', permanent: true },
   { source: '/chinh-sach-bao-mat', destination: '/privacy-policy', permanent: true },
-  { source: '/tranh-dong-coi-nguon', destination: '/coi-nguon', permanent: true },
+  { source: '/tranh-dong-coi-nguon', destination: '/products/coi-nguon-que-huong', permanent: true },
+  // The Cội Nguồn info page was merged into the product page (22/12/2026).
+  { source: '/coi-nguon', destination: '/products/coi-nguon-que-huong', permanent: true },
 ]
