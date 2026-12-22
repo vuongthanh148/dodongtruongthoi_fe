@@ -46,7 +46,7 @@ export function CoiNguonSeoContent() {
           {section.blocks.map((block, i) =>
             block.type === 'table' ? (
               <div key={i} className="overflow-x-auto">
-                <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 420 }}>
+                <table style={{ borderCollapse: 'collapse', width: '100%' }}>
                   <caption style={{ textAlign: 'left', fontSize: 14, color: 'var(--text-primary)', paddingBottom: 6 }}>{block.caption}</caption>
                   <thead>
                     <tr>{block.head.map((h) => <th key={h} style={cell}>{h}</th>)}</tr>
