@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { Container } from '@/components/layout/Container'
+import { CraftSteps } from '@/components/sections/CraftSteps'
 import { ContentPageShell } from '@/components/content/ContentPageShell'
 import { ArtPiece } from '@/components/ui/ArtPiece'
 import { CONTENT_PAGE_META, CRAFT_PAGE_COPY } from '@/lib/content-data'
@@ -87,6 +88,12 @@ export default function CraftVillagePage() {
           ))}
           <p style={{ fontSize: 13, color: 'var(--text-muted)', fontStyle: 'italic', margin: 0 }}>{LANG_NGHE_ARTICLE.sources}</p>
         </article>
+
+        {/* The 8 steps of making a pressed-relief painting (shared with the home page). */}
+        <section className="mx-auto w-full max-w-[1000px]">
+          <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 24, fontWeight: 600, lineHeight: 1.25, margin: 0 }}>Quy trình chế tác</h2>
+          <CraftSteps />
+        </section>
 
         {/* Visit CTA */}
         <div className="flex flex-col items-center gap-4 pt-8 text-center md:gap-4" style={{ borderTop: '1px solid var(--border-soft)' }}>

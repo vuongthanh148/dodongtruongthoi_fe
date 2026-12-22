@@ -44,10 +44,11 @@ export default function NotFoundPage() {
           </a>
         </div>
       </Container>
-      <Container className="mt-6 md:mt-8">
+      <Container className="mt-6 md:mt-8 max-lg:hidden">
         <SectionTitle title="Chọn theo dịp" />
       </Container>
-      <OccasionSection />
+      <OccasionSection variant="tiles" />
+      <OccasionSection variant="list" />
     </ContentPageShell>
   )
 }

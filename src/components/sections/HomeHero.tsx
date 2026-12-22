@@ -74,7 +74,6 @@ function BannerSlides({ banners }: { banners: Banner[] }) {
         items={banners}
         currentIndex={index}
         onIndexChange={setIndex}
-        autoScrollMs={7000}
         navColor="light"
         showNav={false}
         showDots={false}
@@ -189,7 +188,7 @@ export function HomeHero({ banners }: { banners: Banner[] }) {
           <h1 className="sr-only">Tranh đồng Đại Bái · Đồ Đồng Trường Thơi</h1>
           <BannerSlides banners={banners} />
         </div>
-        <HomeSideTiles className="hidden grid-cols-2 gap-2 md:grid lg:grid-cols-1 lg:grid-rows-2 lg:gap-4" />
+        <HomeSideTiles className="hidden lg:grid lg:grid-cols-1 lg:grid-rows-2 lg:gap-4" />
       </div>
     </Container>
   )

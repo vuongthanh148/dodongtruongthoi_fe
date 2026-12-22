@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { GutterOrnaments } from '@/components/theme/seasonal/GutterOrnaments'
 import { Container } from '@/components/layout/Container'
 import { SectionTitle } from '@/components/ui/SectionTitle'
@@ -23,10 +24,10 @@ const SLOTS = 7
 const LIB = 'https://res.cloudinary.com/dodongtruongthoi/image/upload/'
 // Real photos of the shop's paintings from its product library. They fill the slots that customer photos do not, and are
 // captioned with the painting only: where they were taken is not recorded, so no place is claimed.
-const SHOP_PHOTOS: Array<Pick<CustomerPhoto, 'id' | 'imageUrl' | 'caption'> & { pos: string }> = [
-  { id: 'shop-thuan-buom', imageUrl: `${LIB}v1797128085/library/yzhfdjwcsvyio4orqc5b.jpg`, caption: 'Thuận Buồm Xuôi Gió', pos: '50% 58%' },
-  { id: 'shop-ma-dao', imageUrl: `${LIB}v1785686232/library/ghebbfu6xwvsjdt8g6nf.png`, caption: 'Mã Đáo Thành Công', pos: '50% 47%' },
-  { id: 'shop-chim-cong', imageUrl: `${LIB}v1797128120/library/haszqcujjxouskyxqhwj.jpg`, caption: 'Chim Công', pos: '50% 72%' },
+const SHOP_PHOTOS: Array<Pick<CustomerPhoto, 'id' | 'imageUrl' | 'caption'> & { pos: string; slug?: string }> = [
+  { id: 'shop-thuan-buom', slug: 'thuan-buom-xuoi-gio', imageUrl: `${LIB}v1797128085/library/yzhfdjwcsvyio4orqc5b.jpg`, caption: 'Thuận Buồm Xuôi Gió', pos: '50% 58%' },
+  { id: 'shop-ma-dao', slug: 'ma-dao-thanh-cong', imageUrl: `${LIB}v1785686232/library/ghebbfu6xwvsjdt8g6nf.png`, caption: 'Mã Đáo Thành Công', pos: '50% 47%' },
+  { id: 'shop-chim-cong', slug: 'chim-cong', imageUrl: `${LIB}v1797128120/library/haszqcujjxouskyxqhwj.jpg`, caption: 'Chim Công', pos: '50% 72%' },
 ]
 
 export function CustomerPhotosSection({ photos: all }: { photos: CustomerPhoto[] }) {
@@ -35,9 +36,10 @@ export function CustomerPhotosSection({ photos: all }: { photos: CustomerPhoto[]
     return null
   }
   const filler = SHOP_PHOTOS.slice(0, SLOTS - customer.length)
-  const shown = [...customer.map((p) => ({ ...p, pos: posFor(p.imageUrl) })), ...filler]
-  // "Ảnh khách hàng" only when every photo is a customer's.
-  const title = filler.length === 0 ? 'Ảnh khách hàng' : 'Ảnh thực tế'
+  const shown: Array<{ id: string; imageUrl: string; caption?: string | null; pos: string; slug?: string }> = [
+    ...customer.map((p) => ({ ...p, pos: posFor(p.imageUrl) })),
+    ...filler,
+  ]
 
   return (
     <div className="relative">
@@ -47,18 +49,42 @@ export function CustomerPhotosSection({ photos: all }: { photos: CustomerPhoto[]
       </div>
       <Container>
       <section className="mt-10 md:mt-12 lg:mt-8">
-        <SectionTitle title={title} action={{ label: 'Gửi ảnh nhà bạn', href: SOCIAL_LINKS.zalo }} />
-        {/* One large photo and six small ones; wide frames crop to the painting on the wall. */}
+        {/* "Ảnh khách hàng" only when every photo is a customer's: shop photos must not be passed off as theirs. */}
+        <SectionTitle title={filler.length === 0 ? 'Ảnh khách hàng' : 'Ảnh thực tế'} action={{ label: 'Gửi ảnh', href: SOCIAL_LINKS.zalo }} />
+        {/* Phone: 2 columns, 5 photos. Tablet: 3 columns, 4 photos. lg: 7 photos, the first one large (2 rows).
+            Wide frames crop to the painting on the wall. A filler photo (the shop's own painting) links to that
+            painting; a CMS customer photo has no painting link in the API, so it is not a link. */}
         <div className="grid auto-rows-[114px] grid-cols-2 gap-2 md:auto-rows-[155px] md:grid-cols-3 md:gap-3 lg:auto-rows-[180px] lg:grid-cols-[2fr_1fr_1fr_1fr]">
-          {shown.map((photo, i) => (
-            <figure key={photo.id} className={`relative m-0 overflow-hidden rounded-[var(--r-md)] bg-[var(--bg-surface-alt)] ${i === 0 ? 'col-span-full row-span-2 lg:col-span-1' : ''}`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={imgUrl(photo.imageUrl, { w: i === 0 ? 1280 : 640 })} alt={photo.caption ? `Tranh đồng, ${photo.caption}` : 'Tranh đồng tại nhà khách hàng'} loading="lazy" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: photo.pos }} />
-              {photo.caption && (
-                <figcaption className="absolute bottom-2 left-2 rounded-[8px] bg-[rgba(20,14,9,0.7)] px-2 py-0.5 text-[12px] text-white">{photo.caption}</figcaption>
-              )}
-            </figure>
-          ))}
+          {shown.map((photo, i) => {
+            const inner = (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={imgUrl(photo.imageUrl, { w: i === 0 ? 1280 : 640 })} alt={photo.caption ? `Tranh đồng, ${photo.caption}` : 'Tranh đồng tại nhà khách hàng'} loading="lazy" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: photo.pos }} />
+                {photo.slug && i === 0 && (
+                  <span aria-hidden="true" className="absolute right-3 top-3 rounded-[6px] bg-[var(--bg-card)] px-3 py-1.5 text-[14px] font-semibold leading-5 text-[var(--accent)] md:bottom-3 md:top-auto">
+                    Xem tranh →
+                  </span>
+                )}
+              </>
+            )
+            return (
+              <figure
+                key={photo.id}
+                className={`relative m-0 overflow-hidden rounded-lg bg-[var(--bg-surface-alt)] ${i === 0 ? 'col-span-full row-span-2 lg:col-span-1' : ''} ${i === 4 ? 'md:hidden lg:block' : i > 4 ? 'hidden lg:block' : ''}`}
+              >
+                {photo.slug ? (
+                  <Link href={`/products/${photo.slug}`} aria-label={`Xem tranh ${photo.caption ?? ''}`.trim()} className="absolute inset-0 block">
+                    {inner}
+                  </Link>
+                ) : (
+                  inner
+                )}
+                {photo.caption && (
+                  <figcaption className="pointer-events-none absolute bottom-2 left-2 rounded-[8px] bg-[rgba(20,14,9,0.7)] px-2 py-0.5 text-[12px] text-white">{photo.caption}</figcaption>
+                )}
+              </figure>
+            )
+          })}
         </div>
       </section>
       </Container>

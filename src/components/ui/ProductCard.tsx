@@ -48,7 +48,7 @@ export function ProductCard({ product, onOpen }: ProductCardProps) {
   return (
     <article
       aria-busy={opening}
-      className="dd-pcard flex min-w-0 flex-col"
+      className="dd-pcard relative flex min-w-0 flex-col"
       style={{ opacity: opening ? 0.55 : 1 }}
     >
       <Link href={href} onClick={handleClick} aria-label={product.title} className="relative block aspect-[3/2] overflow-hidden rounded-lg bg-[var(--bg-surface-alt)] lg:aspect-[16/10] lg:rounded-none">
@@ -65,7 +65,8 @@ export function ProductCard({ product, onOpen }: ProductCardProps) {
       <span className="hidden lg:block"><GoldLine /></span>
       <div className="flex flex-1 flex-col pt-2 lg:px-3 lg:pb-3">
         <h3 className="m-0 line-clamp-2 font-body text-[14px] font-semibold leading-[22px] md:text-[16px]">
-          <Link href={href} onClick={handleClick}>
+          {/* ::after covers the whole card, so the price is tappable too */}
+          <Link href={href} onClick={handleClick} className="after:absolute after:inset-0">
             {shortTitle(product.title)}
           </Link>
         </h3>

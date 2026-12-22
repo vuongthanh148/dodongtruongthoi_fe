@@ -13,9 +13,8 @@ import { CustomerPhotosSection } from '@/components/sections/CustomerPhotosSecti
 import { FeaturedProductsSection } from '@/components/sections/FeaturedProductsSection'
 import { CamNangSection } from '@/components/sections/CamNangSection'
 import { OccasionSection } from '@/components/sections/OccasionSection'
-import { HomeHero, HomeSideTiles } from '@/components/sections/HomeHero'
+import { HomeHero } from '@/components/sections/HomeHero'
 import { TrustStrip } from '@/components/sections/TrustStrip'
-import { Container } from '@/components/layout/Container'
 import {
   fetchBanners,
   fetchCustomerPhotos,
@@ -36,8 +35,9 @@ interface HomeClientProps {
   initialCustomerPhotos: CustomerPhoto[]
 }
 
-// Home order follows the dense design: hero, promises, occasions, campaigns (only when
-// live), products, customer photos, craft detail, articles, footer.
+// Home order. lg and up: hero + side tiles, trust box, occasion tiles, campaigns (only when live), paintings, size
+// picker (phase 3), customer photos, craft process, guides. Below lg: hero, trust line, campaigns, paintings, occasion
+// list, size picker, customer photos, craft, guides. The occasions render in both spots and CSS shows one.
 export default function HomeClient({
   initialProducts,
   initialBanners,
@@ -80,15 +80,15 @@ export default function HomeClient({
 
       <TrustStrip />
 
-      <OccasionSection />
+      <OccasionSection variant="tiles" />
 
       <CampaignsSection campaigns={campaignsData} />
 
       <FeaturedProductsSection products={allProducts} loading={isLoading} />
 
-      <Container className="mt-10 md:hidden">
-        <HomeSideTiles className="grid grid-cols-2 gap-2" />
-      </Container>
+      <OccasionSection variant="list" />
+
+      {/* Phase 3: size picker ("Chọn kích thước tranh", #chon-kho) goes here. */}
 
       <CustomerPhotosSection photos={customerPhotos} />
 

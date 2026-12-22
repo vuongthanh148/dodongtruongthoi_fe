@@ -57,7 +57,6 @@ export function BannerSection({ banners }: BannerSectionProps) {
             items={banners}
             currentIndex={currentIndex}
             onIndexChange={setCurrentIndex}
-            autoScrollMs={7000}
             navColor="light"
             showNav={false}
             showDots={false}

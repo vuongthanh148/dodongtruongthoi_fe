@@ -26,13 +26,13 @@ Add `?theme=christmas` (or `tet`, `default`, `dong-dem`) to any URL. It is store
 | `src/lib/theme-config.ts` | Theme ids, schedule, `resolveTheme`, lock, `FALLBACK_THEME`, CSS tokens (`themeVars`) and `seasonalVars()` (dark paint, `--inlay`, `--bar-pattern`, `--gutter-pattern`, `--page-wash`, `--nav-rule`, `--surface-sheen`, gold border…) for tet/christmas only |
 | `src/lib/seasonal.ts` | Pure data: every ornament path, size, offset and copy per theme (`SEASONAL.tet` / `SEASONAL.christmas`) |
 | `src/components/theme/seasonal/` | `useSeasonal()` (null for default/dong-dem), `Orn`, `LightString`, `Glyphs` (blossom/holly), `TitleRule`, `GoldLine`, `GutterOrnaments`, `SiteGutter`, `HeroOrnaments`, `GreetingTile`, `FooterStrip`, `FooterOrnaments`, `FxToggle`, `fx.ts` |
-| `src/app/globals.css` (bottom section) | Theme-scoped CSS: info bar / footer pattern + inlay, nav rule, gold borders, hero background + reserved zone, quick-pick tile switching |
+| `src/app/globals.css` (bottom section) | Theme-scoped CSS: info bar / footer pattern + inlay, nav rule, gold borders, hero background + reserved zone, guide cards |
 | `public/themes/v3/{tet,christmas}/*.webp` | Assets (below) |
 
 Rules every ornament follows: `<img data-orn alt="" aria-hidden>`, `pointer-events:none`, absolutely positioned in an empty zone, shared shadow `drop-shadow(0 3px 5px rgba(70,15,8,.16))`.
 
-Zones: side gutters (only ≥1424px viewport, gutter ≥72px), the banner's reserved right zone (180px desktop / 130–136 tablet / 54 phone; the framed CMS photo and the text are kept out of it), empty cells at the end of the product grid, the 128/72px strip above the footer, the footer watermark, the tile "Khắc tên, khắc logo" corner (not on phones). The hero stays the CMS banner (title, subtitle, button, photo from the CMS); the seasonal background (`hero-d/m.webp`) shows across the whole banner, with no dark overlay. Layout: desktop/tablet = text on the left, the CMS photo in a framed box (radius 4px, light inner line) in the middle, branch in the reserved zone; phone = photo on top, then a row with the title and "Xem ngay" (subtitle hidden). Portrait CMS photos are cropped to their lower part (burned-in caption stays out of the frame); landscape photos use cover. Styles: `.dd-hero-*` in `globals.css`.
-The "Chọn nhanh theo dịp" tiles show a 56x42 thumbnail on tablet/desktop in these themes (`thumbUrl` in `HOME_OCCASIONS`, Cloudinary crops of the shop's own paintings with captions and phone numbers cropped out; decorative, `alt=""`).
+Zones: side gutters (only ≥1424px viewport, gutter ≥72px), the banner's reserved right zone (180px desktop / 130–136 tablet / 54 phone; the framed CMS photo and the text are kept out of it), empty cells at the end of the product grid (lg and up only), the 128/72px strip above the footer, the footer watermark, the side-tile corner (lg and up only; the side tiles do not show below lg). The hero stays the CMS banner (title, subtitle, button, photo from the CMS); the seasonal background (`hero-d/m.webp`) shows across the whole banner, with no dark overlay. Layout: desktop/tablet = text on the left, the CMS photo in a framed box (radius 4px, light inner line) in the middle, branch in the reserved zone; phone = photo on top, then a row with the title and "Xem ngay" (subtitle hidden). Portrait CMS photos are cropped to their lower part (burned-in caption stays out of the frame); landscape photos use cover. Styles: `.dd-hero-*` in `globals.css`.
+The occasion tiles (lg and up, all themes) show a 56x42 thumbnail (`OCCASION_THUMBS` in `content-data.ts`, keyed by occasion id; Cloudinary crops of the shop's own paintings with captions and phone numbers cropped out; decorative, `alt=""`). Occasions live in one list, `src/lib/listing-occasions.ts`. Below lg the home page shows a plain "Tranh theo dịp" link list instead.
 
 ### Site-wide vs homepage-only
 **Site-wide (every storefront page; tet/christmas only, other themes render nothing):**
@@ -46,7 +46,9 @@ The "Chọn nhanh theo dịp" tiles show a 56x42 thumbnail on tablet/desktop in 
 
 Retired for tet/christmas: `TetEdgeDecor`, the old seasonal `ThemeHero` art (`ThemeHero` still serves other themes with a themed banner), falling petals/snow (`ThemeEffects` returns nothing for them; Đồng đêm embers remain). Old files in `public/themes/*` are kept (CMS records may reference them) but unused by code.
 
-Greeting tile ("Chúc Mừng Năm Mới" / "Giáng Sinh An Lành"): fills the cells left empty at the end of the product grid at 2 / 3 / 4 columns and links to Zalo. At column counts where it shows, the usual "Chọn nhanh theo dịp" tile steps aside; where the grid is already full, only the quick-pick tile shows (nothing is added).
+Greeting tile ("Chúc Mừng Năm Mới" / "Giáng Sinh An Lành"): shows from lg only, filling the cells left empty at the end of the 4-column product grid, and links to Zalo. Below lg it is not shown. In the other themes the "Tranh theo dịp" quick-pick tile (lg only) takes those empty cells instead; where the grid is full, nothing is added.
+
+Trust strip: lg and up = one box of four cells with a 1px gold gutter, a blossom/holly glyph per cell in the seasonal themes ("✓" in the accent colour in default and dong-dem). Below lg = plain centred text with gold dots, no box, no glyphs. Guides: lg = three cards (gold border, 3px accent edge in the seasonal themes), below lg = plain list.
 
 ## 3. Assets (`public/themes/v3/`, WebP with alpha, q85)
 

@@ -16,7 +16,7 @@ import { SectionTitle } from '@/components/ui/SectionTitle'
 import { FAQ_ITEMS, LISTING_COPY } from '@/lib/content-data'
 import { HOTLINE_TEL, SOCIAL_LINKS } from '@/lib/constants'
 import { defaultVariantRange } from '@/lib/listing-price'
-import { OCCASIONS, inOccasion } from '@/lib/listing-occasions'
+import { OCCASIONS, inOccasion, occasionIndex } from '@/lib/listing-occasions'
 import { fetchCategories, loadProducts } from '@/lib/storefront-api'
 import { SWR_KEYS } from '@/lib/swr-keys'
 import type { Category, Product } from '@/lib/types'
@@ -59,7 +59,9 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
   const campaignId = urlParams?.get('campaign') ?? undefined
   const qParam = urlParams?.get('q')?.trim() || undefined
 
-  const [occasion, setOccasion] = useState(0)
+  // The chip starts from ?dip=<id> (unknown or missing = "Tất cả"); a click on a chip overrides it.
+  const [pickedOccasion, setOccasion] = useState<number | null>(null)
+  const occasion = pickedOccasion ?? occasionIndex(urlParams?.get('dip'))
   const activeCategoryId = categoryId ?? urlParams?.get('category') ?? 'all'
 
   const [sort, setSort] = useState<Sort>('featured')
@@ -116,7 +118,7 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
     <div role="group" aria-label="Dịp tặng" className="flex flex-wrap gap-2">
       {OCCASIONS.map((o, i) => (
         <button
-          key={o.label}
+          key={o.id}
           type="button"
           aria-pressed={occasion === i}
           onClick={() => setOccasion(i)}

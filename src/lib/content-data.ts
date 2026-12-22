@@ -279,84 +279,46 @@ export const BLOG_POSTS: BlogPost[] = [
 
 // ── Home ─────────────────────────────────────────────────────────────────────
 
-export interface OccasionCard {
-  id: string
-  title: string
-  subtitle: string
-  picks: string
-  fromPrice: number
-  tag?: string
-  dark?: boolean
-  href: string
-  imageUrl?: string
-  /** Small crop of the shop's own painting (caption and phone number cropped out); shown in the seasonal-theme tiles. */
-  thumbUrl?: string
-}
-
 const CLD = 'https://res.cloudinary.com/dodongtruongthoi/image/upload/'
 // Crop first (pixels of the original), then resize to 168x126 (3x of the 56x42 tile thumbnail).
 const thumb = (crop: string, path: string) => `${CLD}c_crop,${crop}/c_fill,w_168,h_126/f_auto,q_auto/${path}`
 
-// imageUrl: clean (no-watermark) stock photos standing in for a featured
-// piece until real product photography exists — our only real product
-// photos are raw shop snapshots with a phone number baked into the image.
-export const HOME_OCCASIONS: OccasionCard[] = [
-  {
-    id: 'bieu',
-    title: 'Biếu sếp, đối tác',
-    subtitle: 'Trang trọng, ý nghĩa thăng tiến và thành công',
-    picks: 'Mã Đáo Thành Công · Thuận Buồm Xuôi Gió',
-    fromPrice: 5500000,
-    dark: true,
-    href: '/products/ma-dao-thanh-cong',
-    imageUrl: '/lang-nghe/thuan-buom-xuoi-gio.jpg',
-    thumbUrl: thumb('x_1160,y_1900,w_1080,h_810', 'v1797128085/library/yzhfdjwcsvyio4orqc5b.jpg'),
-  },
-  {
-    id: 'bome',
-    title: 'Tặng bố mẹ, mừng thọ',
-    subtitle: 'Gợi nhớ cội nguồn, cầu phúc thọ an khang',
-    picks: 'Cội Nguồn Quê Hương · Ngọc Đường Phú Quý',
-    fromPrice: 5000000,
-    href: '/products/coi-nguon-que-huong',
-    imageUrl: 'https://images.unsplash.com/photo-1612704057720-e8f66bade6ca?w=600&h=450&fit=crop&q=80',
-    thumbUrl: thumb('x_350,y_1140,w_330,h_248', 'v1797127545/library/fezuy1fwqjhjidagouog.jpg'),
-  },
-  {
-    id: 'tangia',
-    title: 'Mừng tân gia',
-    subtitle: 'Mảng tường mới, món quà ở lại nhiều năm',
-    picks: 'Cội Nguồn Quê Hương · Chim Công',
-    fromPrice: 5000000,
-    href: '/products',
-    imageUrl: 'https://images.unsplash.com/photo-1771795639001-a084a0d1045e?w=600&h=450&fit=crop&q=80',
-    thumbUrl: thumb('x_907,y_2197,w_1007,h_756', 'v1797128120/library/haszqcujjxouskyxqhwj.jpg'),
-  },
-  {
-    id: 'doanhnghiep',
-    title: 'Quà doanh nghiệp',
-    subtitle: SHOW_ENGRAVE ? 'Khắc tên, khắc logo theo yêu cầu' : 'Quà tặng đối tác, khách hàng',
-    picks: 'Mã Đáo Thành Công · Cội Nguồn Quê Hương',
-    fromPrice: 5000000,
-    href: '/products',
-    imageUrl: 'https://images.unsplash.com/photo-1769647097493-b2b891eb21bb?w=600&h=450&fit=crop&q=80',
-    thumbUrl: thumb('x_90,y_300,w_250,h_188', 'v1785686232/library/ghebbfu6xwvsjdt8g6nf.png'),
-  },
-]
-
-export const OCCASIONS_COPY = {
-  eyebrow: 'Chọn quà theo dịp',
-  title: 'Mỗi món quà, một lời chúc',
-  action: 'Nhờ tư vấn qua Zalo',
+// Small crops of the shop's own paintings (caption and phone number cropped out) for the occasion tiles on lg and up,
+// keyed by occasion id (lib/listing-occasions.ts). Decorative (alt=""). Each uses the first painting named in the
+// occasion's meta; Vinh Quy and Ngọc Đường have no clean crop yet, so Cội Nguồn stands in.
+const THUMB_COI_NGUON = thumb('x_350,y_1140,w_330,h_248', 'v1797127545/library/fezuy1fwqjhjidagouog.jpg')
+export const OCCASION_THUMBS: Record<string, string> = {
+  'tan-gia': thumb('x_907,y_2197,w_1007,h_756', 'v1797128120/library/haszqcujjxouskyxqhwj.jpg'), // Chim Công
+  'phong-tho': THUMB_COI_NGUON,
+  'bo-me': THUMB_COI_NGUON,
+  'khai-truong': thumb('x_90,y_300,w_250,h_188', 'v1785686232/library/ghebbfu6xwvsjdt8g6nf.png'), // Mã Đáo Thành Công
 }
 
-export const CRAFT_STEPS: { title: string; body: string }[] = [
-  { title: 'Vẽ mẫu', body: 'Nghệ nhân vẽ mẫu trên giấy, dán lên tấm đồng.' },
-  { title: 'Thúc nổi tạo khối', body: 'Dùng búa và đục thúc từ mặt sau để đẩy hình khối nổi lên.' },
-  { title: 'Chạm tỉa chi tiết', body: 'Chạm ở mặt trước bằng những mũi đục nhỏ: phiến lá, đường vân, nếp mái.' },
-  { title: 'Mài trơn', body: 'Mài cho bề mặt đồng mịn, đều.' },
-  { title: 'Làm màu', body: 'Đánh bóng và lên màu cho tranh.' },
-  { title: 'Lên khung và kiểm tra', body: 'Đóng khung gỗ, kiểm tra lại trước khi giao.' },
+// The 8 steps of making a pressed-relief painting, copied word for word from the approved design (STEPS in
+// home-dense.jsx). Used by CraftSteps on the home page and on /craft-village. `icon` = the shapes of a 24x24 stroke icon.
+export type StepShape = { d: string } | { x: number; y: number; width: number; height: number; rx?: number }
+export interface CraftStep {
+  title: string
+  body: string
+  icon: StepShape[]
+}
+export const CRAFT_STEPS: CraftStep[] = [
+  { title: 'Vẽ mẫu', body: 'Vẽ mẫu trên giấy rồi dán lên tấm đồng.', icon: [{ d: 'M4 20l1-4.5L16.5 4 20 7.5 8.5 19z' }, { d: 'M14 6.5l3.5 3.5M5 15.5L8.5 19' }] },
+  { title: 'Gắn bàn trám', body: 'Cố định tấm đồng trên lớp nhựa thông để chạm không bị xê dịch.', icon: [{ d: 'M3 8h18v4H3z' }, { d: 'M5 12v8M19 12v8M3 5.5h18' }, { d: 'M9 15.5h6M8 18.5h8' }] },
+  { title: 'Thúc nổi', body: 'Dùng búa và đục thúc từ mặt sau cho hình nổi lên.', icon: [{ d: 'M7 4h8.5l3.5 3v2.5H7z' }, { d: 'M10 9.5h3.5V21H10z' }] },
+  { title: 'Chạm tỉa', body: 'Lật mặt trước, tỉa từng phiến lá, đường vân, nếp mái.', icon: [{ d: 'M14 3l7 7-3.5 3.5-7-7z' }, { d: 'M12.2 8.2L5 15.5 3.5 20.5 8.5 19l7.3-7.2' }] },
+  {
+    title: 'Làm sạch, mài trơn',
+    body: 'Hơ lửa cho nhựa thông chảy ra, rồi mài bề mặt mịn đều.',
+    icon: [{ x: 4, y: 5, width: 13, height: 7, rx: 1.5 }, { d: 'M4 9h13M3 16c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0M3 20c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0' }],
+  },
+  { title: 'Phủ ánh vàng', body: 'Phủ lớp màu vàng làm nổi các chi tiết trên tranh.', icon: [{ d: 'M4 9l9-4 7 6-9 4.5z' }, { d: 'M4 9v4l7 6.5 9-4.5v-4M11 15.5v4' }, { d: 'M18.5 2.5v3M17 4h3' }] },
+  {
+    title: 'Lên màu, phủ bóng',
+    body: 'Tô nền tranh, phủ lớp bóng bảo vệ bề mặt.',
+    icon: [{ d: 'M20.5 3.5c-4 1.5-8 5-10 8.5l2 2c3.5-2 7-6 8-10.5z' }, { d: 'M9.5 13c-3 0-3.5 2.5-3.5 4 0 1.2-1 2-2.5 2.5 4 1.5 8.5.5 8.5-3.5z' }],
+  },
+  { title: 'Lên khung, kiểm tra', body: 'Đóng khung gỗ, kiểm tra lại trước khi giao.', icon: [{ x: 3, y: 4, width: 18, height: 16 }, { x: 6, y: 7, width: 12, height: 10 }, { d: 'M9 12l2.2 2.2L15.2 10' }] },
 ]
 
 export interface CraftDetailHotspot {
@@ -369,11 +331,7 @@ export interface CraftDetailHotspot {
   imageAlt: string
 }
 
-// Close-ups of the Cội Nguồn Quê Hương painting, cropped from the shop's own installed-photo.
-// x/y are fractions (0–1) of the overview image's width/height, used to place the pin.
-export const CRAFT_DETAIL_IMAGE = '/craft-detail/coi-nguon-tong-the.jpg'
-export const CRAFT_DETAIL_IMAGE_ALT = 'Tranh đồng Cội Nguồn Quê Hương trong khung gỗ, nhìn toàn bức'
-
+// Four close-ups of the Cội Nguồn Quê Hương painting, cropped from the shop's own installed-photo (home page, "Quy trình chế tác").
 export const CRAFT_DETAIL_HOTSPOTS: CraftDetailHotspot[] = [
   {
     n: 1,
@@ -412,13 +370,6 @@ export const CRAFT_DETAIL_HOTSPOTS: CraftDetailHotspot[] = [
     imageAlt: 'Cận cảnh góc khung gỗ chạm và viền tấm nền đồng',
   },
 ]
-
-export const CRAFT_DETAIL_COPY = {
-  eyebrow: 'Chi tiết thủ công',
-  title: 'Nhìn gần từng đường chạm',
-  stepsTitle: '6 công đoạn thủ công cho mỗi sản phẩm',
-  note: 'Kích thước, loại đồng và khung gỗ ghi riêng trên trang từng sản phẩm.',
-}
 
 export const CRAFT_BAND_COPY = {
   eyebrow: 'Làng Đại Bái',

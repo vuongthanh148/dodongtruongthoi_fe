@@ -686,6 +686,34 @@ footer :focus-visible {
   }
 }
 
+/* Guides: a plain text list below lg; from lg three bordered cards (gold border and a 3px accent edge in the seasonal themes). */
+.dd-guide {
+  display: block;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+  font-size: 16px;
+  line-height: 24px;
+}
+.dd-guide:first-child {
+  border-top: 0;
+}
+@media (min-width: 1024px) {
+  .dd-guide,
+  .dd-guide:first-child {
+    padding: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  :is([data-theme='tet'], [data-theme='christmas']) .dd-guide {
+    border-color: var(--border-gold);
+    border-left: 3px solid var(--accent);
+  }
+}
+
 /* Product card: borderless below lg, bordered card from lg (seasonal themes get the gold border). */
 @media (min-width: 1024px) {
   .dd-pcard {
@@ -830,24 +858,12 @@ svg.dd-orn {
 :is([data-theme='tet'], [data-theme='christmas']) .dd-searchrow {
   border-bottom: 1px solid var(--nav-rule);
 }
-/* Headings, cards, trust row, guide cards */
+/* Headings and cards */
 :is([data-theme='tet'], [data-theme='christmas']) .dd-sec-title {
   color: var(--accent-hover) !important;
 }
 :is([data-theme='tet'], [data-theme='christmas']) .dd-card {
   border-color: var(--border-gold);
-}
-:is([data-theme='tet'], [data-theme='christmas']) .dd-guide {
-  border-left: 3px solid var(--accent);
-}
-:is([data-theme='tet'], [data-theme='christmas']) .dd-trust-li {
-  box-shadow: inset 0 0 0 1px var(--border-gold);
-}
-:is([data-theme='tet'], [data-theme='christmas']) .dd-check {
-  background: transparent;
-}
-:is([data-theme='tet'], [data-theme='christmas']) .dd-check-mark {
-  display: none;
 }
 /* Mobile call / Zalo bar: gold top line (Zalo button keeps Zalo blue) */
 :is([data-theme='tet'], [data-theme='christmas']) .dd-callbar {
@@ -1038,21 +1054,5 @@ html[data-preview] .dd-gutter-page {
   }
   .dd-hs-title {
     font-size: 26px;
-  }
-}
-/* Greeting tile takes the empty cells at the end of the product grid; the quick-pick tile steps aside at those widths */
-@media (max-width: 767px) {
-  :is([data-theme='tet'], [data-theme='christmas']) .dd-quick-h2 {
-    display: none;
-  }
-}
-@media (min-width: 768px) and (max-width: 1023px) {
-  :is([data-theme='tet'], [data-theme='christmas']) .dd-quick-h3 {
-    display: none;
-  }
-}
-@media (min-width: 1024px) {
-  :is([data-theme='tet'], [data-theme='christmas']) .dd-quick-h4 {
-    display: none;
   }
 }

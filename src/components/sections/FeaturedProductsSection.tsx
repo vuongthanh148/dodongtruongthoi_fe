@@ -1,34 +1,44 @@
+'use client'
+
+import Link from 'next/link'
 import { Container } from '@/components/layout/Container'
 import { GreetingTile } from '@/components/theme/seasonal/GreetingTile'
+import { useSeasonal } from '@/components/theme/seasonal/useSeasonal'
 import { PRODUCT_GRID, ProductCard, ProductCardSkeleton } from '@/components/ui/ProductCard'
 import { QuickPickTile } from '@/components/ui/QuickPickTile'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { emptyCells } from '@/lib/seasonal'
 import type { Product } from '@/lib/types'
 
-const HOME_LIMIT = 11
+// Phone shows 4 paintings, tablet 6, lg and up all of them (CSS only, so the server HTML is right at every width).
+// Below lg a "Xem cả N mẫu tranh" button follows; "Xem tất cả" in the title shows from lg only.
+const visibleFrom = (i: number) => (i < 4 ? '' : i < 6 ? 'hidden md:block' : 'hidden lg:block')
 
 export function FeaturedProductsSection({ products, loading }: { products: Product[]; loading: boolean }) {
-  const shown = products.slice(0, HOME_LIMIT)
-  // Seasonal themes: the greeting tile takes the cell(s) left empty after the last product (2 / 3 / 4 columns).
-  // Where a column count leaves no empty cell, the usual "Chọn nhanh theo dịp" tile stays. Both are CSS-switched per
-  // breakpoint, so the server HTML is right for every width. Other themes render only QuickPickTile, as before.
-  const e2 = emptyCells(shown.length, 2)
-  const e3 = emptyCells(shown.length, 3)
-  const e4 = emptyCells(shown.length, 4)
-  // CSS (globals.css, seasonal themes only) hides the quick-pick tile at the column counts where the greeting tile shows.
-  const quickCls = ['dd-quick', e2 > 0 && 'dd-quick-h2', e3 > 0 && 'dd-quick-h3', e4 > 0 && 'dd-quick-h4'].filter(Boolean).join(' ')
+  const art = useSeasonal()
+  // lg only: the greeting tile (seasonal themes) or the quick-pick tile (other themes) takes the cells left empty at
+  // the end of the 4-column grid.
+  const e4 = emptyCells(products.length, 4)
   return (
-    <Container className="mt-3">
+    <Container className="mt-8 lg:mt-3">
       <section>
-        <SectionTitle title="Tranh đồng" action={{ label: 'Xem tất cả', href: '/products' }} />
+        <SectionTitle title="Tranh đồng" action={{ label: 'Xem tất cả', href: '/products' }} actionClassName="max-lg:hidden" />
         <div className={PRODUCT_GRID}>
           {loading
             ? [0, 1, 2, 3].map((i) => <ProductCardSkeleton key={i} />)
-            : shown.map((p) => <ProductCard key={p.id} product={p} />)}
-          {!loading && <GreetingTile e2={e2} e3={e3} e4={e4} />}
-          <QuickPickTile className={quickCls} />
+            : products.map((p, i) => (
+                <div key={p.id} className={`min-w-0 [&>*]:h-full ${visibleFrom(i)}`}>
+                  <ProductCard product={p} />
+                </div>
+              ))}
+          {!loading && art && <GreetingTile e2={0} e3={0} e4={e4} />}
+          {!loading && !art && e4 > 0 && <QuickPickTile span={e4} />}
         </div>
+        {!loading && products.length > 0 && (
+          <Link href="/products" className="dd-btn mt-6 flex h-12 w-full md:mx-auto md:mt-8 md:w-[320px] lg:hidden">
+            Xem cả {products.length} mẫu tranh
+          </Link>
+        )}
       </section>
     </Container>
   )
