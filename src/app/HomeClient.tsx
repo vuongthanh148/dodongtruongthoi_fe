@@ -23,6 +23,7 @@ import {
   type Banner,
   type Campaign,
 } from '@/lib/storefront-api'
+import type { HomeConfig } from '@/lib/home-config'
 import { useCampaigns } from '@/lib/use-campaigns'
 import { SWR_KEYS } from '@/lib/swr-keys'
 import type { CustomerPhoto, Product } from '@/lib/types'
@@ -34,6 +35,8 @@ interface HomeClientProps {
   initialBanners: Banner[]
   initialCampaigns: Campaign[]
   initialCustomerPhotos: CustomerPhoto[]
+  /** Blocks switched on or off in the CMS (/admin/home). */
+  homeConfig: HomeConfig
 }
 
 // Home order. lg and up: hero + side tiles, trust box, occasion tiles, campaigns (only when live), paintings, size
@@ -44,6 +47,7 @@ export default function HomeClient({
   initialBanners,
   initialCampaigns,
   initialCustomerPhotos,
+  homeConfig,
 }: HomeClientProps) {
   const { theme, config } = useTheme()
   const seasonal = useSeasonal()
@@ -89,11 +93,11 @@ export default function HomeClient({
 
       <OccasionSection variant="list" />
 
-      <SizePicker products={allProducts} />
+      {homeConfig.sizePicker ? <SizePicker products={allProducts} /> : null}
 
-      <CustomerPhotosSection photos={customerPhotos} />
+      {homeConfig.customerPhotos ? <CustomerPhotosSection photos={customerPhotos} /> : null}
 
-      <CraftDetailSection />
+      {homeConfig.craftSteps ? <CraftDetailSection /> : null}
 
       <CamNangSection />
 
