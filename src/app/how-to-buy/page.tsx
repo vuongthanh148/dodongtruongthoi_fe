@@ -1,69 +1,44 @@
-'use client'
-
-import { Container } from '@/components/layout/Container'
-import { ReadColumn } from '@/components/layout/ReadColumn'
+import Link from 'next/link'
 import { ContentPageShell } from '@/components/content/ContentPageShell'
+import { PolicyContact } from '@/components/content/PolicyContact'
+import { SidePanel, TEXT_LINK, TWO_COLUMNS } from '@/components/content/SidePanel'
+import { Container } from '@/components/layout/Container'
+import { PageHead } from '@/components/layout/PageHead'
 import { CONTENT_PAGE_META, GUIDE_COPY, GUIDE_STEPS } from '@/lib/content-data'
 
+// Five steps, copied from GuidePage in the approved design. No HowTo data: the page never had any.
 export default function BuyGuidePage() {
   return (
     <ContentPageShell topTitle={CONTENT_PAGE_META.guide.topTitle} crumbs={CONTENT_PAGE_META.guide.crumbs}>
+      <PageHead title={GUIDE_COPY.title} />
       <Container className="w-full pb-8 md:pb-10">
-        <ReadColumn>
-          <div className="mb-3 md:mb-4">
-            <h1
-              className="text-[22px] md:text-[28px]"
-              style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, lineHeight: 1.15, margin: 0, color: 'var(--text-primary)', textWrap: 'balance' }}
-            >
-              {GUIDE_COPY.title}
-            </h1>
-          </div>
-
-          <ol className="m-0 flex list-none flex-col p-0">
-            {GUIDE_STEPS.map((step, index) => (
-              <li
-                key={step.n}
-                className="grid grid-cols-[40px_minmax(0,1fr)] gap-4 py-5 md:grid-cols-[56px_minmax(0,1fr)] md:gap-5 md:py-7"
-                style={{ borderTop: index > 0 ? '1px solid var(--border)' : 'none' }}
-              >
-                <span
-                  className="text-gold text-[28px] md:text-[36px]"
-                  style={{ fontFamily: 'var(--font-body)', fontWeight: 600, lineHeight: 1 }}
+        <div className={TWO_COLUMNS}>
+          <ol className="dd-card m-0 list-none px-4 py-1">
+            {GUIDE_STEPS.map((step, i) => (
+              <li key={step.title} className={`grid grid-cols-[32px_minmax(0,1fr)] gap-3 py-3 ${i ? 'border-t border-[var(--border-soft)]' : ''}`}>
+                <b
+                  aria-hidden="true"
+                  className="grid h-8 w-8 place-items-center rounded-full bg-[var(--accent)] text-[16px] text-[var(--on-accent,#fffdf7)]"
                 >
-                  {step.n}
+                  {i + 1}
+                </b>
+                <span>
+                  <h2 className="m-0 font-body text-[16px] font-semibold leading-snug">{step.title}</h2>
+                  <p className="m-0 text-[16px] leading-[1.6] text-[var(--text-secondary)]">{step.body}</p>
                 </span>
-                <div style={{ minWidth: 0 }}>
-                  <h2
-                    className="text-[19px] md:text-[22px]"
-                    style={{ fontFamily: 'var(--font-body)', fontWeight: 600, lineHeight: 1.3, margin: 0, color: 'var(--text-primary)' }}
-                  >
-                    {step.title}
-                  </h2>
-                  {step.subtitle ? (
-                    <div className="mt-1" style={{ fontSize: 14, color: 'var(--bronze)', lineHeight: 1.4 }}>
-                      {step.subtitle}
-                    </div>
-                  ) : null}
-                  {step.body ? (
-                    <p className="mb-0 mt-2.5 text-[15px] md:text-base" style={{ lineHeight: 1.75, color: 'var(--text-secondary)', textWrap: 'pretty' }}>
-                      {step.body}
-                    </p>
-                  ) : null}
-                  {step.steps && step.steps.length > 0 ? (
-                    <ol
-                      className="m-0 mt-3 flex flex-col gap-2 list-decimal list-inside pl-5 text-[15px] md:text-base"
-                      style={{ lineHeight: 1.6, color: 'var(--text-secondary)' }}
-                    >
-                      {step.steps.map((s) => (
-                        <li key={s}>{s}</li>
-                      ))}
-                    </ol>
-                  ) : null}
-                </div>
               </li>
             ))}
           </ol>
-        </ReadColumn>
+          <SidePanel title="Đặt hàng qua điện thoại">
+            <PolicyContact prefix="Gọi" stack />
+            <Link href="/products" className={TEXT_LINK}>
+              Xem tranh →
+            </Link>
+            <Link href="/policies/payment" className={TEXT_LINK}>
+              Cách thanh toán →
+            </Link>
+          </SidePanel>
+        </div>
       </Container>
     </ContentPageShell>
   )

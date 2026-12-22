@@ -1,74 +1,58 @@
-import Link from 'next/link'
-import { ArticleImage } from '@/components/content/ArticleImage'
-import { BLOG_COPY, type BlogPost } from '@/lib/content-data'
+'use client'
 
-export function PostMeta({ post, size = 12 }: { post: BlogPost; size?: 12 | 13 }) {
+import Link from 'next/link'
+import { useState } from 'react'
+import { imgUrl } from '@/lib/image'
+import type { BlogPost } from '@/lib/content-data'
+
+// Picture that fills its box (object-cover). Falls back to the bronze block if there is none or it fails to load.
+function CoverImage({ post, className = '', eager = false }: { post: BlogPost; className?: string; eager?: boolean }) {
+  const [failed, setFailed] = useState(false)
+  const src = post.heroImage?.src
+  const url = src && src.includes('res.cloudinary.com') && src.includes('/upload/') ? imgUrl(src, { w: 1000 }) : src
+  if (!url || failed) return <div aria-hidden="true" className={`bronze-art dark ${className}`} />
   return (
-    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1" style={{ fontSize: size, color: 'var(--text-muted)' }}>
-      <span style={{ color: 'var(--bronze)', fontWeight: 600 }}>{post.tag}</span>
-      <span>{post.date}</span>
-      <span>{BLOG_COPY.readTime(post.readMinutes)}</span>
-    </div>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={url}
+      alt={post.heroImage?.alt ?? post.title}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      onError={() => setFailed(true)}
+      className={`block bg-[var(--bg-surface-alt)] object-cover ${className}`}
+    />
   )
 }
 
-// Blog card. Titles use the body font at 600 (HANDOFF: card titles are body font).
-// The featured card puts the image and text side by side at lg+.
-export function PostCard({ post, featured = false, compact = false }: { post: BlogPost; featured?: boolean; compact?: boolean }) {
-  if (compact) {
-    return (
-      <Link
-        href={`/guides/${post.id}`}
-        className="mm-tile grid min-w-0 grid-cols-[96px_minmax(0,1fr)] items-center gap-3 rounded-[10px] border border-[var(--border-soft)] bg-[var(--bg-card)] p-2 md:grid-cols-[160px_minmax(0,1fr)] lg:grid-cols-[200px_minmax(0,1fr)]"
-      >
-        <div className="aspect-[3/2] overflow-hidden rounded-[6px] lg:aspect-auto lg:h-full lg:min-h-[130px]">
-          <ArticleImage src={post.heroImage?.src} alt={post.heroImage?.alt ?? post.title} ratio="3/2" className="lg:!aspect-auto" />
-        </div>
-        <div className="flex min-w-0 flex-col gap-1">
-          <PostMeta post={post} />
-          <div
-            className="text-[14px] md:text-[18px]"
-            style={{ fontFamily: 'var(--font-body)', fontWeight: 600, lineHeight: 1.35, color: 'var(--text-primary)', textWrap: 'balance' }}
-          >
-            {post.title}
-          </div>
-        </div>
-      </Link>
-    )
-  }
+const TAG = 'block text-[14px] font-semibold leading-snug text-[var(--accent)]'
+
+/** Big card: picture on top (fills the column height from lg), tag and title below. */
+export function PostLeadCard({ post }: { post: BlogPost }) {
+  return (
+    <Link href={`/guides/${post.id}`} className="dd-card mm-tile flex min-w-0 flex-col overflow-hidden">
+      <div className="relative block h-[120px] md:h-[230px] lg:h-auto lg:min-h-[330px] lg:flex-1">
+        <CoverImage post={post} eager className="absolute inset-0 h-full w-full" />
+      </div>
+      <span className="block px-3 py-2.5 md:px-4 md:py-3">
+        <span className={TAG}>{post.tag}</span>
+        <span className="block font-heading text-[18px] font-semibold leading-[1.3] md:text-[22px]">{post.title}</span>
+      </span>
+    </Link>
+  )
+}
+
+/** Row card: small picture (88px phone, 160px from md) beside tag and title. */
+export function PostRowCard({ post, className = '' }: { post: BlogPost; className?: string }) {
   return (
     <Link
       href={`/guides/${post.id}`}
-      className={
-        featured
-          ? 'mm-tile flex min-w-0 flex-col gap-4 md:gap-5 '
-          : 'mm-tile flex min-w-0 flex-col gap-3'
-      }
+      className={`dd-card mm-tile grid min-w-0 grid-cols-[88px_minmax(0,1fr)] items-center gap-3 p-2 md:grid-cols-[160px_minmax(0,1fr)] ${className}`}
     >
-      <div className={`overflow-hidden rounded-[10px] ${featured ? 'aspect-[16/10] lg:aspect-[2.1/1]' : 'aspect-[16/9]'}`}>
-        <ArticleImage src={post.heroImage?.src} alt={post.heroImage?.alt ?? post.title} ratio={featured ? '16/10' : '16/9'} className={featured ? 'lg:!aspect-auto' : ''} />
-      </div>
-      <div className="flex min-w-0 flex-col gap-3">
-        <PostMeta post={post} />
-        <div
-          className={featured ? 'text-[22px] lg:text-[28px]' : 'text-[18px]'}
-          style={{
-            fontFamily: 'var(--font-body)',
-            fontWeight: 600,
-            lineHeight: 1.25,
-            color: 'var(--text-primary)',
-            textWrap: 'balance',
-          }}
-        >
-          {post.title}
-        </div>
-        <div style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.6 }}>{post.excerpt}</div>
-        {featured ? (
-          <div className="mt-1" style={{ fontFamily: 'var(--font-body)', fontStyle: 'italic', color: 'var(--accent)', fontSize: 15 }}>
-            {BLOG_COPY.readMore}
-          </div>
-        ) : null}
-      </div>
+      <CoverImage post={post} className="h-20 w-full rounded-md md:h-[110px]" />
+      <span className="min-w-0">
+        <span className={TAG}>{post.tag}</span>
+        <span className="block text-[14px] font-semibold leading-[1.4] md:text-[18px]">{post.title}</span>
+      </span>
     </Link>
   )
 }

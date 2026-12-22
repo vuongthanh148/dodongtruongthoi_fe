@@ -129,7 +129,7 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
             <div>
               <div
                 style={{
-                  fontFamily: 'var(--font-be-vietnam), sans-serif',
+                  fontFamily: 'var(--font-body)',
                   fontSize: 14,
                   fontWeight: 600,
                   color: 'var(--text-on-dark)',
@@ -140,7 +140,7 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
               </div>
               <div
                 style={{
-                  fontFamily: 'var(--font-lora), serif',
+                  fontFamily: 'var(--font-accent)',
                   fontStyle: 'italic',
                   fontSize: 12,
                   color: 'var(--gold)',
@@ -185,7 +185,7 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
                 <Icon size={18} color="var(--bg-dark)" />
                 <div
                   style={{
-                    fontFamily: 'var(--font-be-vietnam), sans-serif',
+                    fontFamily: 'var(--font-body)',
                     fontWeight: 600,
                     fontSize: 12,
                     color: 'var(--bg-dark)',
@@ -228,7 +228,7 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
             <div
               style={{
                 padding: '0 16px 10px',
-                fontFamily: 'var(--font-be-vietnam), sans-serif',
+                fontFamily: 'var(--font-body)',
                 fontSize: 12,
                 fontWeight: 600,
                 color: 'var(--bronze)',
@@ -269,7 +269,7 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
                   <div>
                     <div
                       style={{
-                        fontFamily: 'var(--font-lora), serif',
+                        fontFamily: 'var(--font-heading)',
                         fontSize: 14,
                         fontWeight: 500,
                         color: 'var(--bg-dark)',
@@ -298,7 +298,7 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
             <div
               style={{
                 padding: '0 16px 10px',
-                fontFamily: 'var(--font-be-vietnam), sans-serif',
+                fontFamily: 'var(--font-body)',
                 fontSize: 12,
                 fontWeight: 600,
                 color: 'var(--bronze)',
@@ -326,7 +326,7 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
               >
                 <span
                   style={{
-                    fontFamily: 'var(--font-be-vietnam), sans-serif',
+                    fontFamily: 'var(--font-body)',
                     fontSize: 13.5,
                     color: 'var(--text-secondary)',
                   }}
@@ -349,7 +349,7 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
           >
             <div
               style={{
-                fontFamily: 'var(--font-be-vietnam), sans-serif',
+                fontFamily: 'var(--font-body)',
                 fontSize: 12,
                 fontWeight: 600,
                 color: 'var(--gold)',
@@ -396,7 +396,7 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
             </div>
             <div
               style={{
-                fontFamily: 'var(--font-lora), serif',
+                fontFamily: 'var(--font-heading)',
                 fontSize: 18,
                 fontWeight: 700,
                 color: 'var(--gold)',

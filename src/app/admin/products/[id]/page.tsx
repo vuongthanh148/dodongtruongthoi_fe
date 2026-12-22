@@ -2,6 +2,8 @@
 
 import { AdminLayout } from '@/components/admin/AdminLayout'
 import { AdminGuard } from '@/components/admin/AdminGuard'
+import { CMS_INPUT, CMS_SUMMARY, CmsCard, CmsField, CmsSwitchRow } from '@/components/admin/cms'
+import { PriceTable, type SKUFormRow, type SizeFormRow } from '@/components/admin/products/PriceTable'
 import { Field } from '@/components/admin/Field'
 import {
   adminGet,
@@ -14,6 +16,8 @@ import {
 } from '@/lib/admin-api'
 import { toast } from 'sonner'
 import { getAdminToken } from '@/lib/admin-auth'
+import { missingPrice } from '@/lib/admin-price-table'
+import { shortTitle } from '@/lib/short-title'
 import { notifyProductIndexNow } from '@/lib/indexnow'
 import { DEFAULT_PLACE_LABELS, ZODIAC } from '@/lib/data'
 import type {
@@ -48,25 +52,15 @@ interface ProductFormState {
   sort_order: string
 }
 
-interface SizeFormRow {
-  id: string
-  size_label: string
-  size_code: string
-  sort_order: string
-}
-
-interface SKUFormRow {
-  size_code: string | null
-  attrs: Record<string, string>
-  price: string
-}
-
 interface VariantOptionRow {
   key: string
   label: string
   values: string // comma-separated
   priced?: boolean // the option changes the price (every SKU carries it)
 }
+
+const BACK = { label: 'Sản phẩm', href: '/admin/products' }
+const TEXTAREA = `${CMS_INPUT} h-auto resize-y py-2.5 leading-normal`
 
 const emptyForm: ProductFormState = {
   id: '',
@@ -100,14 +94,14 @@ const placeOptions: SelectOption[] = Object.entries(DEFAULT_PLACE_LABELS).map(([
 const selectStyles: StylesConfig<SelectOption, boolean> = {
   control: (base, state) => ({
     ...base,
-    borderColor: state.isFocused ? '#7f1d1d' : '#d1d5db',
+    borderColor: state.isFocused ? 'var(--admin-primary)' : '#d1d5db',
     boxShadow: 'none',
     minHeight: 42,
-    '&:hover': { borderColor: '#7f1d1d' },
+    '&:hover': { borderColor: 'var(--admin-primary)' },
   }),
   valueContainer: (base) => ({ ...base, padding: '3px 10px' }),
   multiValue: (base) => ({ ...base, backgroundColor: '#fef2f2' }),
-  multiValueLabel: (base) => ({ ...base, color: '#7f1d1d' }),
+  multiValueLabel: (base) => ({ ...base, color: 'var(--admin-primary)' }),
   menu: (base) => ({ ...base, zIndex: 50 }),
 }
 
@@ -126,6 +120,9 @@ export default function AdminProductEditPage() {
   const [images, setImages] = useState<AdminProductImage[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [priceError, setPriceError] = useState('')
+  // Prices or product missing: saving would overwrite good data with empty data.
+  const [loadFailed, setLoadFailed] = useState(false)
   const [savedProductId, setSavedProductId] = useState<string>('')
 
   // Image library + attach state
@@ -137,10 +134,6 @@ export default function AdminProductEditPage() {
   const [uploadAttrs, setUploadAttrs] = useState<Record<string, string>>({})
 
   const effectiveProductId = savedProductId || (isNew ? '' : productId)
-
-  // When SKUs exist the backend derives base_price from the cheapest SKU, so mirror that here.
-  const skuPrices = skus.map((s) => Number(s.price)).filter((n) => Number.isFinite(n))
-  const derivedBasePrice = skuPrices.length > 0 ? Math.min(...skuPrices) : null
 
   const parsedVariantOptions: VariantOption[] = variantOptions.map((row) => ({
     key: row.key.trim(),
@@ -175,6 +168,7 @@ export default function AdminProductEditPage() {
 
     const product = await adminGet<AdminProduct>(`/products/${productId}`)
     if (!product) {
+      setLoadFailed(true)
       setLoading(false)
       return
     }
@@ -219,6 +213,7 @@ export default function AdminProductEditPage() {
     )
 
     const skuData = await skuApi.list(product.id)
+    setLoadFailed(skuData === null)
     setSkus(
       (skuData ?? []).map((s: AdminProductSKU) => ({
         size_code: s.size_code,
@@ -280,6 +275,8 @@ export default function AdminProductEditPage() {
     setSizes((prev) => prev.filter((_, i) => i !== index))
   }
 
+  const sizeLabel = (code: string | null) => sizes.find((row) => row.size_code === code)?.size_label ?? ''
+
   async function saveProduct() {
     const payload = {
       id: form.id.trim(),
@@ -302,7 +299,18 @@ export default function AdminProductEditPage() {
       sort_order: Number(form.sort_order) || 0,
     }
 
-    if (!payload.id || !payload.title || !payload.category_id) return
+    if (loadFailed || !payload.id) return
+    if (!payload.title || !payload.category_id) {
+      toast.error('Cần có tên sản phẩm và danh mục.')
+      return
+    }
+    // A combination without a price would be sold at 0đ.
+    const missing = missingPrice(skus, sizeLabel)
+    setPriceError(missing ?? '')
+    if (missing) {
+      requestAnimationFrame(() => document.getElementById('price-error')?.scrollIntoView({ block: 'center' }))
+      return
+    }
 
     setSaving(true)
     const result = isNew
@@ -426,8 +434,8 @@ export default function AdminProductEditPage() {
   if (loading) {
     return (
       <AdminGuard>
-        <AdminLayout title="Product" subtitle="Loading product...">
-          <p style={{ color: '#6b7280' }}>Loading...</p>
+        <AdminLayout title="Sản phẩm" back={BACK}>
+          <p>Đang tải…</p>
         </AdminLayout>
       </AdminGuard>
     )
@@ -436,347 +444,49 @@ export default function AdminProductEditPage() {
   return (
     <AdminGuard>
       <AdminLayout
-        title={isNew ? 'Add Product' : 'Edit Product'}
-        subtitle="Update content and variant options"
+        title={shortTitle(form.title) || 'Sản phẩm'}
+        back={BACK}
+        save={{ viewHref: `/products/${effectiveProductId}`, viewLabel: 'Xem trang', saving, disabled: loadFailed, form: 'product-form' }}
       >
-        <div style={{ marginBottom: 12 }}>
-          <button
-            type="button"
-            onClick={() => router.back()}
-            style={{
-              background: 'none',
-              border: 'none',
-              color: '#6b7280',
-              cursor: 'pointer',
-              fontSize: 13,
-              padding: 0,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 4,
-            }}
-          >
-            ← Back
-          </button>
-        </div>
+        {loadFailed ? (
+          <p role="alert" className="m-0 mb-4 rounded-lg border border-[var(--admin-danger)] bg-[var(--admin-primary-subtle)] px-3.5 py-3 text-[14px] font-semibold text-[var(--admin-danger)]">
+            Không tải đủ dữ liệu sản phẩm. Vui lòng tải lại trang trước khi sửa.
+          </p>
+        ) : null}
         <form
+          id="product-form"
           onSubmit={(event) => {
             event.preventDefault()
             saveProduct()
           }}
-          style={{
-            background: 'white',
-            border: '1px solid #e5e7eb',
-            borderRadius: 8,
-            padding: 14,
-            display: 'grid',
-            gap: 12,
-          }}
+          className="grid items-start gap-3 md:gap-4 lg:grid-cols-[minmax(0,1fr)_340px]"
         >
-          <div
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}
-          >
-            <Field label="ID (create only)">
-              <input
-                value={form.id}
-                onChange={(e) => setForm((p) => ({ ...p, id: e.target.value }))}
-                style={inputStyle}
-                disabled={!isNew}
-              />
-            </Field>
-            <Field label="Category">
-              <select
-                value={form.category_id}
-                onChange={(e) => setForm((p) => ({ ...p, category_id: e.target.value }))}
-                style={inputStyle}
-              >
-                <option value="">Select category</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Title">
-              <input
-                value={form.title}
-                onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
-                style={inputStyle}
-              />
-            </Field>
-            <Field label="Subtitle">
-              <input
-                value={form.subtitle}
-                onChange={(e) => setForm((p) => ({ ...p, subtitle: e.target.value }))}
-                style={inputStyle}
-              />
-            </Field>
-            <Field label="Badge">
-              <input
-                value={form.badge}
-                onChange={(e) => setForm((p) => ({ ...p, badge: e.target.value }))}
-                style={inputStyle}
-              />
-            </Field>
-            <Field label="Base price">
-              <input
-                type="number"
-                value={derivedBasePrice !== null ? String(derivedBasePrice) : form.base_price}
-                onChange={(e) => setForm((p) => ({ ...p, base_price: e.target.value }))}
-                disabled={derivedBasePrice !== null}
-                style={
-                  derivedBasePrice !== null
-                    ? { ...inputStyle, background: '#f3f4f6', color: '#6b7280' }
-                    : inputStyle
-                }
-              />
-              {derivedBasePrice !== null && (
-                <span style={{ fontSize: 12, color: '#6b7280' }}>
-                  Tự động = giá thấp nhất trong bảng SKU
-                </span>
-              )}
-            </Field>
-          </div>
+          <div className="grid min-w-0 gap-3 md:gap-4">
+            {priceError ? (
+              <p id="price-error" role="alert" className="m-0 rounded-lg border border-[var(--admin-danger)] bg-[var(--admin-primary-subtle)] px-3.5 py-3 text-[14px] font-semibold text-[var(--admin-danger)]">
+                {priceError}
+              </p>
+            ) : null}
+            <CmsCard title="Thông tin chung">
+              <CmsField label="Tên sản phẩm" required>
+                <input required value={form.title} onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))} className={CMS_INPUT} />
+              </CmsField>
+              <CmsField label="Mô tả ngắn">
+                <input value={form.subtitle} onChange={(e) => setForm((p) => ({ ...p, subtitle: e.target.value }))} className={CMS_INPUT} />
+              </CmsField>
+              <CmsField label="Mô tả sản phẩm">
+                <textarea rows={4} value={form.description} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} className={TEXTAREA} />
+              </CmsField>
+            </CmsCard>
 
-          <Field label="Description">
-            <textarea
-              value={form.description}
-              onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
-              rows={4}
-              style={{ ...inputStyle, resize: 'vertical' }}
-            />
-          </Field>
-          <Field label="Meaning">
-            <textarea
-              value={form.meaning}
-              onChange={(e) => setForm((p) => ({ ...p, meaning: e.target.value }))}
-              rows={3}
-              style={{ ...inputStyle, resize: 'vertical' }}
-            />
-          </Field>
-
-          <div
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}
-          >
-            <Field label="Zodiac">
-              <Select<SelectOption, true>
-                isMulti
-                options={ZODIAC.map((z) => ({ value: z.id, label: `${z.name} (${z.years})` }))}
-                value={ZODIAC.filter((z) => form.zodiac_ids.includes(z.id)).map((z) => ({
-                  value: z.id,
-                  label: `${z.name} (${z.years})`,
-                }))}
-                onChange={(sel) => setForm((p) => ({ ...p, zodiac_ids: sel.map((o) => o.value) }))}
-                styles={selectStyles}
-              />
-            </Field>
-            <Field label="Purpose place">
-              <Select<SelectOption, true>
-                isMulti
-                options={placeOptions}
-                value={placeOptions.filter((o) => form.purpose_place.includes(o.value))}
-                onChange={(sel) =>
-                  setForm((p) => ({ ...p, purpose_place: sel.map((o) => o.value) }))
-                }
-                styles={selectStyles}
-              />
-            </Field>
-            <Field label="Purpose use (comma separated)">
-              <input
-                value={form.purpose_use}
-                onChange={(e) => setForm((p) => ({ ...p, purpose_use: e.target.value }))}
-                style={inputStyle}
-              />
-            </Field>
-            <Field label="Purpose avoid (comma separated)">
-              <input
-                value={form.purpose_avoid}
-                onChange={(e) => setForm((p) => ({ ...p, purpose_avoid: e.target.value }))}
-                style={inputStyle}
-              />
-            </Field>
-          </div>
-
-          <Field label="Specs (one key: value per line)">
-            <textarea
-              value={form.specs}
-              onChange={(e) => setForm((p) => ({ ...p, specs: e.target.value }))}
-              rows={4}
-              style={{ ...inputStyle, resize: 'vertical' }}
-            />
-          </Field>
-
-          <div
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}
-          >
-            <label style={checkboxLabel}>
-              <input
-                type="checkbox"
-                checked={form.requires_size}
-                onChange={(e) => setForm((p) => ({ ...p, requires_size: e.target.checked }))}
-              />
-              Requires size
-            </label>
-            <label style={checkboxLabel}>
-              <input
-                type="checkbox"
-                checked={form.is_active}
-                onChange={(e) => setForm((p) => ({ ...p, is_active: e.target.checked }))}
-              />
-              Active
-            </label>
-            <Field label="Sort order">
-              <input
-                type="number"
-                value={form.sort_order}
-                onChange={(e) => setForm((p) => ({ ...p, sort_order: e.target.value }))}
-                style={inputStyle}
-              />
-            </Field>
-          </div>
-
-          {/* Variant Options */}
-          <section style={sectionStyle}>
-            <div style={sectionHeader}>
-              <h2 style={sectionTitle}>Variant Options</h2>
-              <button type="button" onClick={addVariantOptionRow} style={secondaryBtn}>
-                Add option
-              </button>
-            </div>
-            <div style={{ display: 'grid', gap: 8 }}>
-              {variantOptions.map((row, i) => (
-                <div
-                  key={i}
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: '1fr 1fr 2fr auto auto',
-                    gap: 8,
-                    alignItems: 'start',
-                  }}
-                >
-                  <input
-                    placeholder="key (e.g. bg_tone)"
-                    value={row.key}
-                    onChange={(e) => updateVariantOptionRow(i, { key: e.target.value })}
-                    style={inputStyle}
-                  />
-                  <input
-                    placeholder="label (e.g. Màu nền)"
-                    value={row.label}
-                    onChange={(e) => updateVariantOptionRow(i, { label: e.target.value })}
-                    style={inputStyle}
-                  />
-                  <input
-                    placeholder="values (comma sep, e.g. gold,red,bronze)"
-                    value={row.values}
-                    onChange={(e) => updateVariantOptionRow(i, { values: e.target.value })}
-                    style={inputStyle}
-                  />
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 6, height: 42, fontSize: 13, whiteSpace: 'nowrap' }}>
-                    <input
-                      type="checkbox"
-                      checked={row.priced === true}
-                      onChange={(e) => updateVariantOptionRow(i, { priced: e.target.checked })}
-                    />
-                    Ảnh hưởng giá
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => removeVariantOptionRow(i)}
-                    style={secondaryBtn}
-                  >
-                    Remove
-                  </button>
-                </div>
-              ))}
-            </div>
-            {parsedVariantOptions.length > 0 && (
-              <div style={{ marginTop: 12 }}>
-                <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 6 }}>
-                  Default variant (shown by default)
-                </div>
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
-                    gap: 8,
-                  }}
-                >
-                  {parsedVariantOptions.map((opt) => (
-                    <Field key={opt.key} label={`Default ${opt.label || opt.key}`}>
-                      <select
-                        value={defaultVariant[opt.key] ?? ''}
-                        onChange={(e) =>
-                          setDefaultVariant((prev) => ({ ...prev, [opt.key]: e.target.value }))
-                        }
-                        style={inputStyle}
-                      >
-                        <option value="">—</option>
-                        {opt.values.map((v) => (
-                          <option key={v} value={v}>
-                            {v}
-                          </option>
-                        ))}
-                      </select>
-                    </Field>
-                  ))}
-                </div>
-              </div>
-            )}
-          </section>
-
-          {/* Sizes */}
-          <section style={sectionStyle}>
-            <div style={sectionHeader}>
-              <h2 style={sectionTitle}>Sizes</h2>
-              <button type="button" onClick={addSizeRow} style={secondaryBtn}>
-                Add size row
-              </button>
-            </div>
-            <div style={{ display: 'grid', gap: 10 }}>
-              {sizes.map((row, index) => (
-                <div key={row.id} style={gridRow}>
-                  <input
-                    placeholder="Size label"
-                    value={row.size_label}
-                    onChange={(e) => updateSizeRow(index, { size_label: e.target.value })}
-                    style={inputStyle}
-                  />
-                  <input
-                    placeholder="Size code"
-                    value={row.size_code}
-                    onChange={(e) => updateSizeRow(index, { size_code: e.target.value })}
-                    style={inputStyle}
-                  />
-                  <input
-                    type="number"
-                    placeholder="Sort"
-                    value={row.sort_order}
-                    onChange={(e) => updateSizeRow(index, { sort_order: e.target.value })}
-                    style={inputStyle}
-                  />
-                  <button type="button" onClick={() => removeSizeRow(index)} style={secondaryBtn}>
-                    Remove
-                  </button>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* SKU Pricing Matrix */}
-          <SKUMatrix
-            sizes={sizes}
-            variantOptions={parsedVariantOptions}
-            skus={skus}
-            onSkusChange={setSkus}
-          />
+            <PriceTable sizes={sizes} variantOptions={parsedVariantOptions} defaultVariant={defaultVariant} skus={skus} onSkusChange={setSkus} showMissing={priceError !== ''} />
 
           {/* Images */}
           <section style={sectionStyle}>
             <div style={sectionHeader}>
-              <h2 style={sectionTitle}>Images</h2>
+              <h2 style={sectionTitle}>Ảnh sản phẩm</h2>
               {!effectiveProductId && (
-                <span style={{ color: '#6b7280', fontSize: 13 }}>Save product first</span>
+                <span style={{ color: 'var(--admin-muted)', fontSize: 13 }}>Lưu sản phẩm trước</span>
               )}
             </div>
 
@@ -787,7 +497,7 @@ export default function AdminProductEditPage() {
                   style={{
                     display: 'flex',
                     gap: 0,
-                    borderBottom: '1px solid #e5e7eb',
+                    borderBottom: '1px solid var(--admin-border)',
                     marginBottom: 12,
                   }}
                 >
@@ -801,18 +511,18 @@ export default function AdminProductEditPage() {
                         fontSize: 13,
                         border: 'none',
                         borderBottom:
-                          imageTab === tab ? '2px solid #7f1d1d' : '2px solid transparent',
+                          imageTab === tab ? '2px solid var(--admin-primary)' : '2px solid transparent',
                         background: 'none',
-                        color: imageTab === tab ? '#7f1d1d' : '#6b7280',
+                        color: imageTab === tab ? 'var(--admin-primary)' : 'var(--admin-muted)',
                         cursor: 'pointer',
                         fontWeight: imageTab === tab ? 600 : 400,
                       }}
                     >
                       {tab === 'attached'
-                        ? `Attached (${images.length})`
+                        ? `Đang dùng (${images.length})`
                         : tab === 'library'
-                          ? 'From library'
-                          : 'Upload new'}
+                          ? 'Thư viện'
+                          : 'Tải ảnh mới'}
                     </button>
                   ))}
                 </div>
@@ -821,7 +531,7 @@ export default function AdminProductEditPage() {
                 {imageTab === 'attached' && (
                   <div style={{ display: 'grid', gap: 10 }}>
                     {images.length === 0 && (
-                      <p style={{ color: '#6b7280', fontSize: 13 }}>No images attached.</p>
+                      <p style={{ color: 'var(--admin-muted)', fontSize: 13 }}>Chưa có ảnh.</p>
                     )}
                     {images.map((image) => (
                       <div
@@ -838,10 +548,10 @@ export default function AdminProductEditPage() {
                           <strong style={{ overflowWrap: 'anywhere', fontSize: 13 }}>
                             {image.name || image.url}
                           </strong>
-                          <span style={{ color: '#6b7280', fontSize: 12 }}>
+                          <span style={{ color: 'var(--admin-muted)', fontSize: 12 }}>
                             {(image.attrs ?? []).length > 0
                               ? (image.attrs ?? []).map((a) => `${a.key}=${a.value}`).join(' · ')
-                              : 'no attrs'}
+                              : 'Dùng cho mọi tùy chọn'}
                           </span>
                         </div>
                         <button
@@ -849,7 +559,7 @@ export default function AdminProductEditPage() {
                           onClick={() => handleDetachImage(image.id)}
                           style={secondaryBtn}
                         >
-                          Detach
+                          Gỡ
                         </button>
                       </div>
                     ))}
@@ -899,7 +609,7 @@ export default function AdminProductEditPage() {
                         <div
                           key={img.id}
                           style={{
-                            border: '1px solid #e5e7eb',
+                            border: '1px solid var(--admin-border)',
                             borderRadius: 6,
                             overflow: 'hidden',
                             cursor: 'pointer',
@@ -921,7 +631,7 @@ export default function AdminProductEditPage() {
                             style={{
                               padding: '4px 6px',
                               fontSize: 11,
-                              color: '#374151',
+                              color: 'var(--admin-ink-2)',
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
                               whiteSpace: 'nowrap',
@@ -938,15 +648,15 @@ export default function AdminProductEditPage() {
                 {/* Upload tab */}
                 {imageTab === 'upload' && (
                   <div style={{ display: 'grid', gap: 10 }}>
-                    <Field label="File">
+                    <Field label="Tệp ảnh">
                       <input
                         type="file"
                         onChange={(e) => setUploadFile(e.target.files?.[0] ?? null)}
                       />
                     </Field>
-                    <Field label="Name">
+                    <Field label="Tên ảnh">
                       <input
-                        placeholder="Image name"
+                        placeholder="Tên ảnh"
                         value={uploadName}
                         onChange={(e) => setUploadName(e.target.value)}
                         style={inputStyle}
@@ -986,7 +696,7 @@ export default function AdminProductEditPage() {
                       disabled={!uploadFile}
                       style={primaryBtn}
                     >
-                      Upload & attach
+                      Tải lên
                     </button>
                   </div>
                 )}
@@ -994,17 +704,213 @@ export default function AdminProductEditPage() {
             )}
           </section>
 
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button type="submit" disabled={saving} style={primaryBtn}>
-              {saving ? 'Saving...' : 'Save Product'}
-            </button>
-            <button
-              type="button"
-              onClick={() => router.push('/admin/products')}
-              style={secondaryBtn}
-            >
-              Cancel
-            </button>
+            <CmsCard>
+              <details>
+                <summary className={CMS_SUMMARY}>Tùy chọn và kích thước</summary>
+                <div className="mt-3 grid gap-4">
+          {/* Variant Options */}
+          <section style={sectionStyle}>
+            <div style={sectionHeader}>
+              <h2 style={sectionTitle}>Tùy chọn</h2>
+              <button type="button" onClick={addVariantOptionRow} style={secondaryBtn}>
+                Thêm tùy chọn
+              </button>
+            </div>
+            <div style={{ display: 'grid', gap: 8 }}>
+              {variantOptions.map((row, i) => (
+                <div
+                  key={i}
+                  className="grid grid-cols-1 items-start gap-2 xl:grid-cols-[1fr_1fr_2fr_auto_auto]"
+                >
+                  <input
+                    placeholder="Mã, ví dụ: khung" aria-label="Mã tùy chọn"
+                    value={row.key}
+                    onChange={(e) => updateVariantOptionRow(i, { key: e.target.value })}
+                    style={inputStyle}
+                  />
+                  <input
+                    placeholder="Tên, ví dụ: Khung" aria-label="Tên tùy chọn"
+                    value={row.label}
+                    onChange={(e) => updateVariantOptionRow(i, { label: e.target.value })}
+                    style={inputStyle}
+                  />
+                  <input
+                    placeholder="Giá trị, cách nhau bằng dấu phẩy" aria-label="Các giá trị"
+                    value={row.values}
+                    onChange={(e) => updateVariantOptionRow(i, { values: e.target.value })}
+                    style={inputStyle}
+                  />
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 6, height: 42, fontSize: 13, whiteSpace: 'nowrap' }}>
+                    <input
+                      type="checkbox"
+                      checked={row.priced === true}
+                      onChange={(e) => updateVariantOptionRow(i, { priced: e.target.checked })}
+                    />
+                    Ảnh hưởng giá
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => removeVariantOptionRow(i)}
+                    style={secondaryBtn}
+                  >
+                    Xoá
+                  </button>
+                </div>
+              ))}
+            </div>
+            {parsedVariantOptions.length > 0 && (
+              <div style={{ marginTop: 12 }}>
+                <div style={{ fontSize: 12, color: 'var(--admin-muted)', marginBottom: 6 }}>
+                  Mặc định khi mở trang
+                </div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+                    gap: 8,
+                  }}
+                >
+                  {parsedVariantOptions.map((opt) => (
+                    <Field key={opt.key} label={opt.label || opt.key}>
+                      <select
+                        value={defaultVariant[opt.key] ?? ''}
+                        onChange={(e) =>
+                          setDefaultVariant((prev) => ({ ...prev, [opt.key]: e.target.value }))
+                        }
+                        style={inputStyle}
+                      >
+                        <option value="">—</option>
+                        {opt.values.map((v) => (
+                          <option key={v} value={v}>
+                            {v}
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+
+          {/* Sizes */}
+          <section style={sectionStyle}>
+            <div style={sectionHeader}>
+              <h2 style={sectionTitle}>Kích thước</h2>
+              <button type="button" onClick={addSizeRow} style={secondaryBtn}>
+                Thêm kích thước
+              </button>
+            </div>
+            <div style={{ display: 'grid', gap: 10 }}>
+              {sizes.map((row, index) => (
+                <div key={row.id} className="grid grid-cols-2 items-start gap-2 md:grid-cols-[1fr_1fr_1fr_auto]">
+                  <input
+                    placeholder="Tên, ví dụ: 90×170 cm" aria-label="Tên kích thước"
+                    value={row.size_label}
+                    onChange={(e) => updateSizeRow(index, { size_label: e.target.value })}
+                    style={inputStyle}
+                  />
+                  <input
+                    placeholder="Mã, ví dụ: 90-170" aria-label="Mã kích thước"
+                    value={row.size_code}
+                    onChange={(e) => updateSizeRow(index, { size_code: e.target.value })}
+                    style={inputStyle}
+                  />
+                  <input
+                    type="number"
+                    placeholder="Thứ tự" aria-label="Thứ tự"
+                    value={row.sort_order}
+                    onChange={(e) => updateSizeRow(index, { sort_order: e.target.value })}
+                    style={inputStyle}
+                  />
+                  <button type="button" onClick={() => removeSizeRow(index)} style={secondaryBtn}>
+                    Xoá
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+
+                </div>
+              </details>
+            </CmsCard>
+          </div>
+
+          <div className="grid min-w-0 content-start gap-3 md:gap-4">
+            <CmsCard>
+              <CmsSwitchRow first title="Hiển thị" sub="Bán trên website" on={form.is_active} onChange={(next) => setForm((p) => ({ ...p, is_active: next }))} />
+            </CmsCard>
+            <CmsCard title="Ý nghĩa tranh">
+              <textarea aria-label="Ý nghĩa tranh" rows={4} value={form.meaning} onChange={(e) => setForm((p) => ({ ...p, meaning: e.target.value }))} className={TEXTAREA} />
+            </CmsCard>
+            <CmsCard>
+              <details>
+                <summary className={CMS_SUMMARY}>Chi tiết khác</summary>
+                <div className="mt-3 grid gap-3">
+                  <p className="m-0 text-[14px] text-[var(--admin-muted)]">Mã sản phẩm: {form.id}</p>
+                  <CmsField label="Danh mục" required>
+                    <select value={form.category_id} onChange={(e) => setForm((p) => ({ ...p, category_id: e.target.value }))} className={CMS_INPUT}>
+                      <option value="">Chọn danh mục</option>
+                      {categories.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </CmsField>
+                  <CmsField label="Thứ tự">
+                    <input type="number" value={form.sort_order} onChange={(e) => setForm((p) => ({ ...p, sort_order: e.target.value }))} className={CMS_INPUT} />
+                  </CmsField>
+                  <CmsField label="Nhãn">
+                    <input value={form.badge} onChange={(e) => setForm((p) => ({ ...p, badge: e.target.value }))} className={CMS_INPUT} />
+                  </CmsField>
+            <Field label="Tuổi hợp">
+              <Select<SelectOption, true>
+                isMulti
+                options={ZODIAC.map((z) => ({ value: z.id, label: `${z.name} (${z.years})` }))}
+                value={ZODIAC.filter((z) => form.zodiac_ids.includes(z.id)).map((z) => ({
+                  value: z.id,
+                  label: `${z.name} (${z.years})`,
+                }))}
+                onChange={(sel) => setForm((p) => ({ ...p, zodiac_ids: sel.map((o) => o.value) }))}
+                styles={selectStyles}
+              />
+            </Field>
+            <Field label="Nơi treo">
+              <Select<SelectOption, true>
+                isMulti
+                options={placeOptions}
+                value={placeOptions.filter((o) => form.purpose_place.includes(o.value))}
+                onChange={(sel) =>
+                  setForm((p) => ({ ...p, purpose_place: sel.map((o) => o.value) }))
+                }
+                styles={selectStyles}
+              />
+            </Field>
+            <Field label="Nên dùng (cách nhau bằng dấu phẩy)">
+              <input
+                value={form.purpose_use}
+                onChange={(e) => setForm((p) => ({ ...p, purpose_use: e.target.value }))}
+                style={inputStyle}
+              />
+            </Field>
+            <Field label="Không nên dùng (cách nhau bằng dấu phẩy)">
+              <input
+                value={form.purpose_avoid}
+                onChange={(e) => setForm((p) => ({ ...p, purpose_avoid: e.target.value }))}
+                style={inputStyle}
+              />
+            </Field>
+                  <CmsField label="Thông số" hint="Mỗi dòng một mục, ví dụ: Chất liệu: đồng vàng">
+                    <textarea rows={4} value={form.specs} onChange={(e) => setForm((p) => ({ ...p, specs: e.target.value }))} className={TEXTAREA} />
+                  </CmsField>
+                  <label className="flex items-center gap-2.5 text-[15px]">
+                    <input type="checkbox" checked={form.requires_size} onChange={(e) => setForm((p) => ({ ...p, requires_size: e.target.checked }))} className="accent-[var(--admin-primary)]" />
+                    Khách phải chọn kích thước
+                  </label>
+                </div>
+              </details>
+            </CmsCard>
           </div>
         </form>
       </AdminLayout>
@@ -1044,7 +950,7 @@ function stringifySpecs(specs: Record<string, string> | null | undefined): strin
 const inputStyle: React.CSSProperties = {
   width: '100%',
   padding: '9px 12px',
-  border: '1px solid #d1d5db',
+  border: '1px solid var(--admin-border)',
   borderRadius: 6,
   fontSize: 14,
   outline: 'none',
@@ -1053,7 +959,7 @@ const inputStyle: React.CSSProperties = {
 
 const primaryBtn: React.CSSProperties = {
   padding: '10px 20px',
-  background: '#7f1d1d',
+  background: 'var(--admin-primary)',
   color: 'white',
   border: 'none',
   borderRadius: 6,
@@ -1065,24 +971,16 @@ const primaryBtn: React.CSSProperties = {
 const secondaryBtn: React.CSSProperties = {
   padding: '8px 14px',
   background: 'white',
-  color: '#374151',
-  border: '1px solid #d1d5db',
+  color: 'var(--admin-ink-2)',
+  border: '1px solid var(--admin-border)',
   borderRadius: 6,
   fontSize: 13,
   cursor: 'pointer',
 }
 
-const checkboxLabel: React.CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 8,
-  fontSize: 14,
-  color: '#374151',
-  cursor: 'pointer',
-}
-
 const sectionStyle: React.CSSProperties = {
-  border: '1px solid #e5e7eb',
+  background: 'var(--admin-surface)',
+  border: '1px solid var(--admin-border)',
   borderRadius: 8,
   padding: 14,
 }
@@ -1097,169 +995,15 @@ const sectionHeader: React.CSSProperties = {
 const sectionTitle: React.CSSProperties = {
   fontSize: 15,
   fontWeight: 600,
-  color: '#111827',
+  color: 'var(--admin-ink)',
   margin: 0,
 }
 
-const gridRow: React.CSSProperties = {
-  display: 'grid',
-  gridTemplateColumns: '1fr 1fr 1fr auto',
-  gap: 8,
-  alignItems: 'start',
-}
-
 const imageRow: React.CSSProperties = {
-  border: '1px solid #e5e7eb',
+  border: '1px solid var(--admin-border)',
   borderRadius: 8,
   padding: 10,
   display: 'flex',
   flexDirection: 'column',
   gap: 8,
-}
-
-// ─── SKU Matrix Component ──────────────────────────────────────────────────
-
-function cartesian(arrays: string[][]): string[][] {
-  if (arrays.length === 0) return [[]]
-  return arrays.reduce<string[][]>(
-    (acc, arr) => {
-      return acc.flatMap((prev) => arr.map((v) => [...prev, v]))
-    },
-    [[]]
-  )
-}
-
-interface SKUMatrixProps {
-  sizes: SizeFormRow[]
-  variantOptions: VariantOption[]
-  skus: SKUFormRow[]
-  onSkusChange: (skus: SKUFormRow[]) => void
-}
-
-function SKUMatrix({ sizes, variantOptions, skus, onSkusChange }: SKUMatrixProps) {
-  // SKUs only store price-affecting attrs (e.g. khung) — display-only options
-  // like chất liệu are intentionally excluded. If SKUs already exist, restrict
-  // the grid to the attr keys actually present on them, otherwise every combo
-  // fails to match its existing price and silently resets to 0.
-  const existingAttrKeys = new Set(skus.flatMap((s) => Object.keys(s.attrs)))
-  // An option marked "Ảnh hưởng giá" is priced, however many there are (khung, chất liệu, hạng...).
-  // Products saved before the flag existed fall back to the keys their SKUs already use.
-  const flagged = variantOptions.some((o) => o.priced !== undefined)
-  const priceAffectingOptions = flagged
-    ? variantOptions.filter((o) => o.priced === true)
-    : skus.length > 0
-      ? variantOptions.filter((o) => existingAttrKeys.has(o.key))
-      : variantOptions
-  const attrKeys = priceAffectingOptions.map((o) => o.key)
-  const attrValueArrays = priceAffectingOptions.map((o) => o.values)
-  const attrCombos = cartesian(attrValueArrays) // e.g. [["gold","bronze"],["gold","gold"],...]
-  const sizeEntries =
-    sizes.length > 0 ? sizes : [{ size_code: null as unknown as string, size_label: '(no size)' }]
-
-  // Build expected rows: one per (size × attrCombo)
-  const expectedRows: SKUFormRow[] = sizeEntries.flatMap((size) =>
-    attrCombos.map((combo) => {
-      const attrs: Record<string, string> = {}
-      attrKeys.forEach((k, i) => {
-        attrs[k] = combo[i] ?? ''
-      })
-      const sizeCode = size.size_code || null
-      // Try to find existing sku to preserve price
-      const existing = skus.find(
-        (s) => s.size_code === sizeCode && attrKeys.every((k) => s.attrs[k] === attrs[k])
-      )
-      return { size_code: sizeCode, attrs, price: existing?.price ?? '0' }
-    })
-  )
-
-  // If no sizes and no variants: single row
-  const rows =
-    expectedRows.length > 0
-      ? expectedRows
-      : [{ size_code: null, attrs: {}, price: skus[0]?.price ?? '0' }]
-
-  // Sync rows → skus whenever they change (avoid infinite loop by comparing lengths/keys)
-  const rowsKey = JSON.stringify(rows.map((r) => ({ ...r, price: undefined })))
-  const skusKey = JSON.stringify(skus.map((s) => ({ ...s, price: undefined })))
-  if (rowsKey !== skusKey) {
-    // schedule update outside render
-    setTimeout(() => onSkusChange(rows), 0)
-  }
-
-  function updatePrice(idx: number, price: string) {
-    const next = [...rows]
-    next[idx] = { ...next[idx], price }
-    onSkusChange(next)
-  }
-
-  return (
-    <section style={sectionStyle}>
-      <div style={sectionHeader}>
-        <h2 style={sectionTitle}>Pricing (SKUs)</h2>
-        <span style={{ fontSize: 12, color: '#6b7280' }}>Price per size × variant combo</span>
-      </div>
-      {rows.length === 0 ? (
-        <p style={{ color: '#6b7280', fontSize: 13 }}>
-          Add sizes or variant options above to configure pricing.
-        </p>
-      ) : (
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-            <thead>
-              <tr style={{ background: '#f9fafb', borderBottom: '1px solid #e5e7eb' }}>
-                {sizes.length > 0 && <th style={thStyle}>Size</th>}
-                {attrKeys.map((k) => (
-                  <th key={k} style={thStyle}>
-                    {k}
-                  </th>
-                ))}
-                <th style={thStyle}>Price (VND)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row, idx) => (
-                <tr key={idx} style={{ borderBottom: '1px solid #f3f4f6' }}>
-                  {sizes.length > 0 && (
-                    <td style={tdStyle}>
-                      {sizeEntries.find((s) => (s.size_code || null) === row.size_code)
-                        ?.size_label ??
-                        row.size_code ??
-                        '—'}
-                    </td>
-                  )}
-                  {attrKeys.map((k) => (
-                    <td key={k} style={tdStyle}>
-                      {row.attrs[k] || '—'}
-                    </td>
-                  ))}
-                  <td style={tdStyle}>
-                    <input
-                      type="number"
-                      value={row.price}
-                      onChange={(e) => updatePrice(idx, e.target.value)}
-                      style={{ ...inputStyle, width: 140 }}
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </section>
-  )
-}
-
-const thStyle: React.CSSProperties = {
-  padding: '8px 12px',
-  textAlign: 'left',
-  fontWeight: 600,
-  color: '#374151',
-  whiteSpace: 'nowrap',
-}
-
-const tdStyle: React.CSSProperties = {
-  padding: '6px 12px',
-  color: '#374151',
-  whiteSpace: 'nowrap',
 }

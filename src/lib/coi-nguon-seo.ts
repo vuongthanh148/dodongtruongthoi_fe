@@ -1,5 +1,8 @@
 // Generated verbatim from the approved SEO text. Do not reword.
-export const COI_NGUON_SEO = {
+// The engraving paragraph and FAQ stay below; SHOW_ENGRAVE (lib/features.ts) filters them out at export.
+import { SHOW_ENGRAVE } from './features.ts'
+
+const RAW = {
   "seoTitle": "Tranh Đồng Cội Nguồn Quê Hương Chạm Tay Đại Bái, Giá Từ 5 Triệu | Đồ Đồng Trường Thơi",
   "metaDescription": "Tranh đồng Cội Nguồn Quê Hương chạm tay tại làng nghề Đại Bái, khung gỗ sồi, giá từ 5 triệu. Bảo hành khung gỗ 10 năm, tấm nền đồng trọn đời, giao miễn phí toàn quốc 3 đến 7 ngày, kiểm tra trước khi thanh toán. Tư vấn qua Zalo 0912.015.596.",
   "h1": "Tranh Đồng Cội Nguồn Quê Hương",
@@ -232,3 +235,18 @@ export const COI_NGUON_SEO = {
     }
   ]
 } as const
+
+const mentionsEngraving = (text: string) => /khắc (tên|logo)|khắc chữ|nhận khắc/i.test(text)
+
+function withoutEngraving(seo: typeof RAW): typeof RAW {
+  return {
+    ...seo,
+    sections: seo.sections.map((section) => ({
+      ...section,
+      blocks: section.blocks.filter((block) => !('text' in block && mentionsEngraving(String(block.text)))),
+    })),
+    faq: seo.faq.filter((item) => !mentionsEngraving(item.q)),
+  } as unknown as typeof RAW
+}
+
+export const COI_NGUON_SEO: typeof RAW = SHOW_ENGRAVE ? RAW : withoutEngraving(RAW)

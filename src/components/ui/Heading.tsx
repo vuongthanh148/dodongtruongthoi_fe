@@ -19,7 +19,7 @@ const sizeMap: Record<HeadingSize, number> = {
   xl: 28,
 }
 
-// HANDOFF.md:96-97: --font-heading (Playfair) is only for real headings, minimum
+// HANDOFF.md:96-97: --font-heading (Noto Serif) is only for real headings, minimum
 // 20px; anything smaller is a card/dialog title and uses --font-body instead.
 const fontMap: Record<HeadingSize, string> = {
   sm: 'var(--font-body)',

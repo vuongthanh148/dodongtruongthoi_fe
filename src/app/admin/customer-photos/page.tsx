@@ -1,464 +1,207 @@
 'use client'
 
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Plus } from 'lucide-react'
+import { toast } from 'sonner'
 import { AdminGuard } from '@/components/admin/AdminGuard'
 import { AdminLayout } from '@/components/admin/AdminLayout'
+import { CMS_BTN, CMS_BTN_DANGER, CMS_BTN_PRIMARY, CMS_INPUT, CmsField, CmsSwitch } from '@/components/admin/cms'
 import { adminDelete, adminGet, adminPut, adminUpload } from '@/lib/admin-api'
 import type { AdminCustomerPhoto } from '@/lib/types'
-import { useEffect, useState } from 'react'
-import { toast } from 'sonner'
 
-const emptyForm = {
-  caption: '',
-  sort_order: '0',
-  is_active: true,
+type Patch = Partial<Pick<AdminCustomerPhoto, 'caption' | 'sort_order' | 'is_active'>>
+
+function photoForm(file: File, caption: string, sortOrder: number, isActive: boolean): FormData {
+  const data = new FormData()
+  data.append('file', file)
+  data.append('caption', caption)
+  data.append('sortOrder', String(sortOrder))
+  data.append('isActive', String(isActive))
+  return data
 }
 
 export default function AdminCustomerPhotosPage() {
-  const [rows, setRows] = useState<AdminCustomerPhoto[]>([])
-  const [editingPhoto, setEditingPhoto] = useState<AdminCustomerPhoto | null>(null)
-  const [form, setForm] = useState(emptyForm)
-  const [editFile, setEditFile] = useState<File | null>(null)
-  const [uploadFile, setUploadFile] = useState<File | null>(null)
-  const [uploadCaption, setUploadCaption] = useState('')
-  const [uploadSortOrder, setUploadSortOrder] = useState('0')
-  const [uploadActive, setUploadActive] = useState(true)
-  const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
+  const [rows, setRows] = useState<AdminCustomerPhoto[] | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [busyId, setBusyId] = useState<string | null>(null)
+  const addRef = useRef<HTMLInputElement>(null)
 
-  useEffect(() => {
-    loadPhotos()
+  const load = useCallback(async () => {
+    const data = await adminGet<AdminCustomerPhoto[]>('/customer-photos')
+    setFailed(data === null)
+    if (data) setRows(data)
   }, [])
 
-  async function loadPhotos() {
-    setLoading(true)
-    try {
-      const data = await adminGet<AdminCustomerPhoto[]>('/customer-photos')
-      setRows(data ?? [])
-    } finally {
-      setLoading(false)
+  useEffect(() => {
+    queueMicrotask(load)
+  }, [load])
+
+  // A new photo starts hidden, so the place can be filled in before customers see it.
+  async function add(file: File) {
+    setBusyId('new')
+    const last = Math.max(0, ...(rows ?? []).map((row) => row.sort_order))
+    const created = await adminUpload<AdminCustomerPhoto>('/customer-photos', photoForm(file, '', last + 1, false))
+    setBusyId(null)
+    if (!created) {
+      toast.error('Không tải được ảnh lên.')
+      return
     }
+    toast.success('Đã thêm ảnh, đang ẩn. Điền địa điểm rồi bật hiện.')
+    await load()
   }
 
-  function startEdit(photo: AdminCustomerPhoto) {
-    setEditingPhoto(photo)
-    setForm({
-      caption: photo.caption ?? '',
-      sort_order: String(photo.sort_order),
-      is_active: photo.is_active,
+  async function update(photo: AdminCustomerPhoto, patch: Patch) {
+    const next = { ...photo, ...patch }
+    setBusyId(photo.id)
+    const saved = await adminPut<AdminCustomerPhoto>(`/customer-photos/${photo.id}`, {
+      caption: (next.caption ?? '').trim(),
+      sort_order: next.sort_order,
+      is_active: next.is_active,
     })
-    setEditFile(null)
+    setBusyId(null)
+    if (!saved) {
+      toast.error('Chưa lưu được ảnh.')
+      return false
+    }
+    setRows((prev) => (prev ?? []).map((row) => (row.id === photo.id ? { ...row, ...patch } : row)))
+    toast.success('Đã lưu ảnh.')
+    return true
   }
 
-  function resetEdit() {
-    setEditingPhoto(null)
-    setForm(emptyForm)
-    setEditFile(null)
+  // The API cannot change the file of a photo: upload the new one with the same details, then delete the old one.
+  async function replaceFile(photo: AdminCustomerPhoto, file: File) {
+    setBusyId(photo.id)
+    const created = await adminUpload<AdminCustomerPhoto>('/customer-photos', photoForm(file, photo.caption ?? '', photo.sort_order, photo.is_active))
+    if (!created) toast.error('Không tải được ảnh mới, ảnh cũ vẫn còn.')
+    else if (await adminDelete(`/customer-photos/${photo.id}`)) toast.success('Đã đổi ảnh.')
+    else toast.error('Đã thêm ảnh mới nhưng chưa xoá được ảnh cũ.')
+    setBusyId(null)
+    await load()
   }
 
-  async function uploadPhoto() {
-    if (!uploadFile) {
-      toast.error('Hãy chọn một tệp hình ảnh trước')
+  async function remove(photo: AdminCustomerPhoto) {
+    if (!window.confirm('Xoá ảnh khách hàng này? Không khôi phục được.')) return
+    setBusyId(photo.id)
+    const ok = await adminDelete(`/customer-photos/${photo.id}`)
+    setBusyId(null)
+    if (!ok) {
+      toast.error('Không xoá được ảnh.')
       return
     }
-
-    const formData = new FormData()
-    formData.append('file', uploadFile)
-    formData.append('caption', uploadCaption)
-    formData.append('sortOrder', uploadSortOrder)
-    formData.append('isActive', String(uploadActive))
-
-    const uploaded = await adminUpload<AdminCustomerPhoto>('/customer-photos', formData)
-    if (uploaded) {
-      toast.success('Đã tải lên ảnh')
-      setUploadFile(null)
-      setUploadCaption('')
-      setUploadSortOrder('0')
-      setUploadActive(true)
-      await loadPhotos()
-    } else {
-      toast.error('Không thể tải lên ảnh')
-    }
-  }
-
-  async function savePhoto() {
-    if (!editingPhoto || saving) {
-      return
-    }
-
-    setSaving(true)
-
-    const payload = {
-      caption: form.caption.trim(),
-      sort_order: Number(form.sort_order) || 0,
-      is_active: form.is_active,
-    }
-
-    if (editFile) {
-      const replacementData = new FormData()
-      replacementData.append('file', editFile)
-      replacementData.append('caption', payload.caption)
-      replacementData.append('sortOrder', String(payload.sort_order))
-      replacementData.append('isActive', String(payload.is_active))
-
-      const uploaded = await adminUpload<AdminCustomerPhoto>('/customer-photos', replacementData)
-      if (!uploaded) {
-        toast.error('Không thể tải lên ảnh thay thế')
-        setSaving(false)
-        return
-      }
-
-      const deleted = await adminDelete(`/customer-photos/${editingPhoto.id}`)
-      if (!deleted) {
-        toast.error('Đã tải lên ảnh mới nhưng không thể xóa ảnh cũ')
-        await loadPhotos()
-        resetEdit()
-        setSaving(false)
-        return
-      }
-
-      toast.success('Đã cập nhật ảnh')
-      await loadPhotos()
-      resetEdit()
-      setSaving(false)
-      return
-    }
-
-    const updated = await adminPut<AdminCustomerPhoto>(
-      `/customer-photos/${editingPhoto.id}`,
-      payload
-    )
-    if (updated) {
-      toast.success('Đã cập nhật ảnh')
-      await loadPhotos()
-      resetEdit()
-    } else {
-      toast.error('Không thể cập nhật ảnh')
-    }
-
-    setSaving(false)
-  }
-
-  async function toggleVisibility(photo: AdminCustomerPhoto, isActive: boolean) {
-    const updated = await adminPut<AdminCustomerPhoto>(`/customer-photos/${photo.id}`, {
-      caption: (photo.caption ?? '').trim(),
-      sort_order: photo.sort_order,
-      is_active: isActive,
-    })
-
-    if (!updated) {
-      toast.error('Không thể cập nhật hiển thị')
-      return
-    }
-
-    setRows((prev) =>
-      prev.map((row) => (row.id === photo.id ? { ...row, is_active: isActive } : row))
-    )
-  }
-
-  async function handleDelete(id: string) {
-    if (!window.confirm('Xóa ảnh khách hàng này?')) {
-      return
-    }
-
-    const ok = await adminDelete(`/customer-photos/${id}`)
-    if (ok) {
-      toast.success('Đã xóa ảnh')
-      await loadPhotos()
-    } else {
-      toast.error('Không thể xóa ảnh')
-    }
+    toast.success('Đã xoá ảnh.')
+    await load()
   }
 
   return (
     <AdminGuard>
-      <AdminLayout title="Ảnh khách hàng" subtitle="Quản lý ảnh phòng khách của khách hàng cho thư viện trang chủ">
-        <section
-          style={{
-            background: 'var(--admin-surface)',
-            border: '1px solid var(--admin-border)',
-            borderRadius: 8,
-            padding: 12,
-            display: 'grid',
-            gap: 10,
-            marginBottom: 16,
+      <AdminLayout
+        title="Ảnh khách hàng"
+        subtitle="Hiển thị ở trang chủ"
+        actions={
+          <button type="button" disabled={busyId !== null} onClick={() => addRef.current?.click()} className={CMS_BTN_PRIMARY}>
+            <Plus size={16} aria-hidden />
+            {busyId === 'new' ? 'Đang tải…' : 'Thêm ảnh'}
+          </button>
+        }
+      >
+        <input
+          ref={addRef}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            e.target.value = ''
+            if (file) void add(file)
           }}
-        >
-          <h3 style={{ margin: 0, fontSize: 16 }}>Tải lên ảnh mới</h3>
-          <div
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}
-          >
-            <Field label="Tệp hình ảnh">
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(event) => setUploadFile(event.target.files?.[0] ?? null)}
-                style={inputStyle}
-              />
-            </Field>
-            <Field label="Chú thích (tuỳ chọn)">
-              <input
-                value={uploadCaption}
-                onChange={(event) => setUploadCaption(event.target.value)}
-                style={inputStyle}
-                placeholder="Hà Nội · Phòng khách"
-              />
-            </Field>
-            <Field label="Thứ tự">
-              <input
-                type="number"
-                value={uploadSortOrder}
-                onChange={(event) => setUploadSortOrder(event.target.value)}
-                style={inputStyle}
-              />
-            </Field>
-            <label
-              style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, marginTop: 22 }}
-            >
-              <input
-                type="checkbox"
-                checked={uploadActive}
-                onChange={(event) => setUploadActive(event.target.checked)}
-              />
-              Đang hoạt động
-            </label>
-          </div>
-          <div>
-            <button type="button" onClick={uploadPhoto} style={primaryBtn}>
-              Tải lên lên Cloudinary
-            </button>
-          </div>
-        </section>
-
-        <div
-          style={{
-            background: 'var(--admin-surface)',
-            border: '1px solid var(--admin-border)',
-            borderRadius: 8,
-            padding: 12,
-            display: 'grid',
-            gap: 10,
-          }}
-        >
-          {loading ? <p style={{ color: 'var(--admin-muted)', margin: 0 }}>Đang tải ảnh...</p> : null}
-          {!loading && rows.length === 0 ? (
-            <p style={{ color: 'var(--admin-muted)', margin: 0 }}>Không tìm thấy ảnh.</p>
-          ) : null}
-
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
-              gap: 10,
-            }}
-          >
-            {rows.map((photo) => (
-              <article
-                key={photo.id}
-                style={{
-                  border: '1px solid var(--admin-border-soft)',
-                  borderRadius: 8,
-                  padding: 10,
-                  display: 'grid',
-                  gap: 8,
-                }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={photo.image_url}
-                  alt={photo.caption || 'Ảnh khách hàng'}
-                  style={{
-                    width: '100%',
-                    aspectRatio: '4 / 3',
-                    objectFit: 'cover',
-                    borderRadius: 6,
-                  }}
-                />
-
-                <div style={{ display: 'grid', gap: 2 }}>
-                  <strong style={{ fontSize: 13 }}>{photo.caption || 'Không có chú thích'}</strong>
-                  <span style={{ fontSize: 12, color: 'var(--admin-muted)' }}>Thứ tự: {photo.sort_order}</span>
-                </div>
-
-                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
-                  <input
-                    type="checkbox"
-                    checked={photo.is_active}
-                    onChange={(event) => toggleVisibility(photo, event.target.checked)}
-                  />
-                  Hiển thị
-                </label>
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
-                  <button type="button" onClick={() => startEdit(photo)} style={actionBtn}>
-                    Chỉnh sửa
-                  </button>
-                  <button type="button" onClick={() => handleDelete(photo.id)} style={actionBtn}>
-                    Xóa
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
+        />
+        {failed ? <p role="alert">Không tải được danh sách ảnh. Vui lòng tải lại trang.</p> : null}
+        {!failed && rows === null ? <p>Đang tải…</p> : null}
+        {rows?.length === 0 ? <p>Chưa có ảnh nào.</p> : null}
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
+          {(rows ?? []).map((photo) => (
+            <PhotoCard
+              key={photo.id}
+              photo={photo}
+              busy={busyId !== null}
+              onUpdate={(patch) => update(photo, patch)}
+              onReplace={(file) => void replaceFile(photo, file)}
+              onDelete={() => void remove(photo)}
+            />
+          ))}
         </div>
-
-        {editingPhoto ? (
-          <div
-            style={{
-              position: 'fixed',
-              inset: 0,
-              background: 'rgba(17, 24, 39, 0.5)',
-              display: 'grid',
-              placeItems: 'center',
-              zIndex: 1000,
-              padding: 16,
-            }}
-          >
-            <div
-              style={{
-                width: 'min(760px, 100%)',
-                maxHeight: '90vh',
-                overflowY: 'auto',
-                background: 'var(--admin-surface)',
-                borderRadius: 10,
-                border: '1px solid var(--admin-border)',
-                padding: 14,
-                display: 'grid',
-                gap: 12,
-              }}
-            >
-              <div
-                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
-              >
-                <h3 style={{ margin: 0, fontSize: 16 }}>Chỉnh sửa ảnh khách hàng</h3>
-                <button type="button" onClick={resetEdit} style={secondaryBtn}>
-                  Đóng
-                </button>
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                <div style={{ display: 'grid', gap: 8 }}>
-                  <span style={{ fontSize: 12, color: 'var(--admin-ink-2)' }}>Ảnh hiện tại</span>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={editingPhoto.image_url}
-                    alt={editingPhoto.caption || 'Ảnh hiện tại'}
-                    style={{
-                      width: '100%',
-                      aspectRatio: '4 / 3',
-                      objectFit: 'cover',
-                      borderRadius: 8,
-                    }}
-                  />
-                </div>
-                <div style={{ display: 'grid', gap: 8 }}>
-                  <span style={{ fontSize: 12, color: 'var(--admin-ink-2)' }}>Thay thế ảnh (tuỳ chọn)</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(event) => setEditFile(event.target.files?.[0] ?? null)}
-                    style={inputStyle}
-                  />
-                  <span style={{ fontSize: 12, color: 'var(--admin-muted)' }}>
-                    Nếu bạn chọn một tệp, lưu sẽ tải lên ảnh mới và xóa ảnh cũ.
-                  </span>
-                  {editFile ? (
-                    <span style={{ fontSize: 12, color: 'var(--admin-ok)' }}>
-                      Đã chọn: {editFile.name}
-                    </span>
-                  ) : null}
-                </div>
-              </div>
-
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-                  gap: 10,
-                }}
-              >
-                <Field label="Chú thích">
-                  <input
-                    value={form.caption}
-                    onChange={(event) =>
-                      setForm((prev) => ({ ...prev, caption: event.target.value }))
-                    }
-                    style={inputStyle}
-                  />
-                </Field>
-                <Field label="Thứ tự">
-                  <input
-                    type="number"
-                    value={form.sort_order}
-                    onChange={(event) =>
-                      setForm((prev) => ({ ...prev, sort_order: event.target.value }))
-                    }
-                    style={inputStyle}
-                  />
-                </Field>
-              </div>
-
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}>
-                <input
-                  type="checkbox"
-                  checked={form.is_active}
-                  onChange={(event) =>
-                    setForm((prev) => ({ ...prev, is_active: event.target.checked }))
-                  }
-                />
-                Hiển thị
-              </label>
-
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button type="button" onClick={savePhoto} style={primaryBtn} disabled={saving}>
-                  {saving ? 'Đang lưu...' : 'Lưu thay đổi'}
-                </button>
-                <button type="button" onClick={resetEdit} style={secondaryBtn} disabled={saving}>
-                  Hủy
-                </button>
-              </div>
-            </div>
-          </div>
-        ) : null}
       </AdminLayout>
     </AdminGuard>
   )
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label style={{ display: 'grid', gap: 6 }}>
-      <span style={{ fontSize: 12, color: 'var(--admin-ink-2)' }}>{label}</span>
-      {children}
-    </label>
-  )
-}
+function PhotoCard({
+  photo,
+  busy,
+  onUpdate,
+  onReplace,
+  onDelete,
+}: {
+  photo: AdminCustomerPhoto
+  busy: boolean
+  onUpdate: (patch: Patch) => Promise<boolean>
+  onReplace: (file: File) => void
+  onDelete: () => void
+}) {
+  const saved = photo.caption ?? ''
+  const [place, setPlace] = useState(saved)
+  const [order, setOrder] = useState(String(photo.sort_order))
+  const fileRef = useRef<HTMLInputElement>(null)
+  const name = saved || 'chưa có địa điểm'
+  const changed = place.trim() !== saved.trim() || (Number(order) || 0) !== photo.sort_order
 
-const inputStyle: React.CSSProperties = {
-  border: '1px solid var(--admin-border)',
-  borderRadius: 6,
-  padding: '10px 12px',
-  fontSize: 14,
-}
-const primaryBtn: React.CSSProperties = {
-  border: 'none',
-  background: 'var(--admin-primary)',
-  color: 'white',
-  borderRadius: 6,
-  padding: '9px 12px',
-  cursor: 'pointer',
-}
-const secondaryBtn: React.CSSProperties = {
-  border: '1px solid var(--admin-border)',
-  background: 'var(--admin-surface)',
-  color: 'var(--admin-ink-2)',
-  borderRadius: 6,
-  padding: '9px 12px',
-  cursor: 'pointer',
-}
-const actionBtn: React.CSSProperties = {
-  border: 'none',
-  background: 'transparent',
-  color: 'var(--admin-primary)',
-  cursor: 'pointer',
-  padding: 0,
+  return (
+    <article className="overflow-hidden rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface)]">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={photo.image_url} alt={`Ảnh khách hàng: ${name}`} className={`block aspect-video w-full object-cover ${photo.is_active ? '' : 'opacity-50'}`} />
+      <form
+        className="grid gap-3 p-3.5"
+        onSubmit={(e) => {
+          e.preventDefault()
+          void onUpdate({ caption: place.trim(), sort_order: Number(order) || 0 })
+        }}
+      >
+        <div className="grid grid-cols-[minmax(0,1fr)_84px] gap-3">
+          <CmsField label="Địa điểm">
+            <input value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Phòng khách, Bắc Ninh" className={CMS_INPUT} />
+          </CmsField>
+          <CmsField label="Thứ tự">
+            <input type="number" value={order} onChange={(e) => setOrder(e.target.value)} className={CMS_INPUT} />
+          </CmsField>
+        </div>
+        {changed ? (
+          <button type="submit" disabled={busy} className={CMS_BTN_PRIMARY}>
+            Lưu
+          </button>
+        ) : null}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CmsSwitch on={photo.is_active} label={`Hiện ảnh ${name}`} disabled={busy} onChange={(next) => void onUpdate({ is_active: next })} />
+          <span className="flex gap-2">
+            <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className={CMS_BTN}>
+              Đổi ảnh
+            </button>
+            <button type="button" disabled={busy} onClick={onDelete} className={CMS_BTN_DANGER}>
+              Xoá
+            </button>
+          </span>
+        </div>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            e.target.value = ''
+            if (file) onReplace(file)
+          }}
+        />
+      </form>
+    </article>
+  )
 }

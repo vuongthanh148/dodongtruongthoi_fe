@@ -22,116 +22,83 @@ type Props = {
   footer?: ReactNode
 }
 
-// Verify step: 6-character lookup code. The OTP tab is shown disabled because the board shows it
-// and no OTP endpoint exists yet.
+const INPUT =
+  'w-full rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-card)] px-3 text-[var(--text-primary)] outline-none focus-visible:border-[var(--accent)] focus-visible:shadow-[0_0_0_3px_var(--accent-subtle)]'
+
+// Verify step: the 6-character lookup code (the server decides if it is right).
 export function LookupVerifyPanel({ title, askPhone, knownPhone, busy, feedback, onSubmit, footer }: Props) {
   const [phoneInput, setPhoneInput] = useState('')
   const [code, setCode] = useState('')
 
-  const phoneDigits = (askPhone ? phoneInput : knownPhone ?? '').replace(/\D/g, '')
+  const phoneDigits = (askPhone ? phoneInput : (knownPhone ?? '')).replace(/\D/g, '')
   const phoneOk = phoneDigits.length >= 9
   const codeOk = code.length === LOOKUP_CODE_LENGTH
   const canSubmit = !busy && codeOk && (!askPhone || phoneOk)
 
   return (
-    <div className="max-w-[560px] rounded-[10px] border p-6 md:p-7" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-      <h2 className="font-heading text-[22px] font-semibold leading-tight md:text-[24px]" style={{ color: 'var(--text-primary)' }}>
-        {title}
-      </h2>
-      <p className="mt-2 text-[15px] leading-[1.55]" style={{ color: 'var(--text-muted-strong)' }}>
-        {ORDER_LOOKUP_COPY.verifyBody}
-      </p>
-
-      <div role="tablist" className="mt-5 flex border-b" style={{ borderColor: 'var(--border)' }}>
-        <button
-          type="button"
-          role="tab"
-          aria-selected="true"
-          className="h-11 flex-1 border-b-2 text-[15px] font-semibold"
-          style={{ borderColor: 'var(--accent)', color: 'var(--accent)' }}
+    <>
+      <section className="dd-card p-4 md:p-6">
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (canSubmit) onSubmit(phoneDigits, code)
+          }}
         >
-          {ORDER_LOOKUP_COPY.tabCode}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected="false"
-          disabled
-          className="flex h-11 flex-1 items-center justify-center gap-2 border-b-2 border-transparent text-[15px] font-normal disabled:cursor-not-allowed disabled:opacity-45"
-          style={{ color: 'var(--text-secondary)' }}
-        >
-          {ORDER_LOOKUP_COPY.tabOtp}
-          <span className="rounded-full px-2 py-0.5 text-[12px] font-medium" style={{ background: 'var(--bg-surface-alt)', color: 'var(--text-muted-strong)' }}>
-            {ORDER_LOOKUP_COPY.otpSoon}
-          </span>
-        </button>
-      </div>
-
-      <form
-        className="mt-5 flex flex-col gap-3"
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (canSubmit) onSubmit(phoneDigits, code)
-        }}
-      >
-        {askPhone ? (
-          <label className="flex flex-col gap-1.5 text-[14px]" style={{ color: 'var(--text-secondary)' }}>
-            {ORDER_LOOKUP_COPY.verifyPhoneLabel}
+          {askPhone ? <p className="m-0 text-[16px] font-semibold">{title}</p> : null}
+          {askPhone ? (
+            <label className="flex flex-col gap-1 text-[16px] font-semibold">
+              {ORDER_LOOKUP_COPY.phoneLabel}
+              <input
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                value={phoneInput}
+                onChange={(e) => setPhoneInput(e.target.value)}
+                placeholder={ORDER_LOOKUP_COPY.phonePlaceholder}
+                className={`${INPUT} h-12 text-[16px] font-normal`}
+              />
+            </label>
+          ) : null}
+          <label className="flex flex-col gap-2 text-[18px] font-semibold">
+            {ORDER_LOOKUP_COPY.codeLabel}
             <input
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              value={phoneInput}
-              onChange={(e) => setPhoneInput(e.target.value)}
-              placeholder={ORDER_LOOKUP_COPY.phonePlaceholder}
-              className="brand-focus h-12 w-full rounded-md border px-4 text-[15px] outline-none"
-              style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}
+              autoFocus
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              inputMode="text"
+              maxLength={LOOKUP_CODE_LENGTH}
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, LOOKUP_CODE_LENGTH))}
+              placeholder={ORDER_LOOKUP_COPY.codePlaceholder}
+              aria-describedby={feedback ? 'lookup-code-hint lookup-code-error' : 'lookup-code-hint'}
+              aria-invalid={!!feedback}
+              className={`${INPUT} h-[60px] text-center text-[24px] font-bold uppercase tracking-[0.2em]`}
             />
           </label>
-        ) : null}
-        <label className="flex flex-col gap-1.5 text-[14px]" style={{ color: 'var(--text-secondary)' }}>
-          {ORDER_LOOKUP_COPY.codeLabel}
-          <input
-            autoFocus
-            autoComplete="off"
-            autoCapitalize="characters"
-            spellCheck={false}
-            inputMode="text"
-            maxLength={LOOKUP_CODE_LENGTH}
-            value={code}
-            onChange={(e) => setCode(e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, LOOKUP_CODE_LENGTH))}
-            placeholder={ORDER_LOOKUP_COPY.codePlaceholder}
-            className="brand-focus h-14 w-full rounded-md border px-4 text-center text-[20px] font-semibold uppercase outline-none"
-            style={{ background: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--text-primary)', letterSpacing: '0.35em' }}
-          />
-        </label>
-        <div className="text-[13px]" style={{ color: 'var(--text-muted)' }}>
-          {ORDER_LOOKUP_COPY.codeHint}
-        </div>
+          <p id="lookup-code-hint" className="m-0 text-[16px] leading-[1.6] text-[var(--text-secondary)]">
+            {ORDER_LOOKUP_COPY.codeHint}
+          </p>
 
-        {feedback ? (
-          <div
-            key={feedback.key}
-            role="alert"
-            className="lk-shake rounded-md px-3.5 py-2.5 text-[14px]"
-            style={{ background: 'var(--accent-subtle)', color: 'var(--accent)' }}
-          >
-            {feedback.message}
-            {feedback.remaining !== null ? ` ${ORDER_LOOKUP_COPY.remaining(feedback.remaining)}` : null}
-          </div>
-        ) : null}
+          {feedback ? (
+            <div
+              id="lookup-code-error"
+              key={feedback.key}
+              role="alert"
+              className="lk-shake rounded-[6px] bg-[var(--accent-subtle)] px-3.5 py-2.5 text-[16px] text-[var(--accent)]"
+            >
+              {feedback.message}
+              {feedback.remaining !== null ? ` ${ORDER_LOOKUP_COPY.remaining(feedback.remaining)}` : null}
+            </div>
+          ) : null}
 
-        <button
-          type="submit"
-          disabled={!canSubmit}
-          className="mt-2 h-12 w-full rounded-md text-[15px] font-semibold disabled:cursor-not-allowed disabled:opacity-45"
-          style={{ background: 'var(--accent)', color: 'var(--primitive-white)' }}
-        >
-          {busy ? ORDER_LOOKUP_COPY.verifying : ORDER_LOOKUP_COPY.verifySubmit}
-        </button>
-      </form>
-
-      {footer ? <div className="mt-4 flex flex-wrap justify-between gap-3 text-[14px]">{footer}</div> : null}
-    </div>
+          <button type="submit" disabled={!canSubmit} className="dd-btn dd-btn-solid h-14 w-full disabled:cursor-not-allowed disabled:opacity-50">
+            {busy ? ORDER_LOOKUP_COPY.verifying : ORDER_LOOKUP_COPY.verifySubmit}
+          </button>
+        </form>
+      </section>
+      {footer}
+    </>
   )
 }

@@ -3,9 +3,11 @@ import { Container } from '@/components/layout/Container'
 import { GIFT_SERVICE_COPY } from '@/lib/content-data'
 import { HOTLINE, HOTLINE_TEL } from '@/lib/constants'
 import { formatPhone } from '@/lib/format'
+import { SHOW_ENGRAVE } from '@/lib/features'
 
 // "Quà biếu": name and logo engraving on request. Copy from content-data.ts.
 export function GiftServiceSection() {
+  if (!SHOW_ENGRAVE) return null
   return (
     <section
       className="mt-8 md:mt-10 lg:mt-12 xl:mt-14"

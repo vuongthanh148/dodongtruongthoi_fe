@@ -116,7 +116,7 @@ export const ArtPiece = memo(function ArtPiece({
               position: 'absolute',
               left: 8,
               bottom: 6,
-              fontFamily: 'var(--font-jetbrains), monospace',
+              fontFamily: 'var(--font-body)',
               fontSize: 12,
               color: 'rgba(255,220,140,0.7)',
               letterSpacing: '0.08em',

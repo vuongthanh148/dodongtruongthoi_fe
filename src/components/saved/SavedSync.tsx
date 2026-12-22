@@ -89,7 +89,7 @@ function OtpInputBox({ value, onChange, disabled }: { value: string; onChange: (
           onChange={(e) => handleChange(i, e.target.value)}
           onKeyDown={(e) => handleKeyDown(i, e)}
           autoComplete="one-time-code"
-          className="h-[50px] w-[44px] rounded-[6px] border border-[var(--border)] bg-[var(--bg-card)] text-center font-body text-[20px] font-semibold text-[var(--text-primary)]"
+          className="h-12 w-11 rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-card)] text-center text-[20px] font-semibold text-[var(--text-primary)]"
         />
       ))}
     </div>
@@ -266,7 +266,7 @@ export function SavedSync({ localVariants, onMerged }: SavedSyncProps) {
   const noticeBox = notice && (
     <p
       role={notice.tone === 'error' ? 'alert' : 'status'}
-      className={`m-0 rounded-[6px] px-3 py-2.5 text-[14px] leading-[1.5] ${
+      className={`m-0 rounded-[6px] px-3 py-2.5 text-[16px] leading-[1.5] ${
         notice.tone === 'error'
           ? 'bg-[var(--accent-subtle)] font-medium text-[var(--accent)]'
           : 'border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-secondary)]'
@@ -280,21 +280,20 @@ export function SavedSync({ localVariants, onMerged }: SavedSyncProps) {
     return (
       <section
         aria-label={SAVED_SYNC_COPY.eyebrow}
-        className="flex flex-col gap-4 rounded-[10px] bg-[var(--color-success-subtle)] p-4 md:flex-row md:items-center md:justify-between md:p-[22px]"
+        className="dd-card flex flex-col gap-4 bg-[var(--bg-surface-alt)] p-4 md:p-5 md:flex-row md:items-center md:justify-between"
       >
         <div className="flex min-w-0 flex-col gap-1.5">
-          <p className="eyebrow m-0">{SAVED_SYNC_COPY.eyebrow}</p>
-          <p className="m-0 font-body text-[16px] font-semibold text-[var(--text-primary)]">
-            {SAVED_SYNC_COPY.onTitle(phoneMasked)}
-          </p>
-          <p className="m-0 text-[14.5px] leading-[1.55] text-[var(--text-secondary)]">{SAVED_SYNC_COPY.onBody}</p>
+          <h2 className="m-0 text-[18px] font-semibold leading-[26px] text-[var(--text-primary)]">
+            ✓ Đã bật đồng bộ
+          </h2>
+          <p className="m-0 text-[16px] leading-[1.6] text-[var(--text-secondary)]">Nhập cùng số điện thoại trên máy khác để xem danh sách ({phoneMasked}).</p>
           {noticeBox}
         </div>
         <button
           type="button"
           onClick={turnOff}
           disabled={turningOff}
-          className="h-11 shrink-0 rounded-[6px] border border-[var(--border)] bg-[var(--bg-card)] px-4 font-body text-[14px] font-semibold text-[var(--text-secondary)]"
+          className="dd-btn shrink-0"
         >
           {turningOff ? SAVED_SYNC_COPY.turningOff : SAVED_SYNC_COPY.turnOff}
         </button>
@@ -305,13 +304,12 @@ export function SavedSync({ localVariants, onMerged }: SavedSyncProps) {
   if (stage === 'otp') {
     const masked = maskPhone(activePhone)
     return (
-      <section aria-label={SAVED_SYNC_COPY.eyebrow} className="flex flex-col gap-4 rounded-[10px] bg-[var(--bg-surface-alt)] p-4 md:p-[22px]">
-        <p className="eyebrow m-0">{SAVED_SYNC_COPY.eyebrow}</p>
+      <section aria-label={SAVED_SYNC_COPY.eyebrow} className="dd-card flex flex-col gap-4 bg-[var(--bg-surface-alt)] p-4 md:p-5">
         <div className="flex flex-col gap-1.5">
-          <p className="m-0 font-body text-[16px] font-semibold text-[var(--text-primary)]">{SAVED_SYNC_COPY.otpTitle}</p>
-          <p className="m-0 text-[14.5px] leading-[1.55] text-[var(--text-secondary)]">
+          <h2 className="m-0 text-[18px] font-semibold leading-[26px] text-[var(--text-primary)]">{SAVED_SYNC_COPY.otpTitle}</h2>
+          <p className="m-0 text-[16px] leading-[1.6] text-[var(--text-secondary)]">
             {SAVED_SYNC_COPY.otpBody(masked)}{' '}
-            <button type="button" onClick={changePhone} className="font-semibold text-[var(--accent)] underline">
+            <button type="button" onClick={changePhone} className="inline-flex min-h-11 items-center font-semibold text-[var(--accent)] underline">
               {SAVED_SYNC_COPY.changePhone}
             </button>
           </p>
@@ -321,12 +319,12 @@ export function SavedSync({ localVariants, onMerged }: SavedSyncProps) {
           <button
             type="submit"
             disabled={code.length !== OTP_LENGTH || verifying}
-            className="h-[50px] rounded-[6px] bg-[var(--accent)] px-6 font-body text-[15px] font-semibold text-white"
+            className="dd-btn dd-btn-solid h-12 disabled:opacity-60"
           >
             {verifying ? SAVED_SYNC_COPY.verifying : SAVED_SYNC_COPY.verify}
           </button>
         </form>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[var(--text-muted-strong)]">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[16px] text-[var(--text-muted-strong)]">
           {cooldown > 0 ? (
             <span>
               {SAVED_SYNC_COPY.resendIn(formatCountdown(cooldown))} · {SAVED_SYNC_COPY.limitNote}
@@ -339,7 +337,7 @@ export function SavedSync({ localVariants, onMerged }: SavedSyncProps) {
                 type="button"
                 onClick={() => sendOtp(activePhone)}
                 disabled={sending}
-                className="font-semibold text-[var(--accent)] underline"
+                className="inline-flex min-h-11 items-center font-semibold text-[var(--accent)] underline"
               >
                 {SAVED_SYNC_COPY.resend}
               </button>
@@ -353,11 +351,10 @@ export function SavedSync({ localVariants, onMerged }: SavedSyncProps) {
   }
 
   return (
-    <section aria-label={SAVED_SYNC_COPY.eyebrow} className="flex flex-col gap-4 rounded-[10px] bg-[var(--bg-surface-alt)] p-4 md:p-[22px]">
+    <section aria-label={SAVED_SYNC_COPY.eyebrow} className="dd-card flex flex-col gap-4 bg-[var(--bg-surface-alt)] p-4 md:p-5">
       <div className="flex flex-col gap-1.5">
-        <p className="eyebrow m-0">{SAVED_SYNC_COPY.eyebrow}</p>
-        <p className="m-0 font-body text-[16px] font-semibold text-[var(--text-primary)]">{SAVED_SYNC_COPY.title}</p>
-        <p className="m-0 text-[14.5px] leading-[1.55] text-[var(--text-secondary)]">{SAVED_SYNC_COPY.body}</p>
+        <h2 className="m-0 text-[18px] font-semibold leading-[26px] text-[var(--text-primary)]">{SAVED_SYNC_COPY.title}</h2>
+        <p className="m-0 text-[16px] leading-[1.6] text-[var(--text-secondary)]">Shop gửi mã OTP để xác minh số của bạn.</p>
       </div>
       <form onSubmit={submitPhone} noValidate className="flex flex-col gap-3">
         <div className="flex flex-col gap-3 md:flex-row">
@@ -381,22 +378,22 @@ export function SavedSync({ localVariants, onMerged }: SavedSyncProps) {
               }
             }}
             aria-invalid={phoneInput.trim() !== '' && normalized === null}
-            className="h-[46px] w-full rounded-[6px] border border-[var(--border)] bg-[var(--bg-card)] px-3.5 font-body text-[15px] text-[var(--text-primary)] md:w-[260px]"
+            className="h-12 w-full rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-card)] px-3.5 text-[16px] text-[var(--text-primary)] md:w-[260px]"
           />
           <button
             type="submit"
             disabled={!canSend}
-            className="h-[46px] rounded-[6px] bg-[var(--accent)] px-5 font-body text-[15px] font-semibold text-white"
+            className="dd-btn dd-btn-solid h-12 disabled:opacity-60"
           >
             {sending ? SAVED_SYNC_COPY.sending : SAVED_SYNC_COPY.sendOtp}
           </button>
         </div>
-        <label className="flex cursor-pointer items-start gap-2.5 text-[14px] leading-[1.5] text-[var(--text-secondary)]">
+        <label className="flex cursor-pointer items-start gap-2.5 text-[16px] leading-[1.5] text-[var(--text-secondary)]">
           <input
             type="checkbox"
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
-            className="mt-[3px] h-[18px] w-[18px] shrink-0 accent-[var(--accent)]"
+            className="mt-[3px] h-[22px] w-[22px] shrink-0 accent-[var(--accent)]"
           />
           <span>{SAVED_SYNC_COPY.consent}</span>
         </label>

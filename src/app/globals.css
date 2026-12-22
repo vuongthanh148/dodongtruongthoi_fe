@@ -100,18 +100,18 @@
   --radius-lg: 12px;
 
   /* Soft storefront scale: one set of radii and shadows for cards, controls and bars. */
-  --r-sm: 10px;
-  --r-md: 16px;
-  --r-lg: 22px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 8px;
   --shadow-soft: 0 1px 2px rgba(74, 48, 22, 0.05), 0 8px 22px -12px rgba(74, 48, 22, 0.25);
   --shadow-bar: 0 -8px 24px -12px rgba(74, 48, 22, 0.28);
   --shadow-head: 0 8px 18px -14px rgba(74, 48, 22, 0.4);
   --tint-accent: color-mix(in srgb, var(--accent) 12%, transparent);
 
   /* Fonts: one role per token. Next font variables are set on <html> in layout.tsx */
-  --font-heading: var(--font-playfair), 'Playfair Display', serif;
-  --font-body: var(--font-be-vietnam), 'Be Vietnam Pro', sans-serif;
-  --font-accent: var(--font-lora), Lora, serif;
+  --font-heading: var(--font-noto-serif-vi), var(--font-noto-serif-latin), 'Noto Serif', serif;
+  --font-body: var(--font-noto-sans-vi), var(--font-noto-sans-latin), 'Noto Sans', sans-serif;
+  --font-accent: var(--font-noto-serif-vi), var(--font-noto-serif-latin), 'Noto Serif', serif;
 
   /* Admin (CMS) */
   --admin-sidebar-bg: #111827;
@@ -166,10 +166,10 @@
   --color-foreground: var(--foreground);
 
   --font-sans: var(--font-body);
-  --font-mono: var(--font-jetbrains);
-  --font-heading: var(--font-playfair);
-  --font-body: var(--font-be-vietnam);
-  --font-accent: var(--font-lora);
+  --font-mono: var(--font-body);
+  --font-heading: var(--font-noto-serif-vi), var(--font-noto-serif-latin), 'Noto Serif', serif;
+  --font-body: var(--font-noto-sans-vi), var(--font-noto-sans-latin), 'Noto Sans', sans-serif;
+  --font-accent: var(--font-noto-serif-vi), var(--font-noto-serif-latin), 'Noto Serif', serif;
 
   --color-bg-page: var(--bg-page);
   --color-bg-surface: var(--bg-surface);
@@ -250,7 +250,7 @@ html[data-preview] body {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-be-vietnam), system-ui, sans-serif;
+  font-family: var(--font-body);
   min-height: 100vh;
   background-image:
     radial-gradient(circle at 20% 30%, rgba(139, 30, 30, 0.025) 0, transparent 40%),
@@ -447,7 +447,7 @@ body {
   transform: scale(1.05);
 }
 
-/* Headings: Playfair via --font-heading. Base layer so Tailwind utilities still win. */
+/* Headings: Noto Serif via --font-heading. Base layer so Tailwind utilities still win. */
 @layer base {
   h1,
   h2,
@@ -657,12 +657,12 @@ footer :focus-visible {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 0 18px;
-    border-radius: var(--r-md);
+    padding: 0 16px;
+    border-radius: 6px;
     border: 1px solid var(--accent);
     background: transparent;
     color: var(--accent);
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
     line-height: 1.25;
     text-align: center;
@@ -680,9 +680,59 @@ footer :focus-visible {
   }
   .dd-card {
     background: var(--bg-card);
-    border: 1px solid var(--border-soft);
-    border-radius: var(--r-md);
-    box-shadow: var(--shadow-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: none;
+  }
+  /* Same card from 768px up; plain below (the product page buy box). */
+  @media (min-width: 768px) {
+    .dd-card-md {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: none;
+    }
+  }
+}
+
+/* Guides: a plain text list below lg; from lg three bordered cards (gold border and a 3px accent edge in the seasonal themes). */
+.dd-guide {
+  display: block;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+  font-size: 16px;
+  line-height: 24px;
+}
+.dd-guide:first-child {
+  border-top: 0;
+}
+@media (min-width: 1024px) {
+  .dd-guide,
+  .dd-guide:first-child {
+    padding: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  :is([data-theme='tet'], [data-theme='christmas']) .dd-guide {
+    border-color: var(--border-gold);
+    border-left: 3px solid var(--accent);
+  }
+}
+
+/* Product card: borderless below lg, bordered card from lg (seasonal themes get the gold border). */
+@media (min-width: 1024px) {
+  .dd-pcard {
+    overflow: hidden;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  :is([data-theme='tet'], [data-theme='christmas']) .dd-pcard {
+    border-color: var(--border-gold);
   }
 }
 
@@ -695,16 +745,27 @@ footer :focus-visible {
 select {
   -webkit-appearance: none;
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%236b5a46' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 20 20'%3E%3Cpath d='M4 7l6 6 6-6' fill='none' stroke='%238a1a14' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 12px center;
-  background-size: 12px 8px;
-  padding-left: 12px !important;
-  padding-right: 36px !important;
+  background-position: right 14px center;
+  background-size: 16px 16px;
+  padding-left: 14px !important;
+  padding-right: 40px !important;
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
   cursor: pointer;
+}
+/* Admin keeps the neutral chevron and its own sizing. */
+.adm select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%236b5a46' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-size: 12px 8px;
+  padding-left: 12px !important;
+  padding-right: 36px !important;
+}
+select:not(.adm select) {
+  font-size: 16px;
 }
 select:focus-visible {
   outline: 2px solid var(--accent, #8b1e1e);
@@ -806,29 +867,17 @@ svg.dd-orn {
 :is([data-theme='tet'], [data-theme='christmas']) .dd-searchrow {
   border-bottom: 1px solid var(--nav-rule);
 }
-/* Headings, cards, trust row, guide cards */
+/* Headings and cards */
 :is([data-theme='tet'], [data-theme='christmas']) .dd-sec-title {
   color: var(--accent-hover) !important;
 }
-:is([data-theme='tet'], [data-theme='christmas']) .dd-card {
+:is([data-theme='tet'], [data-theme='christmas']) :is(.dd-card, .dd-card-md) {
   border-color: var(--border-gold);
-}
-:is([data-theme='tet'], [data-theme='christmas']) .dd-guide {
-  border-left: 3px solid var(--accent);
-}
-:is([data-theme='tet'], [data-theme='christmas']) .dd-trust-li {
-  box-shadow: var(--shadow-soft), inset 0 0 0 1px var(--border-gold);
-}
-:is([data-theme='tet'], [data-theme='christmas']) .dd-check {
-  background: transparent;
-}
-:is([data-theme='tet'], [data-theme='christmas']) .dd-check-mark {
-  display: none;
 }
 /* Mobile call / Zalo bar: gold top line (Zalo button keeps Zalo blue) */
 :is([data-theme='tet'], [data-theme='christmas']) .dd-callbar {
   border-top: 1px solid var(--border-gold);
-  box-shadow: 0 -3px 0 -2px var(--gold), var(--shadow-bar);
+  box-shadow: 0 -3px 0 -2px var(--gold);
 }
 /* Every storefront page (class .dd-page on the outer wrapper): gold glow at the top; cloud / snowflake pattern down both gutters from 440px (only when the gutter is >= 72px) */
 :is([data-theme='tet'], [data-theme='christmas']) .dd-page {
@@ -1016,19 +1065,61 @@ html[data-preview] .dd-gutter-page {
     font-size: 26px;
   }
 }
-/* Greeting tile takes the empty cells at the end of the product grid; the quick-pick tile steps aside at those widths */
-@media (max-width: 767px) {
-  :is([data-theme='tet'], [data-theme='christmas']) .dd-quick-h2 {
-    display: none;
-  }
+
+/* Size picker ("Chọn kích thước tranh"): wall-width slider, 36px thumb, 48px hit height. */
+.dd-range {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: pan-y;
 }
-@media (min-width: 768px) and (max-width: 1023px) {
-  :is([data-theme='tet'], [data-theme='christmas']) .dd-quick-h3 {
-    display: none;
-  }
+.dd-range::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--border-gold, #dcc59a);
 }
-@media (min-width: 1024px) {
-  :is([data-theme='tet'], [data-theme='christmas']) .dd-quick-h4 {
-    display: none;
-  }
+.dd-range::-moz-range-track {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--border-gold, #dcc59a);
+}
+.dd-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 36px;
+  height: 36px;
+  margin-top: -13px;
+  border-radius: 50%;
+  background: var(--accent, #8a1a14);
+  border: 3px solid #fffdf7;
+  box-shadow: 0 1px 5px rgba(40, 18, 8, 0.45);
+}
+.dd-range::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent, #8a1a14);
+  border: 3px solid #fffdf7;
+  box-shadow: 0 1px 5px rgba(40, 18, 8, 0.45);
+}
+.dd-range:focus-visible {
+  outline: none;
+}
+.dd-range:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid #d6ae63;
+}
+.dd-range:focus-visible::-moz-range-thumb {
+  outline: 3px solid #d6ae63;
+}
+/* The picker's painting select draws its own chevron and has no box: override the global select look. */
+select.dd-select-plain {
+  background-image: none;
+  padding: 0 26px 0 8px !important;
+  border: none;
+  background-color: transparent;
 }

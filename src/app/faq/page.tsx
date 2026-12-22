@@ -1,30 +1,26 @@
-'use client'
-
-import { Container } from '@/components/layout/Container'
-import { ReadColumn } from '@/components/layout/ReadColumn'
+import Link from 'next/link'
 import { ContentPageShell } from '@/components/content/ContentPageShell'
 import { FaqAccordion } from '@/components/content/FaqAccordion'
+import { PolicyContact } from '@/components/content/PolicyContact'
+import { SidePanel, TEXT_LINK, TWO_COLUMNS } from '@/components/content/SidePanel'
+import { Container } from '@/components/layout/Container'
+import { PageHead } from '@/components/layout/PageHead'
 import { CONTENT_PAGE_META, FAQ_COPY, FAQ_ITEMS } from '@/lib/content-data'
 
 export default function FAQPage() {
   return (
     <ContentPageShell topTitle={CONTENT_PAGE_META.faq.topTitle} crumbs={CONTENT_PAGE_META.faq.crumbs}>
+      <PageHead title={FAQ_COPY.title} />
       <Container className="w-full pb-8 md:pb-10">
-        <ReadColumn>
-          <div className="mb-3 md:mb-4">
-            <h1
-              className="text-[22px] md:text-[28px]"
-              style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, lineHeight: 1.15, margin: 0, color: 'var(--text-primary)', textWrap: 'balance' }}
-            >
-              {FAQ_COPY.title}
-            </h1>
-            <p className="mt-1.5 text-sm md:text-[15px]" style={{ color: 'var(--text-muted)', lineHeight: 1.6, margin: '6px 0 0' }}>
-              {FAQ_COPY.sub}
-            </p>
-          </div>
-
+        <div className={TWO_COLUMNS}>
           <FaqAccordion items={FAQ_ITEMS} />
-        </ReadColumn>
+          <SidePanel title="Hỗ trợ">
+            <PolicyContact prefix="Gọi" stack />
+            <Link href="/policies" className={TEXT_LINK}>
+              Xem chính sách →
+            </Link>
+          </SidePanel>
+        </div>
       </Container>
     </ContentPageShell>
   )

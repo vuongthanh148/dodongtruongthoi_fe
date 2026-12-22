@@ -2,7 +2,10 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { SITE_NAME, SITE_URL } from '@/lib/constants'
 import { CoiNguonSeoContent } from '@/components/product/CoiNguonSeoContent'
+import { MEANING_OF_COI_NGUON_POST } from '@/lib/blog-meaning-of-coi-nguon'
 import { COI_NGUON_SEO } from '@/lib/coi-nguon-seo'
+import { OPTION_KEY } from '@/lib/pdp-options'
+import { pdpFaq, uniqueFaq } from '@/lib/pdp-faq'
 import { JsonLd, breadcrumbJsonLd, faqJsonLd } from '@/lib/seo'
 import { fetchProduct } from '@/lib/storefront-api'
 import { ProductDetailClient } from './ProductDetailClient'
@@ -53,6 +56,10 @@ export default async function ProductDetailPage({
   if (!product) notFound()
 
   const price = product.discountPrice ?? product.price
+  const faq = uniqueFaq(
+    pdpFaq(product.variantOptions.some((o) => o.key === OPTION_KEY.grade)),
+    id === COI_NGUON_ID ? [...COI_NGUON_SEO.faq] : []
+  )
   const productJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -92,11 +99,13 @@ export default async function ProductDetailPage({
           { name: product.title, path: `/products/${id}` },
         ])}
       />
-      {id === COI_NGUON_ID ? <JsonLd data={faqJsonLd([...COI_NGUON_SEO.faq])} /> : null}
+      {/* One FAQPage with every question visible on the page: the shared list, plus the ones inside the Cội Nguồn text. */}
+      <JsonLd data={faqJsonLd(faq)} />
       <ProductDetailClient
         productId={id}
         initialProduct={product}
         seoContent={id === COI_NGUON_ID ? <CoiNguonSeoContent /> : undefined}
+        articleHref={id === COI_NGUON_ID ? `/guides/${MEANING_OF_COI_NGUON_POST.id}` : undefined}
       />
     </>
   )

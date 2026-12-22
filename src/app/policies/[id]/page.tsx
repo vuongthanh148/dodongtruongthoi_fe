@@ -3,10 +3,11 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ContentPageShell } from '@/components/content/ContentPageShell'
 import { PolicyContact } from '@/components/content/PolicyContact'
+import { SidePanel, TEXT_LINK } from '@/components/content/SidePanel'
 import { Container } from '@/components/layout/Container'
 import { PageHead } from '@/components/layout/PageHead'
 import { SITE_NAME } from '@/lib/constants'
-import { POLICY_LINKS, PUBLISHED_POLICIES, policyPath } from '@/lib/policies'
+import { POLICY_CARDS, PUBLISHED_POLICIES, policyPath } from '@/lib/policies'
 
 type Props = { params: Promise<{ id: string }> }
 
@@ -34,16 +35,16 @@ export default async function PolicyPage({ params }: Props) {
       crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'Chính sách', href: '/policies' }, { label: policy.title }]}
     >
       <PageHead title={policy.title} />
-      <Container>
+      <Container className="pb-8 md:pb-10">
         <nav aria-label="Các chính sách" className="mb-4 flex flex-wrap gap-2">
-          {POLICY_LINKS.map((l) => {
+          {POLICY_CARDS.map((l) => {
             const current = l.href === policyPath(policy.id)
             return (
               <Link
                 key={l.href}
                 href={l.href}
                 aria-current={current ? 'page' : undefined}
-                className={`inline-flex min-h-11 items-center rounded-full border px-4 text-[13px] font-semibold ${
+                className={`inline-flex min-h-11 items-center rounded-full border px-4 text-[14px] font-semibold ${
                   current
                     ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent,#fffdf7)]'
                     : 'border-[var(--border-control)] bg-[var(--bg-card)]'
@@ -56,24 +57,23 @@ export default async function PolicyPage({ params }: Props) {
           })}
         </nav>
         <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-6">
-          <section className="dd-card flex min-w-0 flex-col gap-3 p-4">
+          <section className="dd-card flex min-w-0 flex-col gap-3 p-4 md:p-5">
             {policy.blocks.map((b, i) => (
               <div key={b.title} className={i ? 'border-t border-[var(--border-soft)] pt-3' : ''}>
-                <h2 className="m-0 mb-1 font-body text-[16px] font-semibold">{b.title}</h2>
-                <p className="m-0 text-[14px] leading-relaxed text-[var(--text-secondary)]">{b.body}</p>
+                <h2 className="m-0 mb-1 font-body text-[18px] font-semibold leading-snug">{b.title}</h2>
+                <p className="m-0 text-[16px] leading-[1.6] text-[var(--text-secondary)]">{b.body}</p>
               </div>
             ))}
           </section>
-          <section className="dd-card flex flex-col gap-2 p-4">
-            <h2 className="m-0 font-body text-[16px] font-semibold">Cần hỏi thêm</h2>
-            <PolicyContact />
-            <Link href="/faq" className="dd-link text-[14px] font-semibold text-[var(--accent)]">
+          <SidePanel title="Hỗ trợ">
+            <PolicyContact prefix="Gọi" stack />
+            <Link href="/faq" className={TEXT_LINK}>
               Câu hỏi thường gặp →
             </Link>
-            <Link href="/orders" className="dd-link text-[14px] font-semibold text-[var(--accent)]">
-              Tra cứu đơn →
+            <Link href="/orders" className={TEXT_LINK}>
+              Tra cứu đơn hàng →
             </Link>
-          </section>
+          </SidePanel>
         </div>
       </Container>
     </ContentPageShell>

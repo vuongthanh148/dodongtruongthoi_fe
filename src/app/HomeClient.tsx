@@ -13,9 +13,9 @@ import { CustomerPhotosSection } from '@/components/sections/CustomerPhotosSecti
 import { FeaturedProductsSection } from '@/components/sections/FeaturedProductsSection'
 import { CamNangSection } from '@/components/sections/CamNangSection'
 import { OccasionSection } from '@/components/sections/OccasionSection'
-import { HomeHero, HomeSideTiles } from '@/components/sections/HomeHero'
+import { HomeHero } from '@/components/sections/HomeHero'
+import { SizePicker } from '@/components/sections/SizePicker'
 import { TrustStrip } from '@/components/sections/TrustStrip'
-import { Container } from '@/components/layout/Container'
 import {
   fetchBanners,
   fetchCustomerPhotos,
@@ -23,6 +23,7 @@ import {
   type Banner,
   type Campaign,
 } from '@/lib/storefront-api'
+import type { HomeConfig } from '@/lib/home-config'
 import { useCampaigns } from '@/lib/use-campaigns'
 import { SWR_KEYS } from '@/lib/swr-keys'
 import type { CustomerPhoto, Product } from '@/lib/types'
@@ -34,15 +35,19 @@ interface HomeClientProps {
   initialBanners: Banner[]
   initialCampaigns: Campaign[]
   initialCustomerPhotos: CustomerPhoto[]
+  /** Blocks switched on or off in the CMS (/admin/home). */
+  homeConfig: HomeConfig
 }
 
-// Home order follows the dense design: hero, promises, occasions, campaigns (only when
-// live), products, customer photos, craft detail, articles, footer.
+// Home order. lg and up: hero + side tiles, trust box, occasion tiles, campaigns (only when live), paintings, size
+// picker (phase 3), customer photos, craft process, guides. Below lg: hero, trust line, campaigns, paintings, occasion
+// list, size picker, customer photos, craft, guides. The occasions render in both spots and CSS shows one.
 export default function HomeClient({
   initialProducts,
   initialBanners,
   initialCampaigns,
   initialCustomerPhotos,
+  homeConfig,
 }: HomeClientProps) {
   const { theme, config } = useTheme()
   const seasonal = useSeasonal()
@@ -80,19 +85,19 @@ export default function HomeClient({
 
       <TrustStrip />
 
-      <OccasionSection />
+      <OccasionSection variant="tiles" />
 
       <CampaignsSection campaigns={campaignsData} />
 
       <FeaturedProductsSection products={allProducts} loading={isLoading} />
 
-      <Container className="mt-3 md:hidden">
-        <HomeSideTiles className="grid grid-cols-2 gap-2" />
-      </Container>
+      <OccasionSection variant="list" />
 
-      <CustomerPhotosSection photos={customerPhotos} />
+      {homeConfig.sizePicker ? <SizePicker products={allProducts} /> : null}
 
-      <CraftDetailSection />
+      {homeConfig.customerPhotos ? <CustomerPhotosSection photos={customerPhotos} /> : null}
+
+      {homeConfig.craftSteps ? <CraftDetailSection /> : null}
 
       <CamNangSection />
 

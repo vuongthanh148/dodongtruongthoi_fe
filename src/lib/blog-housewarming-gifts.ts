@@ -1,8 +1,8 @@
 // Article by Muse, published as written. Do not reword here.
 import type { BlogPost } from '@/lib/content-data'
 
-export const QUA_TAN_GIA_POST: BlogPost = {
-  "id": "qua-tan-gia-tranh-dong",
+export const HOUSEWARMING_GIFTS_POST: BlogPost = {
+  "id": "housewarming-gifts",
   "tag": "Quà tặng",
   "title": "Tân gia tặng gì cho sang mà bền? Gợi ý quà mừng nhà mới ý nghĩa",
   "date": "13/12/2026",

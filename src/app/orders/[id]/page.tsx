@@ -12,6 +12,7 @@ import { HOTLINE, HOTLINE_TEL } from '@/lib/constants'
 import { ORDER_DETAIL_COPY, ORDER_LOOKUP_COPY } from '@/lib/content-data'
 import {
   clearStoredOrderToken,
+  maskOrderCode,
   readStoredLock,
   readStoredOrderToken,
   writeStoredLock,
@@ -159,17 +160,20 @@ export default function OrderDetailPage() {
     await loadDetail(result.token, result.expiresAt)
   }
 
-  const crumbs = [{ label: 'Tra cứu đơn hàng', href: '/orders' }, { label: 'Chi tiết đơn hàng' }]
+  const crumbs = [{ label: ORDER_LOOKUP_COPY.title, href: '/orders' }, { label: ORDER_DETAIL_COPY.orderPrefix }]
+  const title = ORDER_LOOKUP_COPY.title
+  const BODY = 'm-0 text-[16px] leading-[1.6] text-[var(--text-secondary)]'
+  const BACK = 'inline-flex min-h-11 items-center self-start text-[16px] font-semibold text-[var(--accent)] underline'
   const back = (
-    <Link href="/orders" className="inline-flex min-h-11 items-center text-[14px] no-underline" style={{ color: 'var(--text-secondary)' }}>
+    <Link href="/orders" className={BACK}>
       {ORDER_LOOKUP_COPY.otherOrder}
     </Link>
   )
 
   if (phase === 'loading') {
     return (
-      <OrderPageShell topBarTitle="Chi Tiết Đơn Hàng" crumbs={crumbs}>
-        <div className="py-16 text-center text-[14px]" style={{ color: 'var(--text-muted)' }}>
+      <OrderPageShell title={title} crumbs={crumbs}>
+        <div role="status" className="py-16 text-center text-[16px] text-[var(--text-secondary)]">
           {ORDER_DETAIL_COPY.loading}
         </div>
       </OrderPageShell>
@@ -178,28 +182,31 @@ export default function OrderDetailPage() {
 
   if (phase === 'verify') {
     return (
-      <OrderPageShell topBarTitle="Chi Tiết Đơn Hàng" crumbs={crumbs}>
-        <div key="verify" className="lk-in flex max-w-[560px] flex-col gap-4 pt-4 md:pt-6">
+      <OrderPageShell title={title} crumbs={crumbs}>
+        <div key="verify" className="lk-in flex max-w-[560px] flex-col gap-3">
           {notice ? (
-            <div className="rounded-md px-3.5 py-2.5 text-[14px]" style={{ background: 'var(--bg-surface-alt)', color: 'var(--text-secondary)' }}>
+            <div role="status" className="dd-card px-4 py-3 text-[16px]">
               {notice}
             </div>
           ) : null}
           {offlineRetry ? <LookupOfflineNotice onRetry={() => offlineRetry()} /> : null}
           <LookupVerifyPanel
-            title={ORDER_LOOKUP_COPY.verifyTitleDirect}
+            title={ORDER_LOOKUP_COPY.verifyTitle(maskOrderCode(orderId))}
             askPhone
             busy={busy}
             feedback={feedback}
             onSubmit={(phone, code) => void submitVerify(phone, code)}
             footer={
               <>
-                <Link href="/orders" className="inline-flex min-h-11 items-center text-[14px] no-underline" style={{ color: 'var(--text-secondary)' }}>
+                <p className={BODY}>
+                  {ORDER_LOOKUP_COPY.forgotCode}{' '}
+                  <a href={HOTLINE_TEL} className="price-num inline-flex min-h-11 items-center">
+                    {HOTLINE_DISPLAY}
+                  </a>
+                </p>
+                <Link href="/orders" className={BACK}>
                   {ORDER_LOOKUP_COPY.lookupByPhone}
                 </Link>
-                <a href={HOTLINE_TEL} className="inline-flex min-h-11 items-center text-[14px] no-underline" style={{ color: 'var(--accent)' }}>
-                  {ORDER_LOOKUP_COPY.forgotCode(HOTLINE_DISPLAY)}
-                </a>
               </>
             }
           />
@@ -210,8 +217,8 @@ export default function OrderDetailPage() {
 
   if (phase === 'locked') {
     return (
-      <OrderPageShell topBarTitle="Chi Tiết Đơn Hàng" crumbs={crumbs}>
-        <div key="locked" className="lk-in flex max-w-[560px] flex-col gap-4 pt-4 md:pt-6">
+      <OrderPageShell title={title} crumbs={crumbs}>
+        <div key="locked" className="lk-in flex max-w-[560px] flex-col gap-3">
           <LookupLockedPanel lockedUntil={lockedUntil} onExpired={handleLockExpired} />
           {back}
         </div>
@@ -221,8 +228,8 @@ export default function OrderDetailPage() {
 
   if (phase === 'offline') {
     return (
-      <OrderPageShell topBarTitle="Chi Tiết Đơn Hàng" crumbs={crumbs}>
-        <div key="offline" className="lk-in flex flex-col gap-4 pt-4 md:pt-6">
+      <OrderPageShell title={title} crumbs={crumbs}>
+        <div key="offline" className="lk-in flex max-w-[560px] flex-col gap-3">
           <LookupOfflineNotice
             onRetry={() => {
               setPhase('loading')
@@ -237,15 +244,11 @@ export default function OrderDetailPage() {
 
   if (phase === 'error' || !order || !session) {
     return (
-      <OrderPageShell topBarTitle="Chi Tiết Đơn Hàng" crumbs={crumbs}>
-        <div className="flex flex-col items-start gap-4 py-12">
-          <div className="font-heading text-[22px] font-semibold" style={{ color: 'var(--text-primary)' }}>
-            {ORDER_DETAIL_COPY.notFound}
-          </div>
-          <div className="text-[14px]" style={{ color: 'var(--text-muted)' }}>
-            {ORDER_LOOKUP_COPY.detailError}
-          </div>
-          <Link href="/orders" className="rounded-md px-5 py-3 text-[15px] font-semibold no-underline" style={{ background: 'var(--accent)', color: 'var(--primitive-white)' }}>
+      <OrderPageShell title={title} crumbs={crumbs}>
+        <div className="dd-card flex max-w-[560px] flex-col items-start gap-3 p-4 md:p-6">
+          <h2 className="m-0 text-[22px] font-semibold leading-[1.35]">{ORDER_DETAIL_COPY.notFound}</h2>
+          <p className={BODY}>{ORDER_LOOKUP_COPY.detailError}</p>
+          <Link href="/orders" className="dd-btn dd-btn-solid h-12">
             {ORDER_DETAIL_COPY.lookupAgain}
           </Link>
         </div>
@@ -254,8 +257,8 @@ export default function OrderDetailPage() {
   }
 
   return (
-    <OrderPageShell topBarTitle="Chi Tiết Đơn Hàng" crumbs={crumbs}>
-      <div key="ready" className="lk-in flex flex-col gap-6 pt-2 md:pt-4">
+    <OrderPageShell title={title} crumbs={crumbs}>
+      <div key="ready" className="lk-in flex flex-col gap-3">
         <OrderDetailView
           order={order}
           token={session.token}
@@ -268,12 +271,7 @@ export default function OrderDetailPage() {
             setPhase('verify')
           }}
         />
-        <div className="flex flex-wrap gap-5 text-[14px]">
-          {back}
-          <Link href="/" className="no-underline" style={{ color: 'var(--text-secondary)' }}>
-            {ORDER_DETAIL_COPY.continueShopping}
-          </Link>
-        </div>
+        {back}
       </div>
     </OrderPageShell>
   )

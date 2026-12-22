@@ -18,7 +18,7 @@ export function Label({ children, color = 'bronze', className, style }: LabelPro
     <div
       className={cn(className)}
       style={{
-        fontFamily: 'var(--font-jetbrains), monospace',
+        fontFamily: 'var(--font-body)',
         fontSize: 13,
         letterSpacing: '0.2em',
         color: colorMap[color],

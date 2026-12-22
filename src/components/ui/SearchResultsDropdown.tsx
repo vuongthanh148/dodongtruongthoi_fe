@@ -6,6 +6,7 @@ import useSWR from 'swr'
 import { ArtPiece } from '@/components/ui/ArtPiece'
 import { Price } from '@/components/ui/Price'
 import { SearchNoResults } from '@/components/ui/SearchNoResults'
+import { matchesAny } from '@/lib/search-text'
 import { fetchProducts } from '@/lib/storefront-api'
 import { SWR_KEYS } from '@/lib/swr-keys'
 
@@ -19,16 +20,12 @@ const MAX_RESULTS = 6
 
 export function SearchResultsDropdown({ query, open, onNavigate }: SearchResultsDropdownProps) {
   const { data: products = [] } = useSWR(SWR_KEYS.products, () => fetchProducts())
-  const q = query.trim().toLowerCase()
+  const q = query.trim()
 
   const results = useMemo(() => {
     if (!q) return []
     return products
-      .filter(
-        (p) =>
-          p.title.toLowerCase().includes(q) ||
-          (p.subtitle && p.subtitle.toLowerCase().includes(q))
-      )
+      .filter((p) => matchesAny([p.title, p.subtitle], q))
       .slice(0, MAX_RESULTS)
   }, [products, q])
 

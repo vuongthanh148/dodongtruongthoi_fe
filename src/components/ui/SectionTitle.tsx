@@ -1,5 +1,8 @@
+'use client'
+
 import Link from 'next/link'
-import { TitleRule } from '@/components/theme/seasonal/TitleRule'
+import { RuleGlyph, RuleLine } from '@/components/theme/seasonal/TitleRule'
+import { useSeasonal } from '@/components/theme/seasonal/useSeasonal'
 
 interface SectionTitleProps {
   /** Not rendered: the dense design drops the decorative eyebrow line. */
@@ -7,27 +10,47 @@ interface SectionTitleProps {
   title: string
   action?: { label: string; href: string }
   light?: boolean
+  /** Extra classes for the action link, e.g. 'max-lg:hidden' to show it from lg only. */
+  actionClassName?: string
 }
 
-export function SectionTitle({ title, action, light = false }: SectionTitleProps) {
+// Seasonal themes: phone = title, one line fading to the right, link. md+ = [title + line] [glyph] [line + link] with
+// the glyph in the exact centre column. Other themes: title and link only.
+export function SectionTitle({ title, action, light = false, actionClassName = '' }: SectionTitleProps) {
+  const art = useSeasonal()
+  const cols = art
+    ? 'grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)]'
+    : 'grid-cols-[minmax(0,1fr)_auto]'
   return (
-    <div className="mb-1 flex min-h-11 items-center justify-between gap-3 md:mb-2">
-      <h2
-        className="dd-sec-title m-0 min-w-0 text-[22px] font-semibold leading-[30px]"
-        style={{ color: light ? 'var(--text-on-dark)' : 'var(--text-primary)' }}
-      >
-        {title}
-      </h2>
-      {/* seasonal themes only (renders nothing otherwise) */}
-      <TitleRule />
-      {action ? (
-        <Link
-          href={action.href}
-          className="dd-link text-[14px] font-semibold"
-          style={{ color: light ? 'var(--gold)' : 'var(--accent)' }}
+    <div className={`mb-2 grid min-h-11 content-start items-center gap-x-3 ${cols}`}>
+      <div className="flex min-w-0 items-baseline gap-3">
+        <h2
+          className="dd-sec-title m-0 min-w-0 text-[22px] font-semibold leading-[28px] md:leading-[30px]"
+          style={{ color: light ? 'var(--text-on-dark)' : 'var(--text-primary)' }}
         >
-          {action.label.replace(/\s*→$/, '')} →
-        </Link>
+          {title}
+        </h2>
+        {art ? (
+          <>
+            <RuleLine dir="to left" className="md:hidden" />
+            <RuleLine dir="to right" className="hidden md:block" />
+          </>
+        ) : null}
+      </div>
+      {art ? <RuleGlyph art={art} /> : null}
+      {art || action ? (
+        <div className="flex min-w-0 items-baseline gap-3">
+          {art ? <RuleLine dir="to left" className="hidden md:block" /> : null}
+          {action ? (
+            <Link
+              href={action.href}
+              className={`dd-link text-[14px] font-semibold ${actionClassName}`}
+              style={{ color: light ? 'var(--gold)' : 'var(--accent)' }}
+            >
+              {action.label.replace(/\s*→$/, '')} →
+            </Link>
+          ) : null}
+        </div>
       ) : null}
     </div>
   )

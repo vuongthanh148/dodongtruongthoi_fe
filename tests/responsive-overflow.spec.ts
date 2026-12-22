@@ -1,18 +1,18 @@
 import { test, expect } from '@playwright/test'
 
-// Smoke test: no route should ever produce horizontal overflow, at any of the
-// four breakpoints the responsive-layer handoff targets. This does not check
+// Smoke test: no route should ever produce horizontal overflow, at any of these
+// phone, tablet and desktop widths. This does not check
 // visual fidelity — just the most common responsive-layout footgun.
 // Run with: npx playwright test (dev server must be reachable at baseURL)
 
-const WIDTHS = [375, 768, 1024, 1440]
+const WIDTHS = [320, 360, 375, 390, 768, 1024, 1440]
 
 const ROUTES = [
   '/',
   '/products',
   '/categories',
   '/categories/tranh-phong-thuy',
-  '/products/some-product',
+  '/products/coi-nguon-que-huong',
   '/saved',
   '/cart',
   '/checkout',
@@ -21,7 +21,7 @@ const ROUTES = [
   '/how-to-buy',
   '/craft-village',
   '/guides',
-  '/guides/kich-thuoc-tranh',
+  '/guides/how-to-choose-coi-nguon',
   '/contact',
 ]
 

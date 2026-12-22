@@ -5,10 +5,14 @@ import { useMemo, useTransition } from 'react'
 import { GoldLine } from '@/components/theme/seasonal/GoldLine'
 import { ArtPiece } from '@/components/ui/ArtPiece'
 import { Skeleton } from '@/components/ui/Skeleton'
-import { campaignEndLine, resolveProductSale } from '@/lib/campaign-price'
+import { campaignEndLine, resolveProductSale, roundToThousand, variantSale } from '@/lib/campaign-price'
 import { formatVnd } from '@/lib/format'
-import { defaultVariantRange, formatRange } from '@/lib/listing-price'
+import { defaultVariantRange, formatRange, priceAtSize } from '@/lib/listing-price'
+import { formatMillions } from '@/lib/pdp-price'
+import { listingCardHref } from '@/lib/listing-params'
+import { ROOM_SIZES } from '@/lib/room-fit'
 import { imgUrl } from '@/lib/image'
+import { shortTitle } from '@/lib/short-title'
 import { useCampaigns } from '@/lib/use-campaigns'
 import type { Product } from '@/lib/types'
 
@@ -17,23 +21,50 @@ interface ProductCardProps {
   compact?: boolean
   noInnerPadding?: boolean
   onOpen?: (bgTone?: string) => void
+  /** Index in ROOM_SIZES. The card shows the default variant's price at that size and links with ?size=. */
+  sizeIndex?: number | null
 }
 
-// Design: "5.5 – 14.5 triệu" across the sizes of the default variant (see listing-price.ts).
+// Design: "5,5–14,5 triệu" across the sizes of the default variant (see listing-price.ts).
 function priceText(product: Product): string {
   const { min, max } = defaultVariantRange(product.skus, product.defaultVariant, product.price)
   return formatRange(min, max)
 }
 
-// One card for every listing. A live campaign adds −n%, the struck list price and the end date.
-export function ProductCard({ product, onOpen }: ProductCardProps) {
+// Grid for every list of ProductCards: gap 24 x 12 phone, 32 x 16 tablet, 16 desktop.
+export const PRODUCT_GRID = 'grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-4 md:gap-y-8 lg:grid-cols-4 lg:gap-4'
+
+// One card for every listing. Below lg it is borderless (photo, name, price); lg and up it is a bordered card. A live campaign adds −n%, the struck list price and the end date.
+export function ProductCard({ product, onOpen, sizeIndex = null }: ProductCardProps) {
   const [opening, startOpening] = useTransition()
   const { data: campaigns = [] } = useCampaigns()
   const sale = useMemo(() => resolveProductSale(product, campaigns), [product, campaigns])
   const endLine = sale?.campaign ? campaignEndLine(sale.campaign) : null
-  const href = `/products/${product.id}`
+  const size = sizeIndex !== null ? ROOM_SIZES[sizeIndex] : undefined
+  const href = listingCardHref(product.id, sizeIndex)
   const image = product.images[0]?.url ?? null
-  const text = priceText(product)
+  // Chosen size: the default variant's list price at that size; a product without that size keeps its range.
+  const atSize = size ? priceAtSize(product.skus, product.defaultVariant, size.code) : null
+  let text = priceText(product)
+  let shown: number | null = sale ? sale.sale : null
+  let struck: number | null = sale ? product.price : null
+  let badge = sale?.percent
+  if (atSize !== null) {
+    const v = variantSale(atSize, product, campaigns)
+    if (v.campaign) {
+      shown = v.price
+      struck = atSize
+      badge = v.percent ?? badge
+    } else if (sale && product.discountPrice !== undefined && product.price > 0) {
+      shown = roundToThousand((atSize * product.discountPrice) / product.price)
+      struck = atSize
+    } else {
+      shown = null
+      struck = null
+      badge = undefined
+      text = formatMillions(atSize)
+    }
+  }
 
   function handleClick(e: React.MouseEvent) {
     if (!onOpen || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
@@ -44,31 +75,32 @@ export function ProductCard({ product, onOpen }: ProductCardProps) {
   return (
     <article
       aria-busy={opening}
-      className="dd-card flex flex-col overflow-hidden"
+      className="dd-pcard relative flex min-w-0 flex-col"
       style={{ opacity: opening ? 0.55 : 1 }}
     >
-      <Link href={href} onClick={handleClick} aria-label={product.title} className="relative block aspect-[3/2] bg-[var(--bg-surface-alt)] lg:aspect-[16/10]">
+      <Link href={href} onClick={handleClick} aria-label={product.title} className="relative block aspect-[3/2] overflow-hidden rounded-lg bg-[var(--bg-surface-alt)] lg:aspect-[16/10] lg:rounded-none">
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={imgUrl(image, { w: 800 })} alt={product.title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain" />
         ) : (
           <ArtPiece label="" pad={6} aspect="auto" style={{ height: '100%' }} />
         )}
-        {sale ? (
-          <span className="absolute top-2 left-2 promo-badge rounded-full px-2.5 py-0.5 text-[12px] font-semibold tabular-nums">−{sale.percent}%</span>
+        {sale && badge ? (
+          <span className="absolute top-2 left-2 promo-badge rounded-full px-2.5 py-0.5 text-[12px] font-semibold tabular-nums">−{badge}%</span>
         ) : null}
       </Link>
-      <GoldLine />
-      <div className="flex flex-1 flex-col gap-1 p-2 md:px-3 md:pb-3">
-        <h3 className="m-0 line-clamp-2 min-h-10 font-body text-[14px] font-semibold leading-5">
-          <Link href={href} onClick={handleClick}>
-            {product.title}
+      <span className="hidden lg:block"><GoldLine /></span>
+      <div className="flex flex-1 flex-col pt-2 lg:px-3 lg:pb-3">
+        <h3 className="m-0 line-clamp-2 font-body text-[14px] font-semibold leading-[22px] md:text-[16px]">
+          {/* ::after covers the whole card, so the price is tappable too */}
+          <Link href={href} onClick={handleClick} className="after:absolute after:inset-0">
+            {shortTitle(product.title)}
           </Link>
         </h3>
-        <div className="mt-auto">
+        <div className="mt-1">
           <div className="flex flex-wrap items-baseline gap-x-2">
-            <span className="price-num text-[15px] leading-6 md:text-[18px]">{sale ? formatVnd(sale.sale) : text}</span>
-            {sale ? <s className="text-[12px] text-[var(--text-muted-strong)] tabular-nums">{formatVnd(product.price)}</s> : null}
+            <span className="price-num text-[16px] leading-[22px] md:text-[18px]">{shown !== null ? formatVnd(shown) : text}</span>
+            {struck !== null ? <s className="text-[12px] text-[var(--text-muted-strong)] tabular-nums">{formatVnd(struck)}</s> : null}
           </div>
           {endLine ? (
             <span className={`block text-[12px] leading-4 ${endLine.soon ? 'font-semibold text-[var(--accent)]' : 'text-[var(--text-muted-strong)]'}`}>{endLine.text}</span>
@@ -81,9 +113,9 @@ export function ProductCard({ product, onOpen }: ProductCardProps) {
 
 export function ProductCardSkeleton({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="dd-card overflow-hidden">
-      <Skeleton style={{ aspectRatio: '3/2', borderRadius: 0 }} />
-      <div style={{ padding: '10px 12px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div className="dd-pcard">
+      <Skeleton className="aspect-[3/2] rounded-lg lg:rounded-none" />
+      <div className="flex flex-col gap-2 pt-2 lg:px-3 lg:pb-3">
         <Skeleton style={{ height: 16, width: '75%' }} />
         {!compact && <Skeleton style={{ height: 13, width: '55%' }} />}
         <Skeleton style={{ height: 14, width: '40%' }} />

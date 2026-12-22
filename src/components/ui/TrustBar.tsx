@@ -1,9 +1,11 @@
+import { DELIVERY_FREE_SHORT, INSTALL_SHORT } from '@/lib/delivery'
+
 export function TrustBar() {
   const items = [
     { title: 'Nền đồng bảo hành trọn đời', subtitle: 'Khung gỗ bảo hành 10 năm' },
     { title: 'Chế tác thủ công', subtitle: 'Nghệ nhân làng Đại Bái' },
-    { title: 'Miễn phí giao hàng', subtitle: 'Toàn quốc, kiểm hàng rồi thanh toán' },
-    { title: 'Hỗ trợ lắp đặt', subtitle: 'Miễn phí nếu ở gần, tiện chuyến giao' },
+    { title: DELIVERY_FREE_SHORT, subtitle: 'Kiểm hàng rồi mới thanh toán' },
+    { title: 'Hỗ trợ lắp đặt', subtitle: INSTALL_SHORT },
   ]
 
   return (
@@ -31,7 +33,7 @@ export function TrustBar() {
           >
             <div
               style={{
-                fontFamily: 'var(--font-lora), serif',
+                fontFamily: 'var(--font-heading)',
                 fontSize: 'clamp(14px, 2vw, 16px)',
                 fontWeight: 600,
                 color: 'var(--text-primary)',

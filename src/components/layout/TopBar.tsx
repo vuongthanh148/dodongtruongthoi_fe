@@ -54,8 +54,8 @@ export function TopBar({ savedCount, onMenu, onOpenSaved }: TopBarProps) {
     // display:contents lets the sticky header stick against the page container.
     <div className="contents lg:hidden">
       <InfoBar />
-      <header className="dd-tophead sticky top-0 z-50 bg-[var(--bg-page)] shadow-[var(--shadow-head)]">
-        <div className="flex h-[52px] items-center gap-1 px-3 md:h-[60px] md:gap-4 md:px-6">
+      <header className="dd-tophead sticky top-0 z-50 bg-[var(--bg-page)] ">
+        <div className="flex h-[52px] items-center gap-1 px-4 md:h-[60px] md:gap-6 md:px-6">
           <button
             type="button"
             onClick={onMenu ?? (() => setOwnMenuOpen(true))}
@@ -92,10 +92,10 @@ export function TopBar({ savedCount, onMenu, onOpenSaved }: TopBarProps) {
             </Link>
           </div>
         </div>
-        <div className="dd-searchrow px-3 pb-1 md:hidden">
-          <HeaderSearch id="mobile-search" />
+        <div className="dd-searchrow flex h-14 items-center px-4 md:hidden">
+          <HeaderSearch id="mobile-search" className="flex-1" placeholder="Tìm tranh: Mã Đáo…" />
         </div>
-        <nav className="dd-navrow hidden h-11 items-stretch gap-6 border-t border-[var(--border)] px-6 md:flex">
+        <nav className="dd-navrow hidden h-11 items-stretch gap-6 border-y border-[var(--border)] px-6 md:flex">
           {DESK_NAV_LINKS.map((link) => (
             <Link
               key={link.id}

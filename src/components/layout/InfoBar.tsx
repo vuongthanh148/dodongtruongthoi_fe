@@ -6,7 +6,7 @@ import { formatPhone } from '@/lib/format'
 
 export function InfoBar() {
   return (
-    <div className="dd-bar bg-[var(--bg-dark)] text-[12px] text-[var(--text-on-dark)] md:text-[13px]">
+    <div className="dd-bar bg-[var(--bg-dark)] text-[12px] text-[var(--text-on-dark)] md:text-[14px]">
       <Container className="flex min-h-8 items-center justify-center gap-3 md:min-h-11 md:justify-between">
         <span className="md:whitespace-nowrap">Làng nghề Đại Bái, Gia Bình, Bắc Ninh · Mở cửa cả ngày</span>
         <span className="hidden items-center gap-6 whitespace-nowrap md:flex">

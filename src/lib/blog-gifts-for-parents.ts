@@ -1,8 +1,8 @@
 // Article by Muse, published as written. Do not reword here.
 import type { BlogPost } from '@/lib/content-data'
 
-export const QUA_QUE_HUONG_POST: BlogPost = {
-  "id": "qua-que-huong-cho-bo-me",
+export const GIFTS_FOR_PARENTS_POST: BlogPost = {
+  "id": "gifts-for-parents",
   "tag": "Quà tặng",
   "title": "Đi làm xa nhà, gửi gì về quê cho ông bà, bố mẹ?",
   "date": "13/12/2026",

@@ -6,7 +6,7 @@ import { formatPhone } from '@/lib/format'
 
 // Desktop: floating Zalo and call buttons. Mobile and tablet: fixed call/Zalo bar.
 export function ContactBubbles({ bar = true }: { bar?: boolean }) {
-  const round = 'grid h-12 w-12 place-items-center rounded-full text-[13px] font-bold text-white shadow-[0_6px_18px_rgba(20,14,9,0.3)]'
+  const round = 'grid h-12 w-12 place-items-center rounded-full text-[14px] font-bold text-white shadow-[0_6px_18px_rgba(20,14,9,0.3)]'
   return (
     <>
       <div className="fixed right-2 bottom-6 z-[60] hidden flex-col gap-3 lg:flex">
@@ -19,11 +19,16 @@ export function ContactBubbles({ bar = true }: { bar?: boolean }) {
       </div>
       {bar && (
         <>
-          <div className="h-[76px] lg:hidden" aria-hidden="true" />
-          <div className="dd-callbar fixed inset-x-0 bottom-0 z-[60] grid grid-cols-2 gap-2.5 rounded-t-[22px] bg-[var(--bg-card)] px-3 pt-2.5 pb-3 shadow-[var(--shadow-bar)] lg:hidden">
-            <a href={HOTLINE_TEL} className="dd-btn dd-btn-solid min-h-12 whitespace-nowrap px-2 text-[13px]">
-              <IconPhone size={18} />
-              Hotline {formatPhone(HOTLINE)}
+          <div className="h-16 lg:hidden" aria-hidden="true" />
+          <div className="dd-callbar fixed inset-x-0 bottom-0 z-[60] grid grid-cols-2 gap-2 border-t border-[var(--border)] bg-[var(--bg-card)] px-4 pt-2 pb-[calc(8px+env(safe-area-inset-bottom,0px))] lg:hidden">
+            <a href={HOTLINE_TEL} className="dd-btn dd-btn-solid min-h-12 gap-1.5 whitespace-nowrap px-1 text-[13px] min-[370px]:text-[14px] min-[390px]:text-[15px] md:text-[16px]">
+              <span className="shrink-0 max-[359px]:hidden">
+                <IconPhone size={18} />
+              </span>
+              <span>
+                <span className="md:hidden">Gọi</span>
+                <span className="max-md:hidden">Hotline</span> {formatPhone(HOTLINE)}
+              </span>
             </a>
             <a
               href={SOCIAL_LINKS.zalo}

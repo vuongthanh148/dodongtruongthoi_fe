@@ -1,10 +1,10 @@
 // Generated verbatim from the approved guide text. Do not reword.
 import type { BlogPost } from '@/lib/content-data'
-import { QUA_QUE_HUONG_POST } from '@/lib/blog-qua-que-huong'
-import { Y_NGHIA_COI_NGUON_POST } from '@/lib/blog-y-nghia-coi-nguon'
+import { GIFTS_FOR_PARENTS_POST } from '@/lib/blog-gifts-for-parents'
+import { MEANING_OF_COI_NGUON_POST } from '@/lib/blog-meaning-of-coi-nguon'
 
-export const CHON_TRANH_COI_NGUON_POST: BlogPost = {
-  id: 'chon-tranh-coi-nguon',
+export const CHOOSE_COI_NGUON_POST: BlogPost = {
+  id: 'how-to-choose-coi-nguon',
   tag: 'Kinh nghiệm',
   title: "Cách chọn tranh đồng Cội Nguồn Quê Hương không bị mua nhầm",
   seoTitle: "Cách Chọn Tranh Đồng Cội Nguồn Quê Hương: Phân Biệt Hàng Chạm Tay, Chọn Cỡ Và Giá Thật",
@@ -27,8 +27,8 @@ export const CHON_TRANH_COI_NGUON_POST: BlogPost = {
         ],
         "links": [
           {
-            "href": `/guides/${Y_NGHIA_COI_NGUON_POST.id}`,
-            "label": Y_NGHIA_COI_NGUON_POST.title
+            "href": `/guides/${MEANING_OF_COI_NGUON_POST.id}`,
+            "label": MEANING_OF_COI_NGUON_POST.title
           },
           {
             "href": "/craft-village",
@@ -118,8 +118,8 @@ export const CHON_TRANH_COI_NGUON_POST: BlogPost = {
         ],
         "links": [
           {
-            "href": `/guides/${QUA_QUE_HUONG_POST.id}`,
-            "label": QUA_QUE_HUONG_POST.title
+            "href": `/guides/${GIFTS_FOR_PARENTS_POST.id}`,
+            "label": GIFTS_FOR_PARENTS_POST.title
           }
         ]
       },

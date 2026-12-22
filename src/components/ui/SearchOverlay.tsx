@@ -1,5 +1,6 @@
 'use client'
 
+import { matchesAny } from '@/lib/search-text'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { IconChevron, IconSearch } from '@/components/icons'
@@ -38,12 +39,7 @@ export function SearchOverlay({ open, onClose, categories, initialProducts }: Se
     if (!query.trim()) {
       return initialProducts
     }
-    const q = query.toLowerCase()
-    return initialProducts.filter(
-      (p) =>
-        p.title.toLowerCase().includes(q) ||
-        (p.subtitle && p.subtitle.toLowerCase().includes(q))
-    )
+    return initialProducts.filter((p) => matchesAny([p.title, p.subtitle], query))
   }, [query, initialProducts])
 
   if (!open) {

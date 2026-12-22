@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import useSWR from 'swr'
 import { IconCart, IconChevron, IconHeart, IconPhone } from '@/components/icons'
 import { Container } from '@/components/layout/Container'
 import { Logo } from '@/components/layout/Logo'
@@ -14,8 +13,6 @@ import { HOTLINE, HOTLINE_TEL } from '@/lib/constants'
 import { formatPhone } from '@/lib/format'
 import { DESK_NAV_LINKS } from '@/lib/desktop-nav'
 import { getCartItems, getSavedProducts } from '@/lib/storage'
-import { fetchProducts } from '@/lib/storefront-api'
-import { SWR_KEYS } from '@/lib/swr-keys'
 
 function IconBtnLink({
   href,
@@ -55,10 +52,6 @@ export function DeskHeader() {
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const headerRef = useRef<HTMLElement>(null)
-
-  const { data: allProducts = [] } = useSWR(SWR_KEYS.products, fetchProducts)
-  const bestSellers = allProducts.filter((p) => p.badge === 'best_seller')
-  const megaFeatured = (bestSellers.length > 0 ? bestSellers : allProducts).slice(0, 2)
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -128,7 +121,7 @@ export function DeskHeader() {
           <Container>
             <nav className="flex h-11 items-stretch gap-8">
               {DESK_NAV_LINKS.map((link) => {
-                const active = link.hasDropdown ? isProductsActive || megaOpen : pathname === link.href
+                const active = link.hasDropdown ? isProductsActive || megaOpen : pathname === link.href || !!pathname?.startsWith(`${link.href}/`)
                 const cls = `desk-nav-link flex items-center gap-1 whitespace-nowrap text-[14px] font-semibold ${
                   active ? 'text-[var(--accent)]' : 'text-[var(--text-primary)]'
                 }`
@@ -165,7 +158,6 @@ export function DeskHeader() {
       <MegaMenu
         id="desk-mega-menu"
         open={megaOpen}
-        featuredProducts={megaFeatured}
         onMouseEnter={openMega}
         onMouseLeave={scheduleClose}
       />

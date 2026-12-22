@@ -9,8 +9,8 @@ export type LogoVariant = 'default' | 'gold' | 'light'
 
 interface LogoProps {
   /**
-   * sm: 28px mark (mobile header). md: 34px mark (tablet header).
-   * lg: 34px below xl, 40px at xl (desktop header and footer).
+   * sm: 28px mark, 36px from md (mobile and tablet header). md: 34px mark (tablet header).
+   * lg: 36px mark (desktop header and footer).
    */
   size?: LogoSize
   /** default: accent wordmark (light pages). gold: footer. light: text on dark or photo. */
@@ -23,9 +23,9 @@ interface LogoProps {
 }
 
 const WORDMARK_SIZE: Record<LogoSize, string> = {
-  sm: 'text-[16px]',
+  sm: 'text-[13px] min-[370px]:text-[14px] md:text-[18px]',
   md: 'text-[18px]',
-  lg: 'text-[17px] xl:text-[20px]',
+  lg: 'text-[18px]',
 }
 
 const TAGLINE_VISIBILITY: Record<Exclude<LogoTagline, 'none'>, string> = {
@@ -42,15 +42,15 @@ const COLORS: Record<LogoVariant, { wordmark: string; tagline: string; drum: str
 
 // The logo mark is decorative (the wordmark carries the name), so it is aria-hidden.
 function Mark({ size, color }: { size: LogoSize; color: string }) {
-  if (size === 'sm') return <DrumMark size={28} color={color} />
   if (size === 'md') return <DrumMark size={34} color={color} />
+  if (size === 'lg') return <DrumMark size={36} color={color} />
   return (
     <>
-      <span className="xl:hidden" aria-hidden>
-        <DrumMark size={34} color={color} />
+      <span className="hidden min-[350px]:block md:hidden" aria-hidden>
+        <DrumMark size={28} color={color} />
       </span>
-      <span className="hidden xl:block" aria-hidden>
-        <DrumMark size={40} color={color} />
+      <span className="hidden md:block" aria-hidden>
+        <DrumMark size={36} color={color} />
       </span>
     </>
   )
@@ -92,7 +92,7 @@ export function Logo({
     </>
   )
 
-  const base = cn('flex min-h-11 min-w-0 items-center gap-2.5', className)
+  const base = cn('flex min-h-11 min-w-0 items-center gap-2 md:gap-2.5', className)
 
   if (href === null) {
     return <div className={base}>{content}</div>
