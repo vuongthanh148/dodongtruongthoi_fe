@@ -4,7 +4,7 @@
 // `ids: null` means every product. The product ids per occasion are an editorial choice, not CMS data.
 
 export interface Occasion {
-  /** Used in the URL: /products?dip=<id>. */
+  /** Used in the URL: /products?occasion=<id>. */
   id: string
   label: string
   /** The paintings, shown under the label ("Cội Nguồn · Chim Công"). */
@@ -17,30 +17,30 @@ export interface Occasion {
 export const ALL_OCCASION: Occasion = { id: 'all', label: 'Tất cả', meta: '', ids: null }
 
 /** The four real occasions, in display order. */
-export const DIPS: Occasion[] = [
+export const GIFT_OCCASIONS: Occasion[] = [
   {
-    id: 'tan-gia',
+    id: 'housewarming',
     label: 'Quà tân gia',
     meta: 'Cội Nguồn · Chim Công',
     ids: ['coi-nguon-que-huong', 'chim-cong'],
-    guide: { title: 'Tân gia tặng gì cho sang mà bền?', href: '/guides/qua-tan-gia-tranh-dong' },
+    guide: { title: 'Tân gia tặng gì cho sang mà bền?', href: '/guides/housewarming-gifts' },
   },
   {
-    id: 'phong-tho',
+    id: 'altar-room',
     label: 'Tranh phòng thờ',
     meta: 'Vinh Quy · Cội Nguồn',
     ids: ['vinh-quy-bai-to', 'coi-nguon-que-huong'],
-    guide: { title: 'Ý nghĩa tranh đồng Cội Nguồn Quê Hương', href: '/guides/y-nghia-tranh-coi-nguon' },
+    guide: { title: 'Ý nghĩa tranh đồng Cội Nguồn Quê Hương', href: '/guides/meaning-of-coi-nguon' },
   },
   {
-    id: 'bo-me',
+    id: 'longevity',
     label: 'Quà mừng thọ',
     meta: 'Cội Nguồn · Ngọc Đường',
     ids: ['coi-nguon-que-huong', 'ngoc-duong-phu-quy'],
-    guide: { title: 'Đi làm xa nhà, gửi gì về quê cho ông bà, bố mẹ?', href: '/guides/qua-que-huong-cho-bo-me' },
+    guide: { title: 'Đi làm xa nhà, gửi gì về quê cho ông bà, bố mẹ?', href: '/guides/gifts-for-parents' },
   },
   {
-    id: 'khai-truong',
+    id: 'grand-opening',
     label: 'Quà khai trương',
     meta: 'Mã Đáo · Thuận Buồm',
     ids: ['ma-dao-thanh-cong', 'thuan-buom-xuoi-gio', 'coi-nguon-que-huong'],
@@ -48,15 +48,15 @@ export const DIPS: Occasion[] = [
 ]
 
 /** The chip row on /products: "Tất cả" first, then the occasions. */
-export const OCCASIONS: Occasion[] = [ALL_OCCASION, ...DIPS]
+export const OCCASIONS: Occasion[] = [ALL_OCCASION, ...GIFT_OCCASIONS]
 
 export function inOccasion(productId: string, occasion: Occasion): boolean {
   return occasion.ids === null || occasion.ids.includes(productId)
 }
 
-/** Index in OCCASIONS for a `?dip=` value. Missing or unknown values give 0 ("Tất cả"). */
-export function occasionIndex(dip: string | null | undefined): number {
-  const i = OCCASIONS.findIndex((o) => o.id === dip)
+/** Index in OCCASIONS for a `?occasion=` value. Missing or unknown values give 0 ("Tất cả"). */
+export function occasionIndex(id: string | null | undefined): number {
+  const i = OCCASIONS.findIndex((o) => o.id === id)
   return i < 0 ? 0 : i
 }
 

@@ -1,8 +1,8 @@
 // Article by Muse, published as written. Do not reword here.
 import type { BlogPost } from '@/lib/content-data'
 
-export const Y_NGHIA_COI_NGUON_POST: BlogPost = {
-  "id": "y-nghia-tranh-coi-nguon",
+export const MEANING_OF_COI_NGUON_POST: BlogPost = {
+  "id": "meaning-of-coi-nguon",
   "tag": "Văn hoá",
   "title": "Ý nghĩa tranh đồng Cội Nguồn Quê Hương: cây đa, mái đình và nỗi nhớ nhà",
   "date": "13/12/2026",
@@ -55,7 +55,7 @@ export const Y_NGHIA_COI_NGUON_POST: BlogPost = {
             "label": "Xem sản phẩm Cội Nguồn Quê Hương"
           },
           {
-            "href": "/guides/chon-tranh-coi-nguon",
+            "href": "/guides/how-to-choose-coi-nguon",
             "label": "Cách chọn tranh đồng Cội Nguồn Quê Hương không bị mua nhầm"
           }
         ]

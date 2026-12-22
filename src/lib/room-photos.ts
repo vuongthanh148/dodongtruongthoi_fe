@@ -3,7 +3,7 @@ import type { Product } from '@/lib/types'
 
 // Straight-on photo of the whole painting (frame included) that hangs in the living-room drawing.
 // How the shop adds one: docs/ROOM_PHOTOS.md. Naming rule: a product image whose CMS name (lowercased, trimmed,
-// without extension) equals or contains 'chinh-dien' is used for the picker. If there is none, the static file below
+// without extension) equals or contains 'front' is used for the picker. If there is none, the static file below
 // is used. A product with neither is left out of the picker.
 
 export interface RoomPhoto {
@@ -12,7 +12,7 @@ export interface RoomPhoto {
   ratio: number | null
 }
 
-export const FRONT_VIEW_NAME = 'chinh-dien'
+export const FRONT_VIEW_NAME = 'front'
 
 // width / height of public/room/<id>.jpg. Temporary photos: the shop's own pictures, straightened and cropped to the frame
 // (vinh-quy-bai-to, ngoc-duong-phu-quy and ma-dao-thanh-cong still carry the phone number).

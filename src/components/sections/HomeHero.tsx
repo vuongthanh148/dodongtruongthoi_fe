@@ -171,7 +171,7 @@ export function HomeSideTiles({ className = '' }: { className?: string }) {
       {SHOW_ENGRAVE ? (
         <SideTile decor={art?.sideDecor} title="Khắc tên, khắc logo" body="Muốn ghi tên người tặng hay logo công ty thì nhắn trước khi xưởng làm." cta="Nhắn Zalo" href={SOCIAL_LINKS.zalo} />
       ) : (
-        <SideTile decor={art?.sideDecor} title="Chọn kích thước tranh" body="Theo chiều ngang tường." cta="Xem gợi ý" href="#chon-kho" />
+        <SideTile decor={art?.sideDecor} title="Chọn kích thước tranh" body="Theo chiều ngang tường." cta="Xem gợi ý" href="#size-picker" />
       )}
       <SideTile title={INSTALL_TILE_TITLE} body={INSTALL_TILE_BODY} cta="Liên hệ" href={HOTLINE_TEL} />
     </div>

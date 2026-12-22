@@ -2,19 +2,19 @@ import Link from 'next/link'
 import { Container } from '@/components/layout/Container'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { OCCASION_THUMBS } from '@/lib/content-data'
-import { DIPS } from '@/lib/listing-occasions'
+import { GIFT_OCCASIONS } from '@/lib/listing-occasions'
 
 // The home page renders this twice and CSS picks one: `tiles` (lg and up, right under the trust strip) and `list`
-// (below lg, after the paintings). Both read DIPS and link to /products?dip=<id>.
+// (below lg, after the paintings). Both read GIFT_OCCASIONS and link to /products?occasion=<id>.
 export function OccasionSection({ variant }: { variant: 'tiles' | 'list' }) {
   if (variant === 'tiles') {
     return (
       <Container className="mt-3 max-lg:hidden">
         <nav aria-label="Quà tặng theo dịp" className="grid grid-cols-4 gap-4">
-          {DIPS.map((o) => (
+          {GIFT_OCCASIONS.map((o) => (
             <Link
               key={o.id}
-              href={`/products?dip=${o.id}`}
+              href={`/products?occasion=${o.id}`}
               className="dd-card flex min-h-14 min-w-0 items-center gap-3 py-0 pl-1.5 pr-2.5"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -34,10 +34,10 @@ export function OccasionSection({ variant }: { variant: 'tiles' | 'list' }) {
       <section className="mt-10 md:mt-12">
         <SectionTitle title="Tranh theo dịp" />
         <nav aria-label="Tranh theo dịp" className="grid grid-cols-1 md:grid-cols-2 md:gap-x-8">
-          {DIPS.map((o, i) => (
+          {GIFT_OCCASIONS.map((o, i) => (
             <Link
               key={o.id}
-              href={`/products?dip=${o.id}`}
+              href={`/products?occasion=${o.id}`}
               className={`flex min-h-[52px] items-center justify-between text-[16px] ${i >= 2 ? 'border-t border-[var(--border)]' : i === 1 ? 'border-t border-[var(--border)] md:border-t-0' : ''}`}
             >
               {o.label}

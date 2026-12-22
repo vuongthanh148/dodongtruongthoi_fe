@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { JsonLd, breadcrumbJsonLd, pageMeta } from '@/lib/seo'
 import { SITE_NAME, SITE_URL } from '@/lib/constants'
-import { LANG_NGHE_ARTICLE } from '@/lib/lang-nghe'
+import { LANG_NGHE_ARTICLE } from '@/lib/craft-village'
 
 export const metadata: Metadata = pageMeta({
   title: `${LANG_NGHE_ARTICLE.title} | ${SITE_NAME}`,

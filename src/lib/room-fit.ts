@@ -4,8 +4,8 @@
 export interface RoomSize {
   /** Size code in the CMS (product size `code`). */
   code: string
-  /** Size as written in URLs: `?kho=127x237`. */
-  kho: string
+  /** Size as written in URLs: `?size=127x237`. */
+  param: string
   /** Size as shown to customers. */
   label: string
   w: number
@@ -15,9 +15,9 @@ export interface RoomSize {
 }
 
 export const ROOM_SIZES: readonly RoomSize[] = [
-  { code: '90-170', kho: '90x170', label: '90×170', w: 170, h: 90, wall: '1,8–2,2 m' },
-  { code: '127-237', kho: '127x237', label: '127×237', w: 237, h: 127, wall: '2,6–3,2 m' },
-  { code: '155-255', kho: '155x255', label: '155×255', w: 255, h: 155, wall: 'từ 3,4 m' },
+  { code: '90-170', param: '90x170', label: '90×170', w: 170, h: 90, wall: '1,8–2,2 m' },
+  { code: '127-237', param: '127x237', label: '127×237', w: 237, h: 127, wall: '2,6–3,2 m' },
+  { code: '155-255', param: '155x255', label: '155×255', w: 255, h: 155, wall: 'từ 3,4 m' },
 ]
 
 export const WALL_MIN = 1.8
@@ -57,7 +57,7 @@ export function metres(m: number): string {
 }
 
 /** '127x237' (also '127×237', '127-237') -> index in ROOM_SIZES, or null. Either order of the two sides is accepted. */
-export function parseKho(value: string | null | undefined): number | null {
+export function parseSizeParam(value: string | null | undefined): number | null {
   if (!value) return null
   const m = /^\s*(\d{2,3})\s*[x×-]\s*(\d{2,3})\s*$/i.exec(value)
   if (!m) return null

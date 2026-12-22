@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { ROOM_SIZES, fits, metres, paintingBox, parseKho, resolveSize, roundWall, suggestedSize } from './room-fit.ts'
+import { ROOM_SIZES, fits, metres, paintingBox, parseSizeParam, resolveSize, roundWall, suggestedSize } from './room-fit.ts'
 
 describe('suggestedSize', () => {
   it('follows the wall width', () => {
@@ -54,20 +54,20 @@ describe('metres', () => {
   })
 })
 
-describe('parseKho', () => {
+describe('parseSizeParam', () => {
   it('accepts x, × and -', () => {
-    assert.equal(parseKho('127x237'), 1)
-    assert.equal(parseKho('127×237'), 1)
-    assert.equal(parseKho('127-237'), 1)
-    assert.equal(parseKho('237x127'), 1)
-    assert.equal(parseKho('90x170'), 0)
-    assert.equal(parseKho('155x255'), 2)
+    assert.equal(parseSizeParam('127x237'), 1)
+    assert.equal(parseSizeParam('127×237'), 1)
+    assert.equal(parseSizeParam('127-237'), 1)
+    assert.equal(parseSizeParam('237x127'), 1)
+    assert.equal(parseSizeParam('90x170'), 0)
+    assert.equal(parseSizeParam('155x255'), 2)
   })
   it('rejects the rest', () => {
-    assert.equal(parseKho(''), null)
-    assert.equal(parseKho(null), null)
-    assert.equal(parseKho('abc'), null)
-    assert.equal(parseKho('100x100'), null)
+    assert.equal(parseSizeParam(''), null)
+    assert.equal(parseSizeParam(null), null)
+    assert.equal(parseSizeParam('abc'), null)
+    assert.equal(parseSizeParam('100x100'), null)
   })
 })
 

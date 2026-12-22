@@ -21,7 +21,7 @@ const ROUTES = [
   '/how-to-buy',
   '/craft-village',
   '/guides',
-  '/guides/chon-tranh-coi-nguon',
+  '/guides/how-to-choose-coi-nguon',
   '/contact',
 ]
 

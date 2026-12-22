@@ -6,6 +6,7 @@ import { Container } from '@/components/layout/Container'
 import { LivingRoom } from '@/components/room/LivingRoom'
 import { useGlide } from '@/components/room/useGlide'
 import { SectionTitle } from '@/components/ui/SectionTitle'
+import { buildPreviewPath } from '@/lib/preview-query'
 import { roomPhoto, type RoomPhoto } from '@/lib/room-photos'
 import {
   ROOM_SIZES,
@@ -63,10 +64,10 @@ export function SizePicker({ products }: { products: Product[] }) {
   const [own, setOwn] = useState<number | null>(null)
   const radios = useRef<Array<HTMLButtonElement | null>>([])
 
-  // From another page '/#chon-kho' lands here after the page is built (the browser may have jumped before fonts loaded).
+  // From another page '/#size-picker' lands here after the page is built (the browser may have jumped before fonts loaded).
   useEffect(() => {
-    if (window.location.hash !== '#chon-kho') return
-    const id = requestAnimationFrame(() => document.getElementById('chon-kho')?.scrollIntoView({ block: 'start' }))
+    if (window.location.hash !== '#size-picker') return
+    const id = requestAnimationFrame(() => document.getElementById('size-picker')?.scrollIntoView({ block: 'start' }))
     return () => cancelAnimationFrame(id)
   }, [])
 
@@ -103,7 +104,7 @@ export function SizePicker({ products }: { products: Product[] }) {
 
   return (
     <Container>
-      <section id="chon-kho" className="mt-10 scroll-mt-[72px] md:mt-12 lg:mt-8 lg:scroll-mt-[128px]">
+      <section id="size-picker" className="mt-10 scroll-mt-[72px] md:mt-12 lg:mt-8 lg:scroll-mt-[128px]">
         <SectionTitle title="Chọn kích thước tranh" />
         <div className="grid grid-cols-1 items-center overflow-hidden rounded-lg border border-[var(--border-gold)] bg-[var(--bg-card)] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <div className="min-w-0 self-stretch">
@@ -213,11 +214,11 @@ export function SizePicker({ products }: { products: Product[] }) {
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <Link href={`/preview?mau=${product.id}&kho=${size.kho}`} className={cta}>
+              <Link href={buildPreviewPath(product.id, k)} className={cta}>
                 <CamIcon />
                 Camera
               </Link>
-              <Link href={`/products/${product.id}?kho=${size.kho}`} className={`${cta} dd-btn-solid`}>
+              <Link href={`/products/${product.id}?size=${size.param}`} className={`${cta} dd-btn-solid`}>
                 Xem tranh
               </Link>
             </div>

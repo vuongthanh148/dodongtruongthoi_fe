@@ -6,7 +6,7 @@ import { CraftSteps } from '@/components/sections/CraftSteps'
 import { ContentPageShell } from '@/components/content/ContentPageShell'
 import { ArtPiece } from '@/components/ui/ArtPiece'
 import { CONTENT_PAGE_META, CRAFT_PAGE_COPY } from '@/lib/content-data'
-import { LANG_NGHE_ARTICLE } from '@/lib/lang-nghe'
+import { LANG_NGHE_ARTICLE } from '@/lib/craft-village'
 
 const bodyText = {
   fontFamily: 'var(--font-body)',

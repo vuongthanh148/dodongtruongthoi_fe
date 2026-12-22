@@ -16,7 +16,7 @@ export interface PolicyBlock {
 }
 
 export interface Policy {
-  id: 'giao-hang' | 'bao-hanh' | 'thanh-toan' | 'doi-tra' | 'dieu-khoan'
+  id: 'delivery' | 'warranty' | 'payment' | 'returns' | 'terms'
   title: string
   summary: string
   published: boolean
@@ -25,7 +25,7 @@ export interface Policy {
 
 export const POLICIES: Policy[] = [
   {
-    id: 'giao-hang',
+    id: 'delivery',
     title: 'Giao hàng và lắp đặt',
     summary: DELIVERY_POLICY_SUMMARY,
     published: true,
@@ -36,7 +36,7 @@ export const POLICIES: Policy[] = [
     ],
   },
   {
-    id: 'bao-hanh',
+    id: 'warranty',
     title: 'Bảo hành',
     summary: 'Khung gỗ 10 năm, nền đồng trọn đời.',
     published: true,
@@ -49,7 +49,7 @@ export const POLICIES: Policy[] = [
     ],
   },
   {
-    id: 'thanh-toan',
+    id: 'payment',
     title: 'Thanh toán',
     summary: 'Thanh toán khi nhận hàng, chuyển khoản hoặc tại showroom.',
     published: true,
@@ -61,8 +61,8 @@ export const POLICIES: Policy[] = [
       { title: 'Thông tin chuyển khoản', body: 'Nếu chọn chuyển khoản, thông tin tài khoản hiện ngay sau khi đặt hàng; nội dung chuyển khoản là mã đơn hàng.' },
     ],
   },
-  { id: 'doi-tra', title: 'Đổi trả', summary: '', published: false, blocks: [] },
-  { id: 'dieu-khoan', title: 'Điều khoản mua hàng', summary: '', published: false, blocks: [] },
+  { id: 'returns', title: 'Đổi trả', summary: '', published: false, blocks: [] },
+  { id: 'terms', title: 'Điều khoản mua hàng', summary: '', published: false, blocks: [] },
 ]
 
 export const PUBLISHED_POLICIES = POLICIES.filter((p) => p.published && p.blocks.length > 0)

@@ -36,3 +36,10 @@ test('both Cội Nguồn info URLs go straight to the product page', () => {
   a.equal(resolve('/coi-nguon')?.destination, '/products/coi-nguon-que-huong')
   a.equal(resolve('/tranh-dong-coi-nguon')?.destination, '/products/coi-nguon-que-huong')
 })
+
+test('renamed guides and policies: every old URL is one hop from the new one', () => {
+  a.equal(resolve('/guides/chon-tranh-coi-nguon')?.destination, '/guides/how-to-choose-coi-nguon')
+  a.equal(resolve('/cam-nang/y-nghia-tranh-coi-nguon')?.destination, '/guides/meaning-of-coi-nguon')
+  a.equal(resolve('/chinh-sach/giao-hang')?.destination, '/policies/delivery')
+  a.equal(resolve('/policies/warranty'), undefined)
+})

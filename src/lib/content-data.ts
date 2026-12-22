@@ -4,10 +4,10 @@
 // exist. Blog posts have no CMS/API yet, so BLOG_POSTS is the single place that needs
 // to change for articles.
 
-import { QUA_QUE_HUONG_POST } from '@/lib/blog-qua-que-huong'
-import { Y_NGHIA_COI_NGUON_POST } from '@/lib/blog-y-nghia-coi-nguon'
-import { QUA_TAN_GIA_POST } from '@/lib/blog-qua-tan-gia'
-import { CHON_TRANH_COI_NGUON_POST } from '@/lib/blog-chon-tranh-coi-nguon'
+import { GIFTS_FOR_PARENTS_POST } from '@/lib/blog-gifts-for-parents'
+import { MEANING_OF_COI_NGUON_POST } from '@/lib/blog-meaning-of-coi-nguon'
+import { HOUSEWARMING_GIFTS_POST } from '@/lib/blog-housewarming-gifts'
+import { CHOOSE_COI_NGUON_POST } from '@/lib/blog-choose-coi-nguon'
 import { SHOW_ENGRAVE } from '@/lib/features'
 import { DELIVERY_FREE_SHORT, DELIVERY_TIME, INSTALL_FAQ_A, INSTALL_FAQ_Q, INSTALL_SHORT } from '@/lib/delivery'
 
@@ -271,10 +271,10 @@ export const CONTENT_STATE_COPY = {
 export const BLOG_TAGS = ['Tất cả', 'Văn hoá', 'Quà tặng', 'Kinh nghiệm'] as const
 
 export const BLOG_POSTS: BlogPost[] = [
-  CHON_TRANH_COI_NGUON_POST,
-  QUA_QUE_HUONG_POST,
-  Y_NGHIA_COI_NGUON_POST,
-  QUA_TAN_GIA_POST,
+  CHOOSE_COI_NGUON_POST,
+  GIFTS_FOR_PARENTS_POST,
+  MEANING_OF_COI_NGUON_POST,
+  HOUSEWARMING_GIFTS_POST,
 ]
 
 // ── Home ─────────────────────────────────────────────────────────────────────
@@ -288,10 +288,10 @@ const thumb = (crop: string, path: string) => `${CLD}c_crop,${crop}/c_fill,w_168
 // occasion's meta; Vinh Quy and Ngọc Đường have no clean crop yet, so Cội Nguồn stands in.
 const THUMB_COI_NGUON = thumb('x_350,y_1140,w_330,h_248', 'v1797127545/library/fezuy1fwqjhjidagouog.jpg')
 export const OCCASION_THUMBS: Record<string, string> = {
-  'tan-gia': thumb('x_907,y_2197,w_1007,h_756', 'v1797128120/library/haszqcujjxouskyxqhwj.jpg'), // Chim Công
-  'phong-tho': THUMB_COI_NGUON,
-  'bo-me': THUMB_COI_NGUON,
-  'khai-truong': thumb('x_90,y_300,w_250,h_188', 'v1785686232/library/ghebbfu6xwvsjdt8g6nf.png'), // Mã Đáo Thành Công
+  'housewarming': thumb('x_907,y_2197,w_1007,h_756', 'v1797128120/library/haszqcujjxouskyxqhwj.jpg'), // Chim Công
+  'altar-room': THUMB_COI_NGUON,
+  'longevity': THUMB_COI_NGUON,
+  'grand-opening': thumb('x_90,y_300,w_250,h_188', 'v1785686232/library/ghebbfu6xwvsjdt8g6nf.png'), // Mã Đáo Thành Công
 }
 
 // The 8 steps of making a pressed-relief painting, copied word for word from the approved design (STEPS in

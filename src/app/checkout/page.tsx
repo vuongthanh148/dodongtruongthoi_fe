@@ -471,7 +471,7 @@ export default function CheckoutPage() {
             </button>
             <p className="text-[13px] leading-[1.5] text-[var(--text-muted-strong)]">{CHECKOUT_COPY.terms}</p>
             <div className="flex flex-wrap gap-x-4">
-              <Link href={policyPath('bao-hanh')} className="inline-flex min-h-11 items-center text-[13px] text-[var(--accent)] underline">
+              <Link href={policyPath('warranty')} className="inline-flex min-h-11 items-center text-[13px] text-[var(--accent)] underline">
                 {CHECKOUT_COPY.warrantyLink}
               </Link>
               <Link href={PRIVACY_LINK.href} className="inline-flex min-h-11 items-center text-[13px] text-[var(--accent)] underline">

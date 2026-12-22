@@ -59,9 +59,9 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
   const campaignId = urlParams?.get('campaign') ?? undefined
   const qParam = urlParams?.get('q')?.trim() || undefined
 
-  // The chip starts from ?dip=<id> (unknown or missing = "Tất cả"); a click on a chip overrides it.
+  // The chip starts from ?occasion=<id> (unknown or missing = "Tất cả"); a click on a chip overrides it.
   const [pickedOccasion, setOccasion] = useState<number | null>(null)
-  const occasion = pickedOccasion ?? occasionIndex(urlParams?.get('dip'))
+  const occasion = pickedOccasion ?? occasionIndex(urlParams?.get('occasion'))
   const activeCategoryId = categoryId ?? urlParams?.get('category') ?? 'all'
 
   const [sort, setSort] = useState<Sort>('featured')
