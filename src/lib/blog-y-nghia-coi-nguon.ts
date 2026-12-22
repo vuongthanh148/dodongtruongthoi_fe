@@ -57,6 +57,10 @@ export const Y_NGHIA_COI_NGUON_POST: BlogPost = {
           {
             "href": "/products/coi-nguon-que-huong",
             "label": "Xem sản phẩm Cội Nguồn Quê Hương"
+          },
+          {
+            "href": "/guides/chon-tranh-coi-nguon",
+            "label": "Cách chọn tranh đồng Cội Nguồn Quê Hương không bị mua nhầm"
           }
         ]
       }

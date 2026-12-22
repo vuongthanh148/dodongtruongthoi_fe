@@ -270,9 +270,11 @@ function asArtFrame(value: string | undefined): ArtFrame {
 function ProductDetailPageInner({
   productId,
   initialProduct,
+  seoContent,
 }: {
   productId: string
   initialProduct: Product
+  seoContent?: React.ReactNode
 }) {
   const router = useRouter()
   const { data: campaigns = [] } = useCampaigns()
@@ -810,9 +812,11 @@ function ProductDetailPageInner({
             <div role="tabpanel" className="pt-6 md:pt-7">
               {activeTab === 'description' && (
                 <div className="flex flex-col gap-7">
-                  <p className="m-0 max-w-[640px] text-[15px] leading-[1.75] text-[var(--text-primary)] md:text-[16px]">
-                    {product.description}
-                  </p>
+                  {seoContent ?? (
+                    <p className="m-0 max-w-[640px] text-[15px] leading-[1.75] text-[var(--text-primary)] md:text-[16px]">
+                      {product.description}
+                    </p>
+                  )}
                   {placeRows.length > 0 && (
                     <div className="flex flex-col gap-3">
                       <p className="eyebrow m-0">{PDP_COPY.placeTitle}</p>
@@ -972,9 +976,11 @@ function ProductDetailPageInner({
 export function ProductDetailClient({
   productId,
   initialProduct,
+  seoContent,
 }: {
   productId: string
   initialProduct: Product
+  seoContent?: React.ReactNode
 }) {
-  return <ProductDetailPageInner productId={productId} initialProduct={initialProduct} />
+  return <ProductDetailPageInner productId={productId} initialProduct={initialProduct} seoContent={seoContent} />
 }

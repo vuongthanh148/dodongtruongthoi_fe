@@ -7,6 +7,14 @@
 import { QUA_QUE_HUONG_POST } from '@/lib/blog-qua-que-huong'
 import { Y_NGHIA_COI_NGUON_POST } from '@/lib/blog-y-nghia-coi-nguon'
 import { QUA_TAN_GIA_POST } from '@/lib/blog-qua-tan-gia'
+import { CHON_TRANH_COI_NGUON_POST } from '@/lib/blog-chon-tranh-coi-nguon'
+
+export interface BlogSection {
+  heading: string
+  paragraphs: string[]
+  image?: { src: string; alt: string; caption: string }
+  links?: { href: string; label: string }[]
+}
 
 export interface BlogPost {
   id: string
@@ -15,14 +23,17 @@ export interface BlogPost {
   date: string
   readMinutes: number
   excerpt: string
+  /** Full <title> used as written (no site suffix appended). */
+  seoTitle?: string
+  /** Meta description used as written (not sliced). */
+  metaDescription?: string
+  /** FAQ shown after `sections` and emitted as FAQPage JSON-LD. */
+  faq?: { q: string; a: string }[]
   body: {
     intro: string
-    sections: {
-      heading: string
-      paragraphs: string[]
-      image?: { src: string; alt: string; caption: string }
-      links?: { href: string; label: string }[]
-    }[]
+    sections: BlogSection[]
+    /** Sections rendered after the FAQ. */
+    sectionsAfterFaq?: BlogSection[]
     note?: string
   }
   heroImage?: { src: string; alt: string }
@@ -249,9 +260,10 @@ export const CONTENT_STATE_COPY = {
   zalo: 'Nhắn Zalo',
 }
 
-export const BLOG_TAGS = ['Tất cả', 'Văn hoá', 'Quà tặng'] as const
+export const BLOG_TAGS = ['Tất cả', 'Văn hoá', 'Quà tặng', 'Kinh nghiệm'] as const
 
 export const BLOG_POSTS: BlogPost[] = [
+  CHON_TRANH_COI_NGUON_POST,
   QUA_QUE_HUONG_POST,
   Y_NGHIA_COI_NGUON_POST,
   QUA_TAN_GIA_POST,

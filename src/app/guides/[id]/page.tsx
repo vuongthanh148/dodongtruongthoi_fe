@@ -9,7 +9,64 @@ import { ContentPageShell } from '@/components/content/ContentPageShell'
 import { ArticleImage } from '@/components/content/ArticleImage'
 import { PostCard, PostMeta } from '@/components/content/PostCard'
 import { SOCIAL_LINKS } from '@/lib/constants'
-import { BLOG_COPY, BLOG_POSTS, CONTENT_PAGE_META } from '@/lib/content-data'
+import { BLOG_COPY, BLOG_POSTS, CONTENT_PAGE_META, type BlogSection } from '@/lib/content-data'
+
+// Paragraph text with inline [label](/internal-path) links rendered as next/link. Internal hrefs only.
+function renderInline(text: string): React.ReactNode {
+  const re = /\[([^\]]+)\]\((\/[^)\s]*)\)/g
+  const out: React.ReactNode[] = []
+  let last = 0
+  let m: RegExpExecArray | null
+  while ((m = re.exec(text))) {
+    if (m.index > last) out.push(text.slice(last, m.index))
+    out.push(
+      <Link key={m.index} href={m[2]} style={{ color: 'var(--accent)', fontWeight: 600, textDecoration: 'underline' }}>
+        {m[1]}
+      </Link>
+    )
+    last = m.index + m[0].length
+  }
+  if (out.length === 0) return text
+  if (last < text.length) out.push(text.slice(last))
+  return out
+}
+
+function ArticleSection({ section }: { section: BlogSection }) {
+  return (
+    <div>
+      <h2
+        className="mt-9 mb-3 text-[21px] md:text-[25px]"
+        style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, lineHeight: 1.2 }}
+      >
+        {section.heading}
+      </h2>
+      {section.paragraphs.map((para, i) => (
+        <p key={i} className="text-base md:text-[17.5px]" style={{ lineHeight: 1.8, color: 'var(--text-secondary)', margin: '0 0 20px', textWrap: 'pretty' }}>
+          {renderInline(para)}
+        </p>
+      ))}
+      {section.links ? (
+        <ul className="mb-5 flex flex-col gap-2" style={{ paddingLeft: 20 }}>
+          {section.links.map((l) => (
+            <li key={l.href}>
+              <Link href={l.href} style={{ color: 'var(--accent)', fontWeight: 600, textDecoration: 'underline' }}>
+                {l.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {section.image ? (
+        <figure style={{ margin: '0 0 24px' }}>
+          <ArticleImage src={section.image.src} alt={section.image.alt} className="rounded-lg" />
+          <figcaption style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 8 }}>
+            {section.image.caption}
+          </figcaption>
+        </figure>
+      ) : null}
+    </div>
+  )
+}
 
 export default function BlogArticlePage() {
   const params = useParams<{ id: string }>()
@@ -61,38 +118,30 @@ export default function BlogArticlePage() {
             </p>
           ))}
           {post.body.sections.map((section) => (
-            <div key={section.heading}>
+            <ArticleSection key={section.heading} section={section} />
+          ))}
+          {post.faq ? (
+            <div>
               <h2
                 className="mt-9 mb-3 text-[21px] md:text-[25px]"
                 style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, lineHeight: 1.2 }}
               >
-                {section.heading}
+                Câu hỏi thường gặp
               </h2>
-              {section.paragraphs.map((para, i) => (
-                <p key={i} className="text-base md:text-[17.5px]" style={{ lineHeight: 1.8, color: 'var(--text-secondary)', margin: '0 0 20px', textWrap: 'pretty' }}>
-                  {para}
-                </p>
+              {post.faq.map((item) => (
+                <div key={item.q}>
+                  <h3 className="mb-2 mt-5 text-[17px] md:text-[19px]" style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, lineHeight: 1.3, color: 'var(--text-primary)' }}>
+                    {item.q}
+                  </h3>
+                  <p className="text-base md:text-[17.5px]" style={{ lineHeight: 1.8, color: 'var(--text-secondary)', margin: '0 0 20px', textWrap: 'pretty' }}>
+                    {item.a}
+                  </p>
+                </div>
               ))}
-              {section.links ? (
-                <ul className="mb-5 flex flex-col gap-2" style={{ paddingLeft: 20 }}>
-                  {section.links.map((l) => (
-                    <li key={l.href}>
-                      <Link href={l.href} style={{ color: 'var(--accent)', fontWeight: 600, textDecoration: 'underline' }}>
-                        {l.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-              {section.image ? (
-                <figure style={{ margin: '0 0 24px' }}>
-                  <ArticleImage src={section.image.src} alt={section.image.alt} className="rounded-lg" />
-                  <figcaption style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 8 }}>
-                    {section.image.caption}
-                  </figcaption>
-                </figure>
-              ) : null}
             </div>
+          ) : null}
+          {post.body.sectionsAfterFaq?.map((section) => (
+            <ArticleSection key={section.heading} section={section} />
           ))}
           {post.body.note ? (
             <p style={{ fontSize: 14, color: 'var(--text-muted)', fontStyle: 'italic', lineHeight: 1.7, margin: '0 0 20px' }}>{post.body.note}</p>

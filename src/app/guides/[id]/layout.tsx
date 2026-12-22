@@ -1,15 +1,15 @@
 import type { Metadata } from 'next'
 import { SITE_NAME, SITE_URL } from '@/lib/constants'
 import { BLOG_POSTS } from '@/lib/content-data'
-import { JsonLd, breadcrumbJsonLd, pageMeta } from '@/lib/seo'
+import { JsonLd, breadcrumbJsonLd, faqJsonLd, pageMeta } from '@/lib/seo'
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params
   const post = BLOG_POSTS.find((p) => p.id === id)
   if (!post) return {}
   return pageMeta({
-    title: `${post.title} | ${SITE_NAME}`,
-    description: post.excerpt.slice(0, 160),
+    title: post.seoTitle ?? `${post.title} | ${SITE_NAME}`,
+    description: post.metaDescription ?? post.excerpt.slice(0, 160),
     path: `/guides/${post.id}`,
   })
 }
@@ -43,6 +43,7 @@ export default async function ArticleLayout({
               publisher: { '@type': 'Organization', name: SITE_NAME, logo: { '@type': 'ImageObject', url: `${SITE_URL}/chim-lac.png` } },
             }}
           />
+          {post.faq ? <JsonLd data={faqJsonLd(post.faq)} /> : null}
           <JsonLd
             data={breadcrumbJsonLd([
               { name: 'Trang chủ', path: '/' },

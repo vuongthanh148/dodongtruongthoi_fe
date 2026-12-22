@@ -63,6 +63,10 @@ export const QUA_QUE_HUONG_POST: BlogPost = {
           {
             "href": "/products",
             "label": "Xem tất cả mẫu tranh đồng"
+          },
+          {
+            "href": "/products/coi-nguon-que-huong",
+            "label": "Xem sản phẩm Cội Nguồn Quê Hương"
           }
         ]
       },
