@@ -84,7 +84,7 @@ export function MegaMenu({ id, open, featuredProducts, onMouseEnter, onMouseLeav
         ))}
         {hasFeatured && (
           <div
-            className="mm-col hidden min-w-0 flex-col gap-2.5 xl:flex"
+            className="mm-col hidden min-w-0 flex-col gap-2.5 xl:col-start-5 xl:flex"
             style={{
               opacity: open ? 1 : 0,
               transform: open ? 'none' : 'translateY(6px)',

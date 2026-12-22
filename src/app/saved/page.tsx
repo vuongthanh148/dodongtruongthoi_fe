@@ -10,7 +10,7 @@ import { MenuDrawer } from '@/components/layout/MenuDrawer'
 import { TopBar } from '@/components/layout/TopBar'
 import { SavedSync } from '@/components/saved/SavedSync'
 import { Container } from '@/components/layout/Container'
-import { ProductCard, ProductCardSkeleton } from '@/components/ui/ProductCard'
+import { PRODUCT_GRID, ProductCard, ProductCardSkeleton } from '@/components/ui/ProductCard'
 import { SAVED_COPY } from '@/lib/content-data'
 import { variantSale } from '@/lib/campaign-price'
 import { productPath } from '@/lib/product-links'
@@ -132,7 +132,7 @@ export default function SavedPage() {
 
         <div className="mt-5 md:mt-6 lg:mt-7 xl:mt-8">
           {!loaded || productsLoading ? (
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4 xl:gap-6">
+            <div className={PRODUCT_GRID}>
               {[0, 1, 2, 3].map((i) => (
                 <ProductCardSkeleton key={i} />
               ))}
@@ -153,7 +153,7 @@ export default function SavedPage() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4 xl:gap-6">
+            <div className={PRODUCT_GRID}>
               {entries.map(({ product, variant }) => (
                 <div key={product.id} className="relative">
                   <ProductCard

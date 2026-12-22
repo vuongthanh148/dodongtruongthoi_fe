@@ -8,10 +8,10 @@ export interface PriceSku {
   list_price?: number | null
 }
 
-/** "5.0 – 13.5 triệu" (dot decimal, spaced en dash). One figure when min equals max. */
+/** "5,0–13,5 triệu" (comma decimal, en dash, no spaces). One figure when min equals max. */
 export function formatRange(min: number, max: number): string {
-  const m = (n: number) => (n / 1_000_000).toFixed(1)
-  return max > min ? `${m(min)} – ${m(max)} triệu` : `${m(min)} triệu`
+  const m = (n: number) => (n / 1_000_000).toFixed(1).replace('.', ',')
+  return max > min ? `${m(min)}–${m(max)} triệu` : `${m(min)} triệu`
 }
 
 export function defaultVariantRange(

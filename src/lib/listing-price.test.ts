@@ -8,10 +8,10 @@ const sku = (size: string, frame: string, copper: string, price: number, hang?: 
   _size: size,
 })
 
-test('formatRange uses a dot decimal and a spaced en dash', () => {
-  a.equal(formatRange(5_000_000, 13_500_000), '5.0 – 13.5 triệu')
-  a.equal(formatRange(5_500_000, 14_500_000), '5.5 – 14.5 triệu')
-  a.equal(formatRange(6_000_000, 6_000_000), '6.0 triệu')
+test('formatRange uses a comma decimal and an unspaced en dash', () => {
+  a.equal(formatRange(5_000_000, 13_500_000), '5,0–13,5 triệu')
+  a.equal(formatRange(5_500_000, 14_500_000), '5,5–14,5 triệu')
+  a.equal(formatRange(6_000_000, 6_000_000), '6,0 triệu')
 })
 
 test('range follows the default variant, not the dearest frame or copper', () => {
@@ -24,7 +24,7 @@ test('range follows the default variant, not the dearest frame or copper', () =>
   ]
   const r = defaultVariantRange(skus, { chat_lieu: 'đồng vàng', khung: 'gỗ sồi' }, 5_500_000)
   a.deepEqual(r, { min: 5_500_000, max: 14_500_000 })
-  a.equal(formatRange(r.min, r.max), '5.5 – 14.5 triệu')
+  a.equal(formatRange(r.min, r.max), '5,5–14,5 triệu')
 })
 
 test('a finish attribute in the default variant narrows the range (Cội Nguồn)', () => {
@@ -35,7 +35,7 @@ test('a finish attribute in the default variant narrows the range (Cội Nguồn
     sku('155', 'gỗ sồi', 'đồng vàng', 19_500_000, 'chạm kĩ hơn'),
   ]
   const r = defaultVariantRange(skus, { chat_lieu: 'đồng vàng', hang: 'thường', khung: 'gỗ sồi' }, 5_000_000)
-  a.equal(formatRange(r.min, r.max), '5.0 – 13.5 triệu')
+  a.equal(formatRange(r.min, r.max), '5,0–13,5 triệu')
 })
 
 test('falls back to all SKUs, then to the base price', () => {

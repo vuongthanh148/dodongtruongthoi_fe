@@ -11,7 +11,7 @@ import { PageHead } from '@/components/layout/PageHead'
 import { TopBar } from '@/components/layout/TopBar'
 import { SearchParamsBridge } from '@/components/SearchParamsBridge'
 import { TrustStrip } from '@/components/sections/TrustStrip'
-import { ProductCard, ProductCardSkeleton } from '@/components/ui/ProductCard'
+import { PRODUCT_GRID, ProductCard, ProductCardSkeleton } from '@/components/ui/ProductCard'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { FAQ_ITEMS, LISTING_COPY } from '@/lib/content-data'
 import { HOTLINE_TEL, SOCIAL_LINKS } from '@/lib/constants'
@@ -23,7 +23,6 @@ import type { Category, Product } from '@/lib/types'
 
 const PAGE_SIZE = 11
 const SEARCH_SUGGESTIONS = ['Cội Nguồn', 'Mã Đáo', 'Chim Công', 'Thuận Buồm', 'Vinh Quy']
-const GRID = 'grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-3 lg:grid-cols-4 lg:gap-4'
 
 type Sort = 'featured' | 'price-asc' | 'name'
 
@@ -222,7 +221,7 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
               </div>
             </div>
             {!productsData && !failed ? (
-              <div className={GRID}>
+              <div className={PRODUCT_GRID}>
                 {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
                   <ProductCardSkeleton key={i} />
                 ))}
@@ -259,7 +258,7 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
               )
             ) : (
               <>
-                <div className={GRID}>
+                <div className={PRODUCT_GRID}>
                   {visible.map((p) => (
                     <ProductCard key={p.id} product={p} />
                   ))}
@@ -288,7 +287,7 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
           <SectionTitle title="Chọn tranh thế nào" />
           <ol className="dd-card m-0 list-none px-3 py-1">
             {[
-              ['Đo chỗ treo', 'Rồi chọn khổ 90×170, 127×237 hoặc 155×255 cm.'],
+              ['Đo chỗ treo', 'Rồi chọn kích thước 90×170, 127×237 hoặc 155×255 cm.'],
               [
                 'Chọn khung và đồng',
                 'Khung gỗ sồi, hương đá hoặc lim. Nền đồng vàng hoặc đồng đỏ.',

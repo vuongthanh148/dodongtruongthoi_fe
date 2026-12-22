@@ -9,6 +9,8 @@ import { Orn } from '@/components/theme/seasonal/Orn'
 import { useSeasonal } from '@/components/theme/seasonal/useSeasonal'
 import { Carousel } from '@/components/ui/Carousel'
 import { HOTLINE_TEL, SOCIAL_LINKS } from '@/lib/constants'
+import { SHOW_ENGRAVE } from '@/lib/features'
+import { INSTALL_TILE_BODY, INSTALL_TILE_TITLE } from '@/lib/delivery'
 import { imgUrl } from '@/lib/image'
 import type { Banner } from '@/lib/storefront-api'
 
@@ -153,7 +155,7 @@ function BannerSlides({ banners }: { banners: Banner[] }) {
 
 function SideTile({ title, body, cta, href, decor }: { title: string; body: string; cta: string; href: string; decor?: string }) {
   return (
-    <a href={href} className={`flex min-h-[80px] flex-col justify-center gap-1 rounded-[var(--r-md)] border border-[var(--border-gold)] bg-[var(--bg-card)] shadow-[var(--shadow-soft)] px-3 py-2.5 lg:gap-2 lg:px-5 ${decor ? 'relative overflow-hidden md:pr-[84px] lg:pr-[128px]' : ''}`}>
+    <a href={href} className={`flex min-h-[80px] flex-col justify-center gap-1 rounded-[var(--r-md)] border border-[var(--border-gold)] bg-[var(--bg-card)] px-3 py-2.5 lg:gap-2 lg:px-5 ${decor ? 'relative overflow-hidden md:pr-[84px] lg:pr-[128px]' : ''}`}>
       {/* seasonal gift art, bottom-right; none on phones (the tile is too narrow) */}
       {decor && <Orn src={decor} w={104} h={104} right={10} bottom={10} className="max-md:hidden max-lg:!h-16 max-lg:!w-16 max-lg:!bottom-2 max-lg:!right-2" style={{ objectPosition: 'right bottom' }} />}
       <span className="font-heading text-[16px] font-semibold leading-tight text-[var(--accent)] lg:text-[22px]">{title}</span>
@@ -167,8 +169,12 @@ export function HomeSideTiles({ className = '' }: { className?: string }) {
   const art = useSeasonal()
   return (
     <div className={className}>
-      <SideTile decor={art?.sideDecor} title="Khắc tên, khắc logo" body="Muốn ghi tên người tặng hay logo công ty thì nhắn trước khi xưởng làm." cta="Nhắn Zalo" href={SOCIAL_LINKS.zalo} />
-      <SideTile title="Hỗ trợ lắp đặt" body="Miễn phí nếu ở gần, tiện chuyến giao. Gọi hỏi trước." cta="Gọi hỏi" href={HOTLINE_TEL} />
+      {SHOW_ENGRAVE ? (
+        <SideTile decor={art?.sideDecor} title="Khắc tên, khắc logo" body="Muốn ghi tên người tặng hay logo công ty thì nhắn trước khi xưởng làm." cta="Nhắn Zalo" href={SOCIAL_LINKS.zalo} />
+      ) : (
+        <SideTile decor={art?.sideDecor} title="Chọn kích thước tranh" body="Theo chiều ngang tường." cta="Xem gợi ý" href="#chon-kho" />
+      )}
+      <SideTile title={INSTALL_TILE_TITLE} body={INSTALL_TILE_BODY} cta="Liên hệ" href={HOTLINE_TEL} />
     </div>
   )
 }

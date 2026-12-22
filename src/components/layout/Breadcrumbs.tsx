@@ -29,18 +29,19 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Container>
         <nav aria-label="Đường dẫn">
-          <ol className="flex min-h-11 flex-wrap items-center gap-x-2 text-[13px] text-[var(--text-muted-strong)]">
+          <ol className="flex min-h-11 flex-wrap items-center gap-x-2 text-[16px] text-[var(--text-muted-strong)]">
             {items.map((item, i) => {
               const isLast = i === items.length - 1
               return (
-                <li key={i} className="flex min-w-0 items-center gap-2">
+                // phones: a 3-level path drops the last crumb (it repeats the page title)
+                <li key={i} className={`min-w-0 items-center gap-2 ${isLast && items.length > 2 ? 'hidden md:flex' : 'flex'}`}>
                   {i > 0 && <span aria-hidden="true">›</span>}
                   {isLast || !item.href ? (
                     <span aria-current={isLast ? 'page' : undefined} className={isLast ? 'text-[var(--text-primary)]' : undefined}>
                       {item.label}
                     </span>
                   ) : (
-                    <Link href={item.href} className="dd-link min-w-6 hover:text-[var(--accent)]">
+                    <Link href={item.href} className="dd-link min-w-6 underline hover:text-[var(--accent)]">
                       {item.label}
                     </Link>
                   )}

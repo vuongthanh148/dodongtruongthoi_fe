@@ -54,7 +54,7 @@ function LoadingBody({ kind }: { kind: ContentKind }) {
           <Skeleton className="h-9 w-11/12" />
           <Skeleton className="h-9 w-2/3" />
         </div>
-        <Skeleton className="mx-auto mb-9 mt-7 w-full rounded-lg md:rounded-xl" style={{ maxWidth: 1000, aspectRatio: '16/8' }} />
+        <Skeleton className="mx-auto mb-9 mt-7 w-full rounded-lg" style={{ maxWidth: 1000, aspectRatio: '16/8' }} />
         <div aria-hidden="true" className="flex flex-col gap-3">
           {[0, 1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-4 w-full" />

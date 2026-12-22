@@ -27,7 +27,7 @@ function ZoomViewer({ hotspot }: { hotspot: CraftDetailHotspot }) {
   }
 
   return (
-    <figure className="m-0 rounded-[var(--r-lg)] bg-[var(--bg-card)] p-2 shadow-[var(--shadow-soft)] md:p-2.5">
+    <figure className="m-0 rounded-[var(--r-lg)] bg-[var(--bg-card)] p-2 md:p-2.5">
       <div
         className="relative aspect-[3/2] touch-pan-y overflow-hidden rounded-[var(--r-md)] bg-[var(--bg-surface-alt)]"
         style={{ cursor: zoom ? 'zoom-out' : 'zoom-in' }}
@@ -74,11 +74,11 @@ export function CraftDetailSection() {
 
   return (
     <Container>
-      <section className="mt-6 md:mt-8">
+      <section className="mt-10 md:mt-12 lg:mt-8">
         <SectionTitle title={CRAFT_DETAIL_COPY.title} action={{ label: 'Xem làng nghề', href: '/craft-village' }} />
 
         <div className="mt-2 grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center lg:gap-8">
-          <div className="relative overflow-hidden rounded-[var(--r-lg)] bg-[var(--bg-surface-alt)] shadow-[var(--shadow-soft)]">
+          <div className="relative overflow-hidden rounded-[var(--r-lg)] bg-[var(--bg-surface-alt)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={CRAFT_DETAIL_IMAGE} alt={CRAFT_DETAIL_IMAGE_ALT} className="block w-full" />
             {CRAFT_DETAIL_HOTSPOTS.map((h) => (
@@ -111,7 +111,7 @@ export function CraftDetailSection() {
                   aria-label={`Xem cận cảnh: ${h.title}`}
                   aria-pressed={active === h.n}
                   className={`relative aspect-[4/3] cursor-pointer overflow-hidden rounded-[var(--r-md)] bg-[var(--bg-surface-alt)] p-0 transition-shadow duration-200 ${
-                    active === h.n ? 'shadow-[0_0_0_2px_var(--gold),var(--shadow-soft)]' : 'opacity-80 shadow-[var(--shadow-soft)]'
+                    active === h.n ? 'shadow-[0_0_0_2px_var(--gold)]' : 'opacity-80'
                   }`}
                 >
                   <Image src={h.image} alt="" fill sizes="(min-width: 1024px) 10vw, 22vw" className="object-cover" />
@@ -129,7 +129,7 @@ export function CraftDetailSection() {
           </div>
           <ol className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
             {CRAFT_STEPS.map((step, i) => (
-              <li key={step.title} className="flex gap-3 rounded-[var(--r-md)] bg-[var(--bg-card)] p-3.5 shadow-[var(--shadow-soft)] md:p-4">
+              <li key={step.title} className="flex gap-3 rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg-card)] p-3.5 md:p-4">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--tint-accent)] text-[16px] font-semibold text-[var(--accent)]">
                   {i + 1}
                 </span>

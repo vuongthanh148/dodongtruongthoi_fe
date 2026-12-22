@@ -8,6 +8,8 @@
 //   - delivery: what counts as "nearby", fee for far installation, transit damage
 //   - payment: official bank account, invoices
 
+import { DELIVERY_POLICY_SUMMARY, DELIVERY_TIME, INSTALL_FULL } from '@/lib/delivery'
+
 export interface PolicyBlock {
   title: string
   body: string
@@ -25,12 +27,12 @@ export const POLICIES: Policy[] = [
   {
     id: 'giao-hang',
     title: 'Giao hàng và lắp đặt',
-    summary: 'Miễn phí toàn quốc, 3–7 ngày.',
+    summary: DELIVERY_POLICY_SUMMARY,
     published: true,
     blocks: [
-      { title: 'Phí và thời gian', body: 'Giao hàng trong 3–7 ngày, miễn phí toàn quốc.' },
-      { title: 'Nhận hàng', body: 'Bạn được kiểm tra hàng rồi mới thanh toán.' },
-      { title: 'Lắp đặt', body: 'Shop hỗ trợ lắp đặt miễn phí nếu bạn ở gần và tiện chuyến giao hàng.' },
+      { title: 'Phí và thời gian', body: DELIVERY_TIME },
+      { title: 'Kiểm tra hàng', body: 'Được kiểm tra hàng rồi mới thanh toán.' },
+      { title: 'Lắp đặt', body: INSTALL_FULL },
     ],
   },
   {

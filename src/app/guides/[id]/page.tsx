@@ -107,7 +107,7 @@ export default function BlogArticlePage() {
         </ReadColumn>
 
         <div className="mt-5 md:mt-7" />
-        <div className="mx-auto mb-9 w-full overflow-hidden rounded-lg md:rounded-xl" style={{ maxWidth: 1000 }}>
+        <div className="mx-auto mb-9 w-full overflow-hidden rounded-lg" style={{ maxWidth: 1000 }}>
           <ArticleImage src={post.heroImage?.src} alt={post.heroImage?.alt ?? post.title} eager />
         </div>
 

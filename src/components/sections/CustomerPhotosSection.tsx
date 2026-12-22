@@ -46,12 +46,12 @@ export function CustomerPhotosSection({ photos: all }: { photos: CustomerPhoto[]
         <GutterOrnaments anchored />
       </div>
       <Container>
-      <section className="mt-6 md:mt-8">
+      <section className="mt-10 md:mt-12 lg:mt-8">
         <SectionTitle title={title} action={{ label: 'Gửi ảnh nhà bạn', href: SOCIAL_LINKS.zalo }} />
         {/* One large photo and six small ones; wide frames crop to the painting on the wall. */}
         <div className="grid auto-rows-[114px] grid-cols-2 gap-2 md:auto-rows-[155px] md:grid-cols-3 md:gap-3 lg:auto-rows-[180px] lg:grid-cols-[2fr_1fr_1fr_1fr]">
           {shown.map((photo, i) => (
-            <figure key={photo.id} className={`relative m-0 overflow-hidden rounded-[var(--r-md)] bg-[var(--bg-surface-alt)] shadow-[var(--shadow-soft)] ${i === 0 ? 'col-span-full row-span-2 lg:col-span-1' : ''}`}>
+            <figure key={photo.id} className={`relative m-0 overflow-hidden rounded-[var(--r-md)] bg-[var(--bg-surface-alt)] ${i === 0 ? 'col-span-full row-span-2 lg:col-span-1' : ''}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={imgUrl(photo.imageUrl, { w: i === 0 ? 1280 : 640 })} alt={photo.caption ? `Tranh đồng, ${photo.caption}` : 'Tranh đồng tại nhà khách hàng'} loading="lazy" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: photo.pos }} />
               {photo.caption && (

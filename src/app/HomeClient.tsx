@@ -86,7 +86,7 @@ export default function HomeClient({
 
       <FeaturedProductsSection products={allProducts} loading={isLoading} />
 
-      <Container className="mt-3 md:hidden">
+      <Container className="mt-10 md:hidden">
         <HomeSideTiles className="grid grid-cols-2 gap-2" />
       </Container>
 

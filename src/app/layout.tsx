@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Be_Vietnam_Pro, JetBrains_Mono, Lora, Playfair_Display } from 'next/font/google'
+import { Noto_Sans, Noto_Serif } from 'next/font/google'
 import './globals.css'
 import { SHOP_EMAIL, SITE_DESCRIPTION, SITE_NAME, SITE_URL, SOCIAL_LINKS } from '@/lib/constants'
 import { parseThemeConfig, resolveTheme, themesCss, todayInVietnam, type ThemeConfig, type ThemeId } from '@/lib/theme-config'
@@ -12,31 +12,18 @@ import GAPageview from '@/components/providers/GAPageview'
 import { SiteGutter } from '@/components/theme/seasonal/SiteGutter'
 import ScrollToTop from '@/components/providers/ScrollToTop'
 
-const beVietnam = Be_Vietnam_Pro({
-  subsets: ['latin', 'vietnamese'],
-  weight: ['300', '400', '500', '600', '700'],
-  variable: '--font-be-vietnam',
-})
-
-const lora = Lora({
-  subsets: ['latin', 'vietnamese'],
-  weight: ['400', '500', '600', '700'],
-  style: ['normal', 'italic'],
-  variable: '--font-lora',
-})
-
-const playfair = Playfair_Display({
+const notoSerif = Noto_Serif({
   subsets: ['latin', 'vietnamese'],
   weight: ['500', '600', '700'],
   style: ['normal', 'italic'],
-  variable: '--font-playfair',
+  variable: '--font-noto-serif',
 })
 
-// Kept for inline font-family styles still in components (not for headings or labels).
-const jetbrains = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400'],
-  variable: '--font-jetbrains',
+const notoSans = Noto_Sans({
+  subsets: ['latin', 'vietnamese'],
+  weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-noto-sans',
 })
 
 export const metadata: Metadata = {
@@ -125,7 +112,7 @@ export default async function RootLayout({
       lang="vi"
       data-theme={activeTheme}
       suppressHydrationWarning
-      className={`${beVietnam.variable} ${lora.variable} ${playfair.variable} ${jetbrains.variable}`}
+      className={`${notoSerif.variable} ${notoSans.variable}`}
     >
       <head>
         <style id="theme-vars" dangerouslySetInnerHTML={{ __html: themesCss(themeConfig) }} />

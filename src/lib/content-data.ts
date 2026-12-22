@@ -8,6 +8,8 @@ import { QUA_QUE_HUONG_POST } from '@/lib/blog-qua-que-huong'
 import { Y_NGHIA_COI_NGUON_POST } from '@/lib/blog-y-nghia-coi-nguon'
 import { QUA_TAN_GIA_POST } from '@/lib/blog-qua-tan-gia'
 import { CHON_TRANH_COI_NGUON_POST } from '@/lib/blog-chon-tranh-coi-nguon'
+import { SHOW_ENGRAVE } from '@/lib/features'
+import { DELIVERY_FREE_SHORT, DELIVERY_TIME, INSTALL_FAQ_A, INSTALL_FAQ_Q, INSTALL_SHORT } from '@/lib/delivery'
 
 export interface BlogSection {
   heading: string
@@ -113,12 +115,18 @@ export const FAQ_ITEMS: { q: string; a: string }[] = [
   },
   {
     q: 'Giao hàng mất bao lâu?',
-    a: 'Giao hàng trong 3–7 ngày, miễn phí toàn quốc. Bạn được kiểm tra hàng rồi mới thanh toán.',
+    a: `${DELIVERY_TIME} Bạn được kiểm tra hàng rồi mới thanh toán.`,
   },
-  {
-    q: 'Có khắc tên, khắc logo hoặc đặt kích thước riêng được không?',
-    a: 'Khắc tên, khắc logo theo yêu cầu thì có. Nếu tường nhà cần kích thước khác ba cỡ chuẩn (90x170, 127x237, 155x255), bạn gửi kích thước cho shop, nhân viên sẽ kiểm tra giá và khả năng làm.',
-  },
+  { q: INSTALL_FAQ_Q, a: INSTALL_FAQ_A },
+  SHOW_ENGRAVE
+    ? {
+        q: 'Có khắc tên, khắc logo hoặc đặt kích thước riêng được không?',
+        a: 'Khắc tên, khắc logo theo yêu cầu thì có. Nếu tường nhà cần kích thước khác ba cỡ chuẩn (90x170, 127x237, 155x255), bạn gửi kích thước cho shop, nhân viên sẽ kiểm tra giá và khả năng làm.',
+      }
+    : {
+        q: 'Có làm kích thước riêng không?',
+        a: 'Gửi kích thước cho shop. Shop kiểm tra có làm được không rồi báo giá.',
+      },
   {
     q: 'Sản phẩm có phải đồng thật không?',
     a: 'Sản phẩm được chế tác từ đồng với quy trình thủ công tại làng nghề Đại Bái, có tư vấn chi tiết từng chất liệu khi đặt hàng.',
@@ -146,11 +154,11 @@ export const GUIDE_STEPS: { n: number; title: string; subtitle: string; body: st
     n: 1,
     title: 'Chọn kích thước phù hợp',
     subtitle: 'Dựa trên diện tích tường và không gian',
-    body: 'Với phòng khách nhỏ, ưu tiên khổ vừa để tạo điểm nhấn tinh tế. Với không gian lớn, bạn có thể chọn tác phẩm khổ lớn hoặc bộ đôi cân xứng.',
+    body: 'Với phòng khách nhỏ, ưu tiên kích thước vừa để tạo điểm nhấn tinh tế. Với không gian lớn, bạn có thể chọn tác phẩm kích thước lớn hoặc bộ đôi cân xứng.',
     steps: [
       'Đo chiều rộng bức tường định treo, trừ hao hai bên để tranh không chạm cạnh.',
       'Ướm thử tỉ lệ: tranh nên chiếm khoảng 60–75% chiều rộng khoảng tường trống.',
-      'Phòng trần thấp nên chọn khổ ngang; hành lang, cầu thang hợp khổ đứng.',
+      'Phòng trần thấp nên chọn tranh ngang; hành lang, cầu thang hợp tranh đứng.',
     ],
   },
   {
@@ -175,7 +183,7 @@ export const GUIDE_STEPS: { n: number; title: string; subtitle: string; body: st
     n: 5,
     title: 'Nhận hàng và lắp đặt',
     subtitle: 'Hỗ trợ lắp đặt tận nơi',
-    body: 'Kiểm tra kỹ khi nhận hàng. Shop hỗ trợ lắp đặt miễn phí nếu bạn ở gần và tiện chuyến giao hàng. Có vấn đề khi nhận hàng, liên hệ hotline hoặc Zalo.',
+    body: `Kiểm tra kỹ khi nhận hàng. ${INSTALL_SHORT}. Có vấn đề khi nhận hàng, liên hệ hotline hoặc Zalo.`,
     steps: [
       'Kiểm tra mặt tranh, khung và góc cạnh trước khi ký nhận.',
       'Đối chiếu kích thước và biến thể với đơn đã xác nhận.',
@@ -327,7 +335,7 @@ export const HOME_OCCASIONS: OccasionCard[] = [
   {
     id: 'doanhnghiep',
     title: 'Quà doanh nghiệp',
-    subtitle: 'Khắc tên, khắc logo theo yêu cầu',
+    subtitle: SHOW_ENGRAVE ? 'Khắc tên, khắc logo theo yêu cầu' : 'Quà tặng đối tác, khách hàng',
     picks: 'Mã Đáo Thành Công · Cội Nguồn Quê Hương',
     fromPrice: 5000000,
     href: '/products',
@@ -529,7 +537,7 @@ export const PDP_COPY = {
   specsCardTitle: 'Thông số chính',
   relatedTitle: 'Sản phẩm liên quan',
   promises: [
-    'Giao miễn phí toàn quốc, 3–7 ngày',
+    `${DELIVERY_FREE_SHORT}, giao trong 3–7 ngày`,
     'Nhận tranh, kiểm kỹ rồi mới thanh toán',
     'Nền đồng bảo hành trọn đời, khung gỗ 10 năm',
   ],

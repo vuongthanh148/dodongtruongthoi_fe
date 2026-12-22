@@ -7,6 +7,8 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000',
+    // PLAYWRIGHT_CHANNEL=chrome runs on the installed Chrome instead of Playwright's own download.
+    channel: process.env.PLAYWRIGHT_CHANNEL,
   },
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined

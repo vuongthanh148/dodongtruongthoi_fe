@@ -1,5 +1,7 @@
-// Theme system: pure logic (no imports, so `node --test` can run it directly).
+// Theme system: pure logic (only imports ./features.ts, with the .ts extension, so `node --test` can run it directly).
 // Resolution order: lock (Christmas switch) > CMS override (settings key active_theme) > schedule (theme_config.schedule) > FALLBACK_THEME.
+
+import { SHOW_ENGRAVE } from './features.ts'
 
 export const THEME_IDS = ['default', 'tet', 'christmas', 'dong-dem'] as const
 export type ThemeId = (typeof THEME_IDS)[number]
@@ -153,7 +155,7 @@ export const DEFAULT_THEME_CONFIG: ThemeConfig = {
         "active": true,
         "image": "https://res.cloudinary.com/dodongtruongthoi/image/upload/v1797127623/library/vrczgvkbyheo0z7gg2sw.jpg",
         "title": "Quà Giáng sinh bằng đồng",
-        "subtitle": "Tranh đồng chạm tay, có thể khắc tên, khắc logo theo yêu cầu.",
+        "subtitle": SHOW_ENGRAVE ? "Tranh đồng chạm tay, có thể khắc tên, khắc logo theo yêu cầu." : "Tranh đồng chạm tay.",
         "ctaLabel": "Xem tranh đồng",
         "ctaLink": "/products"
       },

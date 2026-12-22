@@ -10,7 +10,7 @@ import { ArtPiece } from '@/components/ui/ArtPiece'
 import { BottomActionBar } from '@/components/ui/BottomActionBar'
 import { ZoomImage } from '@/components/pdp/ZoomImage'
 import { SectionTitle } from '@/components/ui/SectionTitle'
-import { ProductCard, ProductCardSkeleton } from '@/components/ui/ProductCard'
+import { PRODUCT_GRID, ProductCard, ProductCardSkeleton } from '@/components/ui/ProductCard'
 import { ShareSheet } from '@/components/ui/ShareSheet'
 import { VariantSwatch } from '@/components/ui/VariantSwatch'
 import { campaignEndLine, variantSale } from '@/lib/campaign-price'
@@ -634,7 +634,7 @@ function ProductDetailPageInner({
                     <span className="price-num text-[28px] leading-none">{formatVnd(currentPrice)}</span>
                   ) : (
                     <span role="status" className="text-[16px] font-semibold leading-snug text-[var(--accent)]">
-                      Tổ hợp này hiện không có. Vui lòng chọn khổ hoặc tùy chọn khác.
+                      Tổ hợp này hiện không có. Vui lòng chọn kích thước hoặc tùy chọn khác.
                     </span>
                   )}
                   {campaign && priceView?.percent ? (
@@ -932,11 +932,11 @@ function ProductDetailPageInner({
               title={PDP_COPY.relatedTitle}
               action={product.categoryId ? { label: 'Xem tất cả', href: `/categories/${product.categoryId}` } : undefined}
             />
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4 xl:gap-6">
+            <div className={PRODUCT_GRID}>
               {relatedLoading
                 ? [0, 1, 2, 3].map((i) => <ProductCardSkeleton key={i} />)
                 : relatedProducts.map((prod, index) => (
-                    <div key={prod.id} className={index === 3 ? 'md:hidden xl:block' : undefined}>
+                    <div key={prod.id} className={index === 3 ? 'md:hidden lg:block' : undefined}>
                       <ProductCard product={prod} onOpen={() => router.push(`/products/${prod.id}`)} />
                     </div>
                   ))}

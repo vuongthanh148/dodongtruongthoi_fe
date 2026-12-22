@@ -77,7 +77,7 @@ export function CategoryStripSection({ categories, activeCategoryId, onCategoryC
                 <div>
                   <div
                     style={{
-                      fontFamily: 'var(--font-lora), serif',
+                      fontFamily: 'var(--font-heading)',
                       fontSize: 14,
                       fontWeight: 600,
                       lineHeight: 1.2,
@@ -136,7 +136,7 @@ export function CategoryStripSection({ categories, activeCategoryId, onCategoryC
                 <div>
                   <div
                     style={{
-                      fontFamily: 'var(--font-lora), serif',
+                      fontFamily: 'var(--font-heading)',
                       fontSize: 17,
                       fontWeight: 600,
                       lineHeight: 1.2,

@@ -18,7 +18,7 @@ export function CatPill({ active, onClick, children }: CatPillProps) {
         borderColor: active ? 'var(--text-primary)' : 'var(--border)',
         background: active ? 'var(--text-primary)' : 'transparent',
         color: active ? 'var(--bg-page)' : 'var(--text-secondary)',
-        fontFamily: 'var(--font-be-vietnam), sans-serif',
+        fontFamily: 'var(--font-body)',
         fontSize: 12.5,
         lineHeight: 1,
         cursor: 'pointer',

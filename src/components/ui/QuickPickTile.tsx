@@ -17,7 +17,7 @@ export function QuickPickTile({ className = '' }: { className?: string }) {
           </li>
         ))}
       </ul>
-      <span className="hidden text-[13px] leading-normal text-[var(--text-secondary)] md:block">Gửi ảnh chỗ treo qua Zalo, shop gợi ý khổ tranh.</span>
+      <span className="hidden text-[13px] leading-normal text-[var(--text-secondary)] md:block">Gửi ảnh chỗ treo qua Zalo, shop gợi ý kích thước tranh.</span>
       <a href={SOCIAL_LINKS.zalo} target="_blank" rel="noreferrer" className="dd-btn">
         Nhắn Zalo
       </a>

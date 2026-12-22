@@ -6,6 +6,7 @@ import { Carousel } from '@/components/ui/Carousel'
 import type { Banner } from '@/lib/storefront-api'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { DELIVERY_FREE_SHORT, INSTALL_SHORT } from '@/lib/delivery'
 
 interface BannerSectionProps {
   banners: Banner[]
@@ -32,7 +33,7 @@ export function BannerSection({ banners }: BannerSectionProps) {
   return (
     <div className="mx-auto w-full lg:max-w-[1344px] lg:px-8 lg:pt-7 mb-4 lg:mb-6">
     <div
-      className="hero-wrap lg:rounded-xl"
+      className="hero-wrap lg:rounded-lg"
       style={{
         position: 'relative',
         minHeight: 320,
@@ -161,7 +162,7 @@ export function BannerSection({ banners }: BannerSectionProps) {
                             border: '1px solid rgba(255,255,255,0.5)',
                             padding: '9px 16px',
                             borderRadius: 100,
-                            fontFamily: 'var(--font-be-vietnam), sans-serif',
+                            fontFamily: 'var(--font-body)',
                             fontSize: 12,
                             letterSpacing: '0.03em',
                             cursor: 'pointer',
@@ -322,8 +323,8 @@ export function BannerSection({ banners }: BannerSectionProps) {
       {[
         ['Nền đồng bảo hành trọn đời', 'Khung gỗ bảo hành 10 năm'],
         ['Chế tác thủ công', 'Nghệ nhân làng Đại Bái'],
-        ['Miễn phí giao hàng', 'Toàn quốc, kiểm hàng rồi thanh toán'],
-        ['Hỗ trợ lắp đặt', 'Miễn phí nếu ở gần, tiện chuyến giao'],
+        [DELIVERY_FREE_SHORT, 'Kiểm hàng rồi mới thanh toán'],
+        ['Hỗ trợ lắp đặt', INSTALL_SHORT],
       ].map(([title, body]) => (
         <div
           key={title}
