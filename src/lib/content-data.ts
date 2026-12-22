@@ -792,6 +792,7 @@ export const ADMIN_COPY = {
   brandSub: 'Quản trị nội dung',
   nav: {
     dashboard: 'Tổng quan',
+    home: 'Trang chủ',
     orders: 'Đơn hàng',
     products: 'Sản phẩm',
     campaigns: 'Khuyến mãi',

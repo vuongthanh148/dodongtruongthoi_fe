@@ -3,15 +3,18 @@ import {
   fetchCampaigns,
   fetchCustomerPhotos,
   fetchProducts,
+  fetchSettings,
 } from '@/lib/storefront-api'
+import { HOME_CONFIG_KEY, parseHomeConfig } from '@/lib/home-config'
 import HomeClient from './HomeClient'
 
 export default async function Home() {
-  const [products, banners, campaigns, customerPhotos] = await Promise.all([
+  const [products, banners, campaigns, customerPhotos, settings] = await Promise.all([
     fetchProducts(),
     fetchBanners(),
     fetchCampaigns(),
     fetchCustomerPhotos(),
+    fetchSettings(),
   ])
 
   return (
@@ -20,6 +23,7 @@ export default async function Home() {
       initialBanners={banners}
       initialCampaigns={campaigns}
       initialCustomerPhotos={customerPhotos}
+      homeConfig={parseHomeConfig(settings[HOME_CONFIG_KEY])}
     />
   )
 }

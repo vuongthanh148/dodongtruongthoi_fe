@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { LogOut, Menu, X } from 'lucide-react'
+import { ChevronLeft, LogOut, Menu, X } from 'lucide-react'
 import { adminGet } from '@/lib/admin-api'
 import { clearAdminToken } from '@/lib/admin-auth'
 import { ADMIN_COPY } from '@/lib/content-data'
@@ -41,10 +41,11 @@ const navGroups: { label: string | null; items: NavItem[] }[] = [
   {
     label: ADMIN_COPY.navGroups.marketing,
     items: [
-      { href: '/admin/campaigns', label: ADMIN_COPY.nav.campaigns },
-      { href: '/admin/banners', label: ADMIN_COPY.nav.banners },
+      { href: '/admin/home', label: ADMIN_COPY.nav.home },
       { href: '/admin/themes', label: 'Giao diện theo mùa' },
       { href: '/admin/customer-photos', label: ADMIN_COPY.nav.customerPhotos },
+      { href: '/admin/banners', label: ADMIN_COPY.nav.banners },
+      { href: '/admin/campaigns', label: ADMIN_COPY.nav.campaigns },
     ],
   },
   {
@@ -65,6 +66,8 @@ interface AdminFrameProps {
   actions?: React.ReactNode
   /** Kept for existing callers. The shell now collapses to a top bar below lg at every page. */
   mobileHideSidebar?: boolean
+  /** Link back to the list, above the title on desktop and in the top bar on small screens. */
+  back?: { label: string; href: string }
 }
 
 type NavCounts = Partial<Record<'orders' | 'contactMessages' | 'tiktokLeads' | 'reviews', number>>
@@ -95,7 +98,7 @@ function useNavCounts(): NavCounts {
   return counts
 }
 
-export function AdminFrame({ title, subtitle, children, actions }: AdminFrameProps) {
+export function AdminFrame({ title, subtitle, children, actions, back }: AdminFrameProps) {
   const pathname = usePathname()
   const router = useRouter()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -149,6 +152,11 @@ export function AdminFrame({ title, subtitle, children, actions }: AdminFramePro
           >
             <Menu size={22} aria-hidden />
           </button>
+          {back ? (
+            <Link href={back.href} aria-label={back.label} className="grid h-11 w-11 shrink-0 place-items-center" style={{ color: 'var(--admin-ink)' }}>
+              <ChevronLeft size={22} aria-hidden />
+            </Link>
+          ) : null}
           <h1
             className="min-w-0 flex-1 truncate text-[18px] font-semibold"
             style={{ color: 'var(--admin-ink)' }}
@@ -160,6 +168,11 @@ export function AdminFrame({ title, subtitle, children, actions }: AdminFramePro
         <main className="min-w-0 flex-1 px-4 py-5 md:px-6 lg:py-6 xl:px-8">
           <div className="mb-5 flex items-start justify-between gap-4 lg:mb-6">
             <div className="min-w-0 flex-1">
+              {back ? (
+                <Link href={back.href} className="hidden min-h-11 items-center gap-1 text-[14px] no-underline lg:inline-flex" style={{ color: 'var(--admin-muted)' }}>
+                  <ChevronLeft size={14} aria-hidden /> {back.label}
+                </Link>
+              ) : null}
               <h1
                 className="hidden text-[26px] leading-[1.1] font-semibold lg:block"
                 style={{ color: 'var(--admin-ink)' }}

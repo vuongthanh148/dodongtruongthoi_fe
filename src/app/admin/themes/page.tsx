@@ -4,16 +4,23 @@ import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { AdminGuard } from '@/components/admin/AdminGuard'
 import { AdminLayout } from '@/components/admin/AdminLayout'
+import { CMS_BTN, CMS_BTN_PRIMARY, CMS_INPUT, CMS_SUMMARY, CmsCard, CmsField } from '@/components/admin/cms'
 import { adminGet, adminPut } from '@/lib/admin-api'
 import {
   DEFAULT_THEME_CONFIG,
+  FALLBACK_THEME,
   THEME_IDS,
   THEME_LABELS,
   contrastWarnings,
   isThemeMode,
   parseThemeConfig,
+  resolveTheme,
+  scheduledTheme,
+  todayInVietnam,
   type EffectType,
+  type ThemeBanner,
   type ThemeColors,
+  type ThemeEffect,
   type ThemeConfig,
   type ThemeId,
   type ThemeMode,
@@ -35,27 +42,26 @@ const EFFECT_LABELS: Record<EffectType, string> = {
   embers: 'Tàn lửa / ánh đồng',
 }
 
-const card = { background: 'var(--admin-surface)', border: '1px solid var(--admin-border)', borderRadius: 8, padding: 14, maxWidth: 900, marginBottom: 14 } as const
-const input = { border: '1px solid var(--admin-border)', borderRadius: 6, padding: '7px 9px', fontSize: 14, width: '100%' } as const
-const label = { display: 'grid', gap: 4, fontSize: 13, color: 'var(--admin-ink-2)' } as const
-
 export default function AdminThemesPage() {
   const [mode, setMode] = useState<ThemeMode>('auto')
   const [config, setConfig] = useState<ThemeConfig>(DEFAULT_THEME_CONFIG)
   const [tab, setTab] = useState<ThemeId>('tet')
-  const [loaded, setLoaded] = useState(false)
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
+  // Theme that visitors get now: follows what is saved, not what is being edited.
+  const [live, setLive] = useState<ThemeId>(FALLBACK_THEME)
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
-    adminGet<Record<string, string>>('/settings')
-      .then((json) => {
-        if (json) {
-          if (isThemeMode(json.active_theme)) setMode(json.active_theme)
-          setConfig(parseThemeConfig(json.theme_config))
-        }
-      })
-      .catch(() => toast.error('Không tải được cài đặt giao diện.'))
-      .finally(() => setLoaded(true))
+    adminGet<Record<string, string>>('/settings').then((json) => {
+      if (json) {
+        const saved = parseThemeConfig(json.theme_config)
+        if (isThemeMode(json.active_theme)) setMode(json.active_theme)
+        setConfig(saved)
+        setLive(resolveTheme(json.active_theme, saved, todayInVietnam(new Date())))
+      }
+      // Without the saved settings a save would overwrite them with the defaults, so the form stays closed.
+      setState(json ? 'ready' : 'failed')
+    })
   }, [])
 
   const t = config.themes[tab]
@@ -64,6 +70,10 @@ export default function AdminThemesPage() {
   function patchTheme(id: ThemeId, f: (e: ThemeConfig['themes'][ThemeId]) => ThemeConfig['themes'][ThemeId]) {
     setConfig((c) => ({ ...c, themes: { ...c.themes, [id]: f(c.themes[id]) } }))
   }
+
+  const setColor = (key: keyof ThemeColors, value: string) => patchTheme(tab, (x) => ({ ...x, colors: { ...x.colors, [key]: value } }))
+  const setBanner = (patch: Partial<ThemeBanner>) => patchTheme(tab, (x) => ({ ...x, banner: { ...x.banner, ...patch } }))
+  const setEffect = (patch: Partial<ThemeEffect>) => patchTheme(tab, (x) => ({ ...x, effect: { ...x.effect, ...patch } }))
 
   function patchWindow(id: 'christmas' | 'tet', key: 'start' | 'end', value: string) {
     setConfig((c) => ({
@@ -80,7 +90,8 @@ export default function AdminThemesPage() {
         theme_config: JSON.stringify(config),
       })
       if (saved) {
-        toast.success('Đã lưu. Website cập nhật ở lần tải trang kế tiếp, không cần deploy.')
+        setLive(resolveTheme(mode, config, todayInVietnam(new Date())))
+        toast.success('Đã lưu')
         return
       }
       toast.error('Lưu thất bại, chưa có gì được lưu. Kiểm tra màu (#rrggbb), ngày (năm-tháng-ngày) và link.')
@@ -93,172 +104,166 @@ export default function AdminThemesPage() {
 
   return (
     <AdminGuard>
-      <AdminLayout title="Giao diện theo mùa" subtitle="Màu sắc, banner, hiệu ứng và lịch tự động. Lưu xong là website đổi ngay, không cần deploy.">
-        {!loaded ? (
-          <p>Đang tải…</p>
-        ) : (
-          <>
-            <section style={card}>
-              <h2 style={{ margin: '0 0 6px', fontSize: 18, fontWeight: 700 }}>1. Giao diện đang dùng</h2>
-              <p style={{ margin: '0 0 10px', color: 'var(--admin-muted)', fontSize: 13 }}>
-                Chọn một giao diện cụ thể để ép dùng ngay (bỏ qua lịch). Chọn “Tự động” để chạy theo lịch bên dưới.
-              </p>
-              <div style={{ display: 'grid', gap: 8 }}>
-                {THEME_MODES.map((m) => (
-                  <label key={m.id} style={{ border: '1px solid var(--admin-border)', borderRadius: 8, padding: '9px 12px', cursor: 'pointer', background: mode === m.id ? 'var(--admin-primary-subtle)' : 'var(--admin-surface)' }}>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <input type="radio" name="mode" checked={mode === m.id} onChange={() => setMode(m.id)} />
-                      <strong>{m.label}</strong>
-                    </span>
-                    <span style={{ fontSize: 13, color: 'var(--admin-muted)' }}>{m.description}</span>
-                  </label>
-                ))}
-              </div>
-            </section>
+      <AdminLayout
+        title="Giao diện theo mùa"
+        subtitle="Áp dụng cho toàn bộ website"
+        save={{ viewHref: `/?theme=${mode === 'auto' ? scheduledTheme(config, todayInVietnam(new Date())) : mode}`, saving, disabled: state !== 'ready', onSave: save }}
+      >
+        {state === 'loading' ? <p>Đang tải…</p> : null}
+        {state === 'failed' ? <p role="alert">Không tải được cài đặt giao diện. Vui lòng tải lại trang.</p> : null}
+        {state === 'ready' ? (
+          <div className="grid max-w-[860px] gap-3 md:gap-4">
+            <p className="m-0 rounded-lg border border-[var(--admin-ok)] bg-[var(--admin-ok-bg)] px-4 py-3 text-[15px] font-semibold text-[var(--admin-ok)]">
+              Đang dùng: {THEME_LABELS[live]}
+            </p>
 
-            <section style={card}>
-              <h2 style={{ margin: '0 0 6px', fontSize: 18, fontWeight: 700 }}>2. Lịch tự động (giờ Việt Nam)</h2>
-              <label style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 10 }}>
-                <input
-                  type="checkbox"
-                  checked={config.schedule.enabled}
-                  onChange={(e) => setConfig((c) => ({ ...c, schedule: { ...c.schedule, enabled: e.target.checked } }))}
-                />
-                Bật lịch tự động (tắt thì “Tự động” luôn là Mặc định)
-              </label>
-              <div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}>
+            <CmsCard title="Chọn giao diện">
+              <div role="radiogroup" aria-label="Giao diện" className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                {THEME_MODES.map((m) => {
+                  const on = mode === m.id
+                  const colors = m.id === 'auto' ? null : config.themes[m.id].colors
+                  return (
+                    <label
+                      key={m.id}
+                      className={`flex min-h-[72px] cursor-pointer items-center gap-3 rounded-lg px-3.5 py-2.5 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--admin-primary)] ${
+                        on ? 'border-2 border-[var(--admin-primary)] bg-[var(--admin-primary-subtle)]' : 'border border-[var(--admin-border)] bg-[var(--admin-surface)]'
+                      }`}
+                    >
+                      <input type="radio" name="mode" checked={on} onChange={() => setMode(m.id)} className="shrink-0 accent-[var(--admin-primary)]" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[16px] font-semibold">{m.label}</span>
+                        <span className="block text-[14px] leading-normal text-[var(--admin-ink-2)]">{m.description}</span>
+                      </span>
+                      {colors ? (
+                        <span aria-hidden="true" className="flex shrink-0 overflow-hidden rounded-md border border-[var(--admin-border)]">
+                          {[(m.id === 'christmas' && colors.dark) || colors.primary, m.id === 'christmas' ? colors.primary : colors.accent, colors.background].map((c, i) => (
+                            <span key={i} className="h-9 w-[18px]" style={{ background: c }} />
+                          ))}
+                        </span>
+                      ) : null}
+                    </label>
+                  )
+                })}
+              </div>
+            </CmsCard>
+
+            {mode === 'auto' ? (
+              <CmsCard title="Lịch tự động" sub="Giờ Việt Nam. Ngoài lịch dùng giao diện của mùa hiện tại.">
+                <label className="flex items-center gap-2.5 text-[15px]">
+                  <input
+                    type="checkbox"
+                    checked={config.schedule.enabled}
+                    onChange={(e) => setConfig((c) => ({ ...c, schedule: { ...c.schedule, enabled: e.target.checked } }))}
+                    className="accent-[var(--admin-primary)]"
+                  />
+                  Bật lịch tự động
+                </label>
                 {(['christmas', 'tet'] as const).map((id) => (
-                  <fieldset key={id} style={{ border: '1px solid var(--admin-border)', borderRadius: 8, padding: 10 }}>
-                    <legend style={{ fontWeight: 700, padding: '0 6px' }}>{THEME_LABELS[id]}</legend>
-                    <div style={{ display: 'grid', gap: 8, gridTemplateColumns: '1fr 1fr' }}>
-                      <label style={label}>
-                        Từ ngày
-                        <input type="date" style={input} value={config.schedule.windows[id].start} onChange={(e) => patchWindow(id, 'start', e.target.value)} />
-                      </label>
-                      <label style={label}>
-                        Đến hết ngày
-                        <input type="date" style={input} value={config.schedule.windows[id].end} onChange={(e) => patchWindow(id, 'end', e.target.value)} />
-                      </label>
-                    </div>
-                  </fieldset>
+                  <div key={id} role="group" aria-label={THEME_LABELS[id]} className="grid grid-cols-1 items-end gap-3 min-[360px]:grid-cols-2 md:grid-cols-[120px_1fr_1fr]">
+                    <b className="self-center text-[15px] min-[360px]:col-span-2 md:col-span-1">{THEME_LABELS[id]}</b>
+                    <CmsField label="Từ ngày">
+                      <input type="date" value={config.schedule.windows[id].start} onChange={(e) => patchWindow(id, 'start', e.target.value)} className={CMS_INPUT} />
+                    </CmsField>
+                    <CmsField label="Đến hết ngày">
+                      <input type="date" value={config.schedule.windows[id].end} onChange={(e) => patchWindow(id, 'end', e.target.value)} className={CMS_INPUT} />
+                    </CmsField>
+                  </div>
                 ))}
-              </div>
-            </section>
+              </CmsCard>
+            ) : null}
 
-            <section style={card}>
-              <h2 style={{ margin: '0 0 10px', fontSize: 18, fontWeight: 700 }}>3. Chỉnh từng giao diện</h2>
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14 }}>
-                {THEME_IDS.map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setTab(id)}
-                    style={{ border: '1px solid var(--admin-border)', borderRadius: 6, padding: '7px 12px', cursor: 'pointer', fontWeight: 600, background: tab === id ? 'var(--admin-primary)' : 'var(--admin-surface)', color: tab === id ? '#fff' : 'var(--admin-ink)' }}
-                  >
-                    {THEME_LABELS[id]}
-                  </button>
-                ))}
-                <a href={`/?theme=${tab}`} target="_blank" rel="noreferrer" style={{ marginLeft: 'auto', alignSelf: 'center', fontSize: 14, display: 'inline-flex', minHeight: 44, alignItems: 'center' }}>
-                  Xem thử “{THEME_LABELS[tab]}” (chỉ bạn thấy) ↗
-                </a>
-              </div>
-
-              <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>Màu sắc</h3>
-              <div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
-                {COLOR_FIELDS.map((f) => (
-                  <label key={f.key} style={label}>
-                    <span>
-                      <strong>{f.label}</strong> <span style={{ color: 'var(--admin-muted)' }}>· {f.hint}</span>
-                    </span>
-                    <span style={{ display: 'flex', gap: 6 }}>
-                      <input type="color" value={t.colors[f.key]} onChange={(e) => patchTheme(tab, (x) => ({ ...x, colors: { ...x.colors, [f.key]: e.target.value } }))} style={{ width: 44, height: 34, padding: 0, border: '1px solid var(--admin-border)', borderRadius: 6 }} />
-                      <input
-                        style={input}
-                        value={t.colors[f.key]}
-                        maxLength={7}
-                        onChange={(e) => patchTheme(tab, (x) => ({ ...x, colors: { ...x.colors, [f.key]: e.target.value } }))}
-                      />
-                    </span>
-                  </label>
-                ))}
-              </div>
-              {warnings.length > 0 && (
-                <ul style={{ margin: '10px 0 0', padding: '8px 8px 8px 24px', background: 'var(--admin-warn-bg)', color: 'var(--admin-warn)', borderRadius: 6, fontSize: 13 }}>
-                  {warnings.map((w) => (
-                    <li key={w.pair}>
-                      Khó đọc: {w.pair} đạt {w.ratio}:1 (nên từ {w.min}:1).
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <button type="button" onClick={() => patchTheme(tab, (x) => ({ ...x, colors: DEFAULT_THEME_CONFIG.themes[tab].colors }))} style={{ marginTop: 8, background: 'none', border: 'none', color: 'var(--admin-info)', cursor: 'pointer', padding: 0 }}>
-                Khôi phục màu gốc của “{THEME_LABELS[tab]}”
-              </button>
-
-              <h3 style={{ margin: '18px 0 8px', fontSize: 15 }}>Banner trang chủ</h3>
-              <label style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 }}>
-                <input type="checkbox" checked={t.banner.active} onChange={(e) => patchTheme(tab, (x) => ({ ...x, banner: { ...x.banner, active: e.target.checked } }))} />
-                Dùng banner riêng của giao diện này (tắt thì dùng banner chung ở mục Banners)
-              </label>
-              <div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}>
-                <label style={{ ...label, gridColumn: '1 / -1' }}>
-                  Link ảnh (https://… hoặc /đường-dẫn)
-                  <input style={input} value={t.banner.image} onChange={(e) => patchTheme(tab, (x) => ({ ...x, banner: { ...x.banner, image: e.target.value } }))} />
-                </label>
-                <label style={label}>
-                  Tiêu đề
-                  <input style={input} maxLength={120} value={t.banner.title} onChange={(e) => patchTheme(tab, (x) => ({ ...x, banner: { ...x.banner, title: e.target.value } }))} />
-                </label>
-                <label style={label}>
-                  Nút (chữ)
-                  <input style={input} maxLength={40} value={t.banner.ctaLabel} onChange={(e) => patchTheme(tab, (x) => ({ ...x, banner: { ...x.banner, ctaLabel: e.target.value } }))} />
-                </label>
-                <label style={{ ...label, gridColumn: '1 / -1' }}>
-                  Mô tả ngắn
-                  <input style={input} maxLength={300} value={t.banner.subtitle} onChange={(e) => patchTheme(tab, (x) => ({ ...x, banner: { ...x.banner, subtitle: e.target.value } }))} />
-                </label>
-                <label style={{ ...label, gridColumn: '1 / -1' }}>
-                  Nút (link, ví dụ /products)
-                  <input style={input} value={t.banner.ctaLink} onChange={(e) => patchTheme(tab, (x) => ({ ...x, banner: { ...x.banner, ctaLink: e.target.value } }))} />
-                </label>
-              </div>
-
-              <h3 style={{ margin: '18px 0 8px', fontSize: 15 }}>Hiệu ứng</h3>
-              <div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', alignItems: 'end' }}>
-                <label style={label}>
-                  Kiểu
-                  <select style={input} value={t.effect.type} onChange={(e) => patchTheme(tab, (x) => ({ ...x, effect: { ...x.effect, type: e.target.value as EffectType } }))}>
-                    {(Object.keys(EFFECT_LABELS) as EffectType[]).map((k) => (
-                      <option key={k} value={k}>
-                        {EFFECT_LABELS[k]}
-                      </option>
+            <CmsCard>
+              <details>
+                <summary className={CMS_SUMMARY}>Tùy chỉnh</summary>
+                <div className="mt-3 grid gap-5">
+                  <div className="flex flex-wrap gap-2">
+                    {THEME_IDS.map((id) => (
+                      <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)} className={tab === id ? CMS_BTN_PRIMARY : CMS_BTN}>
+                        {THEME_LABELS[id]}
+                      </button>
                     ))}
-                  </select>
-                </label>
-                <label style={label}>
-                  Mật độ: {t.effect.intensity}%
-                  <input type="range" min={0} max={100} step={5} value={t.effect.intensity} onChange={(e) => patchTheme(tab, (x) => ({ ...x, effect: { ...x.effect, intensity: Number(e.target.value) } }))} />
-                </label>
-                <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                  <input type="checkbox" checked={t.effect.enabled} onChange={(e) => patchTheme(tab, (x) => ({ ...x, effect: { ...x.effect, enabled: e.target.checked } }))} />
-                  Bật hiệu ứng
-                </label>
-              </div>
-              <p style={{ margin: '8px 0 0', fontSize: 12, color: 'var(--admin-muted)' }}>
-                Hiệu ứng tự tắt khi khách bật “giảm chuyển động” trong máy, và nhẹ hơn trên điện thoại / máy tính bảng.
-              </p>
-            </section>
+                  </div>
 
-            <button
-              type="button"
-              onClick={save}
-              disabled={saving}
-              style={{ border: 'none', background: 'var(--admin-primary)', color: '#fff', borderRadius: 6, padding: '10px 18px', cursor: 'pointer', fontWeight: 700, opacity: saving ? 0.6 : 1 }}
-            >
-              {saving ? 'Đang lưu…' : 'Lưu giao diện'}
-            </button>
-          </>
-        )}
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                    {COLOR_FIELDS.map((f) => (
+                      <CmsField key={f.key} label={f.label} hint={f.hint}>
+                        <span className="flex gap-2">
+                          <input
+                            type="color"
+                            aria-label={`${f.label}: bảng màu`}
+                            value={t.colors[f.key]}
+                            onChange={(e) => setColor(f.key, e.target.value)}
+                            className="h-11 w-11 shrink-0 rounded-md border border-[var(--admin-border)] p-0.5"
+                          />
+                          <input value={t.colors[f.key]} maxLength={7} onChange={(e) => setColor(f.key, e.target.value)} className={CMS_INPUT} />
+                        </span>
+                      </CmsField>
+                    ))}
+                  </div>
+                  {warnings.length > 0 ? (
+                    <ul className="m-0 rounded-md bg-[var(--admin-warn-bg)] py-2 pl-6 pr-3 text-[14px] text-[var(--admin-warn)]">
+                      {warnings.map((w) => (
+                        <li key={w.pair}>
+                          Khó đọc: {w.pair} đạt {w.ratio}:1 (nên từ {w.min}:1).
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  <button type="button" onClick={() => patchTheme(tab, (x) => ({ ...x, colors: DEFAULT_THEME_CONFIG.themes[tab].colors }))} className={`${CMS_BTN} justify-self-start`}>
+                    Khôi phục màu mặc định
+                  </button>
+
+                  <div className="grid gap-3 border-t border-[var(--admin-border-soft)] pt-4">
+                    <h3 className="m-0 text-[16px] font-semibold">Banner</h3>
+                    <label className="flex items-center gap-2.5 text-[15px]">
+                      <input type="checkbox" checked={t.banner.active} onChange={(e) => setBanner({ active: e.target.checked })} className="accent-[var(--admin-primary)]" />
+                      Dùng banner riêng cho giao diện này
+                    </label>
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                      <CmsField label="Link ảnh">
+                        <input value={t.banner.image} onChange={(e) => setBanner({ image: e.target.value })} className={CMS_INPUT} />
+                      </CmsField>
+                      <CmsField label="Tiêu đề">
+                        <input maxLength={120} value={t.banner.title} onChange={(e) => setBanner({ title: e.target.value })} className={CMS_INPUT} />
+                      </CmsField>
+                      <CmsField label="Mô tả ngắn">
+                        <input maxLength={300} value={t.banner.subtitle} onChange={(e) => setBanner({ subtitle: e.target.value })} className={CMS_INPUT} />
+                      </CmsField>
+                      <CmsField label="Chữ trên nút">
+                        <input maxLength={40} value={t.banner.ctaLabel} onChange={(e) => setBanner({ ctaLabel: e.target.value })} className={CMS_INPUT} />
+                      </CmsField>
+                      <CmsField label="Link của nút" hint="Ví dụ: /products">
+                        <input value={t.banner.ctaLink} onChange={(e) => setBanner({ ctaLink: e.target.value })} className={CMS_INPUT} />
+                      </CmsField>
+                    </div>
+                  </div>
+
+                  <div className="grid gap-3 border-t border-[var(--admin-border-soft)] pt-4">
+                    <h3 className="m-0 text-[16px] font-semibold">Hiệu ứng</h3>
+                    <label className="flex items-center gap-2.5 text-[15px]">
+                      <input type="checkbox" checked={t.effect.enabled} onChange={(e) => setEffect({ enabled: e.target.checked })} className="accent-[var(--admin-primary)]" />
+                      Bật hiệu ứng
+                    </label>
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                      <CmsField label="Kiểu">
+                        <select value={t.effect.type} onChange={(e) => setEffect({ type: e.target.value as EffectType })} className={CMS_INPUT}>
+                          {(Object.keys(EFFECT_LABELS) as EffectType[]).map((k) => (
+                            <option key={k} value={k}>
+                              {EFFECT_LABELS[k]}
+                            </option>
+                          ))}
+                        </select>
+                      </CmsField>
+                      <CmsField label={`Mật độ: ${t.effect.intensity}%`}>
+                        <input type="range" min={0} max={100} step={5} value={t.effect.intensity} onChange={(e) => setEffect({ intensity: Number(e.target.value) })} className="accent-[var(--admin-primary)]" />
+                      </CmsField>
+                    </div>
+                  </div>
+                </div>
+              </details>
+            </CmsCard>
+          </div>
+        ) : null}
       </AdminLayout>
     </AdminGuard>
   )
