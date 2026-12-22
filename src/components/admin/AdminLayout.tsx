@@ -70,7 +70,7 @@ export function AdminLayout({ title, subtitle, children, mobileHideSidebar = fal
           </>
         ) : null}
       </AdminFrame>
-      <Toaster position="bottom-right" richColors closeButton mobileOffset={{ bottom: 88 }} />
+      <Toaster position="bottom-right" richColors closeButton offset={{ bottom: 88 }} mobileOffset={{ bottom: 88 }} />
     </>
   )
 }

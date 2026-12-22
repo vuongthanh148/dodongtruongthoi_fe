@@ -52,6 +52,8 @@ export type CustomerPhoto = {
   id: string
   imageUrl: string
   caption: string | null
+  /** The painting in the photo, when the shop has linked one. */
+  productId?: string | null
   sortOrder: number
   isActive: boolean
   createdAt: string
@@ -65,6 +67,7 @@ export type LabelOverrides = {
 }
 
 interface AdminProduct {
+  occasions?: string[]
   id: string
   title: string
   subtitle: string | null
@@ -155,6 +158,7 @@ interface AdminCustomerPhotoItem {
   id: string
   image_url: string
   caption: string | null
+  product_id?: string | null
   sort_order: number
   is_active: boolean
   created_at: string
@@ -237,6 +241,7 @@ function normalizeProduct(raw: AdminProduct): Product {
       use: raw.purpose_use || [],
       avoid: raw.purpose_avoid || [],
     },
+    occasions: raw.occasions,
     images: normalizedImages,
     sizes: (raw.sizes || []).map((size) => ({
       id: size.id,
@@ -467,6 +472,7 @@ export async function fetchCustomerPhotos(): Promise<CustomerPhoto[]> {
       id: photo.id,
       imageUrl: photo.image_url,
       caption: photo.caption,
+      productId: photo.product_id,
       sortOrder: photo.sort_order,
       isActive: photo.is_active,
       createdAt: photo.created_at,

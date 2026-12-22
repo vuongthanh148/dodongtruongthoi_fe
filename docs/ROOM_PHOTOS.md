@@ -1,26 +1,27 @@
-# Room photos ("Chọn kích thước tranh")
+# Photos for "Chọn kích thước tranh"
 
-The size picker on the home page hangs a real photo of the painting in a drawn living room. A painting appears in the
-picker only if it has such a photo.
+The size picker on the home page and the camera page `/preview` show a straight-on photo of the painting.
 
-## Adding a photo in the CMS
+## Adding one in the CMS
 
-1. Photograph the painting straight-on, from the front, with the camera square to the wall.
-2. Crop to the **outer edge of the frame**: no wall, no floor, no shadow around it.
-3. No text, logo or watermark on the photo.
-4. Upload it to the product's images and give it a name that contains `front`
-   (for example `front`, `coi-nguon-front.jpg`). Case and extension do not matter.
+Open the painting in `/admin/products`, section **Ảnh theo kích thước**: one slot per size.
 
-The code picks the first product image whose name (lowercased, without extension) equals or contains `front`.
-Such a photo is treated as having the size's own ratio, so keep the crop tight to the frame.
+1. Photograph the painting from the front, with the camera square to the wall.
+2. Crop to the **outer edge of the frame**: no wall, no floor, no text or phone number.
+3. Press **Thêm ảnh** (or **Đổi ảnh**) under the size. It is saved at once.
 
-## Fallback
+The photo is taken to have the proportions of its size, so keep the crop tight to the frame.
 
-Without a `front` image, `src/lib/room-photos.ts` falls back to `public/room/<product-id>.jpg` (ratio listed in
-`ROOM_PHOTOS`; the ratios there are placeholders until the real files are measured). Without either, the painting is
-not offered in the picker.
+## How it is stored
 
-If a photo's ratio is more than 16% away from the chosen size's ratio, it is not stretched: it keeps its own ratio and
-is fitted inside the size, never cropped.
+A slot photo is an ordinary product image with two labels (attrs): `view=front` and `size=<size code>`
+(`src/lib/front-photo.ts`). The product page shows it only while that size is selected.
 
-The camera page `/preview` (see a painting on your wall) uses the same photo and the same fallback.
+## Which photo is used for a size
+
+1. The photo in that size's slot.
+2. A product image without a size whose name contains `front`.
+3. `public/room/<product-id>.jpg`, with its real proportions in `src/lib/room-photos.ts`.
+
+A painting with none of these is not offered. A photo whose proportions differ more than 16% from the size is not
+stretched: it is fitted inside the size, never cropped.

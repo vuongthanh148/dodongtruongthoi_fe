@@ -1,14 +1,18 @@
 'use client'
 
 import Link from 'next/link'
+import useSWR from 'swr'
 import { ContentPageShell } from '@/components/content/ContentPageShell'
 import { Container } from '@/components/layout/Container'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { HOTLINE, HOTLINE_TEL, SOCIAL_LINKS } from '@/lib/constants'
 import { formatPhone } from '@/lib/format'
-import { GIFT_OCCASIONS, metaList } from '@/lib/listing-occasions'
+import { giftOccasions, metaList } from '@/lib/listing-occasions'
+import { fetchQuickProducts } from '@/lib/product-list'
+import { SWR_KEYS } from '@/lib/swr-keys'
 
 export default function NotFoundPage() {
+  const { data: products = [] } = useSWR(SWR_KEYS.quickProducts, fetchQuickProducts)
   return (
     <ContentPageShell topTitle="Không tìm thấy trang" crumbs={[]}>
       <Container className="pt-6 text-center md:pt-8">
@@ -47,7 +51,7 @@ export default function NotFoundPage() {
       <Container className="mt-10 md:mt-12 lg:mt-8">
         <SectionTitle title="Tranh theo dịp" />
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-4">
-          {GIFT_OCCASIONS.map((o) => (
+          {giftOccasions(products).map((o) => (
             <Link
               key={o.id}
               href={`/products?occasion=${o.id}`}

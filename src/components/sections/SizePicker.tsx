@@ -44,7 +44,8 @@ const ROW = 'flex items-center justify-between gap-3 text-[17px] leading-[26px]'
 
 interface Option {
   product: Product
-  photo: RoomPhoto
+  /** One per size, in the order of ROOM_SIZES. */
+  photos: RoomPhoto[]
 }
 
 // "Chọn kích thước tranh": pick a painting and the wall width, see the painting hung on a wall drawn to scale.
@@ -53,8 +54,8 @@ export function SizePicker({ products }: { products: Product[] }) {
   const options = useMemo<Option[]>(
     () =>
       products.flatMap((product) => {
-        const photo = roomPhoto(product)
-        return photo ? [{ product, photo }] : []
+        const photos = ROOM_SIZES.map((s) => roomPhoto(product, s.code))
+        return photos.every((p) => p !== null) ? [{ product, photos }] : []
       }),
     [products]
   )
@@ -76,11 +77,12 @@ export function SizePicker({ products }: { products: Product[] }) {
   const suggested = suggestedSize(wall)
   const k = resolveSize(wall, own)
   const size = ROOM_SIZES[k]
-  const box = current ? paintingBox(k, current.photo.ratio) : { w: size.w, h: size.h, filled: true }
+  const box = current ? paintingBox(k, current.photos[k].ratio) : { w: size.w, h: size.h, filled: true }
   const [wallCm, pw, ph, sh] = useGlide([wall * 100, box.w, box.h, size.h])
   if (!current) return null
 
-  const { product, photo } = current
+  const { product } = current
+  const photo = current.photos[k]
   const price = variantPrice(product, size.code, product.defaultVariant)
   const wallText = metres(wall)
 

@@ -72,7 +72,7 @@ export default function BlogListPage() {
                     <ProductCard product={p} />
                   </div>
                 ))}
-            <OccasionTile />
+            <OccasionTile products={products ?? []} />
           </div>
         </section>
       </Container>

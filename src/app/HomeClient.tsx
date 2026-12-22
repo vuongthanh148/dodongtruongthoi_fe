@@ -85,17 +85,17 @@ export default function HomeClient({
 
       <TrustStrip />
 
-      <OccasionSection variant="tiles" />
+      <OccasionSection variant="tiles" products={allProducts} />
 
       <CampaignsSection campaigns={campaignsData} />
 
       <FeaturedProductsSection products={allProducts} loading={isLoading} />
 
-      <OccasionSection variant="list" />
+      <OccasionSection variant="list" products={allProducts} />
 
       {homeConfig.sizePicker ? <SizePicker products={allProducts} /> : null}
 
-      {homeConfig.customerPhotos ? <CustomerPhotosSection photos={customerPhotos} /> : null}
+      {homeConfig.customerPhotos ? <CustomerPhotosSection photos={customerPhotos} products={allProducts} /> : null}
 
       {homeConfig.craftSteps ? <CraftDetailSection /> : null}
 

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import { strict as a } from 'node:assert'
-import { ALL_OCCASION, GIFT_OCCASIONS, OCCASIONS, inOccasion, metaList, occasionIndex } from './listing-occasions.ts'
+import { ALL_OCCASION, GIFT_OCCASIONS, OCCASIONS, giftOccasions, inOccasion, metaList, occasionIndex } from './listing-occasions.ts'
 
 test('every id appears once', () => {
   const ids = OCCASIONS.map((o) => o.id)
@@ -27,11 +27,37 @@ test('unknown or missing occasion falls back to all', () => {
 })
 
 test('inOccasion', () => {
-  a.ok(inOccasion('anything', ALL_OCCASION))
-  a.ok(inOccasion('chim-cong', GIFT_OCCASIONS[0]))
-  a.ok(!inOccasion('chim-cong', GIFT_OCCASIONS[1]))
+  a.ok(inOccasion({ id: 'anything' }, ALL_OCCASION))
+  a.ok(inOccasion({ id: 'chim-cong' }, GIFT_OCCASIONS[0]))
+  a.ok(!inOccasion({ id: 'chim-cong' }, GIFT_OCCASIONS[1]))
 })
 
 test('metaList joins with a comma', () => {
   a.equal(metaList(GIFT_OCCASIONS[2]), 'Cội Nguồn, Ngọc Đường')
+})
+
+const P = (id: string, title: string, occasions?: string[]) => ({ id, title: `Tranh Đồng ${title}`, occasions })
+
+test('the CMS ticks win over the starting choices', () => {
+  a.ok(inOccasion(P('chim-cong', 'Chim Công', ['longevity']), GIFT_OCCASIONS[2]))
+  a.ok(!inOccasion(P('chim-cong', 'Chim Công', []), GIFT_OCCASIONS[0]))
+})
+
+test('with the starting ticks the texts are exactly those of the design', () => {
+  const all = [
+    P('vinh-quy-bai-to', 'Vinh Quy Bái Tổ', ['altar-room']),
+    P('ngoc-duong-phu-quy', 'Ngọc Đường Phú Quý', ['longevity']),
+    P('ma-dao-thanh-cong', 'Mã Đáo Thành Công', ['grand-opening']),
+    P('coi-nguon-que-huong', 'Cội Nguồn Quê Hương', ['housewarming', 'altar-room', 'longevity', 'grand-opening']),
+    P('thuan-buom-xuoi-gio', 'Thuận Buồm Xuôi Gió', ['grand-opening']),
+    P('chim-cong', 'Chim Công', ['housewarming']),
+    P('bua-tiec-ly', 'Bữa Tiệc Ly', []),
+  ]
+  a.deepEqual(giftOccasions(all), GIFT_OCCASIONS)
+})
+
+test('an occasion without paintings is left out; no list or an older API keeps the starting choices', () => {
+  a.deepEqual(giftOccasions([P('chim-cong', 'Chim Công', ['housewarming'])]).map((o) => o.id), ['housewarming'])
+  a.deepEqual(giftOccasions([]), GIFT_OCCASIONS)
+  a.deepEqual(giftOccasions([P('chim-cong', 'Chim Công')]), GIFT_OCCASIONS)
 })

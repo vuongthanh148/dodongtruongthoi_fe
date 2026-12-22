@@ -1,5 +1,6 @@
 'use client'
 
+import type { RoomPhoto } from '@/lib/room-photos'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -18,8 +19,8 @@ export interface PreviewOption {
   id: string
   /** Name as shown, without the leading "Tranh Đồng". */
   name: string
-  src: string
-  ratio: number | null
+  /** One per size, in the order of ROOM_SIZES. */
+  photos: RoomPhoto[]
 }
 
 type Step = 'init' | 'cam' | 'photo' | 'blocked' | 'qr'
@@ -119,7 +120,7 @@ export function PreviewClient({ options, initialId, initialSize }: { options: Pr
 
   const current = options.find((o) => o.id === id) ?? options[0]
   const size = ROOM_SIZES[sizeIndex]
-  const box = paintingBox(sizeIndex, current.ratio)
+  const box = paintingBox(sizeIndex, current.photos[sizeIndex].ratio)
 
   const stop = useCallback(() => {
     stopStream(live.current)
@@ -346,7 +347,7 @@ export function PreviewClient({ options, initialId, initialSize }: { options: Pr
           ref={stage}
           stream={isLive ? stream : null}
           photo={photo}
-          paintingSrc={current.src}
+          paintingSrc={current.photos[sizeIndex].src}
           paintingAlt={`Tranh ${current.name} ${size.label} cm`}
           boxW={box.w}
           boxH={box.h}

@@ -1,7 +1,8 @@
 // One list of occasions ("dịp"). The home page (tiles on lg, links below lg, the "Tranh theo dịp" quick-pick tile),
 // the chip row on /products and (later) "Tranh cùng dịp" on a product page all read it. Pure data (no imports) so
 // it can be unit-tested with `node --test`. Source: OCC in the approved design (home-dense.jsx).
-// `ids: null` means every product. The product ids per occasion are an editorial choice, not CMS data.
+// Which paintings fit an occasion is ticked in the CMS (product.occasions). `ids` and `meta` below are the starting
+// choices: they set the order, and are used while the API sends no occasions. `ids: null` means every product.
 
 export interface Occasion {
   /** Used in the URL: /products?occasion=<id>. */
@@ -50,8 +51,31 @@ export const GIFT_OCCASIONS: Occasion[] = [
 /** The chip row on /products: "Tất cả" first, then the occasions. */
 export const OCCASIONS: Occasion[] = [ALL_OCCASION, ...GIFT_OCCASIONS]
 
-export function inOccasion(productId: string, occasion: Occasion): boolean {
-  return occasion.ids === null || occasion.ids.includes(productId)
+interface OccasionProduct {
+  id: string
+  title: string
+  occasions?: string[]
+}
+
+export function inOccasion(product: Pick<OccasionProduct, 'id' | 'occasions'>, occasion: Occasion): boolean {
+  if (occasion.ids === null) return true
+  return product.occasions ? product.occasions.includes(occasion.id) : occasion.ids.includes(product.id)
+}
+
+/** "Tranh Đồng Cội Nguồn Quê Hương" -> "Cội Nguồn". */
+const shortName = (title: string) => title.replace(/^\s*tranh\s+đồng\s+/i, '').trim().split(/\s+/).slice(0, 2).join(' ')
+
+/**
+ * The occasions to show, each with the names of its first two paintings. An occasion that no painting is ticked for is
+ * left out. Without a product list (still loading) the starting choices are used.
+ */
+export function giftOccasions(products: OccasionProduct[]): Occasion[] {
+  if (!products.some((p) => p.occasions)) return GIFT_OCCASIONS
+  return GIFT_OCCASIONS.flatMap((o) => {
+    const rank = (id: string) => ((o.ids ?? []).indexOf(id) + 1 || 99)
+    const inIt = products.filter((p) => inOccasion(p, o)).sort((a, b) => rank(a.id) - rank(b.id))
+    return inIt.length > 0 ? [{ ...o, meta: inIt.slice(0, 2).map((p) => shortName(p.title)).join(' · ') }] : []
+  })
 }
 
 /** Index in OCCASIONS for a `?occasion=` value. Missing or unknown values give 0 ("Tất cả"). */

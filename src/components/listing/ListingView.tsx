@@ -144,7 +144,7 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
   }, [all, activeCategoryId, searching, qParam])
 
   const filtered = useMemo(
-    () => (searching ? scoped : scoped.filter((p) => inOccasion(p.id, OCCASIONS[occasion]))),
+    () => (searching ? scoped : scoped.filter((p) => inOccasion(p, OCCASIONS[occasion]))),
     [scoped, occasion, searching]
   )
   const rest = useMemo(() => all.filter((p) => !filtered.includes(p)), [all, filtered])

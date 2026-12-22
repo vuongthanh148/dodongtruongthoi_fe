@@ -4,7 +4,9 @@ import { Container } from '@/components/layout/Container'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { SOCIAL_LINKS } from '@/lib/constants'
 import { imgUrl } from '@/lib/image'
+import { shortTitle } from '@/lib/short-title'
 import type { CustomerPhoto } from '@/lib/storefront-api'
+import type { Product } from '@/lib/types'
 
 // Only photos uploaded to the shop's own library count as customer photos. Stock images (Unsplash) that the CMS
 // carries are not customers' homes and show no painting, so they are left out until replaced with real photos.
@@ -30,14 +32,19 @@ const SHOP_PHOTOS: Array<Pick<CustomerPhoto, 'id' | 'imageUrl' | 'caption'> & { 
   { id: 'shop-chim-cong', slug: 'chim-cong', imageUrl: `${LIB}v1797128120/library/haszqcujjxouskyxqhwj.jpg`, caption: 'Chim Công', pos: '50% 72%' },
 ]
 
-export function CustomerPhotosSection({ photos: all }: { photos: CustomerPhoto[] }) {
+export function CustomerPhotosSection({ photos: all, products }: { photos: CustomerPhoto[]; products: Product[] }) {
+  // A linked photo opens its painting, and shows the painting's name when no place is written.
+  const nameOf = (id: string | null | undefined) => products.find((p) => p.id === id)?.title
   const customer = all.filter((p) => isShopPhoto(p.imageUrl)).slice(0, SLOTS)
   if (customer.length === 0) {
     return null
   }
   const filler = SHOP_PHOTOS.slice(0, SLOTS - customer.length)
   const shown: Array<{ id: string; imageUrl: string; caption?: string | null; pos: string; slug?: string }> = [
-    ...customer.map((p) => ({ ...p, pos: posFor(p.imageUrl) })),
+    ...customer.map((p) => {
+      const name = nameOf(p.productId)
+      return { ...p, pos: posFor(p.imageUrl), caption: p.caption || (name ? shortTitle(name) : null), slug: name && p.productId ? p.productId : undefined }
+    }),
     ...filler,
   ]
 
@@ -52,8 +59,7 @@ export function CustomerPhotosSection({ photos: all }: { photos: CustomerPhoto[]
         {/* "Ảnh khách hàng" only when every photo is a customer's: shop photos must not be passed off as theirs. */}
         <SectionTitle title={filler.length === 0 ? 'Ảnh khách hàng' : 'Ảnh thực tế'} action={{ label: 'Gửi ảnh', href: SOCIAL_LINKS.zalo }} />
         {/* Phone: 2 columns, 5 photos. Tablet: 3 columns, 4 photos. lg: 7 photos, the first one large (2 rows).
-            Wide frames crop to the painting on the wall. A filler photo (the shop's own painting) links to that
-            painting; a CMS customer photo has no painting link in the API, so it is not a link. */}
+            Wide frames crop to the painting on the wall. A photo with a known painting links to it. */}
         <div className="grid auto-rows-[114px] grid-cols-2 gap-2 md:auto-rows-[155px] md:grid-cols-3 md:gap-3 lg:auto-rows-[180px] lg:grid-cols-[2fr_1fr_1fr_1fr]">
           {shown.map((photo, i) => {
             const inner = (
