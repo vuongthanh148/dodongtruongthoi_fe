@@ -78,7 +78,7 @@ export function CoiNguonSeoContent() {
         ))}
       </section>
       <ul className="m-0 flex flex-col gap-2 p-0 pl-5 text-[15px] md:text-[16px]">
-        <li><Link href="/guides/chon-tranh-coi-nguon" style={{ ...linkStyle, fontWeight: 600 }}>cách chọn tranh đồng Cội Nguồn Quê Hương</Link></li>
+        <li><Link href="/guides/how-to-choose-coi-nguon" style={{ ...linkStyle, fontWeight: 600 }}>cách chọn tranh đồng Cội Nguồn Quê Hương</Link></li>
         <li><Link href="/products/vinh-quy-bai-to" style={{ ...linkStyle, fontWeight: 600 }}>Vinh Quy Bái Tổ</Link></li>
         <li><Link href="/products/ngoc-duong-phu-quy" style={{ ...linkStyle, fontWeight: 600 }}>Ngọc Đường Phú Quý</Link></li>
       </ul>

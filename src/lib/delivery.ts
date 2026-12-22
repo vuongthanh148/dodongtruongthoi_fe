@@ -10,3 +10,11 @@ export const INSTALL_FAQ_A =
 export const DELIVERY_POLICY_SUMMARY = 'Miễn phí giao hàng toàn quốc.'
 export const INSTALL_TILE_TITLE = 'Lắp đặt miễn phí'
 export const INSTALL_TILE_BODY = 'Từ Nghệ An trở ra Bắc.'
+
+// The four ticks under the buy button on the product page (shared with the cart later).
+export const TRUST_TICKS: readonly string[] = [
+  'Miễn phí giao hàng, 3–7 ngày',
+  INSTALL_SHORT,
+  'Kiểm tra hàng trước khi thanh toán',
+  'Bảo hành đồng trọn đời, khung 10 năm',
+]

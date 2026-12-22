@@ -8,7 +8,7 @@ import type { CustomerPhoto } from '@/lib/storefront-api'
 
 // Only photos uploaded to the shop's own library count as customer photos. Stock images (Unsplash) that the CMS
 // carries are not customers' homes and show no painting, so they are left out until replaced with real photos.
-const isShopPhoto = (url: string) => url.startsWith('https://res.cloudinary.com/')
+export const isShopPhoto = (url: string) => url.startsWith('https://res.cloudinary.com/')
 
 // Crop position for photos with a printed caption, so the frame shows the painting and not the caption. Others use DEFAULT_POS.
 const DEFAULT_POS = '50% 30%'

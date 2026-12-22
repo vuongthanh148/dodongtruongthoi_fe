@@ -684,6 +684,15 @@ footer :focus-visible {
     border-radius: 8px;
     box-shadow: none;
   }
+  /* Same card from 768px up; plain below (the product page buy box). */
+  @media (min-width: 768px) {
+    .dd-card-md {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: none;
+    }
+  }
 }
 
 /* Guides: a plain text list below lg; from lg three bordered cards (gold border and a 3px accent edge in the seasonal themes). */
@@ -862,7 +871,7 @@ svg.dd-orn {
 :is([data-theme='tet'], [data-theme='christmas']) .dd-sec-title {
   color: var(--accent-hover) !important;
 }
-:is([data-theme='tet'], [data-theme='christmas']) .dd-card {
+:is([data-theme='tet'], [data-theme='christmas']) :is(.dd-card, .dd-card-md) {
   border-color: var(--border-gold);
 }
 /* Mobile call / Zalo bar: gold top line (Zalo button keeps Zalo blue) */

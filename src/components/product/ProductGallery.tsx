@@ -1,0 +1,175 @@
+'use client'
+
+import Image from 'next/image'
+import Link from 'next/link'
+import { useRef, useState } from 'react'
+import { ZoomImage } from '@/components/pdp/ZoomImage'
+import { ArtPiece } from '@/components/ui/ArtPiece'
+import { CameraIcon } from '@/components/product/CameraIcon'
+import { productImageAlt } from '@/lib/image-alt'
+import type { ProductImage } from '@/lib/types'
+
+const ART_BGS = ['gold', 'red', 'bronze', 'dark'] as const
+const ART_FRAMES = ['bronze', 'gold', 'dark', 'carved'] as const
+
+function pick<T extends string>(list: readonly T[], value: string | undefined, fallback: T): T {
+  return (list as readonly string[]).includes(value ?? '') ? (value as T) : fallback
+}
+
+interface ProductGalleryProps {
+  title: string
+  images: ProductImage[]
+  /** Chosen options; only used to tint the placeholder of a product with no photo. */
+  attrs: Record<string, string>
+  /** `/preview?painting=…&size=…`, or null when the chosen size cannot be shown in the room. */
+  cameraHref: string | null
+}
+
+const CAMERA_LINK =
+  'inline-flex min-h-11 items-center gap-2 font-body text-[16px] font-semibold text-[var(--accent)] no-underline'
+
+// Main photo (zoom, swipe, arrow keys), thumbnails from md up, snap slider with a counter on the phone.
+export function ProductGallery({ title, images, attrs, cameraHref }: ProductGalleryProps) {
+  const [active, setActive] = useState(0)
+  const trackRef = useRef<HTMLDivElement | null>(null)
+  const touchStartX = useRef<number | null>(null)
+  const count = images.length > 0 ? images.length : 1
+  const artBg = pick(ART_BGS, attrs['bg_tone'], 'gold')
+  const artFrame = pick(ART_FRAMES, attrs['frame'], 'bronze')
+
+  // Distance from one slide to the next (slide width plus the phone gap).
+  function step(track: HTMLDivElement): number {
+    const [a, b] = [track.children[0], track.children[1]] as Array<HTMLElement | undefined>
+    return a && b ? b.offsetLeft - a.offsetLeft : track.clientWidth
+  }
+
+  function goTo(index: number) {
+    const track = trackRef.current
+    if (!track) return
+    const next = Math.max(0, Math.min(index, count - 1))
+    track.scrollTo({ left: step(track) * next, behavior: 'smooth' })
+    setActive(next)
+  }
+
+  function onTouchEnd(event: React.TouchEvent<HTMLDivElement>) {
+    const startX = touchStartX.current
+    const endX = event.changedTouches[0]?.clientX
+    touchStartX.current = null
+    if (startX === null || endX === undefined) return
+    const deltaX = startX - endX
+    if (deltaX > 35) goTo(active + 1)
+    else if (deltaX < -35) goTo(active - 1)
+  }
+
+  function onKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    const target =
+      event.key === 'ArrowRight' ? active + 1 : event.key === 'ArrowLeft' ? active - 1 : event.key === 'Home' ? 0 : event.key === 'End' ? count - 1 : null
+    if (target === null) return
+    event.preventDefault()
+    goTo(target)
+  }
+
+  return (
+    <div className="min-w-0">
+      <div
+        ref={trackRef}
+        className="noscroll relative flex gap-2 overflow-x-auto md:gap-0"
+        style={{ scrollSnapType: 'x mandatory' }}
+        tabIndex={0}
+        role="region"
+        aria-label="Ảnh sản phẩm"
+        onTouchStart={(e) => {
+          touchStartX.current = e.changedTouches[0]?.clientX ?? null
+        }}
+        onTouchEnd={onTouchEnd}
+        onKeyDown={onKeyDown}
+        onScroll={(e) => {
+          const track = e.currentTarget
+          setActive(Math.min(Math.round(track.scrollLeft / step(track)), count - 1))
+        }}
+      >
+        {images.length > 0 ? (
+          images.map((image, index) => (
+            <div
+              key={image.id}
+              className="aspect-[295/222] flex-[0_0_295px] snap-start overflow-hidden rounded-[8px] bg-[var(--bg-surface-sunk)] [scroll-snap-stop:always] md:aspect-[16/9.5] md:flex-[0_0_100%]"
+            >
+              <ZoomImage src={image.url} alt={productImageAlt(title, index, images.length)}>
+                <Image
+                  src={image.url}
+                  alt={productImageAlt(title, index, images.length)}
+                  width={1200}
+                  height={722}
+                  unoptimized
+                  priority={index === 0}
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  className="h-full w-full object-contain"
+                />
+              </ZoomImage>
+            </div>
+          ))
+        ) : (
+          <div className="flex min-w-full items-center justify-center overflow-hidden rounded-[8px] bg-[var(--bg-surface-sunk)]">
+            <ArtPiece bg={artBg} frame={artFrame} label="" pad={12} aspect="16/9.5" />
+          </div>
+        )}
+      </div>
+
+      {/* Phone: counter, then the camera link as text. */}
+      <div className="md:hidden">
+        {count > 1 && (
+          <p className="m-0 mt-2 text-center text-[16px] text-[var(--text-muted-strong)]">
+            Ảnh {active + 1}/{count}
+          </p>
+        )}
+        {cameraHref && (
+          <Link href={cameraHref} className={CAMERA_LINK}>
+            <CameraIcon />
+            Xem bằng camera
+          </Link>
+        )}
+      </div>
+
+      {/* Tablet and desktop: one tile per photo, the camera link last. */}
+      {(images.length > 1 || cameraHref) && (
+        <div className="mt-2 hidden gap-2 md:grid md:auto-cols-[minmax(96px,150px)] md:grid-flow-col md:items-start md:overflow-x-auto md:pb-1">
+          {images.length > 1 &&
+            images.map((image, index) => {
+              const on = index === active
+              return (
+                <button
+                  key={image.id}
+                  type="button"
+                  onClick={() => goTo(index)}
+                  aria-pressed={on}
+                  aria-label={`Xem ảnh ${index + 1}`}
+                  className="cursor-pointer border-0 bg-transparent p-0 text-center"
+                >
+                  <span
+                    className={`relative block h-20 overflow-hidden rounded-[6px] bg-[var(--bg-surface-alt)] ${
+                      on ? 'border-[3px] border-[var(--accent)]' : 'border border-[var(--border)]'
+                    }`}
+                  >
+                    <Image src={image.url} alt="" fill sizes="150px" unoptimized className="object-cover" />
+                  </span>
+                  <span
+                    className={`mt-1 block text-[16px] leading-[17px] ${on ? 'font-bold text-[var(--accent)]' : 'text-[var(--text-primary)]'}`}
+                  >
+                    {on ? '✓ ' : ''}Ảnh {index + 1}
+                  </span>
+                </button>
+              )
+            })}
+          {cameraHref && (
+            <Link href={cameraHref} className="text-center no-underline">
+              <span className="grid h-20 place-items-center rounded-[6px] border border-[var(--accent)] bg-[var(--bg-card)] text-[var(--accent)]">
+                <CameraIcon />
+              </span>
+              <span className="mt-1 block text-[15px] font-semibold leading-[19px] text-[var(--accent)]">Xem bằng camera</span>
+            </Link>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}

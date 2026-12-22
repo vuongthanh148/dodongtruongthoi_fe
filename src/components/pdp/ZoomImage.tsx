@@ -71,7 +71,11 @@ export function ZoomImage({ src, alt, children }: { src?: string | null; alt: st
       >
         {children}
       </div>
-      <span className="pointer-events-none absolute right-2 bottom-2 rounded-[4px] bg-[rgba(20,14,9,0.72)] px-2 py-1 text-[12px] text-[#fffdf7]">
+      <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-2 rounded-full bg-[rgba(20,14,9,0.72)] px-3 py-1.5 text-[14px] font-semibold text-[#fffdf7]">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <circle cx="10.5" cy="10.5" r="6.5" />
+          <path d="M15.500 15.500L21 21M10.500 7.500v6M7.500 10.500h6" />
+        </svg>
         <span className="hidden [@media(hover:hover)]:inline">
           {scale > 1 ? `${times(scale)} · bấm để đổi mức` : 'Rê chuột để phóng to'}
         </span>
@@ -177,7 +181,7 @@ function ZoomViewer({ alt, onClose, children }: { alt: string; onClose: () => vo
           <button type="button" aria-label="Thu nhỏ" onClick={() => set(view.s - 0.5, view.x, view.y)} className={round}>−</button>
           <button type="button" aria-label="Phóng to" onClick={() => set(view.s + 0.5, view.x, view.y)} className={round}>+</button>
         </div>
-        <span className="text-[13px] text-[rgba(255,253,247,0.75)]">Chụm hai ngón để phóng to · kéo để xem</span>
+        <span className="text-[14px] text-[rgba(255,253,247,0.75)]">Chụm hai ngón để phóng to · kéo để xem</span>
       </div>
     </div>,
     document.body
