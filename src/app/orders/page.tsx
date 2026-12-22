@@ -7,7 +7,6 @@ import { LookupVerifyPanel, type VerifyFeedback } from '@/components/orders/Look
 import { OrderDetailView } from '@/components/orders/OrderDetailView'
 import { OrderPageShell } from '@/components/orders/OrderPageShell'
 import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge'
-import { IconBox, IconPhone } from '@/components/icons'
 import { HOTLINE, HOTLINE_TEL } from '@/lib/constants'
 import { ORDER_LOOKUP_COPY } from '@/lib/content-data'
 import {
@@ -21,15 +20,26 @@ import {
 import { fetchOrderDetail, getOrdersByPhone, verifyOrderLookup } from '@/lib/storefront-api'
 import type { Order, OrderSummary } from '@/lib/types'
 import { formatPhone } from '@/lib/format'
+import { shortTitle } from '@/lib/short-title'
 
 type Step = 'phone' | 'list' | 'verify' | 'locked' | 'detail'
 
-const STEP_LABELS = ['Số điện thoại', 'Chọn đơn', 'Xác minh', 'Chi tiết']
-const STEP_INDEX: Record<Step, number> = { phone: 0, list: 1, verify: 2, locked: 2, detail: 3 }
 const HOTLINE_DISPLAY = formatPhone(HOTLINE)
-const COLS = 'minmax(0,1fr) 110px minmax(0,2fr) 150px 120px'
+const BODY = 'm-0 text-[16px] leading-[1.6] text-[var(--text-secondary)]'
+const BACK = 'inline-flex min-h-11 items-center self-start text-[16px] font-semibold text-[var(--accent)] underline'
 
-// Board: phone → list (masked) → verify (code) → locked | detail (partly masked). Every decision
+function HotlineLine({ lead }: { lead: string }) {
+  return (
+    <p className={BODY}>
+      {lead}{' '}
+      <a href={HOTLINE_TEL} className="price-num inline-flex min-h-11 items-center">
+        {HOTLINE_DISPLAY}
+      </a>
+    </p>
+  )
+}
+
+// Flow: phone -> list (masked) -> code -> locked | detail (partly masked). Every decision
 // (wrong code, lock, token) comes from the server; the client only displays it.
 export default function OrdersPage() {
   const [step, setStep] = useState<Step>('phone')
@@ -182,161 +192,90 @@ export default function OrdersPage() {
     setOfflineRetry(null)
   }
 
-  const stepIndex = STEP_INDEX[step]
   const offlineNotice = offlineRetry ? <LookupOfflineNotice onRetry={() => offlineRetry()} /> : null
 
   return (
-    <OrderPageShell topBarTitle="Tra Cứu Đơn Hàng" crumbs={[{ label: 'Tra cứu đơn hàng' }]}>
-      <div className="pt-2 md:pt-4">
-        <h1 className="font-heading text-[22px] font-semibold leading-[1.4] md:text-[28px]" style={{ color: 'var(--text-primary)' }}>
-          {ORDER_LOOKUP_COPY.title}
-        </h1>
-        {step === 'phone' ? (
-          <p className="mt-2 text-[15px]" style={{ color: 'var(--text-muted)' }}>
-            {ORDER_LOOKUP_COPY.sub}
-          </p>
-        ) : null}
-
-        <ol className="mb-6 mt-5 hidden flex-wrap items-center gap-2 md:flex" aria-label="Các bước tra cứu">
-          {STEP_LABELS.map((label, i) => (
-            <li key={label} className="flex items-center gap-2" aria-current={i === stepIndex ? 'step' : undefined}>
-              {i > 0 ? <span className="h-px w-5" style={{ background: 'var(--border)' }} /> : null}
-              <span className="flex items-center gap-1.5 text-[13px]" style={{ color: i <= stepIndex ? 'var(--text-primary)' : 'var(--text-muted)', fontWeight: i === stepIndex ? 600 : 400 }}>
-                <span
-                  className="grid h-5 w-5 place-items-center rounded-full text-[12px]"
-                  style={{
-                    background: i < stepIndex ? 'var(--accent)' : i === stepIndex ? 'var(--accent-subtle)' : 'var(--bg-surface-alt)',
-                    color: i < stepIndex ? 'var(--primitive-white)' : i === stepIndex ? 'var(--accent)' : 'var(--text-muted)',
-                    border: i === stepIndex ? '1px solid var(--accent)' : 'none',
-                  }}
-                >
-                  {i < stepIndex ? '✓' : i + 1}
-                </span>
-                {label}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </div>
-
+    <OrderPageShell title={ORDER_LOOKUP_COPY.title} crumbs={[{ label: ORDER_LOOKUP_COPY.title }]}>
       <div key={step} className="lk-in">
         {step === 'phone' && (
-          <div className="flex max-w-[560px] flex-col gap-4">
-            <form onSubmit={handlePhoneSubmit} className="flex flex-col gap-2.5 sm:flex-row">
-              <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-[14px]" style={{ color: 'var(--text-secondary)' }}>
-                {ORDER_LOOKUP_COPY.phoneLabel}
-                <input
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  value={phoneInput}
-                  onChange={(e) => {
-                    setPhoneInput(e.target.value)
-                    setPhoneError('')
-                  }}
-                  placeholder={ORDER_LOOKUP_COPY.phonePlaceholder}
-                  autoFocus
-                  className="brand-focus h-12 w-full rounded-md border px-4 text-[15px] outline-none"
-                  style={{ background: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
-                />
-              </label>
-              <button
-                type="submit"
-                disabled={busy}
-                aria-busy={busy}
-                className="h-12 rounded-md px-6 text-[15px] font-semibold disabled:cursor-not-allowed disabled:opacity-45 sm:min-w-[140px]"
-                style={{ background: 'var(--accent)', color: 'var(--primitive-white)' }}
-              >
-                {busy ? 'Đang tra cứu…' : ORDER_LOOKUP_COPY.phoneSubmit}
-              </button>
-            </form>
-            {phoneError ? (
-              <div role="alert" className="rounded-md px-3.5 py-2.5 text-[14px]" style={{ background: 'var(--accent-subtle)', color: 'var(--accent)' }}>
-                {phoneError}
-              </div>
-            ) : null}
+          <div className="flex max-w-[560px] flex-col gap-3">
+            <section className="dd-card p-4 md:p-6">
+              <form onSubmit={handlePhoneSubmit} noValidate className="flex flex-col gap-4">
+                <label className="flex flex-col gap-1 text-[16px] font-semibold">
+                  {ORDER_LOOKUP_COPY.phoneLabel}
+                  <input
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    value={phoneInput}
+                    onChange={(e) => {
+                      setPhoneInput(e.target.value)
+                      setPhoneError('')
+                    }}
+                    placeholder={ORDER_LOOKUP_COPY.phonePlaceholder}
+                    autoFocus
+                    aria-invalid={!!phoneError}
+                    aria-describedby={phoneError ? 'orders-phone-error' : undefined}
+                    className="h-12 w-full rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-card)] px-3 text-[16px] font-normal text-[var(--text-primary)] outline-none focus-visible:border-[var(--accent)] focus-visible:shadow-[0_0_0_3px_var(--accent-subtle)]"
+                  />
+                </label>
+                {phoneError ? (
+                  <div id="orders-phone-error" role="alert" className="rounded-[6px] bg-[var(--accent-subtle)] px-3.5 py-2.5 text-[16px] text-[var(--accent)]">
+                    {phoneError}
+                  </div>
+                ) : null}
+                <button type="submit" disabled={busy} aria-busy={busy} className="dd-btn dd-btn-solid h-14 disabled:cursor-not-allowed disabled:opacity-60">
+                  {busy ? ORDER_LOOKUP_COPY.phoneBusy : ORDER_LOOKUP_COPY.phoneSubmit}
+                </button>
+              </form>
+            </section>
             {offlineNotice}
-            <div className="flex gap-2 text-[14px] leading-[1.5]" style={{ color: 'var(--text-muted)' }}>
-              <IconBox size={16} color="var(--bronze)" />
-              <span>{ORDER_LOOKUP_COPY.phoneNote}</span>
-            </div>
+            <HotlineLine lead={ORDER_LOOKUP_COPY.help} />
           </div>
         )}
 
         {step === 'list' && (
-          <div className="max-w-[960px]">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[14px]" style={{ color: 'var(--text-muted)' }}>
-              <span>
-                {ORDER_LOOKUP_COPY.listCount(orders.length)} <b className="tabular-nums" style={{ color: 'var(--text-primary)' }}>{maskPhone(phone)}</b>
-              </span>
-              <button type="button" onClick={backToPhone} className="text-[14px]" style={{ color: 'var(--accent)', background: 'none', border: 'none', padding: 0 }}>
-                {ORDER_LOOKUP_COPY.changePhone}
-              </button>
-            </div>
+          <div className="flex max-w-[560px] flex-col gap-3">
+            <p className={BODY}>
+              {ORDER_LOOKUP_COPY.listCount(orders.length)} <b className="tabular-nums text-[var(--text-primary)]">{maskPhone(phone)}</b>
+            </p>
 
             {orders.length === 0 ? (
-              <div className="rounded-[10px] border px-5 py-12 text-center" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-                <div className="font-heading text-[22px] font-semibold" style={{ color: 'var(--text-primary)' }}>
-                  {ORDER_LOOKUP_COPY.emptyTitle}
-                </div>
-                <div className="mx-auto mt-2 max-w-[460px] text-[15px] leading-[1.6]" style={{ color: 'var(--text-muted)' }}>
-                  {ORDER_LOOKUP_COPY.emptyBody}
-                </div>
-                <a href={HOTLINE_TEL} className="mt-4 inline-flex items-center gap-2 text-[18px] font-bold tabular-nums no-underline" style={{ color: 'var(--accent)' }}>
-                  <IconPhone size={18} color="var(--accent)" /> {HOTLINE_DISPLAY}
+              <section className="dd-card flex flex-col items-center gap-3 px-4 py-8 text-center">
+                <h2 className="m-0 text-[22px] font-semibold leading-[1.35]">{ORDER_LOOKUP_COPY.emptyTitle}</h2>
+                <p className={BODY}>{ORDER_LOOKUP_COPY.emptyBody}</p>
+                <a href={HOTLINE_TEL} className="price-num inline-flex min-h-11 items-center">
+                  {HOTLINE_DISPLAY}
                 </a>
-              </div>
+              </section>
             ) : (
-              <div className="overflow-hidden rounded-[10px] border" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-                <div className="hidden gap-5 border-b px-6 py-3.5 text-[12px] font-medium md:grid" style={{ gridTemplateColumns: COLS, borderColor: 'var(--border)', color: 'var(--text-muted)' }}>
-                  <span>{ORDER_LOOKUP_COPY.listColCode}</span>
-                  <span>{ORDER_LOOKUP_COPY.listColDate}</span>
-                  <span>{ORDER_LOOKUP_COPY.listColItems}</span>
-                  <span>{ORDER_LOOKUP_COPY.listColStatus}</span>
-                  <span />
-                </div>
-                {orders.map((order) => {
-                  const names = order.items.map((i) => i.productTitle).join(', ')
-                  const dateLabel = new Date(order.createdAt).toLocaleDateString('vi-VN')
-                  return (
-                    <div key={order.id}>
-                      <div className="flex flex-col gap-2 border-b p-4 md:hidden" style={{ borderColor: 'var(--border-soft)' }}>
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="min-w-0">
-                            <div className="font-semibold tabular-nums">{maskOrderCode(order.id)}</div>
-                            <div className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>{dateLabel}</div>
-                          </div>
-                          <OrderStatusBadge status={order.status} />
-                        </div>
-                        <div className="min-h-11 text-[14px]" style={{ color: 'var(--text-secondary)' }}>{names}</div>
-                        <button type="button" onClick={() => openVerify(order)} className="self-end text-[14px] font-medium" style={{ color: 'var(--accent)', background: 'none', border: 'none' }}>
-                          {ORDER_LOOKUP_COPY.viewDetail}
-                        </button>
-                      </div>
-                      <div className="hidden items-center gap-5 border-b px-6 py-4 text-[14px] md:grid" style={{ gridTemplateColumns: COLS, borderColor: 'var(--border-soft)' }}>
-                        <span className="font-semibold tabular-nums">{maskOrderCode(order.id)}</span>
-                        <span className="tabular-nums" style={{ color: 'var(--text-muted)' }}>{dateLabel}</span>
-                        <span className="truncate">{names}</span>
-                        <OrderStatusBadge status={order.status} />
-                        <button type="button" onClick={() => openVerify(order)} className="justify-self-end whitespace-nowrap text-[14px] font-medium" style={{ color: 'var(--accent)', background: 'none', border: 'none' }}>
-                          {ORDER_LOOKUP_COPY.viewDetail}
-                        </button>
-                      </div>
+              orders.map((order) => {
+                const names = order.items.map((i) => shortTitle(i.productTitle)).join(', ')
+                const dateLabel = new Date(order.createdAt).toLocaleDateString('vi-VN', { year: 'numeric', month: '2-digit', day: '2-digit' })
+                return (
+                  <section key={order.id} className="dd-card flex flex-col gap-4 p-4 md:p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <span className="text-[16px]">{ORDER_LOOKUP_COPY.placedOn(dateLabel)}</span>
+                      <OrderStatusBadge status={order.status} />
                     </div>
-                  )
-                })}
-              </div>
+                    <b className="text-[16px] leading-6">{names}</b>
+                    <button type="button" onClick={() => openVerify(order)} className="dd-btn dd-btn-solid h-12">
+                      {ORDER_LOOKUP_COPY.viewDetail}
+                    </button>
+                  </section>
+                )
+              })
             )}
-            <div className="mt-3 text-[13px]" style={{ color: 'var(--text-muted)' }}>
-              {ORDER_LOOKUP_COPY.listMaskedNote}
-            </div>
+            <button type="button" onClick={backToPhone} className={BACK}>
+              {ORDER_LOOKUP_COPY.changePhone}
+            </button>
           </div>
         )}
 
         {step === 'verify' && selected && (
-          <div className="flex max-w-[560px] flex-col gap-4">
+          <div className="flex max-w-[560px] flex-col gap-3">
             {verifyNotice ? (
-              <div className="rounded-md px-3.5 py-2.5 text-[14px]" style={{ background: 'var(--bg-surface-alt)', color: 'var(--text-secondary)' }}>
+              <div role="status" className="dd-card px-4 py-3 text-[16px]">
                 {verifyNotice}
               </div>
             ) : null}
@@ -350,12 +289,10 @@ export default function OrdersPage() {
               onSubmit={(_phone, code) => void submitVerify(code)}
               footer={
                 <>
-                  <button type="button" onClick={() => setStep('list')} className="min-h-11 text-[14px]" style={{ color: 'var(--text-secondary)', background: 'none', border: 'none', padding: 0 }}>
+                  <HotlineLine lead={ORDER_LOOKUP_COPY.forgotCode} />
+                  <button type="button" onClick={() => setStep('list')} className={BACK}>
                     {ORDER_LOOKUP_COPY.backToList}
                   </button>
-                  <a href={HOTLINE_TEL} className="inline-flex min-h-11 items-center text-[14px] no-underline" style={{ color: 'var(--accent)' }}>
-                    {ORDER_LOOKUP_COPY.forgotCode(HOTLINE_DISPLAY)}
-                  </a>
                 </>
               }
             />
@@ -363,16 +300,16 @@ export default function OrdersPage() {
         )}
 
         {step === 'locked' && (
-          <div className="flex max-w-[560px] flex-col gap-4">
+          <div className="flex max-w-[560px] flex-col gap-3">
             <LookupLockedPanel lockedUntil={lockedUntil} onExpired={handleLockExpired} />
-            <button type="button" onClick={() => setStep('list')} className="self-start text-[14px]" style={{ color: 'var(--text-secondary)', background: 'none', border: 'none', padding: 0 }}>
+            <button type="button" onClick={() => setStep('list')} className={BACK}>
               {ORDER_LOOKUP_COPY.backToList}
             </button>
           </div>
         )}
 
         {step === 'detail' && detail && session && (
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-3">
             <OrderDetailView
               order={detail}
               token={session.token}
@@ -392,8 +329,7 @@ export default function OrdersPage() {
                 setDetail(null)
                 setStep('list')
               }}
-              className="self-start text-[14px]"
-              style={{ color: 'var(--accent)', background: 'none', border: 'none', padding: 0 }}
+              className={BACK}
             >
               {ORDER_LOOKUP_COPY.back}
             </button>

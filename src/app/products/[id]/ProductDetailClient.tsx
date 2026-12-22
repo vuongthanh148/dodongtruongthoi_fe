@@ -267,7 +267,7 @@ function ProductDetailPageInner({
   ) : null
 
   return (
-    <div className="paper dd-page pb-24 lg:pb-0" style={{ backgroundColor: 'var(--bg-page)', minHeight: '100vh' }}>
+    <div className="paper dd-page pb-[calc(69px+env(safe-area-inset-bottom,0px))] lg:pb-0" style={{ backgroundColor: 'var(--bg-page)', minHeight: '100vh' }}>
       <Suspense fallback={null}>
         <SearchParamsBridge onParams={handleUrlParams} />
       </Suspense>

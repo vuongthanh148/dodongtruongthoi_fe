@@ -1,57 +1,45 @@
-import { ORDER_STEPS } from '@/lib/content-data'
+import { ORDER_LOOKUP_COPY, ORDER_STEPS } from '@/lib/content-data'
 
-// Progress for a live order: horizontal from md, vertical below md (board: sm stacks the steps).
-// Cancelled orders do not use the stepper; the page shows the cancelled banner instead.
+// Progress of a live order: vertical below md, horizontal from md. Cancelled orders show a banner instead.
 export function OrderStepper({ status }: { status: string }) {
-  const current = ORDER_STEPS.findIndex((s) => s.status === status)
+  const at = ORDER_STEPS.findIndex((s) => s.status === status)
   const last = ORDER_STEPS.length - 1
 
   return (
-    <ol className="flex flex-col md:flex-row" aria-label="Tiến trình đơn hàng">
+    <ol aria-label={ORDER_LOOKUP_COPY.progressAria} className="m-0 flex list-none flex-col p-0 md:flex-row">
       {ORDER_STEPS.map((step, i) => {
-        const reached = i <= current
-        const isCurrent = i === current
-        const linkDone = i < current
+        const done = i < at
+        const now = i === at
+        const reached = done || now
         return (
           <li
             key={step.status}
-            aria-current={isCurrent ? 'step' : undefined}
-            className="relative flex items-center gap-3 pb-5 last:pb-0 md:flex-1 md:flex-col md:items-start md:gap-2.5 md:pb-0"
+            aria-current={now ? 'step' : undefined}
+            className={`relative flex flex-1 flex-row items-center gap-3 md:flex-col md:gap-2 md:text-center ${i < last ? 'pb-5 md:pb-0' : ''}`}
           >
             {i < last && (
-              <span
-                aria-hidden
-                className="absolute left-[11px] top-6 bottom-0 w-px md:hidden"
-                style={{ background: linkDone ? 'var(--accent)' : 'var(--border)' }}
-              />
-            )}
-            {i < last && (
-              <span
-                aria-hidden
-                className="absolute left-[30px] right-0 top-[11px] hidden h-px md:block"
-                style={{ background: linkDone ? 'var(--accent)' : 'var(--border)' }}
-              />
+              <>
+                <span aria-hidden="true" className="absolute bottom-0 left-[17px] top-9 w-0.5 md:hidden" style={{ background: done ? 'var(--accent)' : 'var(--border)' }} />
+                <span
+                  aria-hidden="true"
+                  className="absolute top-[17px] hidden h-0.5 md:block"
+                  style={{ left: 'calc(50% + 22px)', width: 'calc(100% - 44px)', background: done ? 'var(--accent)' : 'var(--border)' }}
+                />
+              </>
             )}
             <span
-              className="relative grid h-6 w-6 shrink-0 place-items-center rounded-full text-[12px] font-semibold"
+              aria-hidden="true"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[16px] font-bold"
               style={{
-                background: reached ? 'var(--accent)' : 'var(--bg-surface-alt)',
-                color: reached ? 'var(--primitive-white)' : 'var(--text-muted)',
-                border: reached ? 'none' : '1px solid var(--border)',
-                boxShadow: isCurrent ? '0 0 0 3px var(--accent-subtle)' : undefined,
+                background: reached ? 'var(--accent)' : 'var(--bg-card)',
+                color: reached ? 'var(--on-accent, var(--primitive-ivory-50))' : 'var(--text-secondary)',
+                border: reached ? 'none' : '2px solid var(--border-control)',
+                boxShadow: now ? '0 0 0 4px var(--accent-subtle)' : undefined,
               }}
             >
-              {reached ? '✓' : i + 1}
+              {done ? '✓' : i + 1}
             </span>
-            <span
-              className="text-[14px]"
-              style={{
-                color: reached ? 'var(--text-primary)' : 'var(--text-muted)',
-                fontWeight: isCurrent ? 600 : 400,
-              }}
-            >
-              {step.label}
-            </span>
+            <span className={`text-[16px] leading-[22px] ${now ? 'font-bold text-[var(--accent)]' : ''}`}>{step.label}</span>
           </li>
         )
       })}

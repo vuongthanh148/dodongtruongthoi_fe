@@ -2,35 +2,33 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
 import { Container } from '@/components/layout/Container'
 import { Footer } from '@/components/layout/Footer'
 import { DeskHeader } from '@/components/layout/Header'
-import { MenuDrawer } from '@/components/layout/MenuDrawer'
+import { PageHead } from '@/components/layout/PageHead'
 import { TopBar } from '@/components/layout/TopBar'
-import { ArtPiece } from '@/components/ui/ArtPiece'
 import { BottomActionBar } from '@/components/ui/BottomActionBar'
+import { LineThumb } from '@/components/checkout/LineThumb'
+import { Totals } from '@/components/checkout/Totals'
+import { ZaloLink } from '@/components/checkout/ZaloLink'
 import { getCartItems, removeCartItem, setCartItems } from '@/lib/storage'
 import { dropLinePrice, fetchLivePrices, type CartLinePrice } from '@/lib/cart-prices'
-import { campaignEndLine } from '@/lib/campaign-price'
+import { changeOptionsHref, specRows } from '@/lib/cart-specs'
+import { TRUST_TICKS } from '@/lib/delivery'
 import { formatVnd } from '@/lib/format'
 import { CART_COPY } from '@/lib/content-data'
+import { shortTitle } from '@/lib/short-title'
 import type { CartItem } from '@/lib/types'
-import { attrLabels } from '@/lib/variant-labels'
 
-const CTA_LINK_CLASS =
-  'inline-flex h-[50px] w-full items-center justify-center rounded-[6px] bg-[var(--accent)] px-5 font-body text-[15px] font-semibold text-white no-underline'
-
-function QtyStepper({ value, onChange }: { value: number; onChange: (next: number) => void }) {
-  const btn =
-    'flex h-11 w-11 items-center justify-center text-[16px] text-[var(--text-primary)] hover:text-[var(--accent)] disabled:cursor-not-allowed'
+function QtyStepper({ name, value, onChange }: { name: string; value: number; onChange: (next: number) => void }) {
+  const btn = 'h-11 w-11 text-[18px] hover:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-40'
   return (
-    <div className="inline-flex items-center overflow-hidden rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-card)]">
+    <div role="group" aria-label={CART_COPY.qtyGroup(name)} className="flex w-fit items-center overflow-hidden rounded-[8px] border border-[var(--border-control)] bg-[var(--bg-card)]">
       <button type="button" className={btn} onClick={() => onChange(value - 1)} disabled={value <= 1} aria-label={CART_COPY.decrease}>
         −
       </button>
-      <span className="w-9 text-center font-body text-[15px] font-semibold tabular-nums text-[var(--text-primary)]" aria-live="polite">
+      <span className="w-11 text-center text-[18px] font-semibold tabular-nums" aria-live="polite">
         {value}
       </span>
       <button type="button" className={btn} onClick={() => onChange(value + 1)} aria-label={CART_COPY.increase}>
@@ -42,7 +40,6 @@ function QtyStepper({ value, onChange }: { value: number; onChange: (next: numbe
 
 interface CartLineProps {
   item: CartItem
-  index: number
   line: CartLinePrice | undefined
   onRemove: () => void
   onQuantity: (next: number) => void
@@ -50,129 +47,78 @@ interface CartLineProps {
 
 function CartLine({ item, line, onRemove, onQuantity }: CartLineProps) {
   const unavailable = line?.available === false
-  const imageSrc = line?.imageUrl ?? item.variantImageUrl
-  const campaign = line?.campaign ?? null
-  const unitPrice = line?.price ?? item.unitPrice
-  const lineTotal = unitPrice * item.quantity
-  // Stored at add-to-cart time on sale, and the campaign has since ended: show the list price.
-  const expired = !!line && !campaign && item.unitPrice < line.listPrice
-  const endLine = campaign ? campaignEndLine(campaign) : null
-  const attrs = attrLabels(item.selectedAttrs)
-  const meta = [item.sizeLabel, ...attrs].filter(Boolean).join(' · ')
-  const title = item.productTitle || item.productId
-  const art = (pad: number) => (
-    <ArtPiece
-      bg={(item.selectedAttrs?.['bg_tone'] as 'gold' | 'red' | 'bronze' | 'dark' | undefined) ?? 'gold'}
-      frame={(item.selectedAttrs?.['frame'] as 'bronze' | 'gold' | 'dark' | 'carved' | undefined) ?? 'bronze'}
-      label=""
-      pad={pad}
-      aspect="4/3"
-      imgSrc={imageSrc}
-    />
-  )
+  const unit = line?.price ?? item.unitPrice
+  const name = shortTitle(item.productTitle || item.productId)
+  const specs = specRows(item.sizeLabel, item.selectedAttrs)
+  const href = changeOptionsHref(item.productId, item.sizeId, line?.sizeCode, item.selectedAttrs)
 
-  const priceBlock = (
-    <div className="flex flex-col items-end gap-1 text-right">
-      {campaign && line && (
-        <div className="flex items-center gap-2">
-          <s className="text-[13px] tabular-nums text-[var(--text-muted-strong)]">{formatVnd(line.listPrice * item.quantity)}</s>
-          <span className="inline-flex h-6 items-center rounded-[4px] bg-[var(--accent)] px-1.5 font-body text-[13px] font-bold text-white tabular-nums">
-            −{line.percent}%
-          </span>
-        </div>
-      )}
+  const price = (
+    <div className="md:text-right">
       {unavailable ? (
-        <span className="text-[14px] font-semibold text-[var(--accent)]">Không có</span>
+        <div className="text-[20px] font-semibold leading-[30px] text-[var(--accent)]">{CART_COPY.unavailableLine}</div>
       ) : (
-        <span className="price-num text-[16px] md:text-[18px]">{formatVnd(lineTotal)}</span>
+        <div className="price-num whitespace-nowrap text-[20px] leading-[30px] md:text-[22px]">{formatVnd(unit * item.quantity)}</div>
+      )}
+      {!unavailable && item.quantity > 1 && (
+        <div className="whitespace-nowrap text-[14px] leading-5 text-[var(--text-muted-strong)]">
+          {formatVnd(unit)} × {item.quantity}
+        </div>
       )}
     </div>
   )
-
-  const notices = (
-    <>
-      {unavailable && (
-        <p role="alert" className="rounded-[6px] bg-[var(--accent-subtle)] px-3 py-2 text-[13px] font-semibold leading-[1.5] text-[var(--accent)]">
-          Phiên bản này hiện không có. Vui lòng đổi tùy chọn hoặc xóa khỏi giỏ.
-        </p>
-      )}
-      {expired && (
-        <p role="status" className="rounded-[6px] bg-[var(--bg-surface-alt)] px-3 py-2 text-[13px] leading-[1.5] text-[var(--text-secondary)]">
-          {CART_COPY.endedNotice}
-        </p>
-      )}
-      {endLine?.soon && (
-        <p className="text-[13px] font-semibold text-[var(--accent)]">{endLine.text}</p>
-      )}
-      {campaign && !endLine?.soon && <p className="text-[13px] text-[var(--text-muted-strong)]">{campaign.name}</p>}
-    </>
+  const links = (
+    <div className="flex gap-6">
+      <Link href={href} className="inline-flex min-h-11 min-w-11 items-center text-[16px] underline">
+        {CART_COPY.changeOptions}
+      </Link>
+      <button type="button" onClick={onRemove} aria-label={CART_COPY.removeAria(name)} className="inline-flex min-h-11 min-w-11 items-center text-[16px] text-[var(--text-muted-strong)] underline">
+        {CART_COPY.remove}
+      </button>
+    </div>
   )
+  const stepper = <QtyStepper name={name} value={item.quantity} onChange={onQuantity} />
 
   return (
-    <>
-      {/* Mobile and tablet: item card */}
-      <div className="flex flex-col gap-3 rounded-[10px] border border-[var(--border)] bg-[var(--bg-card)] p-4 lg:hidden md:p-5">
-        <div className="grid grid-cols-[80px_minmax(0,1fr)] gap-3.5 md:grid-cols-[96px_minmax(0,1fr)] md:gap-4">
-          <div className="overflow-hidden rounded-[8px] bg-[var(--bg-surface)] p-1.5">{art(4)}</div>
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0 font-body text-[15px] font-semibold leading-[1.3] text-[var(--text-primary)]">{title}</div>
-              <button
-                type="button"
-                onClick={onRemove}
-                aria-label={CART_COPY.remove}
-                className="-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center text-[20px] leading-none text-[var(--text-muted-strong)] hover:text-[var(--accent)]"
-              >
-                ×
-              </button>
-            </div>
-            {meta && <div className="text-[13px] leading-[1.4] text-[var(--text-muted-strong)]">{meta}</div>}
-            <Link href={`/products/${item.productId}`} className="inline-flex min-h-11 w-fit items-center text-[13px] text-[var(--accent)] underline">
-              {CART_COPY.changeOptions}
-            </Link>
-            {notices}
-          </div>
+    <li className="dd-card p-4 md:p-6">
+      <div className="grid gap-4 md:grid-cols-[220px_minmax(0,1fr)_auto] md:gap-5 lg:grid-cols-[260px_minmax(0,1fr)_auto] lg:gap-7">
+        <div className="aspect-[2/1] md:aspect-[3/2]">
+          <LineThumb item={item} src={line?.imageUrl ?? item.variantImageUrl} alt={name} />
         </div>
-        <div className="flex items-center justify-between gap-3">
-          <QtyStepper value={item.quantity} onChange={onQuantity} />
-          {priceBlock}
+        <div className="flex min-w-0 flex-col gap-4 md:gap-3">
+          <h2 className="m-0 text-[20px] font-semibold leading-[1.35] md:text-[22px]">{name}</h2>
+          <dl className="m-0 grid gap-1.5 text-[16px] leading-6">
+            {specs.map((row) => (
+              <div key={row.label} className="grid grid-cols-[104px_minmax(0,1fr)] gap-3">
+                <dt className="text-[var(--text-muted-strong)]">{row.label}</dt>
+                <dd className="m-0">{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+          {unavailable && (
+            <p role="alert" className="m-0 text-[16px] font-semibold text-[var(--accent)]">
+              {CART_COPY.unavailableNotice}
+            </p>
+          )}
+          <div className="flex items-center justify-between gap-3 md:hidden">
+            {price}
+            {stepper}
+          </div>
+          <div className="md:hidden">{links}</div>
+          <div className="hidden md:block">{links}</div>
+        </div>
+        <div className="hidden flex-col items-end justify-between gap-4 md:flex">
+          {price}
+          {stepper}
         </div>
       </div>
-
-      {/* Desktop: table row */}
-      <div className="hidden items-center gap-5 border-b border-[var(--border-soft)] px-4 py-4 last:border-b-0 lg:grid lg:grid-cols-[minmax(0,1fr)_126px_130px_44px] xl:grid-cols-[minmax(0,1fr)_140px_150px_44px]">
-        <div className="flex min-w-0 items-center gap-[18px]">
-          <div className="w-[120px] shrink-0 overflow-hidden rounded-[8px] bg-[var(--bg-surface)] p-1.5">{art(5)}</div>
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <div className="font-body text-[18px] font-semibold leading-[1.25] text-[var(--text-primary)]">{title}</div>
-            {meta && <div className="text-[13px] text-[var(--text-muted-strong)]">{meta}</div>}
-            <Link href={`/products/${item.productId}`} className="inline-flex min-h-11 w-fit items-center text-[13px] text-[var(--accent)] underline">
-              {CART_COPY.changeOptions}
-            </Link>
-            {notices}
-          </div>
-        </div>
-        <QtyStepper value={item.quantity} onChange={onQuantity} />
-        <div className="flex justify-end">{priceBlock}</div>
-        <button
-          type="button"
-          onClick={onRemove}
-          aria-label={CART_COPY.remove}
-          className="flex h-11 w-11 items-center justify-center text-[22px] leading-none text-[var(--text-muted-strong)] hover:text-[var(--accent)]"
-        >
-          ×
-        </button>
-      </div>
-    </>
+    </li>
   )
 }
 
 export default function CartPage() {
-  const router = useRouter()
   const [items, setItems] = useState<CartItem[]>([])
   const [loaded, setLoaded] = useState(false)
   const [linePrices, setLinePrices] = useState<Record<number, CartLinePrice>>({})
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   useEffect(() => {
     const stored = getCartItems()
@@ -210,119 +156,85 @@ export default function CartPage() {
   const linePrice = (item: CartItem, index: number) => linePrices[index]?.price ?? item.unitPrice
   const hasUnavailable = items.some((_, i) => linePrices[i]?.available === false)
   const subtotal = items.reduce((sum, item, i) => sum + linePrice(item, i) * item.quantity, 0)
-
-  const emptyState = (
-    <div className="flex flex-col items-center px-6 py-16 text-center md:py-20">
-      <svg width={64} height={64} viewBox="0 0 24 24" fill="none" stroke="var(--border)" strokeWidth="1.2" className="mb-4" aria-hidden="true">
-        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-        <path d="M3 6h18M16 10a4 4 0 0 1-8 0" />
-      </svg>
-      <h1 className="font-heading text-[26px] font-semibold leading-[1.15] text-[var(--text-primary)] md:text-[30px]">{CART_COPY.emptyTitle}</h1>
-      <p className="mb-6 mt-2.5 max-w-[420px] text-[15px] leading-[1.6] text-[var(--text-muted-strong)]">{CART_COPY.emptyBody}</p>
-      <Link
-        href="/"
-        className="inline-flex h-[50px] items-center justify-center rounded-[6px] bg-[var(--accent)] px-[22px] font-body text-[15px] font-semibold text-white no-underline"
-      >
-        {CART_COPY.emptyCta}
-      </Link>
-    </div>
+  // A live campaign applies to some line, or one that was on sale when added has ended since.
+  const promoOn = items.some((_, i) => !!linePrices[i]?.campaign)
+  const promoEnded = items.some((it, i) => {
+    const l = linePrices[i]
+    return !!l && !l.campaign && it.unitPrice < l.listPrice
+  })
+  const notice = (text: { lead: string; rest: string }) => (
+    <p role="status" className="dd-card m-0 mb-3 px-4 py-3 text-[16px]">
+      <b>{text.lead}</b> {text.rest}
+    </p>
   )
 
   return (
-    <div className="paper dd-page flex min-h-screen flex-col bg-[var(--bg-page)] pb-24 md:pb-0">
+    <div className="paper dd-page flex min-h-screen flex-col bg-[var(--bg-page)] pb-[calc(69px+env(safe-area-inset-bottom,0px))] lg:pb-0">
       <DeskHeader />
-      <TopBar
-        title={CART_COPY.title}
-        onMenu={() => setIsMenuOpen(true)}
-        onOpenSaved={() => router.push('/saved')}
-      />
-      <MenuDrawer open={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
+      <TopBar />
       <Breadcrumbs items={[{ label: 'Trang chủ', href: '/' }, { label: CART_COPY.title }]} />
+      <PageHead title={CART_COPY.title} />
       <Container>
-
-        {!loaded ? null : items.length === 0 ? (
-          emptyState
-        ) : (
+        {!loaded ? null : (
           <>
-            <h1 className="m-0 mb-3 text-[22px] font-semibold leading-[1.4] text-[var(--text-primary)] md:text-[28px]">
-              {CART_COPY.title}{' '}
-              <span className="text-[14px] font-normal text-[var(--text-muted-strong)]">
-                ({items.length} {CART_COPY.countSuffix})
-              </span>
-            </h1>
-
-            <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6 xl:grid-cols-[minmax(0,1fr)_440px]">
-              <section
-                aria-label={CART_COPY.listLabel}
-                className="flex min-w-0 flex-col gap-3 md:gap-4 lg:gap-0 lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-[var(--border)] lg:bg-[var(--bg-card)]"
-              >
-                <div className="label-mono hidden border-b border-[var(--border)] px-6 py-3.5 text-[var(--text-muted-strong)] lg:grid lg:grid-cols-[minmax(0,1fr)_126px_130px_44px] lg:gap-5 xl:grid-cols-[minmax(0,1fr)_140px_150px_44px]">
-                  <span>{CART_COPY.colProduct}</span>
-                  <span>{CART_COPY.colQty}</span>
-                  <span className="text-right">{CART_COPY.colTotal}</span>
-                  <span />
+            {promoEnded && notice(CART_COPY.promoEnded)}
+            {promoOn && notice(CART_COPY.promoOn)}
+            {items.length === 0 ? (
+              <div className="dd-card flex flex-col items-center gap-3 px-4 py-8">
+                <h2 className="m-0 font-body text-[18px] font-semibold leading-[26px]">{CART_COPY.emptyTitle}</h2>
+                <Link href="/products" className="dd-btn dd-btn-solid h-12 px-6">
+                  {CART_COPY.emptyCta}
+                </Link>
+              </div>
+            ) : (
+              <div className="grid items-start gap-3 md:gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
+                <div className="flex min-w-0 flex-col gap-3">
+                  <ul aria-label={CART_COPY.listLabel} className="m-0 grid list-none gap-3 p-0 md:gap-4">
+                    {items.map((item, index) => (
+                      <CartLine
+                        key={`${item.productId}-${item.sizeId ?? ''}-${index}`}
+                        item={item}
+                        line={linePrices[index]}
+                        onRemove={() => handleRemove(index)}
+                        onQuantity={(next) => handleUpdateQuantity(index, next)}
+                      />
+                    ))}
+                  </ul>
+                  <Link href="/products" className="inline-flex min-h-11 items-center self-start text-[16px] font-semibold text-[var(--accent)] underline">
+                    {CART_COPY.continueShopping}
+                  </Link>
                 </div>
 
-                {items.map((item, index) => (
-                  <CartLine
-                    key={`${item.productId}-${item.sizeId ?? ''}-${index}`}
-                    item={item}
-                    index={index}
-                    line={linePrices[index]}
-                    onRemove={() => handleRemove(index)}
-                    onQuantity={(next) => handleUpdateQuantity(index, next)}
-                  />
-                ))}
-
-                <Link
-                  href="/products"
-                  className="flex min-h-11 items-center px-1 font-body text-[14px] font-semibold text-[var(--accent)] no-underline lg:px-6 lg:py-[18px]"
-                >
-                  {CART_COPY.continueShopping}
-                </Link>
-              </section>
-
-              <aside className="lg:sticky lg:top-[92px]">
-                <div className="flex flex-col gap-4 rounded-[10px] border border-[var(--border)] bg-[var(--bg-card)] p-4 text-[var(--text-primary)] md:p-6">
-                  <h2 className="font-body text-[18px] font-semibold xl:text-[20px]">{CART_COPY.summaryTitle}</h2>
-                  <dl className="flex flex-col gap-2.5 text-[14px]">
-                    <div className="flex justify-between gap-4">
-                      <dt className="text-[var(--text-muted-strong)]">{CART_COPY.subtotal}</dt>
-                      <dd className="tabular-nums">{formatVnd(subtotal)}</dd>
-                    </div>
-                    <div className="flex justify-between gap-4">
-                      <dt className="text-[var(--text-muted-strong)]">{CART_COPY.shipping}</dt>
-                      <dd>{CART_COPY.shippingValue}</dd>
-                    </div>
-                  </dl>
-                  <div className="h-px bg-[var(--border-soft)]" />
-                  <div className="flex items-baseline justify-between gap-4">
-                    <span className="font-body text-[16px] font-semibold">{CART_COPY.total}</span>
-                    <span className="price-num text-[24px] md:text-[26px]">{formatVnd(subtotal)}</span>
-                  </div>
-                  {/* Below md the BottomActionBar carries the CTA */}
-                  <div className="hidden md:block">
+                <aside className="dd-card grid items-start gap-6 p-4 md:grid-cols-2 md:gap-10 md:p-6 lg:sticky lg:top-[113px] lg:grid-cols-1 lg:gap-6">
+                  <div className="grid gap-4">
+                    <h2 className="m-0 font-body text-[20px] font-semibold leading-[26px]">{CART_COPY.summaryTitle}</h2>
+                    <Totals total={subtotal} />
+                    {hasUnavailable && (
+                      <p role="alert" className="m-0 text-[16px] font-semibold text-[var(--accent)]">
+                        {CART_COPY.unavailableCart}
+                      </p>
+                    )}
                     {hasUnavailable ? (
-                      <button type="button" disabled className={`${CTA_LINK_CLASS} cursor-not-allowed opacity-50`}>
+                      <button type="button" disabled className="dd-btn dd-btn-solid hidden h-14 cursor-not-allowed text-[18px] opacity-50 lg:flex">
                         {CART_COPY.checkout}
                       </button>
                     ) : (
-                      <Link href="/checkout" className={CTA_LINK_CLASS}>
+                      <Link href="/checkout" className="dd-btn dd-btn-solid hidden h-14 text-[18px] lg:flex">
                         {CART_COPY.checkout}
                       </Link>
                     )}
                   </div>
-                  {hasUnavailable && (
-                    <p role="alert" className="text-[13px] font-semibold text-[var(--accent)]">
-                      Giỏ có sản phẩm không còn bán ở phiên bản đã chọn. Vui lòng đổi tùy chọn hoặc xóa để tiếp tục.
-                    </p>
-                  )}
-                  <p className="border-t border-[var(--border-soft)] pt-3 text-[13px] leading-[1.5] text-[var(--text-muted-strong)]">
-                    {CART_COPY.staffNote}
-                  </p>
-                </div>
-              </aside>
-            </div>
+                  <ul className="m-0 grid list-none gap-2.5 border-t border-[var(--border-soft)] p-0 pt-5 text-[16px] leading-6 md:border-t-0 md:pt-[42px] lg:border-t lg:pt-5">
+                    {TRUST_TICKS.map((t) => (
+                      <li key={t} className="flex gap-2.5">
+                        <span aria-hidden="true" className="font-bold text-[var(--accent)]">✓</span>
+                        {t}
+                      </li>
+                    ))}
+                  </ul>
+                </aside>
+              </div>
+            )}
           </>
         )}
       </Container>
@@ -332,9 +244,12 @@ export default function CartPage() {
 
       {loaded && items.length > 0 && (
         <BottomActionBar
+          large
+          hideFrom="lg"
           totalLabel={CART_COPY.total}
           totalValue={formatVnd(subtotal)}
           ctaLabel={CART_COPY.checkout}
+          extraActions={<ZaloLink />}
           {...(hasUnavailable ? { ctaDisabled: true } : { ctaHref: '/checkout' })}
         />
       )}

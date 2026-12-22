@@ -8,8 +8,9 @@ import { GIFTS_FOR_PARENTS_POST } from '@/lib/blog-gifts-for-parents'
 import { MEANING_OF_COI_NGUON_POST } from '@/lib/blog-meaning-of-coi-nguon'
 import { HOUSEWARMING_GIFTS_POST } from '@/lib/blog-housewarming-gifts'
 import { CHOOSE_COI_NGUON_POST } from '@/lib/blog-choose-coi-nguon'
-import { SHOW_ENGRAVE } from '@/lib/features'
-import { DELIVERY_FREE_SHORT, DELIVERY_TIME, INSTALL_FAQ_A, INSTALL_FAQ_Q, INSTALL_SHORT } from '@/lib/delivery'
+import { HOW_TO_HANG_POST } from '@/lib/blog-how-to-hang'
+import { siteFaq } from '@/lib/pdp-faq'
+import { DELIVERY_FREE_SHORT } from '@/lib/delivery'
 
 export interface BlogSection {
   heading: string
@@ -39,11 +40,15 @@ export interface BlogPost {
     note?: string
   }
   heroImage?: { src: string; alt: string }
+  /** Key of a body component that replaces intro/sections (components/content/HangArticleBody.tsx). */
+  custom?: 'how-to-hang'
   // Optional reference table shown in the article's info card (board: article-*).
   table?: { title: string; rows: { label: string; value: string }[] }
 }
 
 export interface ContentPageMeta {
+  /** h1 of the loading and error states (StatePage in the design). */
+  title: string
   topTitle: string
   crumbs: { label: string; href?: string }[]
   withVisit: boolean
@@ -53,31 +58,37 @@ export interface ContentPageMeta {
 // (loading.tsx / error.tsx) so both render the same header, title and breadcrumbs.
 export const CONTENT_PAGE_META = {
   blog: {
+    title: 'Cẩm nang',
     topTitle: 'Cẩm nang',
     crumbs: [{ label: 'Trang chủ', href: '/' }, { label: 'Cẩm nang' }],
     withVisit: true,
   },
   article: {
+    title: 'Cẩm nang',
     topTitle: 'Cẩm nang',
-    crumbs: [{ label: 'Trang chủ', href: '/' }, { label: 'Cẩm nang', href: '/guides' }, { label: '…' }],
+    crumbs: [{ label: 'Trang chủ', href: '/' }, { label: 'Bài viết' }],
     withVisit: true,
   },
   contact: {
+    title: 'Liên hệ',
     topTitle: 'Liên hệ',
     crumbs: [{ label: 'Trang chủ', href: '/' }, { label: 'Liên hệ' }],
     withVisit: false,
   },
   faq: {
+    title: 'Câu hỏi thường gặp',
     topTitle: 'Câu Hỏi Thường Gặp',
     crumbs: [{ label: 'Trang chủ', href: '/' }, { label: 'Câu hỏi thường gặp' }],
     withVisit: true,
   },
   guide: {
+    title: 'Hướng dẫn mua hàng',
     topTitle: 'Hướng Dẫn Mua Hàng',
     crumbs: [{ label: 'Trang chủ', href: '/' }, { label: 'Hướng dẫn mua hàng' }],
     withVisit: true,
   },
   craft: {
+    title: 'Làng nghề Đại Bái',
     topTitle: 'Giới thiệu',
     crumbs: [{ label: 'Trang chủ', href: '/' }, { label: 'Giới thiệu' }],
     withVisit: true,
@@ -108,87 +119,21 @@ export const FAQ_COPY = {
   sub: 'Chưa thấy câu trả lời? Gọi 0912.015.596 hoặc nhắn Zalo.',
 }
 
-export const FAQ_ITEMS: { q: string; a: string }[] = [
-  {
-    q: 'Sản phẩm có bảo hành không?',
-    a: 'Có. Tấm nền đồng bảo hành trọn đời, khung gỗ bảo hành 10 năm.',
-  },
-  {
-    q: 'Giao hàng mất bao lâu?',
-    a: `${DELIVERY_TIME} Bạn được kiểm tra hàng rồi mới thanh toán.`,
-  },
-  { q: INSTALL_FAQ_Q, a: INSTALL_FAQ_A },
-  SHOW_ENGRAVE
-    ? {
-        q: 'Có khắc tên, khắc logo hoặc đặt kích thước riêng được không?',
-        a: 'Khắc tên, khắc logo theo yêu cầu thì có. Nếu tường nhà cần kích thước khác ba cỡ chuẩn (90x170, 127x237, 155x255), bạn gửi kích thước cho shop, nhân viên sẽ kiểm tra giá và khả năng làm.',
-      }
-    : {
-        q: 'Có làm kích thước riêng không?',
-        a: 'Gửi kích thước cho shop. Shop kiểm tra có làm được không rồi báo giá.',
-      },
-  {
-    q: 'Sản phẩm có phải đồng thật không?',
-    a: 'Sản phẩm được chế tác từ đồng với quy trình thủ công tại làng nghề Đại Bái, có tư vấn chi tiết từng chất liệu khi đặt hàng.',
-  },
-  {
-    q: 'Cách bảo quản đồ đồng?',
-    a: 'Giữ nơi khô ráo, lau bằng khăn mềm, tránh hóa chất mạnh. Định kỳ đánh bóng theo hướng dẫn từ xưởng để giữ độ sáng bóng.',
-  },
-  {
-    q: 'Cách thanh toán?',
-    a: 'Khi đặt hàng, bạn chọn thanh toán khi nhận hàng (sau khi kiểm tra hàng), chuyển khoản, hoặc thanh toán tại showroom. Không thu phí thêm.',
-  },
-  {
-    q: 'Nhận hàng thấy có vấn đề thì sao?',
-    a: 'Bạn được kiểm tra hàng rồi mới thanh toán. Nếu có vấn đề khi nhận hàng, nhắn Zalo hoặc gọi hotline 0912.015.596, shop sẽ hỗ trợ.',
-  },
-]
+// Same list as FAQ_ALL in the design; the strings are shared with the product page (lib/pdp-faq.ts).
+export const FAQ_ITEMS: { q: string; a: string }[] = siteFaq()
 
 export const GUIDE_COPY = {
   title: 'Hướng dẫn mua hàng',
 }
 
-export const GUIDE_STEPS: { n: number; title: string; subtitle: string; body: string; steps?: string[] }[] = [
+export const GUIDE_STEPS: { title: string; body: string }[] = [
+  { title: 'Chọn kích thước', body: 'Đo chỗ treo, rồi chọn 90×170, 127×237 hoặc 155×255 cm.' },
+  { title: 'Chọn chất liệu', body: 'Khung gỗ sồi, hương đá hoặc lim. Đồng vàng hoặc đồng đỏ. Hàng thường hoặc chạm kĩ hơn.' },
+  { title: 'Đặt hàng', body: 'Đặt trên web, gọi hoặc nhắn Zalo. Không cần tạo tài khoản.' },
+  { title: 'Xác nhận đơn', body: 'Shop gọi lại để xác nhận giá và địa chỉ.' },
   {
-    n: 1,
-    title: 'Chọn kích thước phù hợp',
-    subtitle: 'Dựa trên diện tích tường và không gian',
-    body: 'Với phòng khách nhỏ, ưu tiên kích thước vừa để tạo điểm nhấn tinh tế. Với không gian lớn, bạn có thể chọn tác phẩm kích thước lớn hoặc bộ đôi cân xứng.',
-    steps: [
-      'Đo chiều rộng bức tường định treo, trừ hao hai bên để tranh không chạm cạnh.',
-      'Ướm thử tỉ lệ: tranh nên chiếm khoảng 60–75% chiều rộng khoảng tường trống.',
-      'Phòng trần thấp nên chọn tranh ngang; hành lang, cầu thang hợp tranh đứng.',
-    ],
-  },
-  {
-    n: 2,
-    title: 'Chọn đồng và khung',
-    subtitle: 'Tư vấn theo ánh sáng và màu nội thất',
-    body: 'Đồng vàng sáng và ấm, hợp hầu hết không gian; đồng đỏ trầm và sang, hợp nhà gỗ, phòng thờ. Khung gỗ sồi, hương đá hoặc lim. Nhân viên sẽ tư vấn theo ánh sáng và màu nội thất.',
-  },
-  {
-    n: 3,
-    title: 'Xác nhận đơn và thông tin giao nhận',
-    subtitle: 'Qua hotline hoặc Zalo',
-    body: 'Liên hệ qua hotline hoặc Zalo để xác nhận biến thể, giá, thời gian hoàn thiện và địa chỉ giao hàng. Đơn hàng được xác nhận qua điện thoại.',
-  },
-  {
-    n: 4,
-    title: 'Thanh toán',
-    subtitle: 'Khi nhận hàng, chuyển khoản hoặc tại showroom',
-    body: 'Bạn chọn thanh toán khi nhận hàng, chuyển khoản hoặc tại showroom. Không thu thêm phụ phí. Nếu chuyển khoản, thông tin tài khoản hiện ngay sau khi đặt hàng.',
-  },
-  {
-    n: 5,
-    title: 'Nhận hàng và lắp đặt',
-    subtitle: 'Hỗ trợ lắp đặt tận nơi',
-    body: `Kiểm tra kỹ khi nhận hàng. ${INSTALL_SHORT}. Có vấn đề khi nhận hàng, liên hệ hotline hoặc Zalo.`,
-    steps: [
-      'Kiểm tra mặt tranh, khung và góc cạnh trước khi ký nhận.',
-      'Đối chiếu kích thước và biến thể với đơn đã xác nhận.',
-      'Nhớ chế độ bảo hành: tấm nền đồng trọn đời, khung gỗ 10 năm.',
-    ],
+    title: 'Nhận hàng',
+    body: 'Giao miễn phí 3–7 ngày, lắp đặt miễn phí từ Nghệ An trở ra Bắc. Kiểm tra hàng trước khi thanh toán.',
   },
 ]
 
@@ -258,9 +203,9 @@ export const CRAFT_STORIES: { label: string; title: string; body: string; bg: 'b
 ]
 
 export const CONTENT_STATE_COPY = {
-  loading: 'Đang tải nội dung…',
-  errorTitle: 'Chưa tải được nội dung',
-  errorBody: 'Kết nối tới cửa hàng đang gián đoạn. Anh/chị thử tải lại, hoặc gọi để được tư vấn trực tiếp.',
+  loading: 'Đang tải',
+  errorTitle: 'Không tải được trang',
+  errorBody: 'Lỗi kết nối. Vui lòng thử lại.',
   contactErrorTitle: 'Chưa tải được bản đồ và thông tin',
   contactErrorBody: 'Anh/chị vẫn có thể gọi hoặc nhắn Zalo cho cửa hàng. Địa chỉ: Làng nghề Đại Bái, Gia Bình, Bắc Ninh.',
   retry: 'Thử lại',
@@ -268,12 +213,13 @@ export const CONTENT_STATE_COPY = {
   zalo: 'Nhắn Zalo',
 }
 
-export const BLOG_TAGS = ['Tất cả', 'Văn hoá', 'Quà tặng', 'Kinh nghiệm'] as const
+export const BLOG_TAGS = ['Tất cả', 'Kinh nghiệm', 'Văn hoá', 'Quà tặng'] as const
 
 export const BLOG_POSTS: BlogPost[] = [
   CHOOSE_COI_NGUON_POST,
-  GIFTS_FOR_PARENTS_POST,
+  HOW_TO_HANG_POST,
   MEANING_OF_COI_NGUON_POST,
+  GIFTS_FOR_PARENTS_POST,
   HOUSEWARMING_GIFTS_POST,
 ]
 
@@ -567,52 +513,71 @@ export const SAVED_SYNC_COPY = {
 export const CART_COPY = {
   title: 'Giỏ hàng',
   countSuffix: 'sản phẩm',
-  colProduct: 'Sản phẩm',
-  colQty: 'Số lượng',
-  colTotal: 'Thành tiền',
   listLabel: 'Sản phẩm trong giỏ',
   changeOptions: 'Đổi tùy chọn',
   remove: 'Xóa',
-  decrease: 'Giảm số lượng',
-  increase: 'Tăng số lượng',
-  continueShopping: '← Tiếp tục mua sắm',
-  endedNotice: 'Khuyến mãi đã kết thúc, giá được cập nhật.',
+  removeAria: (name: string) => `Xóa ${name}`,
+  qtyGroup: (name: string) => `Số lượng ${name}`,
+  decrease: 'Bớt một',
+  increase: 'Thêm một',
+  continueShopping: '← Tiếp tục mua hàng',
+  promoEnded: { lead: 'Ưu đãi đã kết thúc.', rest: 'Giá trong giỏ là giá hiện tại.' },
+  promoOn: { lead: 'Đang có ưu đãi.', rest: 'Shop báo giá ưu đãi khi gọi xác nhận.' },
   summaryTitle: 'Tóm tắt đơn hàng',
   subtotal: 'Tạm tính',
   shipping: 'Phí giao hàng',
   shippingValue: 'Miễn phí',
   total: 'Tổng cộng',
-  checkout: 'Tiến hành đặt hàng',
-  staffNote: 'Nhân viên sẽ liên hệ xác nhận đơn với anh/chị trong thời gian sớm nhất, shop phục vụ 24/24.',
-  emptyTitle: 'Giỏ hàng trống',
-  emptyBody: 'Khám phá bộ sưu tập tranh đồng và đỉnh đồng truyền thống.',
-  emptyCta: 'Tiếp tục mua sắm',
+  checkout: 'Đặt hàng',
+  zalo: 'Zalo',
+  zaloAria: 'Nhắn Zalo',
+  unavailableLine: 'Không có',
+  unavailableNotice: 'Phiên bản này hiện không có. Vui lòng đổi tùy chọn hoặc xóa khỏi giỏ.',
+  unavailableCart: 'Giỏ có sản phẩm không còn bán ở phiên bản đã chọn. Vui lòng đổi tùy chọn hoặc xóa để tiếp tục.',
+  emptyTitle: 'Giỏ hàng đang trống',
+  emptyCta: 'Xem tranh',
 }
 
 export const CHECKOUT_COPY = {
   title: 'Đặt hàng',
-  recipientTitle: 'Thông tin người nhận',
+  recipientTitle: 'Thông tin nhận hàng',
+  pickupTitle: 'Thông tin người nhận',
   nameLabel: 'Họ và tên',
-  namePlaceholder: 'Nguyễn Văn A',
   phoneLabel: 'Số điện thoại',
-  phonePlaceholder: '0912.345.678',
-  addressLabel: 'Địa chỉ giao hàng',
-  addressPlaceholder: 'Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành',
+  phoneHint: 'Shop sẽ gọi để xác nhận đơn.',
+  addressLabel: 'Địa chỉ nhận hàng',
+  addressHint: 'Số nhà, đường (thôn), phường xã, tỉnh thành.',
+  addNote: '+ Thêm ghi chú',
   noteLabel: 'Ghi chú',
-  notePlaceholder: 'Thời gian nhận, yêu cầu lắp đặt…',
-  paymentTitle: 'Thanh toán',
+  noteHint: 'Giờ nhận, loại tường nếu cần lắp đặt.',
+  paymentTitle: 'Phương thức thanh toán',
+  paymentAria: 'Cách thanh toán',
   methods: {
-    cod: { label: 'Thanh toán khi nhận', desc: 'Kiểm tra hàng rồi mới thanh toán' },
-    transfer: { label: 'Chuyển khoản', desc: 'Thông tin tài khoản hiện sau khi đặt hàng' },
-    showroom: { label: 'Tại showroom', desc: 'Làng Đại Bái' },
+    cod: { label: 'Thanh toán khi nhận hàng', desc: 'Được kiểm tra hàng trước.' },
+    transfer: { label: 'Chuyển khoản', desc: 'Nhận số tài khoản sau khi đặt.' },
+    showroom: { label: 'Tại showroom', desc: 'Làng Đại Bái, Gia Bình, Bắc Ninh.' },
   },
-  itemsTitle: 'Sản phẩm',
-  submit: 'Xác nhận đặt hàng',
+  processTitle: 'Quy trình giao hàng',
+  processAria: 'Sau khi đặt',
+  steps: {
+    cod: ['Gọi xác nhận đơn', 'Giao hàng 3–7 ngày', 'Kiểm tra hàng, thanh toán'],
+    transfer: ['Gọi xác nhận đơn', 'Giao hàng 3–7 ngày', 'Kiểm tra hàng'],
+    showroom: ['Gọi xác nhận, hẹn giờ', 'Xem tranh tại showroom', 'Thanh toán'],
+  },
+  orderTitle: 'Đơn hàng',
+  orderToggle: (n: number) => `Đơn hàng (${n} tranh)`,
+  editCart: 'Sửa giỏ hàng',
+  quantityShort: 'SL',
+  submit: 'Đặt hàng',
   submitting: 'Đang xử lý...',
-  back: '← Quay lại giỏ hàng',
   terms: 'Bằng việc đặt hàng, bạn đồng ý với chính sách bảo hành.',
   warrantyLink: 'Chính sách bảo hành',
-  staffNote: 'Nhân viên sẽ liên hệ xác nhận đơn với anh/chị trong thời gian sớm nhất, shop phục vụ 24/24.',
+  footerPolicy: 'Chính sách',
+  footerPrivacy: 'Bảo mật thông tin',
+  footerAddress: 'Xưởng và showroom: Làng Đại Bái, Gia Bình, Bắc Ninh',
+  hotline: 'Hotline',
+  unavailable: 'Giỏ có sản phẩm không còn bán ở phiên bản đã chọn. Vui lòng quay lại giỏ hàng để đổi tùy chọn.',
+  connection: 'Có lỗi khi kết nối. Vui lòng thử lại.',
 }
 
 export const BANK_COPY = {
@@ -643,19 +608,46 @@ export const BANK_COPY = {
 }
 
 export const CONFIRM_COPY = {
-  title: 'Đặt hàng thành công',
-  body: (phone: string) => `Đơn của bạn đã được ghi nhận. Chúng tôi sẽ gọi ${phone} để xác nhận.`,
-  trackEyebrow: 'Theo dõi đơn hàng',
-  trackBody: 'Xem tiến độ chế tác và giao hàng bất cứ lúc nào.',
-  phoneRowLabel: 'Số điện thoại',
-  codeRowLabel: 'Mã tra cứu',
-  trackHint: 'Mã tra cứu là mã đơn. Nhập cùng số điện thoại để xem đơn, không cần OTP.',
-  nextTitle: 'Điều gì tiếp theo?',
-  nextBody: 'Nhân viên sẽ liên hệ xác nhận đơn với anh/chị trong thời gian sớm nhất, shop phục vụ 24/24.',
-  track: 'Theo dõi đơn hàng',
-  continueShopping: 'Tiếp tục mua sắm',
-  itemsTitle: 'Đơn hàng của bạn',
-  paymentLabel: 'Thanh toán',
+  title: '✓ Đặt hàng thành công',
+  crumb: 'Đặt hàng thành công',
+  codeLabel: 'Mã tra cứu',
+  copy: 'Sao chép',
+  reminder: (phone: string) => `Chụp màn hình để lưu mã. Quên mã, gọi ${phone}.`,
+  nextTitle: 'Các bước tiếp theo',
+  // masked is the customer's own number, masked; null drops the number from the sentence.
+  next: {
+    cod: (masked: string | null) => [
+      masked ? `Shop gọi ${masked} để xác nhận đơn.` : 'Shop gọi để xác nhận đơn.',
+      'Giao hàng miễn phí, 3–7 ngày.',
+      'Kiểm tra hàng rồi thanh toán.',
+    ],
+    transfer: (masked: string | null) => [
+      'Chuyển khoản theo thông tin bên dưới.',
+      masked ? `Shop gọi ${masked} để xác nhận.` : 'Shop gọi để xác nhận.',
+      'Giao hàng miễn phí, 3–7 ngày.',
+    ],
+    showroom: () => ['Gọi xác nhận, hẹn giờ', 'Xem tranh tại showroom', 'Thanh toán'],
+  },
+  itemsTitle: 'Đơn hàng',
+  track: 'Tra cứu đơn hàng',
+  home: 'Về trang chủ',
+  bank: {
+    title: 'Thông tin chuyển khoản',
+    waiting: 'Chờ chuyển khoản',
+    loadingPill: 'Đang tải',
+    errorPill: '! Chưa tải được',
+    errorBody: 'Đơn hàng vẫn đã được ghi nhận. Thử lại, hoặc gọi shop để lấy số tài khoản.',
+    retry: 'Thử lại',
+    call: (phone: string) => `Gọi ${phone}`,
+    zalo: 'Nhắn Zalo',
+    bank: 'Ngân hàng',
+    number: 'Số tài khoản',
+    holder: 'Chủ tài khoản',
+    amount: 'Số tiền',
+    memo: 'Nội dung',
+    copy: 'Chép',
+    copied: 'Đã chép',
+  },
 }
 
 // Order lookup (/orders) and order detail (/orders/[id]). Board: orders-*, lk-*, st-lookup-offline-*, order-*.
@@ -664,8 +656,8 @@ export const ORDER_STATUS_LABELS: Record<string, string> = {
   confirmed: 'Đã xác nhận',
   processing: 'Đang xử lý',
   shipped: 'Đang giao',
-  completed: 'Đã giao',
-  cancelled: 'Đã hủy',
+  completed: 'Hoàn thành',
+  cancelled: 'Đã huỷ',
 }
 
 export const ORDER_STEPS: { status: string; label: string }[] = [
@@ -678,62 +670,74 @@ export const ORDER_STEPS: { status: string; label: string }[] = [
 
 export const ORDER_LOOKUP_COPY = {
   title: 'Tra cứu đơn hàng',
-  sub: 'Nhập số điện thoại đã dùng khi đặt hàng.',
   phoneLabel: 'Số điện thoại đặt hàng',
   phonePlaceholder: '09xx xxx xxx',
   phoneSubmit: 'Tra cứu',
+  phoneBusy: 'Đang tra cứu…',
   phoneInvalid: 'Vui lòng nhập số điện thoại hợp lệ.',
   phoneNote: 'Chỉ hiện thông tin tóm tắt. Để xem địa chỉ và chi tiết, bạn cần mã tra cứu.',
-  listCount: (n: number) => `${n} đơn hàng của`,
-  changePhone: 'Đổi số',
-  listColCode: 'Mã đơn',
-  listColDate: 'Ngày đặt',
-  listColItems: 'Sản phẩm',
-  listColStatus: 'Trạng thái',
-  viewDetail: 'Xem chi tiết →',
-  listMaskedNote: 'Giá tiền, địa chỉ và tên người nhận được ẩn cho tới khi xác minh.',
+  help: 'Cần hỗ trợ, gọi',
+  listCount: (n: number) => `Có ${n} đơn của số`,
+  changePhone: 'Đổi số điện thoại',
+  placedOn: (date: string) => `Đặt ngày ${date}`,
+  viewDetail: 'Xem chi tiết',
   emptyTitle: 'Không tìm thấy đơn hàng',
   emptyBody: 'Vui lòng kiểm tra lại số điện thoại, hoặc liên hệ hotline để được hỗ trợ.',
   requestFailed: 'Có lỗi khi tra cứu đơn hàng.',
-  verifyTitle: (code: string) => `Xác minh để xem đơn ${code}`,
-  verifyBody: 'Để bảo vệ địa chỉ và thông tin của bạn, vui lòng nhập mã tra cứu 6 ký tự.',
-  verifyTitleDirect: 'Xác minh để xem đơn hàng',
-  verifyPhoneLabel: 'Số điện thoại đặt hàng',
-  codeLabel: 'Mã tra cứu',
+  verifyTitle: (code: string) => `Đơn ${code}`,
+  codeLabel: 'Mã tra cứu (6 ký tự)',
   codePlaceholder: 'VD: 3F9A1C',
-  codeHint: 'Mã tra cứu có trong trang xác nhận sau khi đặt hàng.',
+  codeHint: 'Mã có ở trang “Đặt hàng thành công”.',
   codeLength: 'Mã tra cứu gồm 6 ký tự.',
-  tabCode: 'Nhập mã tra cứu',
-  tabOtp: 'Nhận mã OTP',
-  otpSoon: 'Sắp có',
   wrongCode: 'Mã tra cứu không đúng.',
   remaining: (n: number) => `Còn ${n} lần thử.`,
   verifying: 'Đang xác minh...',
-  verifySubmit: 'Xem chi tiết đơn',
+  verifySubmit: 'Xem đơn hàng',
   verifyError: 'Có lỗi khi xác minh. Vui lòng thử lại.',
   detailError: 'Có lỗi khi tải thông tin đơn hàng.',
   sessionInvalid: 'Phiên xác minh không hợp lệ. Vui lòng thử lại.',
   backToList: '← Chọn đơn khác',
-  forgotCode: (hotline: string) => `Quên mã? Gọi ${hotline}`,
+  forgotCode: 'Quên mã? Gọi',
   lockTitle: 'Tạm khóa tra cứu',
-  unlockIn: 'Mở lại sau',
-  lockTitleCountdown: (mm: string) => `Tạm khóa tra cứu · còn ${mm}`,
-  lockBody: 'Bạn đã nhập sai quá 5 lần. Để bảo vệ thông tin khách hàng, việc tra cứu tạm dừng. Nếu cần gấp, hãy liên hệ trực tiếp.',
-  lockUnknownTime: 'Vui lòng thử lại sau hoặc liên hệ trực tiếp.',
+  lockBody: (mm: string) => ({ before: 'Nhập sai quá 5 lần. Mở lại sau ', time: mm, after: '.' }),
+  lockUnknownTime: 'Nhập sai quá 5 lần. Vui lòng thử lại sau hoặc liên hệ trực tiếp.',
   lockEnded: 'Đã hết thời gian khóa. Nhập lại mã tra cứu.',
   callLabel: (hotline: string) => `Gọi ${hotline}`,
   zaloLabel: 'Nhắn Zalo',
-  verifiedBanner: 'Đã xác minh · phiên xem hết hạn sau 15 phút',
   sessionEnded: 'Phiên xem đã hết hạn. Nhập lại mã tra cứu để xem đơn.',
   back: '← Về danh sách đơn',
   otherOrder: '← Tra cứu đơn khác',
   lookupByPhone: '← Tra cứu bằng số điện thoại',
-  offlineTitle: 'Không kết nối được máy chủ',
-  offlineBody:
-    'Hệ thống tra cứu đang tạm gián đoạn. Đơn hàng của anh/chị không bị ảnh hưởng. Bấm “Thử lại” sau ít phút, hoặc gọi cửa hàng và đọc mã đơn để được báo trạng thái.',
+  offlineTitle: 'Không tải được đơn hàng',
+  offlineBody: 'Lỗi kết nối. Đơn hàng không bị ảnh hưởng.',
   offlineRetry: 'Thử lại',
   offlineRetrying: 'Đang thử lại...',
-  offlineContact: 'Liên hệ cửa hàng để được hỗ trợ.',
+  progressAria: 'Tiến trình đơn hàng',
+  itemsTitle: 'Sản phẩm',
+  total: 'Tổng cộng',
+  quantityShort: 'SL',
+  supportTitle: 'Hỗ trợ',
+  addressTitle: 'Địa chỉ nhận hàng',
+  addressNote: 'Thông tin được che một phần để bảo mật.',
+  cancelOrder: 'Huỷ đơn hàng',
+  cancelAsk: 'Huỷ đơn hàng này?',
+  cancelKeep: 'Giữ đơn',
+  cancelYes: 'Huỷ đơn',
+  // Big line on the detail page and the sentence under it, per real status value (design: OSTEPS / OSAY).
+  statusTitle: {
+    pending_confirm: 'Chờ xác nhận',
+    confirmed: 'Đã xác nhận',
+    processing: 'Đang xử lý',
+    shipped: 'Đang giao hàng',
+    completed: 'Hoàn thành',
+  } as Record<string, string>,
+  statusSay: {
+    pending_confirm: 'Shop sẽ gọi để xác nhận đơn.',
+    confirmed: 'Shop đang chuẩn bị hàng.',
+    processing: 'Tranh đang được chế tác.',
+    shipped: 'Đơn hàng đang được giao đến bạn.',
+    completed: 'Đã giao hàng thành công.',
+  } as Record<string, string>,
 }
 
 export const ORDER_DETAIL_COPY = {
@@ -856,7 +860,7 @@ export const ADMIN_COPY = {
     processing: 'Đang xử lý',
     shipped: 'Đang giao',
     completed: 'Hoàn thành',
-    cancelled: 'Đã hủy',
+    cancelled: 'Đã huỷ',
   } as Record<string, string>,
   orders: {
     title: 'Đơn hàng',

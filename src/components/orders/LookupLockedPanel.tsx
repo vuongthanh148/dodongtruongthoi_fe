@@ -28,31 +28,24 @@ export function LookupLockedPanel({ lockedUntil, onExpired }: { lockedUntil: num
   }, [lockedUntil, onExpired])
 
   const remainingS = lockedUntil === null ? 0 : Math.max(0, Math.ceil((lockedUntil - now) / 1000))
+  const counting = lockedUntil !== null && remainingS > 0
+  const text = ORDER_LOOKUP_COPY.lockBody(mmss(remainingS))
 
   return (
-    <div className="max-w-[560px] rounded-[10px] border p-6 md:p-7" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-      <h2 className="text-[24px] font-medium leading-tight" style={{ color: 'var(--accent)' }}>
-        {ORDER_LOOKUP_COPY.lockTitle}
-      </h2>
-      {lockedUntil !== null && remainingS > 0 ? (
-        <div className="mt-3 flex items-baseline gap-3">
-          <span className="text-[14px]" style={{ color: 'var(--text-muted-strong)' }}>
-            {ORDER_LOOKUP_COPY.unlockIn}
-          </span>
-          <span className="text-[24px] font-semibold tabular-nums" style={{ color: 'var(--text-primary)' }}>
-            {mmss(remainingS)}
-          </span>
-        </div>
-      ) : null}
-      <p className="mt-3 text-[15px] leading-[1.6]" style={{ color: 'var(--text-secondary)' }}>
-        {ORDER_LOOKUP_COPY.lockBody}
+    <section className="dd-card flex flex-col gap-4 border-[var(--accent)] p-4 md:p-6">
+      <h2 className="m-0 font-body text-[18px] font-semibold leading-[26px]">{ORDER_LOOKUP_COPY.lockTitle}</h2>
+      <p className="m-0 text-[16px] leading-[1.6] text-[var(--text-secondary)]">
+        {counting ? (
+          <>
+            {text.before}
+            <b>{text.time}</b>
+            {text.after}
+          </>
+        ) : (
+          ORDER_LOOKUP_COPY.lockUnknownTime
+        )}
       </p>
-      {lockedUntil === null ? (
-        <p className="mt-2 text-[14px]" style={{ color: 'var(--text-muted-strong)' }}>
-          {ORDER_LOOKUP_COPY.lockUnknownTime}
-        </p>
-      ) : null}
-      <ContactActions className="mt-5" />
-    </div>
+      <ContactActions />
+    </section>
   )
 }
