@@ -29,6 +29,7 @@ export function BottomSheet({ open, onClose, title, children, footer }: BottomSh
     <>
       {/* Backdrop */}
       <div
+        className="rm-still"
         onClick={onClose}
         style={{
           position: 'fixed',
@@ -43,6 +44,7 @@ export function BottomSheet({ open, onClose, title, children, footer }: BottomSh
 
       {/* Bottom Sheet */}
       <div
+        className="rm-still"
         inert={!open}
         style={{
           position: 'fixed',

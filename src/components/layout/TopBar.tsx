@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { IconCart, IconHeart, IconMenu, IconPhone } from '@/components/icons'
 import { HeaderSearch } from '@/components/layout/HeaderSearch'
 import { InfoBar } from '@/components/layout/InfoBar'
@@ -11,7 +11,7 @@ import { MenuDrawer } from '@/components/layout/MenuDrawer'
 import { HOTLINE, HOTLINE_TEL } from '@/lib/constants'
 import { DESK_NAV_LINKS } from '@/lib/desktop-nav'
 import { formatPhone } from '@/lib/format'
-import { getCartItems, getSavedProducts } from '@/lib/storage'
+import { useCart, useChangeKey, useMounted, useSaved } from '@/lib/use-stored'
 
 interface TopBarProps {
   /** Not rendered: the header shows the logo on every page. Kept so call sites compile. */
@@ -23,11 +23,13 @@ interface TopBarProps {
   onOpenSaved?: () => void
 }
 
-const ICON_BTN = 'grid h-11 w-11 shrink-0 place-items-center'
+const ICON_BTN = 'press grid h-11 w-11 shrink-0 place-items-center'
 
-function CountBadge({ count }: { count: number }) {
+function CountBadge({ count, bump = 0 }: { count: number; bump?: number }) {
   return (
     <span
+      key={bump}
+      data-bump={bump > 0 ? '' : undefined}
       suppressHydrationWarning
       className="absolute top-[3px] right-[1px] grid h-4 min-w-4 place-items-center rounded-full bg-[var(--accent)] px-1 text-[12px] leading-none font-bold text-white"
     >
@@ -40,15 +42,10 @@ function CountBadge({ count }: { count: number }) {
 export function TopBar({ savedCount, onMenu, onOpenSaved }: TopBarProps) {
   const pathname = usePathname()
   const [ownMenuOpen, setOwnMenuOpen] = useState(false)
-  const [storedSavedCount, setStoredSavedCount] = useState(0)
-  const [cartCount, setCartCount] = useState(0)
+  const storedSavedCount = useSaved().length
+  const cartCount = useCart().reduce((s, i) => s + i.quantity, 0)
+  const cartBump = useChangeKey(cartCount, useMounted())
   const displayedSavedCount = typeof savedCount === 'number' ? savedCount : storedSavedCount
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setStoredSavedCount(getSavedProducts().length)
-    setCartCount(getCartItems().reduce((s, i) => s + i.quantity, 0))
-  }, [pathname])
 
   return (
     // display:contents lets the sticky header stick against the page container.
@@ -88,7 +85,7 @@ export function TopBar({ savedCount, onMenu, onOpenSaved }: TopBarProps) {
             </Link>
             <Link href="/cart" aria-label="Giỏ hàng" className={`${ICON_BTN} relative`}>
               <IconCart size={22} />
-              {cartCount > 0 && <CountBadge count={cartCount} />}
+              {cartCount > 0 && <CountBadge count={cartCount} bump={cartBump} />}
             </Link>
           </div>
         </div>

@@ -9,26 +9,29 @@ import { Footer } from '@/components/layout/Footer'
 import { DeskHeader } from '@/components/layout/Header'
 import { PageHead } from '@/components/layout/PageHead'
 import { TopBar } from '@/components/layout/TopBar'
-import type { CartLinePrice } from '@/lib/cart-prices'
 import type { PaymentMethod } from '@/lib/checkout-address'
 import { HOTLINE } from '@/lib/constants'
-import { CART_COPY, CONFIRM_COPY } from '@/lib/content-data'
+import { CART_COPY, CONFIRM_COPY, FEEDBACK_COPY } from '@/lib/content-data'
 import { formatPhone, formatVnd } from '@/lib/format'
 import { maskPhone } from '@/lib/order-lookup'
 import type { CartItem } from '@/lib/types'
 
 interface Props {
+  /** The lines of the order. Their unitPrice is what the server returned, and is read only when showLineAmounts. */
   items: CartItem[]
-  linePrices: Record<number, CartLinePrice>
+  showLineAmounts: boolean
   /** The customer's own number as they gave it. */
   phone: string
   /** Returned once by the create response; the backend never returns it again. */
   lookupCode: string | null
   paymentMethod: PaymentMethod
-  total: number
+  /** Total from the server's response; null when the response had no valid total (nothing is invented). */
+  total: number | null
+  /** The server total differs from the one shown when the customer pressed order. */
+  totalChanged: boolean
 }
 
-export function OrderConfirmation({ items, linePrices, phone, lookupCode, paymentMethod, total }: Props) {
+export function OrderConfirmation({ items, showLineAmounts, phone, lookupCode, paymentMethod, total, totalChanged }: Props) {
   const hotline = formatPhone(HOTLINE)
   const masked = phone.replace(/\D/g, '').length >= 7 ? maskPhone(phone) : null
   const steps = CONFIRM_COPY.next[paymentMethod](masked)
@@ -73,11 +76,20 @@ export function OrderConfirmation({ items, linePrices, phone, lookupCode, paymen
           <div className="flex min-w-0 flex-col gap-3">
             <section className="dd-card flex flex-col gap-2 p-4 md:p-5">
               <h2 className="m-0 font-body text-[18px] font-semibold leading-[26px]">{CONFIRM_COPY.itemsTitle}</h2>
-              <OrderLines items={items} linePrices={linePrices} ruled />
-              <div className="flex items-baseline justify-between gap-3 border-t border-[var(--border)] pt-2">
-                <b className="text-[16px]">{CART_COPY.total}</b>
-                <span className="price-num text-[22px]">{formatVnd(total)}</span>
-              </div>
+              <OrderLines items={items} amounts={showLineAmounts ? { kind: 'server' } : { kind: 'hidden' }} ruled />
+              {total !== null ? (
+                <div className="flex items-baseline justify-between gap-3 border-t border-[var(--border)] pt-2">
+                  <b className="text-[16px]">{CART_COPY.total}</b>
+                  <span className="price-num text-[22px]">{formatVnd(total)}</span>
+                </div>
+              ) : (
+                <p className="m-0 border-t border-[var(--border)] pt-2 text-[16px] font-semibold leading-6">{FEEDBACK_COPY.totalUnknown}</p>
+              )}
+              {totalChanged && (
+                <p role="status" className="m-0 text-[16px] leading-6 text-[var(--text-secondary)]">
+                  {FEEDBACK_COPY.totalUpdated}
+                </p>
+              )}
             </section>
             <Link href="/orders" className="dd-btn dd-btn-solid h-12">
               {CONFIRM_COPY.track}

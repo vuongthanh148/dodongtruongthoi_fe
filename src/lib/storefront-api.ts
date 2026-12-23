@@ -441,25 +441,26 @@ export async function fetchBanners(): Promise<Banner[]> {
   }
 }
 
+/** Throws on network or HTTP failure, so a failed request is never read as "no campaign". */
+export async function loadCampaigns(): Promise<Campaign[]> {
+  const res = await apiFetch(`${API_BASE}/campaigns`)
+  if (!res.ok) throw new Error(`campaigns ${res.status}`)
+  const data = (await res.json()) as { data?: AdminCampaignItem[] }
+  const campaigns = data.data || []
+  return campaigns.map((campaign) => ({
+    id: campaign.id,
+    name: campaign.name,
+    description: campaign.description,
+    discountType: campaign.discount_type,
+    discountValue: campaign.discount_value,
+    startsAt: campaign.starts_at,
+    endsAt: campaign.ends_at,
+    isActive: campaign.is_active,
+  }))
+}
+
 export async function fetchCampaigns(): Promise<Campaign[]> {
-  try {
-    const res = await apiFetch(`${API_BASE}/campaigns`)
-    if (!res.ok) return []
-    const data = (await res.json()) as { data?: AdminCampaignItem[] }
-    const campaigns = data.data || []
-    return campaigns.map((campaign) => ({
-      id: campaign.id,
-      name: campaign.name,
-      description: campaign.description,
-      discountType: campaign.discount_type,
-      discountValue: campaign.discount_value,
-      startsAt: campaign.starts_at,
-      endsAt: campaign.ends_at,
-      isActive: campaign.is_active,
-    }))
-  } catch {
-    return []
-  }
+  return loadCampaigns().catch(() => [])
 }
 
 export async function fetchCustomerPhotos(): Promise<CustomerPhoto[]> {
@@ -556,7 +557,15 @@ export function parseLabelOverrides(settings: Record<string, string>): LabelOver
 
 // Order API functions
 export type CreateOrderResult =
-  | { kind: 'ok'; id: string; lookup_code: string }
+  | {
+      kind: 'ok'
+      id: string
+      lookup_code: string
+      /** Total as the server priced the order; null when the response has no valid total. */
+      total_amount: number | null
+      /** Lines as the server priced them, in the order sent; null when the response has no valid lines. */
+      items: Array<{ product_id: string; unit_price: number; quantity: number }> | null
+    }
   | { kind: 'invalid'; message: string; field?: string }
   | { kind: 'error' }
 
@@ -591,8 +600,23 @@ export async function createOrder(req: import('@/lib/types').CreateOrderRequest)
       return { kind: 'error' }
     }
     if (!res.ok) return { kind: 'error' }
-    const data = (await res.json()) as { data?: { id: string; lookup_code: string } }
-    return data.data?.id ? { kind: 'ok', id: data.data.id, lookup_code: data.data.lookup_code } : { kind: 'error' }
+    const data = (await res.json()) as {
+      data?: { id: string; lookup_code: string; total_amount?: unknown; items?: unknown }
+    }
+    const order = data.data
+    if (!order?.id) return { kind: 'error' }
+    // The shop's own amounts are shown after ordering, so anything that does not look like money is dropped.
+    const money = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0
+    const total = money(order.total_amount) && order.total_amount > 0 ? order.total_amount : null
+    const lines = Array.isArray(order.items)
+      ? (order.items as Array<Record<string, unknown>>).map((line) =>
+          line && typeof line.product_id === 'string' && money(line.unit_price) && money(line.quantity)
+            ? { product_id: line.product_id, unit_price: line.unit_price, quantity: line.quantity }
+            : null
+        )
+      : null
+    const items = lines && lines.every((l) => l !== null) ? (lines as NonNullable<(typeof lines)[number]>[]) : null
+    return { kind: 'ok', id: order.id, lookup_code: order.lookup_code, total_amount: total, items }
   } catch {
     return { kind: 'error' }
   }

@@ -87,7 +87,7 @@ export function OrderDetailView({
         <section className={PANEL}>
           <h2 className={H2}>{ORDER_LOOKUP_COPY.itemsTitle}</h2>
           <div>
-            <OrderLines items={order.items} linePrices={{}} ruled />
+            <OrderLines items={order.items} amounts={{ kind: 'server' }} ruled />
           </div>
           <div className="flex items-baseline justify-between gap-3 border-t border-[var(--border)] pt-2">
             <b className="text-[16px]">{ORDER_LOOKUP_COPY.total}</b>

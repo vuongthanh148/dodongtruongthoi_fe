@@ -12,28 +12,33 @@ import { InfoBar } from '@/components/layout/InfoBar'
 import { HOTLINE, HOTLINE_TEL } from '@/lib/constants'
 import { formatPhone } from '@/lib/format'
 import { DESK_NAV_LINKS } from '@/lib/desktop-nav'
-import { getCartItems, getSavedProducts } from '@/lib/storage'
+import { useCart, useChangeKey, useMounted, useSaved } from '@/lib/use-stored'
 
 function IconBtnLink({
   href,
   Icon,
   count,
   label,
+  bump = 0,
 }: {
   href: string
   Icon: typeof IconHeart
   count?: number
   label: string
+  /** Changes when the count changes after load, to restart the badge bump. */
+  bump?: number
 }) {
   return (
     <Link
       href={href}
       aria-label={label}
-      className="relative grid h-11 w-11 place-items-center text-[var(--text-primary)]"
+      className="press relative grid h-11 w-11 place-items-center text-[var(--text-primary)]"
     >
       <Icon size={22} />
       {typeof count === 'number' && count > 0 && (
         <span
+          key={bump}
+          data-bump={bump > 0 ? '' : undefined}
           suppressHydrationWarning
           className="absolute top-[3px] right-[1px] grid h-4 min-w-4 place-items-center rounded-full bg-[var(--accent)] px-1 text-[12px] font-bold leading-none text-white"
         >
@@ -47,17 +52,12 @@ function IconBtnLink({
 export function DeskHeader() {
   const pathname = usePathname()
   const [megaOpen, setMegaOpen] = useState(false)
-  const [savedCount, setSavedCount] = useState(0)
-  const [cartCount, setCartCount] = useState(0)
+  const savedCount = useSaved().length
+  const cartCount = useCart().reduce((s, i) => s + i.quantity, 0)
+  const cartBump = useChangeKey(cartCount, useMounted())
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const headerRef = useRef<HTMLElement>(null)
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSavedCount(getSavedProducts().length)
-    setCartCount(getCartItems().reduce((s, i) => s + i.quantity, 0))
-  }, [pathname])
 
   const openMega = () => {
     clearTimeout(closeTimer.current)
@@ -113,7 +113,7 @@ export function DeskHeader() {
           </a>
           <div className="flex">
             <IconBtnLink href="/saved" Icon={IconHeart} count={savedCount} label="Sản phẩm đã lưu" />
-            <IconBtnLink href="/cart" Icon={IconCart} count={cartCount} label="Giỏ hàng" />
+            <IconBtnLink href="/cart" Icon={IconCart} count={cartCount} label="Giỏ hàng" bump={cartBump} />
           </div>
         </Container>
 
