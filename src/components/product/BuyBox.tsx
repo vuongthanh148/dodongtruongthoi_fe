@@ -4,15 +4,16 @@ import { useEffect, useRef } from 'react'
 import { IconHeart, IconStar } from '@/components/icons'
 import { OptionGroup, SwatchGroup } from '@/components/product/OptionGroup'
 import type { OptionGroupModel } from '@/components/product/product-options'
+import { StorageAlert } from '@/components/ui/StorageAlert'
 import { ShareSheet } from '@/components/ui/ShareSheet'
 import { campaignEndLine, type CampaignRule } from '@/lib/campaign-price'
 import { SOCIAL_LINKS } from '@/lib/constants'
-import { PDP_COPY } from '@/lib/content-data'
+import { FEEDBACK_COPY, PDP_COPY } from '@/lib/content-data'
 import { TRUST_TICKS } from '@/lib/delivery'
 import { formatVnd } from '@/lib/format'
 import type { Product } from '@/lib/types'
 
-export type CartState = 'idle' | 'adding' | 'added'
+export type CartState = 'idle' | 'added'
 
 interface BuyBoxProps {
   product: Product
@@ -27,6 +28,10 @@ interface BuyBoxProps {
   campaign: CampaignRule | null
   share: { path: string; image: string | null; summary: string }
   isSaved: boolean
+  /** Number of times the customer saved this painting; the heart pops when it changes. */
+  savePop: number
+  /** Failed writes in a row (0 = none): the browser refused to store the cart or saved list. */
+  storageFailures: number
   onToggleSave: () => void
   cartState: CartState
   buying: boolean
@@ -35,7 +40,7 @@ interface BuyBoxProps {
 }
 
 const ICON_BTN =
-  'grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border bg-[var(--bg-card)] p-0'
+  'press grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border bg-[var(--bg-card)] p-0'
 
 // Phone: plain column. Tablet: card. Desktop: card that sticks under the header. When it is taller than the
 // window it scrolls with the page until its bottom shows, then sticks, so the buy buttons are never hidden (--box-h).
@@ -51,6 +56,8 @@ export function BuyBox({
   campaign,
   share,
   isSaved,
+  savePop,
+  storageFailures,
   onToggleSave,
   cartState,
   buying,
@@ -79,7 +86,9 @@ export function BuyBox({
               aria-label={isSaved ? PDP_COPY.unsaveLabel : PDP_COPY.saveLabel}
               className={`${ICON_BTN} ${isSaved ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-[var(--border)] text-[var(--text-primary)]'}`}
             >
-              <IconHeart size={20} color="currentColor" filled={isSaved} />
+              <span key={savePop} data-pop={savePop > 0 && isSaved ? '' : undefined} className="grid place-items-center">
+                <IconHeart size={20} color="currentColor" filled={isSaved} />
+              </span>
             </button>
             <div className="relative h-11 w-11 shrink-0">
               <ShareSheet title={product.title} path={share.path} image={share.image} summary={share.summary} />
@@ -155,15 +164,16 @@ export function BuyBox({
           type="button"
           onClick={onAddToCart}
           disabled={!available || cartState !== 'idle'}
-          aria-busy={cartState === 'adding'}
           className="dd-btn bg-[var(--bg-card)]"
         >
-          {cartState === 'adding' ? 'Đang thêm…' : cartState === 'added' ? 'Đã thêm ✓' : PDP_COPY.addToCart}
+          {cartState === 'added' ? FEEDBACK_COPY.added : PDP_COPY.addToCart}
         </button>
         <a href={SOCIAL_LINKS.zalo} target="_blank" rel="noopener noreferrer" className="dd-btn no-underline">
           Nhắn Zalo
         </a>
       </div>
+
+      <StorageAlert failures={storageFailures} className="leading-6" />
 
       <ul className="m-0 grid list-none gap-2 p-0 text-[16px] leading-[24px]">
         {TRUST_TICKS.map((line) => (

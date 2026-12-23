@@ -22,13 +22,14 @@ import { ROOM_SIZES, parseSizeParam } from '@/lib/room-fit'
 import { SOCIAL_LINKS } from '@/lib/constants'
 import { DEFAULT_PLACE_LABELS, DEFAULT_SPEC_LABELS } from '@/lib/data'
 import { PDP_COPY } from '@/lib/content-data'
+import { useSaved } from '@/lib/use-stored'
 import { pickVariantImage } from '@/lib/image'
 import { OPTION_KEY, frameSpec } from '@/lib/pdp-options'
 import { pdpFaq } from '@/lib/pdp-faq'
 import { PRODUCT_STORY } from '@/lib/product-story'
 import { productPath } from '@/lib/product-links'
 import { variantPrice } from '@/lib/sku'
-import { getSavedProducts, toggleSavedProduct, upsertCartItem } from '@/lib/storage'
+import { lineKey, toggleSavedProduct, upsertCartItem } from '@/lib/storage'
 import {
   fetchCustomerPhotos,
   fetchProduct,
@@ -37,7 +38,7 @@ import {
   parseLabelOverrides,
 } from '@/lib/storefront-api'
 import { SWR_KEYS } from '@/lib/swr-keys'
-import type { Product, SavedProductVariant, VariantOption } from '@/lib/types'
+import type { Product, VariantOption } from '@/lib/types'
 import { useCampaigns } from '@/lib/use-campaigns'
 import { useRouter } from 'next/navigation'
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -74,7 +75,8 @@ function ProductDetailPageInner({
 
   const [selectedAttrs, setSelectedAttrs] = useState<Record<string, string>>({})
   const [sizeId, setSizeId] = useState('')
-  const [savedVariants, setSavedVariants] = useState<SavedProductVariant[]>([])
+  // The saved list is read from storage, so the heart always shows what is really saved.
+  const savedVariants = useSaved()
 
   const querySizeId = urlParams?.get('sizeId') ?? ''
 
@@ -139,31 +141,36 @@ function ProductDetailPageInner({
   const currentPrice = priceView?.price ?? basePrice
   const isSaved = product ? savedVariants.some((v) => v.productId === product.id) : false
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSavedVariants(getSavedProducts())
-  }, [])
+  // Failed writes in a row (0 = none). A new failure scrolls the alert into view again.
+  const [storageFails, setStorageFails] = useState(0)
+  const reportWrite = (ok: boolean) => setStorageFails((n) => (ok ? 0 : n + 1))
+  // Counts the times the customer saved this painting, to restart the heart pop (not on load, not on un-save).
+  const [savePop, setSavePop] = useState(0)
 
   function toggleSave() {
     if (!product) return
-    setSavedVariants(toggleSavedProduct(product.id, resolvedAttrs, selectedSize?.id))
+    const wasSaved = isSaved
+    // A failed write leaves the stored list, and so the heart, unchanged.
+    const written = toggleSavedProduct(product.id, resolvedAttrs, selectedSize?.id)
+    reportWrite(written)
+    if (written && !wasSaved) setSavePop((n) => n + 1)
   }
 
-  const [cartState, setCartState] = useState<CartState>('idle')
+  // "Đã thêm" and the double-tap lock belong to the exact line that was added (size + options). Choosing
+  // something else shows the normal button at once and can be added or bought right away.
+  const currentLineKey = product ? lineKey({ productId: product.id, sizeId: selectedSize?.id, selectedAttrs: resolvedAttrs }) : ''
+  const [addedKey, setAddedKey] = useState<string | null>(null)
+  const cartState: CartState = addedKey !== null && addedKey === currentLineKey ? 'added' : 'idle'
   const [buying, setBuying] = useState(false)
-  // Synchronous guard: two clicks in the same frame both see state 'idle', a ref does not.
-  const cartLock = useRef(false)
+  // Synchronous guard: two clicks in the same frame both see the old state, a ref does not.
+  const cartLock = useRef<string | null>(null)
+  const addedTimer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(addedTimer.current), [])
 
-  function addToCart() {
-    if (!product || !available || cartLock.current) return
-    cartLock.current = true
-    setCartState('adding')
-    window.setTimeout(() => setCartState('added'), 350)
-    window.setTimeout(() => {
-      setCartState('idle')
-      cartLock.current = false
-    }, 2600)
-    upsertCartItem({
+  // Writes first and shows "Đã thêm" only when the write went through.
+  function addToCart(): boolean {
+    if (!product || !available || cartLock.current === currentLineKey) return false
+    const written = upsertCartItem({
       productId: product.id,
       productTitle: product.title,
       sizeId: selectedSize?.id,
@@ -173,12 +180,23 @@ function ProductDetailPageInner({
       unitPrice: currentPrice,
       variantImageUrl: (activeImage ?? product.images[0])?.url,
     })
+    reportWrite(written)
+    if (!written) return false
+    cartLock.current = currentLineKey
+    setAddedKey(currentLineKey)
+    window.clearTimeout(addedTimer.current)
+    addedTimer.current = window.setTimeout(() => {
+      setAddedKey(null)
+      cartLock.current = null
+    }, 1600)
+    return true
   }
 
   function buyNow() {
     if (!available || buying) return
+    // The lock is held only right after this exact line was added, so it is already in the cart.
+    if (cartLock.current !== currentLineKey && !addToCart()) return
     setBuying(true)
-    addToCart()
     router.push('/cart')
   }
 
@@ -301,6 +319,8 @@ function ProductDetailPageInner({
               campaign={campaign}
               share={{ path: sharePath, image: activeImage?.url ?? product.images[0]?.url ?? null, summary: recap }}
               isSaved={isSaved}
+              savePop={savePop}
+              storageFailures={storageFails}
               onToggleSave={toggleSave}
               cartState={cartState}
               buying={buying}

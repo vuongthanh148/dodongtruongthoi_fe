@@ -1,4 +1,5 @@
-import { fetchCampaigns, fetchProduct } from '@/lib/storefront-api'
+import { loadCampaigns, loadProduct } from '@/lib/storefront-api'
+import { lineKey } from '@/lib/storage'
 import { pickVariantImage } from '@/lib/image'
 import { variantPrice } from '@/lib/sku'
 import { variantSale, type CampaignRule } from '@/lib/campaign-price'
@@ -21,45 +22,38 @@ export interface CartLinePrice {
   imageUrl: string | null
 }
 
+export type PriceStatus = 'loading' | 'ready' | 'failed'
+
 // Resolves current prices for cart items from live product and campaign data, using the
-// same rules as the product page. Keyed by cart index. Items whose product could not be
-// fetched are omitted, so callers fall back to the stored unitPrice for them.
-export async function fetchLivePrices(items: CartItem[]): Promise<Record<number, CartLinePrice>> {
+// same rules as the product page. Keyed by lineKey, so removing or adding a line can never move a price
+// onto another painting. Any failure rejects the whole call: a price is either confirmed or unknown, never guessed.
+export async function fetchLivePrices(items: CartItem[]): Promise<Record<string, CartLinePrice>> {
   const uniqueIds = [...new Set(items.map((i) => i.productId))]
   const [products, campaigns] = await Promise.all([
-    Promise.all(uniqueIds.map((id) => fetchProduct(id))),
-    fetchCampaigns(),
+    Promise.all(uniqueIds.map((id) => loadProduct(id))),
+    loadCampaigns(),
   ])
-  const map: Record<number, CartLinePrice> = {}
-  items.forEach((item, idx) => {
+  const map: Record<string, CartLinePrice> = {}
+  items.forEach((item) => {
     const product = products[uniqueIds.indexOf(item.productId)]
-    if (!product) return
+    const key = lineKey(item)
+    if (!product) {
+      // The server answered 404: this painting is really gone.
+      map[key] = { listPrice: 0, price: 0, campaign: null, percent: null, available: false, sizeCode: null, imageUrl: null }
+      return
+    }
     const size = product.sizes.find((s) => s.id === item.sizeId)
     const sizeCode = size?.code ?? null
     const imageUrl = (pickVariantImage(product.images, item.selectedAttrs ?? {}) ?? product.images[0])?.url ?? null
     const listPrice = variantPrice(product, sizeCode, item.selectedAttrs ?? {})
     if (listPrice === null) {
-      map[idx] = { listPrice: 0, price: 0, campaign: null, percent: null, available: false, sizeCode, imageUrl }
+      map[key] = { listPrice: 0, price: 0, campaign: null, percent: null, available: false, sizeCode, imageUrl }
       return
     }
     const view = variantSale(listPrice, product, campaigns)
     // When there's no active campaign, always use listPrice (never fall back to stale discountPrice)
     const price = !view.campaign ? listPrice : view.price
-    map[idx] = { listPrice, price, campaign: view.campaign, percent: view.percent, available: true, sizeCode, imageUrl }
+    map[key] = { listPrice, price, campaign: view.campaign, percent: view.percent, available: true, sizeCode, imageUrl }
   })
   return map
-}
-
-/** Drops the price of a removed cart line and shifts the later indices down by one. */
-export function dropLinePrice(
-  prices: Record<number, CartLinePrice>,
-  removedIndex: number
-): Record<number, CartLinePrice> {
-  const next: Record<number, CartLinePrice> = {}
-  for (const [key, value] of Object.entries(prices)) {
-    const index = Number(key)
-    if (index === removedIndex) continue
-    next[index > removedIndex ? index - 1 : index] = value
-  }
-  return next
 }

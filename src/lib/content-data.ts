@@ -509,6 +509,23 @@ export const SAVED_SYNC_COPY = {
   turnOffFailed: 'Chưa tắt được đồng bộ. Thử lại.',
 }
 
+// Instant feedback: prices that are not loaded yet, storage that cannot save, undo.
+export const FEEDBACK_COPY = {
+  pricesFailed: 'Chưa tải được giá',
+  pricesFailedLong: 'Chưa tải được giá. Vui lòng thử lại.',
+  retry: 'Thử lại',
+  pricesLoadingSubmit: 'Đang tải giá…',
+  totalUpdated: 'Tổng tiền đã cập nhật theo giá hiện tại của shop.',
+  totalUnknown: 'Shop báo tổng tiền khi gọi xác nhận.',
+  storageBlocked: 'Chưa lưu được. Trình duyệt đang chặn lưu dữ liệu.',
+  added: 'Đã thêm ✓',
+  addedSome: (written: number, total: number) => `Đã thêm ${written}/${total}`,
+  someNotSold: 'Có tranh không còn bán ở phiên bản đã lưu.',
+  undo: 'Hoàn tác',
+  removedLine: (name: string) => `Đã xóa ${name}`,
+  unsaved: (name: string) => `Đã bỏ lưu ${name}`,
+}
+
 export const CART_COPY = {
   title: 'Giỏ hàng',
   countSuffix: 'sản phẩm',
@@ -520,7 +537,7 @@ export const CART_COPY = {
   decrease: 'Bớt một',
   increase: 'Thêm một',
   continueShopping: '← Tiếp tục mua hàng',
-  promoEnded: { lead: 'Ưu đãi đã kết thúc.', rest: 'Giá trong giỏ là giá hiện tại.' },
+  priceChanged: { lead: 'Giá đã thay đổi.', rest: 'Giá trong giỏ là giá hiện tại.' },
   promoOn: { lead: 'Đang có ưu đãi.', rest: 'Shop báo giá ưu đãi khi gọi xác nhận.' },
   summaryTitle: 'Tóm tắt đơn hàng',
   subtotal: 'Tạm tính',

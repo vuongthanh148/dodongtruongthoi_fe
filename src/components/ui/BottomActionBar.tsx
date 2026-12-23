@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils'
 
 interface BottomActionBarProps {
   totalLabel: string
-  totalValue: string
+  totalValue: React.ReactNode
   ctaLabel: string
   /** Renders the CTA as a link. Use this or the button props below. */
   ctaHref?: string

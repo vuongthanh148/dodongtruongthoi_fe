@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef } from 'react'
+import { scrollBehavior } from '@/lib/motion'
 
 interface CarouselProps<T> {
   items: T[]
@@ -48,7 +49,7 @@ export function Carousel<T>({
 
       const container = containerRef.current
       if (container) {
-        container.scrollTo({ left: container.clientWidth * nextIndex, behavior: 'smooth' })
+        container.scrollTo({ left: container.clientWidth * nextIndex, behavior: scrollBehavior() })
       }
       onIndexChange(nextIndex)
     },
@@ -122,7 +123,7 @@ export function Carousel<T>({
     if (container) {
       const target = container.clientWidth * currentIndex
       if (Math.abs(container.scrollLeft - target) > 1) {
-        container.scrollTo({ left: target, behavior: 'smooth' })
+        container.scrollTo({ left: target, behavior: scrollBehavior() })
       }
     }
   }, [currentIndex])
@@ -278,6 +279,7 @@ export function Carousel<T>({
               key={idx}
               type="button"
               onClick={() => navigate(idx)}
+              className="rm-still"
               style={{
                 width: 8,
                 height: 8,

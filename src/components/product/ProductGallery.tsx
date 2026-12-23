@@ -8,6 +8,7 @@ import { ArtPiece } from '@/components/ui/ArtPiece'
 import { CameraIcon } from '@/components/product/CameraIcon'
 import { productImageAlt } from '@/lib/image-alt'
 import { cloudinaryWidth } from '@/lib/image'
+import { scrollBehavior } from '@/lib/motion'
 import type { ProductImage } from '@/lib/types'
 
 // Phone slide is 295px; from md the slide is the column (container minus 24px padding each side); from lg minus the 440px buy box and 40px gap (container max 1344px, 32px padding each side).
@@ -53,7 +54,7 @@ export function ProductGallery({ title, images, attrs, cameraHref }: ProductGall
     const track = trackRef.current
     if (!track) return
     const next = Math.max(0, Math.min(index, count - 1))
-    track.scrollTo({ left: step(track) * next, behavior: 'smooth' })
+    track.scrollTo({ left: step(track) * next, behavior: scrollBehavior() })
     setActive(next)
   }
 

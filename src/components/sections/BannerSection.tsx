@@ -188,6 +188,7 @@ export function BannerSection({ banners }: BannerSectionProps) {
                   key={i}
                   type="button"
                   onClick={() => goTo(i)}
+                  className="rm-still"
                   style={{
                     width: i === currentIndex ? 18 : 6,
                     height: 6,

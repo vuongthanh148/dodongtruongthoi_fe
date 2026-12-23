@@ -70,7 +70,7 @@ export default function HomeClient({
   })
 
   return (
-    <div className="paper dd-page" style={{ backgroundColor: 'var(--bg-page)', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div className="paper dd-page home-rise" style={{ backgroundColor: 'var(--bg-page)', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <DeskHeader />
       <TopBar onMenu={() => setIsMenuOpen(true)} />
 

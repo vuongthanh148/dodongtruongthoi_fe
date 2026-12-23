@@ -109,7 +109,7 @@ export default function CategoriesPageClient({ initialCategories }: { initialCat
                   style={{ color: 'var(--text-on-dark)' }}
                 >
                   <div
-                    className={`bronze-art absolute inset-0 transition-transform duration-[400ms] group-hover:scale-[1.03] ${cat.tone === 'bronze' ? '' : cat.tone}`}
+                    className={`rm-no-zoom bronze-art absolute inset-0 transition-transform duration-[400ms] group-hover:scale-[1.03] ${cat.tone === 'bronze' ? '' : cat.tone}`}
                     style={cat.imageUrl ? { backgroundImage: `url(${cat.imageUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
                   />
                   <div className="absolute inset-0" style={{ background: 'linear-gradient(0deg, rgba(20,14,9,0.82) 0%, rgba(20,14,9,0) 55%)' }} />

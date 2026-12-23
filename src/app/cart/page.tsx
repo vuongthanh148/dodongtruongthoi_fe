@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
 import { Container } from '@/components/layout/Container'
@@ -9,26 +9,32 @@ import { DeskHeader } from '@/components/layout/Header'
 import { PageHead } from '@/components/layout/PageHead'
 import { TopBar } from '@/components/layout/TopBar'
 import { BottomActionBar } from '@/components/ui/BottomActionBar'
+import { StorageAlert } from '@/components/ui/StorageAlert'
+import { UndoBar, type UndoState } from '@/components/ui/UndoBar'
 import { LineThumb } from '@/components/checkout/LineThumb'
-import { Totals } from '@/components/checkout/Totals'
+import { Amount, Totals } from '@/components/checkout/Totals'
 import { ZaloLink } from '@/components/checkout/ZaloLink'
-import { getCartItems, removeCartItem, setCartItems } from '@/lib/storage'
-import { dropLinePrice, fetchLivePrices, type CartLinePrice } from '@/lib/cart-prices'
+import { getCartItems, lineKey, removeCartLine, restoreCartLine, setCartQuantity, updateCartLines } from '@/lib/storage'
+import type { CartLinePrice, PriceStatus } from '@/lib/cart-prices'
+import { useCartPrices } from '@/lib/use-cart-prices'
+import { useChangeKey, useCart, useMounted } from '@/lib/use-stored'
 import { changeOptionsHref, specRows } from '@/lib/cart-specs'
 import { TRUST_TICKS } from '@/lib/delivery'
+import { CART_COPY, FEEDBACK_COPY } from '@/lib/content-data'
 import { formatVnd } from '@/lib/format'
-import { CART_COPY } from '@/lib/content-data'
 import { shortTitle } from '@/lib/short-title'
 import type { CartItem } from '@/lib/types'
 
 function QtyStepper({ name, value, onChange }: { name: string; value: number; onChange: (next: number) => void }) {
-  const btn = 'h-11 w-11 text-[18px] hover:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-40'
+  const btn = 'press h-11 w-11 text-[18px] hover:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-40'
+  // Restarts the small tick animation only when the number really changes, never on first render.
+  const tick = useChangeKey(value)
   return (
     <div role="group" aria-label={CART_COPY.qtyGroup(name)} className="flex w-fit items-center overflow-hidden rounded-[8px] border border-[var(--border-control)] bg-[var(--bg-card)]">
       <button type="button" className={btn} onClick={() => onChange(value - 1)} disabled={value <= 1} aria-label={CART_COPY.decrease}>
         −
       </button>
-      <span className="w-11 text-center text-[18px] font-semibold tabular-nums" aria-live="polite">
+      <span key={tick} className={`w-11 text-center text-[18px] font-semibold tabular-nums ${tick > 0 ? 'qty-tick' : ''}`} aria-live="polite">
         {value}
       </span>
       <button type="button" className={btn} onClick={() => onChange(value + 1)} aria-label={CART_COPY.increase}>
@@ -41,28 +47,44 @@ function QtyStepper({ name, value, onChange }: { name: string; value: number; on
 interface CartLineProps {
   item: CartItem
   line: CartLinePrice | undefined
+  status: PriceStatus
   onRemove: () => void
   onQuantity: (next: number) => void
 }
 
-function CartLine({ item, line, onRemove, onQuantity }: CartLineProps) {
-  const unavailable = line?.available === false
-  const unit = line?.price ?? item.unitPrice
+function CartLine({ item, line, status, onRemove, onQuantity }: CartLineProps) {
+  const unavailable = status === 'ready' && line?.available === false
   const name = shortTitle(item.productTitle || item.productId)
   const specs = specRows(item.sizeLabel, item.selectedAttrs)
   const href = changeOptionsHref(item.productId, item.sizeId, line?.sizeCode, item.selectedAttrs)
 
+  // Only the shop's confirmed price is printed. The stored unitPrice is never shown as a price.
   const price = (
-    <div className="md:text-right">
+    <div className="md:text-right" aria-busy={status === 'loading'}>
       {unavailable ? (
         <div className="text-[20px] font-semibold leading-[30px] text-[var(--accent)]">{CART_COPY.unavailableLine}</div>
       ) : (
-        <div className="price-num whitespace-nowrap text-[20px] leading-[30px] md:text-[22px]">{formatVnd(unit * item.quantity)}</div>
-      )}
-      {!unavailable && item.quantity > 1 && (
-        <div className="whitespace-nowrap text-[14px] leading-5 text-[var(--text-muted-strong)]">
-          {formatVnd(unit)} × {item.quantity}
-        </div>
+        <>
+          <div className="min-h-[30px]">
+            <Amount
+              value={line ? line.price * item.quantity : null}
+              status={status}
+              className="price-num whitespace-nowrap text-[20px] leading-[30px] md:text-[22px]"
+              skeleton="h-[30px] w-32 md:ml-auto"
+            />
+          </div>
+          {item.quantity > 1 && (
+            <div className="min-h-5 whitespace-nowrap text-[14px] leading-5 text-[var(--text-muted-strong)]">
+              {status === 'ready' && line ? (
+                <>
+                  {formatVnd(line.price)} × {item.quantity}
+                </>
+              ) : status === 'loading' ? (
+                <span className="skel-s block h-5 w-20 rounded-[6px] md:ml-auto" />
+              ) : null}
+            </div>
+          )}
+        </>
       )}
     </div>
   )
@@ -116,52 +138,74 @@ function CartLine({ item, line, onRemove, onQuantity }: CartLineProps) {
 }
 
 export default function CartPage() {
-  const [items, setItems] = useState<CartItem[]>([])
-  const [loaded, setLoaded] = useState(false)
-  const [linePrices, setLinePrices] = useState<Record<number, CartLinePrice>>({})
+  const items = useCart()
+  const loaded = useMounted()
+  const { prices, status, retry } = useCartPrices(items)
+  // Failed writes in a row (0 = none). A new failure scrolls the alert into view again.
+  const [storageFails, setStorageFails] = useState(0)
+  const reportWrite = (ok: boolean) => setStorageFails((n) => (ok ? 0 : n + 1))
+  const [undo, setUndo] = useState<UndoState | null>(null)
+  const undoId = useRef(0)
+  // Price each line had when it was added (stored), kept for this visit so the "price changed" notice stays.
+  const [addedAt, setAddedAt] = useState<Record<string, number>>({})
+  const closeUndo = useCallback(() => setUndo(null), [])
 
+  // Keep the stored copy in step with the shop (price and image). Writes only on change, never touches quantity.
   useEffect(() => {
-    const stored = getCartItems()
-    fetchLivePrices(stored).then((live) => {
-      setLinePrices(live)
-      // Keep the stored copy in step with the backend (price and image), unless the cart changed meanwhile.
-      const current = getCartItems()
-      if (current.length !== stored.length) return
-      const synced = current.map((it, i) => {
-        const l = live[i]
-        if (!l || !l.available) return it
-        return { ...it, unitPrice: l.price, variantImageUrl: l.imageUrl ?? it.variantImageUrl }
-      })
-      setCartItems(synced)
-    })
+    if (status !== 'ready' || items.length === 0) return
+    const updates: Record<string, { unitPrice: number; variantImageUrl?: string }> = {}
+    const first: Record<string, number> = {}
+    for (const item of items) {
+      const key = lineKey(item)
+      const l = prices[key]
+      if (!l || !l.available) continue
+      first[key] = item.unitPrice
+      updates[key] = { unitPrice: l.price, variantImageUrl: l.imageUrl ?? undefined }
+    }
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setItems(stored)
-    setLoaded(true)
-  }, [])
+    setAddedAt((prev) => {
+      const missing = Object.keys(first).filter((k) => !(k in prev))
+      return missing.length === 0 ? prev : { ...Object.fromEntries(missing.map((k) => [k, first[k]])), ...prev }
+    })
+    updateCartLines(updates)
+  }, [items, prices, status])
 
-  const handleRemove = (index: number) => {
-    removeCartItem(index)
-    setItems(getCartItems())
-    setLinePrices((prev) => dropLinePrice(prev, index))
+  const handleRemove = (item: CartItem) => {
+    const key = lineKey(item)
+    const removed = removeCartLine(key)
+    if (!removed) {
+      // Only a line that is still stored means the write failed.
+      if (getCartItems().some((entry) => lineKey(entry) === key)) reportWrite(false)
+      return
+    }
+    reportWrite(true)
+    undoId.current += 1
+    setUndo({
+      id: undoId.current,
+      message: FEEDBACK_COPY.removedLine(shortTitle(item.productTitle || item.productId)),
+      onUndo: () => {
+        if (!restoreCartLine(removed.item, removed.index)) reportWrite(false)
+      },
+    })
   }
 
-  const handleUpdateQuantity = (index: number, newQty: number) => {
+  const handleUpdateQuantity = (item: CartItem, newQty: number) => {
     if (newQty < 1) return
-    const updated = [...items]
-    updated[index] = { ...updated[index], quantity: newQty }
-    setCartItems(updated)
-    setItems(updated)
+    reportWrite(setCartQuantity(lineKey(item), newQty))
   }
 
-  const linePrice = (item: CartItem, index: number) => linePrices[index]?.price ?? item.unitPrice
-  const hasUnavailable = items.some((_, i) => linePrices[i]?.available === false)
-  const subtotal = items.reduce((sum, item, i) => sum + linePrice(item, i) * item.quantity, 0)
-  // A live campaign applies to some line, or one that was on sale when added has ended since.
-  const promoOn = items.some((_, i) => !!linePrices[i]?.campaign)
-  const promoEnded = items.some((it, i) => {
-    const l = linePrices[i]
-    return !!l && !l.campaign && it.unitPrice < l.listPrice
-  })
+  const ready = status === 'ready'
+  const hasUnavailable = ready && items.some((it) => prices[lineKey(it)]?.available === false)
+  const subtotal = ready ? items.reduce((sum, item) => sum + (prices[lineKey(item)]?.price ?? 0) * item.quantity, 0) : null
+  // A live campaign applies to some line.
+  const promoOn = ready && items.some((it) => !!prices[lineKey(it)]?.campaign)
+  // The price stored when the line was added is below today's list price. We cannot know whether there was an offer, so the notice only says the price changed.
+  const priceChanged =
+    ready &&
+    items.some((it) => {
+      const l = prices[lineKey(it)]
+      return !!l && l.available && !l.campaign && (addedAt[lineKey(it)] ?? it.unitPrice) < l.listPrice
+    })
   const notice = (text: { lead: string; rest: string }) => (
     <p role="status" className="dd-card m-0 mb-3 px-4 py-3 text-[16px]">
       <b>{text.lead}</b> {text.rest}
@@ -177,7 +221,8 @@ export default function CartPage() {
       <Container>
         {!loaded ? null : (
           <>
-            {promoEnded && notice(CART_COPY.promoEnded)}
+            <StorageAlert failures={storageFails} className="mb-3" />
+            {priceChanged && notice(CART_COPY.priceChanged)}
             {promoOn && notice(CART_COPY.promoOn)}
             {items.length === 0 ? (
               <div className="dd-card flex flex-col items-center gap-3 px-4 py-8">
@@ -190,13 +235,14 @@ export default function CartPage() {
               <div className="grid items-start gap-3 md:gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
                 <div className="flex min-w-0 flex-col gap-3">
                   <ul aria-label={CART_COPY.listLabel} className="m-0 grid list-none gap-3 p-0 md:gap-4">
-                    {items.map((item, index) => (
+                    {items.map((item) => (
                       <CartLine
-                        key={`${item.productId}-${item.sizeId ?? ''}-${index}`}
+                        key={lineKey(item)}
                         item={item}
-                        line={linePrices[index]}
-                        onRemove={() => handleRemove(index)}
-                        onQuantity={(next) => handleUpdateQuantity(index, next)}
+                        line={prices[lineKey(item)]}
+                        status={status}
+                        onRemove={() => handleRemove(item)}
+                        onQuantity={(next) => handleUpdateQuantity(item, next)}
                       />
                     ))}
                   </ul>
@@ -208,7 +254,17 @@ export default function CartPage() {
                 <aside className="dd-card grid items-start gap-6 p-4 md:grid-cols-2 md:gap-10 md:p-6 lg:sticky lg:top-[113px] lg:grid-cols-1 lg:gap-6">
                   <div className="grid gap-4">
                     <h2 className="m-0 font-body text-[20px] font-semibold leading-[26px]">{CART_COPY.summaryTitle}</h2>
-                    <Totals total={subtotal} />
+                    <Totals total={subtotal} status={status} />
+                    {status === 'failed' && (
+                      <div className="grid gap-3">
+                        <p role="alert" className="m-0 text-[16px] font-semibold text-[var(--accent)]">
+                          {FEEDBACK_COPY.pricesFailedLong}
+                        </p>
+                        <button type="button" onClick={retry} className="dd-btn">
+                          {FEEDBACK_COPY.retry}
+                        </button>
+                      </div>
+                    )}
                     {hasUnavailable && (
                       <p role="alert" className="m-0 text-[16px] font-semibold text-[var(--accent)]">
                         {CART_COPY.unavailableCart}
@@ -247,12 +303,13 @@ export default function CartPage() {
           large
           hideFrom="lg"
           totalLabel={CART_COPY.total}
-          totalValue={formatVnd(subtotal)}
+          totalValue={<Amount value={subtotal} status={status} skeleton="h-[22px] w-28" />}
           ctaLabel={CART_COPY.checkout}
           extraActions={<ZaloLink />}
           {...(hasUnavailable ? { ctaDisabled: true } : { ctaHref: '/checkout' })}
         />
       )}
+      <UndoBar undo={undo} onClose={closeUndo} />
     </div>
   )
 }

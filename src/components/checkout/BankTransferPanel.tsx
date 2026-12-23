@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import useSWR from 'swr'
-import { BANK_COPY, CONFIRM_COPY } from '@/lib/content-data'
+import { BANK_COPY, CONFIRM_COPY, FEEDBACK_COPY } from '@/lib/content-data'
 import { HOTLINE, HOTLINE_TEL, SOCIAL_LINKS } from '@/lib/constants'
 import { formatPhone, formatVnd } from '@/lib/format'
 import { loadSettings } from '@/lib/storefront-api'
@@ -50,8 +50,8 @@ export function CopyButton({
 }
 
 interface BankTransferPanelProps {
-  /** Order total in VND. */
-  amount: number
+  /** Order total in VND, as the server priced the order. Null when the server gave none: the amount is then not shown. */
+  amount: number | null
   /** Transfer memo: the order lookup code. */
   memo: string | null
 }
@@ -130,7 +130,11 @@ export function BankTransferPanel({ amount, memo }: BankTransferPanelProps) {
         <p className={body}>{BANK_COPY.pending}</p>
         <div className="flex min-h-11 items-center justify-between gap-3 border-t border-[var(--border-soft)]">
           <span className="text-[16px] text-[var(--text-muted-strong)]">{bank.amount}</span>
-          <span className="price-num text-[18px]">{formatVnd(amount)}</span>
+          {amount !== null ? (
+            <span className="price-num text-[18px]">{formatVnd(amount)}</span>
+          ) : (
+            <span className="text-right text-[16px] font-semibold">{FEEDBACK_COPY.totalUnknown}</span>
+          )}
         </div>
       </section>
     )
@@ -140,7 +144,9 @@ export function BankTransferPanel({ amount, memo }: BankTransferPanelProps) {
     { label: bank.bank, value: account.bankName },
     { label: bank.number, value: account.accountNumber, copy: account.accountNumber },
     { label: bank.holder, value: account.accountName },
-    { label: bank.amount, value: formatVnd(amount), copy: String(amount) },
+    amount !== null
+      ? { label: bank.amount, value: formatVnd(amount), copy: String(amount) }
+      : { label: bank.amount, value: FEEDBACK_COPY.totalUnknown },
     { label: bank.memo, value: memo ?? '', copy: memo ?? undefined },
   ]
 

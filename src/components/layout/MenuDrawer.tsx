@@ -11,7 +11,7 @@ import {
   IconZalo,
 } from '@/components/icons'
 import { HOTLINE, SHOP_ADDRESS, SITE_NAME, SOCIAL_LINKS } from '@/lib/constants'
-import { getCartItems, getSavedProducts } from '@/lib/storage'
+import { useCart, useSaved } from '@/lib/use-stored'
 import { fetchCategories } from '@/lib/storefront-api'
 import type { Category } from '@/lib/types'
 import { useRouter } from 'next/navigation'
@@ -51,8 +51,10 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
     setTimeout(() => router.push(href), prefersReduced ? 0 : 290)
   }
 
-  const savedCount = open ? getSavedProducts().length : 0
-  const cartCount = open ? getCartItems().reduce((s, i) => s + i.quantity, 0) : 0
+  const saved = useSaved()
+  const cart = useCart()
+  const savedCount = open ? saved.length : 0
+  const cartCount = open ? cart.reduce((s, i) => s + i.quantity, 0) : 0
 
   useEffect(() => {
     if (open) {

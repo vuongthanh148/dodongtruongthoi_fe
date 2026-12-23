@@ -7,18 +7,19 @@ import { CheckoutFooter, CheckoutHeader } from '@/components/checkout/CheckoutCh
 import { Field } from '@/components/checkout/Field'
 import { OrderConfirmation } from '@/components/checkout/OrderConfirmation'
 import { OrderLines } from '@/components/checkout/OrderLines'
-import { Totals } from '@/components/checkout/Totals'
+import { Amount, Totals } from '@/components/checkout/Totals'
 import { ZaloLink } from '@/components/checkout/ZaloLink'
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
 import { Container } from '@/components/layout/Container'
 import { PageHead } from '@/components/layout/PageHead'
 import { BottomActionBar } from '@/components/ui/BottomActionBar'
-import { fetchLivePrices, type CartLinePrice } from '@/lib/cart-prices'
+import { scrollBehavior } from '@/lib/motion'
+import { useCartPrices } from '@/lib/use-cart-prices'
+import { confirmedAmounts, totalChanged } from '@/lib/order-amounts'
 import { needsAddress, orderAddress, type PaymentMethod } from '@/lib/checkout-address'
-import { getCartItems, clearCart } from '@/lib/storage'
+import { getCartItems, clearCart, lineKey } from '@/lib/storage'
 import { createOrder } from '@/lib/storefront-api'
-import { formatVnd } from '@/lib/format'
-import { CART_COPY, CHECKOUT_COPY } from '@/lib/content-data'
+import { CART_COPY, CHECKOUT_COPY, FEEDBACK_COPY } from '@/lib/content-data'
 import { canonicalPhone, formatPhone, normalizeText, validateAddress, validateName, validatePhone } from '@/lib/checkout-validation'
 import { PRIVACY_LINK, policyPath } from '@/lib/policies'
 import type { CartItem } from '@/lib/types'
@@ -27,8 +28,8 @@ const PAYMENT_OPTIONS: PaymentMethod[] = ['cod', 'transfer', 'showroom']
 
 export default function CheckoutPage() {
   const router = useRouter()
+  // Read once on purpose (not useCart): clearing the cart after the order must not send this page to /cart before the confirmation shows.
   const [items, setItems] = useState<CartItem[]>([])
-  const [linePrices, setLinePrices] = useState<Record<number, CartLinePrice>>({})
   const [cartLoaded, setCartLoaded] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -40,6 +41,8 @@ export default function CheckoutPage() {
 
   // Returned once by the create response; the backend never returns it again.
   const [lookupCode, setLookupCode] = useState<string | null>(null)
+  // What the server answered about the amounts of the order just placed.
+  const [confirmed, setConfirmed] = useState<(ReturnType<typeof confirmedAmounts> & { changed: boolean }) | null>(null)
 
   const [phone, setPhone] = useState('')
   const [customerName, setCustomerName] = useState('')
@@ -47,7 +50,6 @@ export default function CheckoutPage() {
   const [note, setNote] = useState('')
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod')
   const [errors, setErrors] = useState<{ name?: string; phone?: string; address?: string }>({})
-  const hasUnavailable = items.some((_, i) => linePrices[i]?.available === false)
   const pickup = !needsAddress(paymentMethod)
 
   useEffect(() => {
@@ -55,11 +57,6 @@ export default function CheckoutPage() {
     setItems(getCartItems())
     setCartLoaded(true)
   }, [])
-
-  useEffect(() => {
-    if (items.length === 0) return
-    fetchLivePrices(items).then(setLinePrices)
-  }, [items])
 
   useEffect(() => {
     if (cartLoaded && items.length === 0 && !submitted) {
@@ -71,22 +68,24 @@ export default function CheckoutPage() {
     if (submitted) window.scrollTo(0, 0)
   }, [submitted])
 
-  // Live price when available, otherwise the price stored at add-to-cart time.
-  // The server prices the order itself; this value is only sent as unitPrice and ignored there.
-  const effectivePrice = (item: CartItem, index: number) => linePrices[index]?.price ?? item.unitPrice
-  const subtotal = items.reduce((sum, item, i) => sum + effectivePrice(item, i) * item.quantity, 0)
+  // Prices come only from the shop's server. Until they are all loaded nothing is shown as a price and
+  // the order cannot be sent; the price stored in the cart is never used as a fallback.
+  const { prices, status, retry } = useCartPrices(items)
+  const ready = cartLoaded && items.length > 0 && status === 'ready'
+  const hasUnavailable = ready && items.some((it) => prices[lineKey(it)]?.available === false)
+  const subtotal = ready ? items.reduce((sum, item) => sum + (prices[lineKey(item)]?.price ?? 0) * item.quantity, 0) : null
   const pieces = items.reduce((sum, item) => sum + item.quantity, 0)
 
   function focusField(id: string) {
     const el = document.getElementById(id)
     if (!el) return
-    el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    el.scrollIntoView({ block: 'center', behavior: scrollBehavior() })
     el.focus({ preventScroll: true })
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (loading || submitLock.current) return
+    if (loading || submitLock.current || !ready) return
     setError('')
 
     // Required fields first, in page order. Focus goes to the first invalid one.
@@ -109,25 +108,35 @@ export default function CheckoutPage() {
     const normalizedPhone = canonicalPhone(phone) as string
     submitLock.current = true
     setLoading(true)
+    const shownTotal = subtotal
     const result = await createOrder({
       phone: normalizedPhone,
       customerName: normalizeText(customerName),
       address: normalizeText(orderAddress(paymentMethod, address)),
       note: note || undefined,
       paymentMethod,
-      items: items.map((item, index) => ({
-        productId: item.productId,
-        productTitle: item.productTitle || item.productId,
-        sizeCode: linePrices[index]?.sizeCode ?? item.sizeId,
-        sizeLabel: item.sizeLabel || item.sizeId,
-        selectedAttrs: item.selectedAttrs,
-        quantity: item.quantity,
-        unitPrice: effectivePrice(item, index),
-        variantImageUrl: linePrices[index]?.imageUrl ?? item.variantImageUrl,
-      })),
+      items: items.map((item) => {
+        const line = prices[lineKey(item)]
+        return {
+          productId: item.productId,
+          productTitle: item.productTitle || item.productId,
+          sizeCode: line?.sizeCode ?? item.sizeId,
+          sizeLabel: item.sizeLabel || item.sizeId,
+          selectedAttrs: item.selectedAttrs,
+          quantity: item.quantity,
+          // The server prices the order itself; this value is only sent along.
+          unitPrice: line?.price ?? 0,
+          variantImageUrl: line?.imageUrl ?? item.variantImageUrl,
+        }
+      }),
     })
 
     if (result.kind === 'ok') {
+      // After the server's OK only the server's amounts are shown.
+      setConfirmed({
+        ...confirmedAmounts(items, result.total_amount, result.items),
+        changed: totalChanged(shownTotal, result.total_amount),
+      })
       clearCart()
       setPhone(formatPhone(normalizedPhone))
       setLookupCode(result.lookup_code)
@@ -154,12 +163,16 @@ export default function CheckoutPage() {
   if (submitted) {
     return (
       <OrderConfirmation
-        items={items}
-        linePrices={linePrices}
+        items={items.map((item, i) => {
+          const unit = confirmed?.unitPrices?.[i]
+          return { ...item, unitPrice: unit ?? 0, variantImageUrl: prices[lineKey(item)]?.imageUrl ?? item.variantImageUrl }
+        })}
+        showLineAmounts={confirmed?.unitPrices != null}
         phone={phone}
         lookupCode={lookupCode}
         paymentMethod={paymentMethod}
-        total={subtotal}
+        total={confirmed?.total ?? null}
+        totalChanged={confirmed?.changed ?? false}
       />
     )
   }
@@ -184,7 +197,13 @@ export default function CheckoutPage() {
       </div>
     </div>
   )
-  const submitLabel = loading ? CHECKOUT_COPY.submitting : CHECKOUT_COPY.submit
+  const submitLabel = loading
+    ? CHECKOUT_COPY.submitting
+    : cartLoaded && items.length > 0 && status === 'loading'
+      ? FEEDBACK_COPY.pricesLoadingSubmit
+      : CHECKOUT_COPY.submit
+  const submitDisabled = loading || !ready
+  const lineAmounts = { kind: 'live', prices, status } as const
 
   return (
     <div className="paper dd-page flex min-h-screen flex-col bg-[var(--bg-page)] pb-[calc(69px+env(safe-area-inset-bottom,0px))] lg:pb-0">
@@ -210,12 +229,12 @@ export default function CheckoutPage() {
               <span>
                 {CHECKOUT_COPY.orderToggle(pieces)} <span aria-hidden="true">{summaryOpen ? '▴' : '▾'}</span>
               </span>
-              <span className="price-num text-[16px]">{formatVnd(subtotal)}</span>
+              <Amount value={subtotal} status={status} className="price-num text-[16px]" skeleton="h-6 w-24" />
             </button>
             {summaryOpen && (
               <div id="checkout-summary" className="border-t border-[var(--border-soft)] pb-3 pt-2">
-                <OrderLines items={items} linePrices={linePrices} />
-                <Totals total={subtotal} />
+                <OrderLines items={items} amounts={lineAmounts} />
+                <Totals total={subtotal} status={status} />
               </div>
             )}
             {editCart}
@@ -354,6 +373,14 @@ export default function CheckoutPage() {
               </ol>
             </section>
 
+            {cartLoaded && items.length > 0 && status === 'failed' && (
+              <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[var(--accent)] bg-[var(--accent-subtle)] px-4 py-3 text-[16px] text-[var(--accent)]">
+                <span>{FEEDBACK_COPY.pricesFailedLong}</span>
+                <button type="button" onClick={retry} className="dd-btn">
+                  {FEEDBACK_COPY.retry}
+                </button>
+              </div>
+            )}
             {error && (
               <div role="alert" className="rounded-[8px] border border-[var(--accent)] bg-[var(--accent-subtle)] px-4 py-3 text-[16px] text-[var(--accent)]">
                 {error}
@@ -367,11 +394,11 @@ export default function CheckoutPage() {
               <h2 className="m-0 font-body text-[18px] font-semibold leading-[26px]">{CHECKOUT_COPY.orderTitle}</h2>
               {editCart}
             </div>
-            <OrderLines items={items} linePrices={linePrices} />
-            <Totals total={subtotal} />
+            <OrderLines items={items} amounts={lineAmounts} />
+            <Totals total={subtotal} status={status} />
             <button
               type="submit"
-              disabled={loading}
+              disabled={submitDisabled}
               aria-busy={loading}
               className="dd-btn dd-btn-solid h-12 disabled:cursor-not-allowed disabled:opacity-70"
             >
@@ -390,12 +417,12 @@ export default function CheckoutPage() {
           large
           hideFrom="lg"
           totalLabel={CART_COPY.total}
-          totalValue={formatVnd(subtotal)}
+          totalValue={<Amount value={subtotal} status={status} skeleton="h-[22px] w-28" />}
           ctaBusy={loading}
           ctaLabel={submitLabel}
           ctaType="submit"
           ctaForm="checkout-form"
-          ctaDisabled={loading}
+          ctaDisabled={submitDisabled}
           extraActions={<ZaloLink />}
         />
       )}

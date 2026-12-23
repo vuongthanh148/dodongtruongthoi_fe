@@ -1123,3 +1123,126 @@ select.dd-select-plain {
   border: none;
   background-color: transparent;
 }
+
+/* ── Light motion ─────────────────────────────────────────────────────────────
+   Instant-feedback motion. Everything is inside "no-preference", uses only scale / translate (compositor, no
+   layout), never animates opacity of server-rendered content, and never runs on page load. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Press: buttons, icon buttons and product cards sink slightly while pressed. */
+  .dd-btn,
+  .press,
+  .dd-pcard {
+    transition: scale 120ms ease;
+  }
+  .dd-btn:not(:disabled):active,
+  .press:not(:disabled):active {
+    scale: 0.97;
+  }
+  .dd-pcard:active {
+    scale: 0.985;
+  }
+
+  /* Heart: one pop when the customer saves (the element is only marked then). */
+  @keyframes heartPop {
+    0% {
+      scale: 1;
+    }
+    50% {
+      scale: 1.25;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+  [data-pop] {
+    animation: heartPop 260ms ease;
+  }
+
+  /* Cart badge: small bump when the count changes after load (marked only then). */
+  @keyframes badgeBump {
+    0% {
+      scale: 1;
+    }
+    50% {
+      scale: 1.3;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+  [data-bump] {
+    animation: badgeBump 220ms ease;
+  }
+
+  /* Quantity number: 5px tick when it changes. */
+  @keyframes qtyTick {
+    from {
+      translate: 0 5px;
+    }
+    to {
+      translate: none;
+    }
+  }
+  .qty-tick {
+    display: inline-block;
+    animation: qtyTick 140ms ease-out;
+  }
+
+  /* Undo bar slides in. */
+  @keyframes undoIn {
+    from {
+      translate: 0 12px;
+    }
+    to {
+      translate: none;
+    }
+  }
+  .undo-in {
+    animation: undoIn 180ms ease-out;
+  }
+
+  /* Home page only: product cards rise a little as they scroll into view. Position only, no opacity. */
+  @supports (animation-timeline: view()) {
+    @keyframes cardRise {
+      from {
+        translate: 0 14px;
+      }
+      to {
+        translate: none;
+      }
+    }
+    .home-rise .dd-pcard {
+      animation: cardRise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
+/* Existing storefront motion, switched off for people who ask for less movement.
+   Spinners and loading skeletons stay: they show that something is loading. */
+@media (prefers-reduced-motion: reduce) {
+  .lm-fade,
+  .sheet-in {
+    animation: none;
+  }
+  .mm-link,
+  .mm-img {
+    transition: none;
+  }
+  .mm-link:hover {
+    transform: none;
+  }
+  .mm-tile:hover .mm-img {
+    transform: none;
+  }
+  /* Bottom sheet, slider dots and hover zoom set their motion inline or with utilities, so they carry these hooks. */
+  .rm-still {
+    transition: none !important;
+  }
+  .rm-no-zoom {
+    transition: none !important;
+    transform: none !important;
+    scale: none !important;
+  }
+}
