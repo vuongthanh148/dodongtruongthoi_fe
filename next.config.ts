@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 import { REDIRECTS } from "./src/lib/redirects";
 
 const nextConfig: NextConfig = {
+  // Theme schedule and prices must not be older than a day, even on a page nobody visited.
+  expireTime: 86400,
   images: {
     remotePatterns: [
       {

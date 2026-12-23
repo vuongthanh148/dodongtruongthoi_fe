@@ -6,7 +6,8 @@ import {
 } from '@/lib/admin-auth'
 import { ADMIN_API_BASE } from '@/lib/api-config'
 import { PRODUCT_LIST_URL } from '@/lib/product-list'
-import { changesProductList, scheduleProductListRefresh } from '@/lib/product-list-refresh'
+import { changesPages, changesProductList, schedulePagesRefresh, scheduleProductListRefresh } from '@/lib/product-list-refresh'
+import { SETTINGS_REFRESH_URL } from '@/lib/settings-tag'
 
 const ADMIN_BASE = ADMIN_API_BASE
 let refreshPromise: Promise<boolean> | null = null
@@ -76,9 +77,16 @@ async function tryRefreshToken(): Promise<boolean> {
   }
 }
 
+// After a successful write, drop the server's stored copies that the write feeds.
+function refreshAfterWrite(response: Response, method: string | undefined, path: string): void {
+  if (!response.ok) return
+  if (changesProductList(method, path)) scheduleProductListRefresh(PRODUCT_LIST_URL, getAdminToken())
+  if (changesPages(method, path)) schedulePagesRefresh(SETTINGS_REFRESH_URL, getAdminToken())
+}
+
 async function adminFetch(path: string, init?: RequestInit): Promise<Response> {
   const response = await sendAdminRequest(path, init)
-  if (response.ok && changesProductList(init?.method, path)) scheduleProductListRefresh(PRODUCT_LIST_URL, getAdminToken())
+  refreshAfterWrite(response, init?.method, path)
   return response
 }
 
@@ -252,12 +260,14 @@ export async function adminUpload<T>(path: string, formData: FormData): Promise<
         if (retryResponse.status === 401) {
           handleUnauthorized(path, retryResponse.status)
         }
+        refreshAfterWrite(retryResponse, 'POST', path)
         return await unwrap<T>(retryResponse)
       }
     }
 
     handleUnauthorized(path, response.status)
 
+    refreshAfterWrite(response, 'POST', path)
     return await unwrap<T>(response)
   } catch {
     return null
