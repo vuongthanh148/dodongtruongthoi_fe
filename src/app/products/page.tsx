@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { SITE_NAME, SITE_URL } from '@/lib/constants'
+import { keepLastPage } from '@/lib/keep-last-page'
 import { fetchProductList } from '@/lib/product-list'
 import { fetchCategories } from '@/lib/storefront-api'
 import { ProductsPageClient } from './ProductsPageClient'
@@ -15,6 +16,7 @@ export default async function ProductsPage() {
     fetchProductList(),
     fetchCategories(),
   ])
+  keepLastPage(products.length === 0, 'Product list')
 
   const itemListJsonLd = {
     '@context': 'https://schema.org',

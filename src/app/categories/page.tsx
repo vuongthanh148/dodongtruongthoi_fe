@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { SITE_NAME, SITE_URL } from '@/lib/constants'
+import { keepLastPage } from '@/lib/keep-last-page'
 import { fetchCategories } from '@/lib/storefront-api'
 import CategoriesPageClient from './CategoriesPageClient'
 
@@ -11,5 +12,6 @@ export const metadata: Metadata = {
 
 export default async function CategoriesPage() {
   const categories = await fetchCategories()
+  keepLastPage(categories.length === 0, 'Categories')
   return <CategoriesPageClient initialCategories={categories} />
 }

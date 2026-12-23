@@ -7,7 +7,13 @@ import { ZoomImage } from '@/components/pdp/ZoomImage'
 import { ArtPiece } from '@/components/ui/ArtPiece'
 import { CameraIcon } from '@/components/product/CameraIcon'
 import { productImageAlt } from '@/lib/image-alt'
+import { cloudinaryWidth } from '@/lib/image'
 import type { ProductImage } from '@/lib/types'
+
+// Phone slide is 295px; from md the slide is the column (container minus 24px padding each side); from lg minus the 440px buy box and 40px gap (container max 1344px, 32px padding each side).
+const MAIN_SIZES = '(min-width: 1024px) min(calc(100vw - 544px), 800px), (min-width: 768px) calc(100vw - 48px), 295px'
+
+const cloudinaryLoader = ({ src, width }: { src: string; width: number }) => cloudinaryWidth(src, width)
 
 const ART_BGS = ['gold', 'red', 'bronze', 'dark'] as const
 const ART_FRAMES = ['bronze', 'gold', 'dark', 'carved'] as const
@@ -100,7 +106,8 @@ export function ProductGallery({ title, images, attrs, cameraHref }: ProductGall
                   alt={productImageAlt(title, index, images.length)}
                   width={1200}
                   height={722}
-                  unoptimized
+                  loader={cloudinaryLoader}
+                  sizes={MAIN_SIZES}
                   priority={index === 0}
                   loading={index === 0 ? 'eager' : 'lazy'}
                   className="h-full w-full object-contain"
@@ -150,7 +157,7 @@ export function ProductGallery({ title, images, attrs, cameraHref }: ProductGall
                       on ? 'border-[3px] border-[var(--accent)]' : 'border border-[var(--border)]'
                     }`}
                   >
-                    <Image src={image.url} alt="" fill sizes="150px" unoptimized className="object-cover" />
+                    <Image src={image.url} alt="" fill sizes="150px" loader={cloudinaryLoader} className="object-cover" />
                   </span>
                   <span
                     className={`mt-1 block text-[16px] leading-[17px] ${on ? 'font-bold text-[var(--accent)]' : 'text-[var(--text-primary)]'}`}

@@ -19,6 +19,11 @@ export function ZoomImage({ src, alt, children }: { src?: string | null; alt: st
   const [scale, setScale] = useState(1)
   const [at, setAt] = useState({ x: 50, y: 50 })
   const [open, setOpen] = useState(false)
+  const [preview, setPreview] = useState<string | null>(null)
+  // Set once a mouse zoom starts; the original is never requested before that.
+  const [sharp, setSharp] = useState(false)
+  const [sharpLoaded, setSharpLoaded] = useState(false)
+  if (scale > 1 && !sharp) setSharp(true)
 
   function track(event: React.PointerEvent) {
     const r = ref.current?.getBoundingClientRect()
@@ -31,7 +36,11 @@ export function ZoomImage({ src, alt, children }: { src?: string | null; alt: st
       ? pointerType.current === 'mouse'
       : window.matchMedia('(hover: hover) and (pointer: fine)').matches
     pointerType.current = ''
-    if (!mouse) setOpen(true)
+    if (!mouse) {
+      // The small photo that is already on screen (cached), shown in the viewer while the original loads.
+      setPreview(ref.current?.querySelector('img')?.currentSrc || null)
+      setOpen(true)
+    }
     else setScale((s) => (s === 1 ? HOVER_SCALE : s === HOVER_SCALE ? DEEP_SCALE : 1))
   }
 
@@ -66,10 +75,25 @@ export function ZoomImage({ src, alt, children }: { src?: string | null; alt: st
       style={{ cursor: scale === DEEP_SCALE ? 'zoom-out' : 'zoom-in' }}
     >
       <div
-        className="h-full w-full transition-transform duration-150"
+        className="relative h-full w-full transition-transform duration-150"
         style={{ transform: `scale(${scale})`, transformOrigin: `${at.x}% ${at.y}%` }}
       >
         {children}
+        {sharp && src && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            ref={(el) => {
+              if (el?.complete && el.naturalWidth > 0) setSharpLoaded(true)
+            }}
+            src={src}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            onLoad={() => setSharpLoaded(true)}
+            className="absolute inset-0 h-full w-full object-contain"
+            style={{ opacity: sharpLoaded ? 1 : 0 }}
+          />
+        )}
       </div>
       <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-2 rounded-full bg-[rgba(20,14,9,0.72)] px-3 py-1.5 text-[14px] font-semibold text-[#fffdf7]">
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -84,13 +108,38 @@ export function ZoomImage({ src, alt, children }: { src?: string | null; alt: st
       {open && (
         <ZoomViewer alt={alt} onClose={() => setOpen(false)}>
           {src ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={src} alt={alt} draggable={false} className="h-auto max-h-full w-full object-contain" />
+            <ViewerPhoto src={src} preview={preview} alt={alt} />
           ) : (
             children
           )}
         </ZoomViewer>
       )}
+    </div>
+  )
+}
+
+// Original photo for the full-screen viewer; the small one shows in the same place until it has loaded.
+function ViewerPhoto({ src, preview, alt }: { src: string; preview: string | null; alt: string }) {
+  const [loaded, setLoaded] = useState(false)
+  const same = 'col-start-1 row-start-1 h-auto max-h-full w-full object-contain'
+  return (
+    <div className="grid w-full">
+      {preview && !loaded && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={preview} alt="" aria-hidden="true" draggable={false} className={same} />
+      )}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        ref={(el) => {
+          if (el?.complete && el.naturalWidth > 0) setLoaded(true)
+        }}
+        src={src}
+        alt={alt}
+        draggable={false}
+        onLoad={() => setLoaded(true)}
+        className={same}
+        style={{ opacity: loaded || !preview ? 1 : 0 }}
+      />
     </div>
   )
 }

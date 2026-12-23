@@ -16,6 +16,12 @@ export function imgUrl(
   return baseUrl.replace('/upload/', `/upload/${transforms}/`)
 }
 
+// Cloudinary delivery at a given width (next/image loader); other hosts are returned unchanged.
+export function cloudinaryWidth(url: string, width: number): string {
+  if (!url.includes('res.cloudinary.com') || !url.includes('/upload/')) return url
+  return url.replace('/upload/', `/upload/f_auto,q_auto,c_limit,w_${width}/`)
+}
+
 export function pickVariantImage(
   images: ProductImage[],
   selectedAttrs: Record<string, string>

@@ -11,6 +11,7 @@ import { GoogleAnalytics } from '@next/third-parties/google'
 import GAPageview from '@/components/providers/GAPageview'
 import { SiteGutter } from '@/components/theme/seasonal/SiteGutter'
 import ScrollToTop from '@/components/providers/ScrollToTop'
+import { SETTINGS_TAG } from '@/lib/settings-tag'
 
 // Noto Serif and Noto Sans live in ./fonts (SIL Open Font License, fonts/OFL.txt), so a build never needs Google Fonts.
 // Each family is two files, Vietnamese letters and Latin; globals.css lists both in --font-heading and --font-body.
@@ -101,25 +102,27 @@ const GA_ID = process.env.NEXT_PUBLIC_GA_ID || 'G-BCT2BFZE58'
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080'
 
-// Theme = lock (Christmas switch) > CMS override (active_theme) > schedule (theme_config) > FALLBACK_THEME (see lib/theme-config.ts). Fetched with no-store on every
-// request, so a CMS change shows up on the next page load without a redeploy. If the API is down, the seeded
-// defaults (including the Giáng sinh / Tết schedule and the fallback theme) still apply.
-async function getThemeState(): Promise<{ theme: ThemeId; config: ThemeConfig }> {
-  let mode: unknown
-  let configRaw: unknown
+// Theme = lock (Christmas switch) > CMS override (active_theme) > schedule (theme_config) > FALLBACK_THEME (see lib/theme-config.ts).
+// Settings are cached up to a minute and an admin save drops the copy at once (/api/settings/refresh). A page not visited
+// for a while may show the previous copy once while it renews (max one day, see expireTime). If the backend is down while a
+// page renews, the stored copy is read again as fresh (a year, same cache entry, no network), so the old theme stays; the
+// year only applies to that read, the normal fetch still renews the entry after 60 s. Only with no copy at all do the seeded
+// defaults (including the Giáng sinh / Tết schedule and the fallback theme) apply.
+async function fetchThemeSettings(revalidate: number, timeoutMs: number): Promise<Record<string, unknown> | null> {
   try {
-    const response = await fetch(`${API_BASE}/api/v1/settings`, { cache: 'no-store', signal: AbortSignal.timeout(4000) })
-    if (response.ok) {
-      const payload = (await response.json()) as Record<string, unknown> | undefined
-      const settings = ((payload?.data as Record<string, unknown> | undefined) ?? payload ?? {}) as Record<string, unknown>
-      mode = settings.active_theme
-      configRaw = settings.theme_config
-    }
+    const response = await fetch(`${API_BASE}/api/v1/settings`, { next: { revalidate, tags: [SETTINGS_TAG] }, signal: AbortSignal.timeout(timeoutMs) })
+    if (!response.ok) return null
+    const payload = (await response.json()) as Record<string, unknown> | undefined
+    return ((payload?.data as Record<string, unknown> | undefined) ?? payload ?? {}) as Record<string, unknown>
   } catch {
-    // fall through to defaults
+    return null
   }
-  const config = parseThemeConfig(configRaw)
-  return { theme: resolveTheme(mode, config, todayInVietnam(new Date())), config }
+}
+
+async function getThemeState(): Promise<{ theme: ThemeId; config: ThemeConfig }> {
+  const settings = (await fetchThemeSettings(60, 4000)) ?? (await fetchThemeSettings(31536000, 1000)) ?? {}
+  const config = parseThemeConfig(settings.theme_config)
+  return { theme: resolveTheme(settings.active_theme, config, todayInVietnam(new Date())), config }
 }
 
 // Runs before first paint: applies a ?theme= preview (tab-only, sessionStorage) so there is no flash of the wrong theme.
