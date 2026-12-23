@@ -10,7 +10,7 @@ test('every id appears once', () => {
 
 test('labels are exact, and "Treo phòng khách" is gone', () => {
   a.deepEqual(OCCASIONS.map((o) => o.label), ['Tất cả', 'Quà tân gia', 'Tranh phòng thờ', 'Quà mừng thọ', 'Quà khai trương'])
-  a.deepEqual(GIFT_OCCASIONS.map((o) => o.meta), ['Cội Nguồn · Chim Công', 'Vinh Quy · Cội Nguồn', 'Cội Nguồn · Ngọc Đường', 'Mã Đáo · Thuận Buồm'])
+  a.deepEqual(GIFT_OCCASIONS.map((o) => o.meta), ['Cội Nguồn · Ngọc Đường', 'Vinh Quy · Cội Nguồn', 'Cội Nguồn · Ngọc Đường', 'Mã Đáo · Thuận Buồm'])
 })
 
 test('?occasion= finds the chip', () => {
@@ -46,11 +46,11 @@ test('the CMS ticks win over the starting choices', () => {
 test('with the starting ticks the texts are exactly those of the design', () => {
   const all = [
     P('vinh-quy-bai-to', 'Vinh Quy Bái Tổ', ['altar-room']),
-    P('ngoc-duong-phu-quy', 'Ngọc Đường Phú Quý', ['longevity']),
+    P('ngoc-duong-phu-quy', 'Ngọc Đường Phú Quý nền đen', ['longevity']),
     P('ma-dao-thanh-cong', 'Mã Đáo Thành Công', ['grand-opening']),
     P('coi-nguon-que-huong', 'Cội Nguồn Quê Hương', ['housewarming', 'altar-room', 'longevity', 'grand-opening']),
     P('thuan-buom-xuoi-gio', 'Thuận Buồm Xuôi Gió', ['grand-opening']),
-    P('chim-cong', 'Chim Công', ['housewarming']),
+    P('chim-cong', 'Ngọc Đường Phú Quý', ['housewarming']),
     P('bua-tiec-ly', 'Bữa Tiệc Ly', []),
   ]
   a.deepEqual(giftOccasions(all), GIFT_OCCASIONS)

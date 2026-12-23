@@ -22,3 +22,19 @@ export function matchesSearch(text: string | null | undefined, query: string): b
 export function matchesAny(fields: ReadonlyArray<string | null | undefined>, query: string): boolean {
   return fields.some((f) => matchesSearch(f, query))
 }
+
+// Paintings renamed to "Ngọc Đường Phú Quý": customers who still type the old name must find them.
+const SEARCH_ALIASES: Record<string, string> = {
+  'chim-cong': 'chim công',
+  'ngoc-duong-phu-quy': 'chim công',
+}
+
+/** Fields searched for a product: title, subtitle, plus old-name words by id. */
+export function productSearchFields(p: {
+  id: string
+  title: string | null | undefined
+  subtitle?: string | null
+}): Array<string | null | undefined> {
+  const extra = SEARCH_ALIASES[p.id]
+  return extra ? [p.title, p.subtitle, extra] : [p.title, p.subtitle]
+}

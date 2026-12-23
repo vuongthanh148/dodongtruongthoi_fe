@@ -56,7 +56,7 @@ export const HANG_ARTICLE = {
   },
   rooms: {
     heading: 'Mẫu tranh cho từng phòng',
-    text: `Phòng khách và phòng thờ hợp với [Cội Nguồn Quê Hương](${PRODUCT}) và [Vinh Quy Bái Tổ](/products/vinh-quy-bai-to). Phòng làm việc, cửa hàng hợp với [Mã Đáo Thành Công](/products/ma-dao-thanh-cong) và [Thuận Buồm Xuôi Gió](/products/thuan-buom-xuoi-gio). Nhà mới cưới hay chọn [Chim Công](/products/chim-cong) hoặc [Ngọc Đường Phú Quý](/products/ngoc-duong-phu-quy). Cách treo trong bài dùng được cho mọi mẫu tranh đồng khung gỗ.`,
+    text: `Phòng khách và phòng thờ hợp với [Cội Nguồn Quê Hương](${PRODUCT}) và [Vinh Quy Bái Tổ](/products/vinh-quy-bai-to). Phòng làm việc, cửa hàng hợp với [Mã Đáo Thành Công](/products/ma-dao-thanh-cong) và [Thuận Buồm Xuôi Gió](/products/thuan-buom-xuoi-gio). Nhà mới cưới hay chọn [Ngọc Đường Phú Quý](/products/chim-cong) hoặc [Ngọc Đường Phú Quý nền đen](/products/ngoc-duong-phu-quy). Cách treo trong bài dùng được cho mọi mẫu tranh đồng khung gỗ.`,
   },
   after: {
     heading: 'Sau khi treo',

@@ -20,6 +20,13 @@ export interface CartLinePrice {
   sizeCode: string | null
   /** Real image of this exact variant (variant image, else the product's primary image), or null when it has none. */
   imageUrl: string | null
+  /** Live product title, or null when the product is gone (404). The stored name is used then. */
+  title: string | null
+}
+
+/** Name to show for a cart line: the live title when known, else the name stored on the device. */
+export function lineTitle(item: CartItem, line: Pick<CartLinePrice, 'title'> | undefined): string {
+  return line?.title || item.productTitle || item.productId
 }
 
 export type PriceStatus = 'loading' | 'ready' | 'failed'
@@ -39,7 +46,7 @@ export async function fetchLivePrices(items: CartItem[]): Promise<Record<string,
     const key = lineKey(item)
     if (!product) {
       // The server answered 404: this painting is really gone.
-      map[key] = { listPrice: 0, price: 0, campaign: null, percent: null, available: false, sizeCode: null, imageUrl: null }
+      map[key] = { listPrice: 0, price: 0, campaign: null, percent: null, available: false, sizeCode: null, imageUrl: null, title: null }
       return
     }
     const size = product.sizes.find((s) => s.id === item.sizeId)
@@ -47,13 +54,13 @@ export async function fetchLivePrices(items: CartItem[]): Promise<Record<string,
     const imageUrl = (pickVariantImage(product.images, item.selectedAttrs ?? {}) ?? product.images[0])?.url ?? null
     const listPrice = variantPrice(product, sizeCode, item.selectedAttrs ?? {})
     if (listPrice === null) {
-      map[key] = { listPrice: 0, price: 0, campaign: null, percent: null, available: false, sizeCode, imageUrl }
+      map[key] = { listPrice: 0, price: 0, campaign: null, percent: null, available: false, sizeCode, imageUrl, title: product.title }
       return
     }
     const view = variantSale(listPrice, product, campaigns)
     // When there's no active campaign, always use listPrice (never fall back to stale discountPrice)
     const price = !view.campaign ? listPrice : view.price
-    map[key] = { listPrice, price, campaign: view.campaign, percent: view.percent, available: true, sizeCode, imageUrl }
+    map[key] = { listPrice, price, campaign: view.campaign, percent: view.percent, available: true, sizeCode, imageUrl, title: product.title }
   })
   return map
 }

@@ -6,7 +6,7 @@ import useSWR from 'swr'
 import { ArtPiece } from '@/components/ui/ArtPiece'
 import { Price } from '@/components/ui/Price'
 import { SearchNoResults } from '@/components/ui/SearchNoResults'
-import { matchesAny } from '@/lib/search-text'
+import { matchesAny, productSearchFields } from '@/lib/search-text'
 import { fetchQuickProducts } from '@/lib/product-list'
 import { SWR_KEYS } from '@/lib/swr-keys'
 
@@ -25,7 +25,7 @@ export function SearchResultsDropdown({ query, open, onNavigate }: SearchResults
   const results = useMemo(() => {
     if (!q) return []
     return products
-      .filter((p) => matchesAny([p.title, p.subtitle], q))
+      .filter((p) => matchesAny(productSearchFields(p), q))
       .slice(0, MAX_RESULTS)
   }, [products, q])
 

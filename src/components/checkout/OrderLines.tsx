@@ -1,7 +1,7 @@
 import { Amount } from '@/components/checkout/Totals'
 import { LineThumb } from '@/components/checkout/LineThumb'
 import { specRows } from '@/lib/cart-specs'
-import type { CartLinePrice, PriceStatus } from '@/lib/cart-prices'
+import { lineTitle, type CartLinePrice, type PriceStatus } from '@/lib/cart-prices'
 import { CART_COPY, CHECKOUT_COPY } from '@/lib/content-data'
 import { lineKey } from '@/lib/storage'
 import { shortTitle } from '@/lib/short-title'
@@ -38,7 +38,7 @@ export function OrderLines({
     <ul className="m-0 list-none p-0">
       {items.map((item, i) => {
         const line = amounts.kind === 'live' ? amounts.prices[lineKey(item)] : undefined
-        const name = shortTitle(item.productTitle || item.productId)
+        const name = shortTitle(lineTitle(item, line))
         let price: React.ReactNode = null
         if (amounts.kind === 'server') {
           price = <Amount value={item.unitPrice * item.quantity} className="price-num text-[16px]" />

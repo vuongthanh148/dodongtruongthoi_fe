@@ -20,13 +20,13 @@ import { isOakGoldDefault, priceAtSize } from '@/lib/listing-price'
 import { OCCASIONS, inOccasion } from '@/lib/listing-occasions'
 import { listingSearch, parseListingParams } from '@/lib/listing-params'
 import { ROOM_SIZES } from '@/lib/room-fit'
-import { matchesAny } from '@/lib/search-text'
+import { matchesAny, productSearchFields } from '@/lib/search-text'
 import { fetchCategories, loadProducts } from '@/lib/storefront-api'
 import { SWR_KEYS } from '@/lib/swr-keys'
 import type { Category, Product } from '@/lib/types'
 
 const PAGE_SIZE = 11
-const SEARCH_SUGGESTIONS = ['Cội Nguồn', 'Mã Đáo', 'Chim Công', 'Thuận Buồm', 'Vinh Quy']
+const SEARCH_SUGGESTIONS = ['Cội Nguồn', 'Mã Đáo', 'Ngọc Đường', 'Thuận Buồm', 'Vinh Quy']
 const GAP_TOP = 'mt-10 md:mt-12 lg:mt-8'
 
 function chipClass(on: boolean) {
@@ -139,7 +139,7 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
 
   const scoped = useMemo(() => {
     let ps = activeCategoryId === 'all' ? all : all.filter((p) => p.categoryId === activeCategoryId)
-    if (searching) ps = qParam ? ps.filter((p) => matchesAny([p.title, p.subtitle], qParam)) : []
+    if (searching) ps = qParam ? ps.filter((p) => matchesAny(productSearchFields(p), qParam)) : []
     return ps
   }, [all, activeCategoryId, searching, qParam])
 

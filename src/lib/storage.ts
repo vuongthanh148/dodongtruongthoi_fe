@@ -142,19 +142,20 @@ export function setCartQuantity(key: string, quantity: number): boolean {
 }
 
 /**
- * Keeps the stored copy of the price and picture in step with the shop. Writes only when something changed,
+ * Keeps the stored copy of the price, picture and name in step with the shop. Writes only when something changed,
  * and never touches quantity. Prices shown on screen never come from here.
  */
-export function updateCartLines(updates: Record<string, { unitPrice: number; variantImageUrl?: string }>): boolean {
+export function updateCartLines(updates: Record<string, { unitPrice: number; variantImageUrl?: string; productTitle?: string }>): boolean {
   const items = getCartItems()
   let changed = false
   const next = items.map((entry) => {
     const update = updates[lineKey(entry)]
     if (!update) return entry
     const variantImageUrl = update.variantImageUrl ?? entry.variantImageUrl
-    if (entry.unitPrice === update.unitPrice && entry.variantImageUrl === variantImageUrl) return entry
+    const productTitle = update.productTitle || entry.productTitle
+    if (entry.unitPrice === update.unitPrice && entry.variantImageUrl === variantImageUrl && entry.productTitle === productTitle) return entry
     changed = true
-    return { ...entry, unitPrice: update.unitPrice, variantImageUrl }
+    return { ...entry, unitPrice: update.unitPrice, variantImageUrl, productTitle }
   })
   return changed ? writeJson(CART_KEY, next) : true
 }

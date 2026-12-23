@@ -8,7 +8,7 @@ export interface Occasion {
   /** Used in the URL: /products?occasion=<id>. */
   id: string
   label: string
-  /** The paintings, shown under the label ("Cội Nguồn · Chim Công"). */
+  /** The paintings, shown under the label ("Cội Nguồn · Ngọc Đường"). */
   meta: string
   ids: string[] | null
   /** A guide that fits the occasion. */
@@ -22,7 +22,7 @@ export const GIFT_OCCASIONS: Occasion[] = [
   {
     id: 'housewarming',
     label: 'Quà tân gia',
-    meta: 'Cội Nguồn · Chim Công',
+    meta: 'Cội Nguồn · Ngọc Đường',
     ids: ['coi-nguon-que-huong', 'chim-cong'],
     guide: { title: 'Tân gia tặng gì cho sang mà bền?', href: '/guides/housewarming-gifts' },
   },
@@ -84,7 +84,7 @@ export function occasionIndex(id: string | null | undefined): number {
   return i < 0 ? 0 : i
 }
 
-/** "Cội Nguồn · Chim Công" -> "Cội Nguồn, Chim Công". */
+/** "Cội Nguồn · Ngọc Đường" -> "Cội Nguồn, Ngọc Đường". */
 export function metaList(o: Occasion): string {
   return o.meta.replace(/ · /g, ', ')
 }

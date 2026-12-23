@@ -13,7 +13,7 @@ import { BLOG_COPY, BLOG_POSTS, BLOG_TAGS, CONTENT_PAGE_META } from '@/lib/conte
 import { fetchQuickProducts } from '@/lib/product-list'
 import { SWR_KEYS } from '@/lib/swr-keys'
 
-// "Sản phẩm liên quan": Cội Nguồn, Ngọc Đường, Chim Công (the three in DenseBlog), then the occasion tile.
+// "Sản phẩm liên quan": Cội Nguồn, Ngọc Đường nền đen, Ngọc Đường (id chim-cong) (the three in DenseBlog), then the occasion tile.
 const RELATED_IDS = ['coi-nguon-que-huong', 'ngoc-duong-phu-quy', 'chim-cong']
 
 export default function BlogListPage() {

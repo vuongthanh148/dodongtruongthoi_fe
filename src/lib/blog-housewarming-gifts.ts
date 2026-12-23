@@ -34,9 +34,9 @@ export const HOUSEWARMING_GIFTS_POST: BlogPost = {
           "Tranh Cội Nguồn Quê Hương với cây đa, mái đình, giếng nước là lời chúc gia đạo sum vầy, con cháu nhớ về gốc rễ, hợp tặng bố mẹ, ông bà hoặc gia đình coi trọng truyền thống.",
           "Tranh Mã Đáo Thành Công với đàn ngựa phi nước đại tượng trưng cho tốc độ, thăng tiến và thành công, hợp tặng người làm kinh doanh, mới mở công ty, mới thăng chức.",
           "Tranh Thuận Buồm Xuôi Gió với con thuyền căng buồm ra khơi là lời chúc mọi việc hanh thông, làm ăn thuận lợi, hợp tặng người buôn bán, xuất nhập khẩu, hay gia đình mới chuyển đến nơi ở mới.",
-          "Tranh Chim Công tượng trưng cho phú quý, may mắn và vẻ đẹp viên mãn, hợp tặng vợ chồng trẻ, nhà mới cưới.",
+          "Tranh Ngọc Đường Phú Quý tượng trưng cho phú quý, may mắn và vẻ đẹp viên mãn, hợp tặng vợ chồng trẻ, nhà mới cưới.",
           "Tranh Vinh Quy Bái Tổ gợi nhớ truyền thống hiếu học, đỗ đạt, hợp tặng gia đình có con cháu học hành thành đạt.",
-          "Tranh Ngọc Đường Phú Quý mang ý nghĩa giàu sang, sung túc, hợp với gia chủ mong muốn cuộc sống đủ đầy."
+          "Tranh Ngọc Đường Phú Quý nền đen mang ý nghĩa giàu sang, sung túc, hợp với gia chủ mong muốn cuộc sống đủ đầy."
         ],
         "links": [
           {
@@ -53,7 +53,7 @@ export const HOUSEWARMING_GIFTS_POST: BlogPost = {
           },
           {
             "href": "/products/chim-cong",
-            "label": "Chim Công"
+            "label": "Ngọc Đường Phú Quý"
           },
           {
             "href": "/products/vinh-quy-bai-to",
@@ -61,7 +61,7 @@ export const HOUSEWARMING_GIFTS_POST: BlogPost = {
           },
           {
             "href": "/products/ngoc-duong-phu-quy",
-            "label": "Ngọc Đường Phú Quý"
+            "label": "Ngọc Đường Phú Quý nền đen"
           }
         ]
       },
