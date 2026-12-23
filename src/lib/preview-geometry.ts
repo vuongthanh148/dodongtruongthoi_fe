@@ -22,6 +22,17 @@ export function pixelsPerCm(srcLong: number, scale: number, dist: number): numbe
   return scale > 0 ? (srcLong * scale) / (VIEW * dist * 100) : 0
 }
 
+/**
+ * Where the painting's centre sits: an offset from the frame's centre, in long sides of the camera frame. Unlike a
+ * fraction of the stage it means the same spot on the wall after the phone is turned. Kept inside the visible part
+ * (`visible` stage px along that axis, `longPx` = long side in stage px).
+ */
+export function keepInside(offset: number, visible: number, longPx: number): number {
+  if (!(longPx > 0)) return offset
+  const half = visible / longPx / 2
+  return clamp(offset, -half, half)
+}
+
 /** Pinch: fingers moving apart brings the wall closer (smaller distance). */
 export function pinchDist(startDist: number, startSpan: number, span: number): number {
   return clamp((startDist * startSpan) / Math.max(MIN_PINCH, span), NEAR, FAR)
