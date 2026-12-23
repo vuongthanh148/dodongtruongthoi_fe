@@ -1,9 +1,11 @@
 'use client'
 
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
+import { RotateButton } from './RotateButton'
 import { corsFor, composePhoto, loadImage, type WallPhoto } from './image-utils'
-import { clamp, frameScale, pinchDist, pixelsPerCm, span } from '@/lib/preview-geometry'
+import { frameScale, keepInside, pinchDist, pixelsPerCm, span } from '@/lib/preview-geometry'
 
+/** Offset of the painting's centre from the frame's centre, in long sides of the camera frame. */
 export interface Pos {
   x: number
   y: number
@@ -74,11 +76,17 @@ export const PreviewStage = forwardRef<StageHandle, Props>(function PreviewStage
 
   const [W, H] = size
   const src = stream ? feed : photo
-  const cover = Boolean(stream || photo?.fit)
+  // A still taken before the phone was turned is shown whole, not cropped to the new shape.
+  const cover = Boolean(stream || (photo?.fit && photo.w > photo.h === W > H))
   const s = src ? frameScale(W, H, src.w, src.h, cover) : 0
   const ppc = src ? pixelsPerCm(src.long, s, dist) : 0
   const pw = boxW * ppc
   const ph = boxH * ppc
+  const longPx = src ? src.long * s : 0
+  const seenW = src ? Math.min(W, src.w * s) : W
+  const seenH = src ? Math.min(H, src.h * s) : H
+  const inside = (p: Pos): Pos => ({ x: keepInside(p.x, seenW, longPx), y: keepInside(p.y, seenH, longPx) })
+  const at = inside(pos)
 
   useImperativeHandle(api, () => ({
     grab: async () => {
@@ -95,7 +103,7 @@ export const PreviewStage = forwardRef<StageHandle, Props>(function PreviewStage
     },
     make: async (caption) => {
       if (!photo || !s) throw new Error('not ready')
-      return composePhoto({ photo, stageW: W, stageH: H, scale: s, posX: pos.x, posY: pos.y, dist, paintingSrc, boxW, boxH, caption })
+      return composePhoto({ photo, posX: at.x, posY: at.y, dist, paintingSrc, boxW, boxH, caption })
     },
   }))
 
@@ -106,7 +114,7 @@ export const PreviewStage = forwardRef<StageHandle, Props>(function PreviewStage
   }
   const begin = () => {
     const a = Object.values(pts.current)
-    grabState.current = a.length === 2 ? { two: span(a[0], a[1]), dist } : a.length === 1 ? { x: a[0].x, y: a[0].y, pos } : null
+    grabState.current = a.length === 2 ? { two: span(a[0], a[1]), dist } : a.length === 1 ? { x: a[0].x, y: a[0].y, pos: at } : null
   }
   const down = (e: RPointerEvent<HTMLDivElement>) => {
     try {
@@ -117,14 +125,14 @@ export const PreviewStage = forwardRef<StageHandle, Props>(function PreviewStage
   }
   const move = (e: RPointerEvent<HTMLDivElement>) => {
     const g = grabState.current
-    if (!pts.current[e.pointerId] || !g || !W || !H) return
+    if (!pts.current[e.pointerId] || !g || !longPx) return
     pts.current[e.pointerId] = { x: e.clientX, y: e.clientY }
     const a = Object.values(pts.current)
     if ('two' in g) {
       if (a.length === 2) setDist(pinchDist(g.dist, g.two, span(a[0], a[1])))
     } else {
       const z = zoom()
-      setPos({ x: clamp(g.pos.x + (e.clientX - g.x) / z / W, 0, 1), y: clamp(g.pos.y + (e.clientY - g.y) / z / H, 0, 1) })
+      setPos(inside({ x: g.pos.x + (e.clientX - g.x) / z / longPx, y: g.pos.y + (e.clientY - g.y) / z / longPx }))
     }
   }
   const up = (e: RPointerEvent<HTMLDivElement>) => {
@@ -144,7 +152,7 @@ export const PreviewStage = forwardRef<StageHandle, Props>(function PreviewStage
       onPointerMove={move}
       onPointerUp={up}
       onPointerCancel={up}
-      className="min-h-[260px] lg:min-h-[640px]"
+      className="min-h-[260px] max-lg:landscape:row-span-2 max-lg:landscape:min-h-0 lg:min-h-[640px]"
       style={{ position: 'relative', flex: '1 1 0', width: '100%', overflow: 'hidden', background: '#1d120b', touchAction: 'none', cursor: 'grab', userSelect: 'none', WebkitUserSelect: 'none' }}
     >
       {stream ? (
@@ -163,8 +171,8 @@ export const PreviewStage = forwardRef<StageHandle, Props>(function PreviewStage
           style={{
             position: 'absolute',
             maxWidth: 'none',
-            left: pos.x * W - pw / 2,
-            top: pos.y * H - ph / 2,
+            left: W / 2 + at.x * longPx - pw / 2,
+            top: H / 2 + at.y * longPx - ph / 2,
             width: pw,
             height: ph,
             pointerEvents: 'none',
@@ -177,13 +185,15 @@ export const PreviewStage = forwardRef<StageHandle, Props>(function PreviewStage
       >
         Kéo tranh để đổi chỗ
       </span>
+      <RotateButton />
       {onSnap && (
         <button
           type="button"
           aria-label="Chụp"
           onClick={onSnap}
           onPointerDown={(e) => e.stopPropagation()}
-          style={{ position: 'absolute', left: '50%', bottom: 12, width: 64, height: 64, marginLeft: -32, padding: 0, borderRadius: '50%', border: '4px solid #fffdf7', background: 'var(--accent, #8a1a14)', boxShadow: '0 0 0 1px rgba(20,10,5,.5), 0 2px 8px rgba(0,0,0,.4)', color: '#fffdf7', display: 'grid', placeItems: 'center', cursor: 'pointer' }}
+          className="bottom-3 max-lg:landscape:bottom-[calc(12px+env(safe-area-inset-bottom))]"
+          style={{ position: 'absolute', left: '50%', width: 64, height: 64, marginLeft: -32, padding: 0, borderRadius: '50%', border: '4px solid #fffdf7', background: 'var(--accent, #8a1a14)', boxShadow: '0 0 0 1px rgba(20,10,5,.5), 0 2px 8px rgba(0,0,0,.4)', color: '#fffdf7', display: 'grid', placeItems: 'center', cursor: 'pointer' }}
         >
           <CamIcon />
         </button>

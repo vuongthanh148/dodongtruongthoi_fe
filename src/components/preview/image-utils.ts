@@ -68,10 +68,7 @@ export async function readPhoto(file: File): Promise<WallPhoto> {
 
 export interface ComposeInput {
   photo: WallPhoto
-  /** Stage size in CSS px and the stage scale (stage px per photo px). */
-  stageW: number
-  stageH: number
-  scale: number
+  /** Painting centre: offset from the photo's centre, in long sides of the camera frame. */
   posX: number
   posY: number
   dist: number
@@ -99,8 +96,8 @@ export async function composePhoto(i: ComposeInput): Promise<string> {
   g.shadowColor = 'rgba(20,10,5,.55)'
   g.shadowBlur = k * 9
   g.shadowOffsetY = k * 3
-  const x = photo.w / 2 + (i.posX * i.stageW - i.stageW / 2) / i.scale
-  const y = photo.h / 2 + (i.posY * i.stageH - i.stageH / 2) / i.scale
+  const x = photo.w / 2 + i.posX * photo.long
+  const y = photo.h / 2 + i.posY * photo.long
   g.drawImage(art, x - w / 2, y - h / 2, w, h)
   g.restore()
   const t = Math.round(photo.w * 0.032)

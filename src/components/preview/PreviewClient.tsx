@@ -11,6 +11,7 @@ import { DIST_STEP, FAR, NEAR } from '@/lib/preview-geometry'
 import { buildPreviewPath } from '@/lib/preview-query'
 import { ROOM_SIZES, metres, paintingBox } from '@/lib/room-fit'
 import { readPhoto, type WallPhoto } from './image-utils'
+import { leaveLandscape } from './RotateButton'
 import { CamIcon, PreviewStage, type Pos, type StageHandle } from './PreviewStage'
 
 const QrScreen = dynamic(() => import('./QrScreen').then((m) => m.QrScreen), { ssr: false })
@@ -25,7 +26,8 @@ export interface PreviewOption {
 
 type Step = 'init' | 'cam' | 'photo' | 'blocked' | 'qr'
 
-const START_POS: Pos = { x: 0.5, y: 0.405 }
+// A little above the middle of the camera frame.
+const START_POS: Pos = { x: 0, y: -0.07 }
 const LIVE_DIST = 4
 const PHOTO_DIST = 3
 const FILE_NAME = 'tranh-dong-tren-tuong.jpg'
@@ -213,6 +215,7 @@ export function PreviewClient({ options, initialId, initialSize }: { options: Pr
 
   const close = () => {
     ticket.current++
+    leaveLandscape()
     stop()
     if (cameFromSite()) router.back()
     else router.push(`/products/${current.id}`)
@@ -323,14 +326,14 @@ export function PreviewClient({ options, initialId, initialSize }: { options: Pr
       </div>
       {alertBox}
       {!isLive && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr 1fr', gap: 8 }}>
+        <div className="grid grid-cols-[auto_1fr_1fr] gap-2 max-lg:landscape:grid-cols-[auto_1fr]">
           <button type="button" aria-label="Chụp lại" onClick={() => void open()} style={{ ...btn(false), width: 48, padding: 0 }}>
             <CamIcon />
           </button>
           <button ref={saveBtn} type="button" onClick={() => void save()} aria-busy={busy} style={btn(false)}>
             Lưu ảnh
           </button>
-          <Link href={`/products/${current.id}?size=${size.param}`} style={btn(true)}>
+          <Link href={`/products/${current.id}?size=${size.param}`} className="max-lg:landscape:col-span-2" style={btn(true)}>
             Mua tranh
           </Link>
         </div>
@@ -341,7 +344,7 @@ export function PreviewClient({ options, initialId, initialSize }: { options: Pr
   let body: ReactNode
   if (viewing) {
     body = (
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+      <div className="flex min-h-0 flex-1 flex-col max-lg:landscape:contents lg:flex-row">
         <PreviewStage
           key={isLive ? 'live' : 'photo'}
           ref={stage}
@@ -357,14 +360,14 @@ export function PreviewClient({ options, initialId, initialSize }: { options: Pr
           setPos={setPos}
           onSnap={isLive ? () => void snap() : undefined}
         />
-        <div className="mx-auto box-border grid w-full max-w-[600px] shrink-0 content-center gap-2 px-4 pt-3 lg:mx-0 lg:w-[440px] lg:max-w-[440px] lg:p-8" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
+        <div className="mx-auto box-border grid w-full max-w-[600px] shrink-0 content-center gap-2 px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] max-lg:landscape:min-h-0 max-lg:landscape:content-start max-lg:landscape:overflow-y-auto max-lg:landscape:pl-3 max-lg:landscape:pr-[max(12px,env(safe-area-inset-right))] lg:mx-0 lg:w-[440px] lg:max-w-[440px] lg:p-8">
           {controls}
         </div>
       </div>
     )
   } else if (step === 'blocked') {
     body = (
-      <div style={{ flex: 1, display: 'grid', alignContent: 'center', gap: 16, padding: '32px 16px', width: '100%', maxWidth: 480, margin: '0 auto', boxSizing: 'border-box' }}>
+      <div className="min-h-0 gap-4 overflow-y-auto px-4 py-8 max-lg:landscape:gap-2 max-lg:landscape:py-3" style={{ flex: 1, display: 'grid', alignContent: 'safe center', width: '100%', maxWidth: 480, margin: '0 auto', boxSizing: 'border-box' }}>
         <h1 style={{ margin: 0, textAlign: 'center', fontFamily: 'var(--font-heading)', fontSize: 22, lineHeight: '30px', fontWeight: 700, color: C.ink }}>{err || 'Không mở được camera'}</h1>
         <p style={{ margin: 0, textAlign: 'center', fontSize: 18, lineHeight: '28px', color: C.soft }}>Chụp một tấm ảnh tường, tranh vẫn hiện như thường.</p>
         <Pick solid capture onFile={(f) => void onFile(f)} label="Chụp ảnh tường">
@@ -388,13 +391,17 @@ export function PreviewClient({ options, initialId, initialSize }: { options: Pr
 
   return (
     <div
-      className="pv"
-      style={{ position: 'relative', height: '100dvh', minHeight: 0, display: 'flex', flexDirection: 'column', background: C.bg, color: C.ink, fontFamily: 'var(--font-body)', paddingLeft: 'env(safe-area-inset-left)', paddingRight: 'env(safe-area-inset-right)', boxSizing: 'border-box', overflow: 'hidden' }}
+      className="pv pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] max-lg:landscape:px-0"
+      style={{ position: 'relative', height: '100dvh', minHeight: 0, display: 'flex', flexDirection: 'column', background: C.bg, color: C.ink, fontFamily: 'var(--font-body)', boxSizing: 'border-box', overflow: 'hidden' }}
     >
       <style>{CSS}</style>
-      <div inert={out !== null} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
-        <div style={{ background: C.dark, color: '#fbeed3', paddingTop: 'env(safe-area-inset-top)', margin: '0 calc(-1 * env(safe-area-inset-left)) 0 calc(-1 * env(safe-area-inset-right))', paddingLeft: 'env(safe-area-inset-left)', paddingRight: 'env(safe-area-inset-right)' }}>
-          <header style={{ height: 56, display: 'grid', gridTemplateColumns: '56px 1fr 56px', alignItems: 'center' }}>
+      {/* A phone held sideways: the wall fills the left side, name and controls sit in a column on the right. */}
+      <div inert={out !== null} className={`flex min-h-0 flex-1 flex-col ${viewing ? 'max-lg:landscape:grid max-lg:landscape:grid-cols-[minmax(0,1fr)_calc(clamp(248px,39vw,320px)+env(safe-area-inset-right))] max-lg:landscape:grid-rows-[auto_minmax(0,1fr)]' : ''}`}>
+        <div
+          className={`-ml-[env(safe-area-inset-left)] -mr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] max-lg:landscape:mx-0 ${viewing ? 'max-lg:landscape:col-start-2 max-lg:landscape:row-start-1 max-lg:landscape:pl-0' : ''}`}
+          style={{ background: C.dark, color: '#fbeed3' }}
+        >
+          <header className={`grid h-14 grid-cols-[56px_minmax(0,1fr)_56px] items-center ${viewing ? 'max-lg:landscape:grid-cols-[24px_minmax(0,1fr)_44px]' : ''}`}>
             <span style={{ display: 'grid', placeItems: 'center' }}>
               {isLive && <i role="img" aria-label="Camera đang mở" style={{ width: 12, height: 12, borderRadius: '50%', background: '#ff5a4d' }} />}
             </span>
@@ -404,7 +411,8 @@ export function PreviewClient({ options, initialId, initialSize }: { options: Pr
                   aria-label="Mẫu tranh"
                   value={current.id}
                   onChange={(e) => setId(e.target.value)}
-                  style={{ WebkitAppearance: 'none', appearance: 'none', height: 44, maxWidth: '100%', padding: '0 36px 0 14px', borderRadius: 8, border: '1px solid rgba(251,238,211,.5)', background: 'transparent', color: '#fbeed3', fontFamily: 'inherit', fontSize: 17, fontWeight: 600, cursor: 'pointer' }}
+                  className="pl-3.5 pr-9 text-[17px] max-lg:landscape:pl-2.5 max-lg:landscape:pr-[30px] max-lg:landscape:text-[16px]"
+                  style={{ WebkitAppearance: 'none', appearance: 'none', height: 44, maxWidth: '100%', textOverflow: 'ellipsis', borderRadius: 8, border: '1px solid rgba(251,238,211,.5)', background: 'transparent', color: '#fbeed3', fontFamily: 'inherit', fontWeight: 600, cursor: 'pointer' }}
                 >
                   {options.map((o) => (
                     <option key={o.id} value={o.id} style={{ color: '#2b1a10', background: '#fff6e9' }}>
@@ -419,7 +427,7 @@ export function PreviewClient({ options, initialId, initialSize }: { options: Pr
             ) : (
               <span style={{ textAlign: 'center', fontFamily: 'var(--font-heading)', fontSize: 17, fontWeight: 600 }}>{SITE_NAME}</span>
             )}
-            <button type="button" aria-label="Đóng" onClick={close} style={{ width: 56, height: 56, border: 'none', background: 'none', color: 'inherit', fontSize: 28, cursor: 'pointer' }}>
+            <button type="button" aria-label="Đóng" onClick={close} className="w-full" style={{ height: 56, border: 'none', background: 'none', color: 'inherit', fontSize: 28, cursor: 'pointer' }}>
               ×
             </button>
           </header>
@@ -462,18 +470,21 @@ function ResultDialog({ src, onClose, onShare, returnTo }: { src: string; onClos
       aria-modal="true"
       aria-label="Ảnh đã tạo"
       onKeyDown={onKey}
-      style={{ position: 'absolute', inset: 0, zIndex: 10, background: 'rgba(20,10,5,.95)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, padding: 16 }}
+      className="flex flex-col items-center justify-center gap-4 p-4 max-lg:landscape:flex-row max-lg:landscape:gap-5 max-lg:landscape:pl-[max(16px,env(safe-area-inset-left))] max-lg:landscape:pr-[max(16px,env(safe-area-inset-right))]"
+      style={{ position: 'absolute', inset: 0, zIndex: 10, background: 'rgba(20,10,5,.95)' }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt="Tranh trên tường nhà" style={{ maxWidth: '100%', maxHeight: '64dvh', borderRadius: 8 }} />
+      <img src={src} alt="Tranh trên tường nhà" className="max-h-[64dvh] max-w-full max-lg:landscape:max-h-full max-lg:landscape:min-w-0 max-lg:landscape:max-w-[calc(100%-200px)]" style={{ borderRadius: 8 }} />
+      <div className="contents max-lg:landscape:grid max-lg:landscape:w-[180px] max-lg:landscape:shrink-0 max-lg:landscape:gap-4">
       <div style={{ color: '#fffdf7', fontSize: 18, textAlign: 'center' }}>Nhấn giữ ảnh để lưu</div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, width: '100%', maxWidth: 420 }}>
+      <div className="grid w-full max-w-[420px] grid-cols-2 gap-2 max-lg:landscape:grid-cols-1">
         <button ref={closeBtn} type="button" onClick={onClose} style={{ ...btn(false), borderColor: '#fbeed3', color: '#fbeed3' }}>
           Đóng
         </button>
         <button ref={shareBtn} type="button" onClick={onShare} style={btn(true)}>
           Gửi ảnh
         </button>
+      </div>
       </div>
     </div>
   )
