@@ -17,6 +17,7 @@ import { PRODUCT_GRID, ProductCard } from '@/components/ui/ProductCard'
 import { StorageAlert } from '@/components/ui/StorageAlert'
 import { UndoBar, type UndoState } from '@/components/ui/UndoBar'
 import { FEEDBACK_COPY, SAVED_COPY } from '@/lib/content-data'
+import { SHOW_SAVED_SYNC } from '@/lib/features'
 import { shortTitle } from '@/lib/short-title'
 import { useMounted, useSaved } from '@/lib/use-stored'
 import { variantSale } from '@/lib/campaign-price'
@@ -145,11 +146,13 @@ export default function SavedPage() {
       />
 
       <Container className="flex-1">
-        <div className="mb-4">
-          <SavedSync localVariants={savedVariants} onMerged={(list) => {
-            reportWrite(setSavedProducts(list))
-          }} />
-        </div>
+        {SHOW_SAVED_SYNC && (
+          <div className="mb-4">
+            <SavedSync localVariants={savedVariants} onMerged={(list) => {
+              reportWrite(setSavedProducts(list))
+            }} />
+          </div>
+        )}
 
         <StorageAlert failures={storageFails} className="mb-4" />
 
