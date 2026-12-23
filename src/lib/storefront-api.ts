@@ -317,19 +317,19 @@ export async function fetchProducts(params?: ProductListParams): Promise<Product
   return loadProducts(params).catch(() => [])
 }
 
-export async function fetchProduct(id: string): Promise<Product | null> {
-  try {
-    const res = await apiFetch(`${API_BASE}/products/${id}`)
-    if (!res.ok) return null
-    const data = (await res.json()) as ApiDataEnvelope<AdminProduct>
-    const raw = unwrapData(data)
-    if (!raw) {
-      return null
-    }
-    return normalizeProduct(raw)
-  } catch {
-    return null
-  }
+/** Throws on network or server failure. Only a real 404 gives null, so a backend outage is never read as "no such painting". */
+export async function loadProduct(id: string, init?: RequestInit): Promise<Product | null> {
+  const res = await apiFetch(`${API_BASE}/products/${id}`, init)
+  if (res.status === 404) return null
+  if (!res.ok) throw new Error(`product ${res.status}`)
+  const data = (await res.json()) as ApiDataEnvelope<AdminProduct>
+  const raw = unwrapData(data)
+  if (!raw) throw new Error('product empty')
+  return normalizeProduct(raw)
+}
+
+export function fetchProduct(id: string): Promise<Product | null> {
+  return loadProduct(id).catch(() => null)
 }
 
 export type Review = {

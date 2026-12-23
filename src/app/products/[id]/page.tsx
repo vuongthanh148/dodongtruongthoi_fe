@@ -7,10 +7,15 @@ import { COI_NGUON_SEO } from '@/lib/coi-nguon-seo'
 import { OPTION_KEY } from '@/lib/pdp-options'
 import { pdpFaq, uniqueFaq } from '@/lib/pdp-faq'
 import { JsonLd, breadcrumbJsonLd, faqJsonLd } from '@/lib/seo'
-import { fetchProduct } from '@/lib/storefront-api'
+import { fetchProductList, loadProductPage } from '@/lib/product-list'
 import { ProductDetailClient } from './ProductDetailClient'
 
 const COI_NGUON_ID = 'coi-nguon-que-huong'
+
+// Build the known paintings ahead; new ones are made on first visit. An empty list (backend asleep) still builds.
+export async function generateStaticParams() {
+  return (await fetchProductList()).map((p) => ({ id: p.id }))
+}
 
 export async function generateMetadata({
   params,
@@ -18,7 +23,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>
 }): Promise<Metadata> {
   const { id } = await params
-  const product = await fetchProduct(id)
+  const product = await loadProductPage(id)
   if (!product) return {}
 
   const image = product.images[0]?.url
@@ -52,7 +57,7 @@ export default async function ProductDetailPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  const product = await fetchProduct(id)
+  const product = await loadProductPage(id)
   if (!product) notFound()
 
   const price = product.discountPrice ?? product.price
