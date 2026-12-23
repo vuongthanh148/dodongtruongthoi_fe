@@ -47,7 +47,7 @@ export interface BlogPost {
 }
 
 export interface ContentPageMeta {
-  /** h1 of the loading and error states (StatePage in the design). */
+  /** h1 of the error state (StatePage in the design). */
   title: string
   topTitle: string
   crumbs: { label: string; href?: string }[]
@@ -55,7 +55,7 @@ export interface ContentPageMeta {
 }
 
 // Shell and route metadata for every content page. Used by the pages and by ContentState
-// (loading.tsx / error.tsx) so both render the same header, title and breadcrumbs.
+// (error.tsx) so both render the same header, title and breadcrumbs.
 export const CONTENT_PAGE_META = {
   blog: {
     title: 'Cẩm nang',
@@ -203,7 +203,6 @@ export const CRAFT_STORIES: { label: string; title: string; body: string; bg: 'b
 ]
 
 export const CONTENT_STATE_COPY = {
-  loading: 'Đang tải',
   errorTitle: 'Không tải được trang',
   errorBody: 'Lỗi kết nối. Vui lòng thử lại.',
   contactErrorTitle: 'Chưa tải được bản đồ và thông tin',

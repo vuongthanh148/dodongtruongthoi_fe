@@ -6,6 +6,8 @@ export interface Category {
   productCount: number
   tone: CategoryTone
   imageUrl?: string
+  /** ISO date the API last changed this category. Used for the sitemap. */
+  updatedAt?: string
 }
 
 export interface VariantAttr {
@@ -83,6 +85,8 @@ export interface Product {
   }
   /** Gift occasions ticked in the CMS. Missing while the API does not send them. */
   occasions?: string[]
+  /** ISO date the API last changed this painting. Used for the sitemap. */
+  updatedAt?: string
   images: ProductImage[]
   sizes: ProductSize[]
   skus: ProductSKU[]

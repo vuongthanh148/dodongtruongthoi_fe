@@ -68,6 +68,7 @@ export type LabelOverrides = {
 
 interface AdminProduct {
   occasions?: string[]
+  updated_at?: string
   id: string
   title: string
   subtitle: string | null
@@ -125,6 +126,7 @@ interface AdminCategory {
   sort_order: number
   is_active: boolean
   product_count?: number
+  updated_at?: string
 }
 
 interface AdminReviewItem {
@@ -198,6 +200,7 @@ function normalizeCategory(raw: AdminCategory): Category {
     productCount: raw.product_count ?? 0,
     tone: normalizeTone(raw.tone),
     imageUrl: raw.image_url ?? undefined,
+    updatedAt: raw.updated_at,
   }
 }
 
@@ -242,6 +245,7 @@ function normalizeProduct(raw: AdminProduct): Product {
       avoid: raw.purpose_avoid || [],
     },
     occasions: raw.occasions,
+    updatedAt: raw.updated_at,
     images: normalizedImages,
     sizes: (raw.sizes || []).map((size) => ({
       id: size.id,

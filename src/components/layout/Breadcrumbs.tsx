@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Container } from '@/components/layout/Container'
+import { SITE_URL } from '@/lib/constants'
 
 export interface BreadcrumbItem {
   label: string
@@ -9,8 +10,6 @@ export interface BreadcrumbItem {
 interface BreadcrumbsProps {
   items: BreadcrumbItem[]
 }
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://dodongtruongthoi.com'
 
 export function Breadcrumbs({ items }: BreadcrumbsProps) {
   const jsonLd = {
