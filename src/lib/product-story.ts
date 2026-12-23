@@ -50,15 +50,16 @@ export const PRODUCT_STORY: Record<string, ProductStory> = {
     suits: 'Phòng khách, phòng thờ, phòng làm việc. Quà mừng đỗ đạt, thăng chức.',
   },
   'ngoc-duong-phu-quy': {
-    short: 'Hoa mẫu đơn và ngọc lan, lời chúc nhà cửa sung túc.',
+    short: 'Đàn công bên hoa mẫu đơn, lời chúc nhà cửa sung túc.',
     lead: [
-      'Tên tranh ghép từ hai loài hoa. Ngọc lan ứng với chữ “ngọc đường”, chỉ ngôi nhà cao sang; mẫu đơn là hoa của phú quý.',
-      'Đặt cạnh nhau, hai loài hoa thành lời chúc gia đình đủ đầy, trên dưới hòa thuận. Tranh nhiều hoa lá nên làm căn phòng mềm mại và tươi hơn.',
+      '“Ngọc đường” chỉ ngôi nhà cao sang, “phú quý” là giàu có và được quý trọng. Tên tranh là lời chúc cho gia chủ.',
+      'Trong tranh, đàn công đứng giữa hoa mẫu đơn và cành đào sai quả. Tranh nhiều hoa lá nên làm căn phòng mềm mại và tươi hơn.',
       'Tranh được chạm nổi bằng tay tại làng Đại Bái, Bắc Ninh.',
     ],
     parts: [
+      { name: 'Chim công', meaning: 'Vẻ đẹp, sự quý phái và hòa hợp.' },
       { name: 'Hoa mẫu đơn', meaning: 'Phú quý, vẻ đẹp viên mãn.' },
-      { name: 'Hoa ngọc lan', meaning: 'Nếp nhà thanh cao.' },
+      { name: 'Cành đào', meaning: 'Lời chúc sống lâu, khỏe mạnh.' },
     ],
     suits: 'Phòng khách, phòng ngủ. Quà cưới, quà tân gia, quà mừng thọ.',
   },
