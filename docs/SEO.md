@@ -16,6 +16,14 @@
 - `/faq` list = `siteFaq()` (`src/lib/pdp-faq.ts`, shares `BUY_FAQ` and the product-page answers); FAQPage JSON-LD uses the same `FAQ_ITEMS`, so visible text and data match.
 - `/how-to-buy` has no HowTo JSON-LD (it never had one); add it only if it mirrors the five visible steps.
 
+### Indexing fixes (24/12/2026)
+- Breadcrumb JSON-LD on the visual breadcrumbs uses `SITE_URL` from `src/lib/constants.ts` (the old env fallback pointed at the wrong domain).
+- Categories with no paintings get `robots: noindex, follow` (`src/lib/category-indexing.ts`); an empty product list (backend trouble) never triggers it.
+- No `loading.tsx` on `/contact`, `/craft-village`, `/faq`, `/guides`, `/guides/[id]`, `/how-to-buy`: it put a second h1, header and footer in the static HTML. `/guides/[id]` is now static (`generateStaticParams` in its layout). `ContentState` is error-only.
+- Sharing pictures (Open Graph) for `/craft-village`, `/how-to-buy`, `/guides`, `/faq`, `/contact` are real shop photos from `public/`.
+- Sitemap `lastModified` uses true dates only: API `updated_at` for paintings and categories, article dates, and a hand-kept map for fixed pages in `src/app/sitemap.ts` (`FIXED_PAGE_DATES`). **Change those dates by hand when a page's text changes.** A missing date is left out, never the current time.
+- Article images in `/guides/[id]` (og:image and Article JSON-LD) are built with `new URL(src, SITE_URL).href`, so an absolute Cloudinary `heroImage.src` is no longer glued onto the site domain.
+
 ## Not code (Thành / staff)
 See the report in chat; keep this list in sync with it.
 1. Google Search Console: add `https://www.dodong.store`, verify (env var above or DNS), submit `/sitemap.xml`, request indexing of the home page and `/coi-nguon`. Also Bing Webmaster Tools (feeds ChatGPT search and Copilot).

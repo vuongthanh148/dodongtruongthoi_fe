@@ -3,5 +3,5 @@
 import { ContentState } from '@/components/content/ContentState'
 
 export default function Error({ unstable_retry }: { unstable_retry: () => void }) {
-  return <ContentState kind="blog" state="error" onRetry={() => unstable_retry()} />
+  return <ContentState kind="blog" onRetry={() => unstable_retry()} />
 }
