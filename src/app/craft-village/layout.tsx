@@ -7,6 +7,8 @@ export const metadata: Metadata = pageMeta({
   title: `${LANG_NGHE_ARTICLE.title} | ${SITE_NAME}`,
   description: LANG_NGHE_ARTICLE.description,
   path: LANG_NGHE_ARTICLE.path,
+  // Sharing picture: a real shop photo.
+  image: `${SITE_URL}/lang-nghe/coi-nguon-tai-xuong.jpg`,
 })
 
 export default function Layout({ children }: { children: React.ReactNode }) {

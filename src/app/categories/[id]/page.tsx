@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { SITE_NAME, SITE_URL } from '@/lib/constants'
 import { JsonLd, breadcrumbJsonLd } from '@/lib/seo'
+import { isCategoryEmpty } from '@/lib/category-indexing'
 import { fetchProductList } from '@/lib/product-list'
 import { fetchCategories, fetchCategory } from '@/lib/storefront-api'
 import { CategoryPageClient } from './CategoryPageClient'
@@ -14,11 +15,14 @@ export async function generateMetadata({
   const { id } = await params
   const category = await fetchCategory(id)
   if (!category) return {}
+  const allProducts = await fetchProductList()
 
   return {
     title: `${category.name} | ${SITE_NAME}`,
     description: `${category.name}: sản phẩm đồng chế tác thủ công từ làng nghề Đại Bái, Bắc Ninh. Xem mẫu, kích thước và tư vấn. Giao hàng toàn quốc.`,
     alternates: { canonical: `${SITE_URL}/categories/${id}` },
+    // A category with no paintings is thin: keep it out of search (links still followed).
+    ...(isCategoryEmpty(allProducts, id) ? { robots: { index: false, follow: true } } : {}),
   }
 }
 
