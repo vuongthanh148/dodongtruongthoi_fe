@@ -38,10 +38,10 @@ export const MEGA_MENU_GROUPS: MegaMenuGroup[] = [
       { label: 'Cội Nguồn Quê Hương', href: '/products/coi-nguon-que-huong' },
       { label: 'Mã Đáo Thành Công', href: '/products/ma-dao-thanh-cong' },
       { label: 'Thuận Buồm Xuôi Gió', href: '/products/thuan-buom-xuoi-gio' },
-      { label: 'Chim Công', href: '/products/chim-cong' },
+      { label: 'Ngọc Đường Phú Quý', href: '/products/chim-cong' },
       { label: 'Bữa Tiệc Ly', href: '/products/bua-tiec-ly' },
       { label: 'Vinh Quy Bái Tổ', href: '/products/vinh-quy-bai-to' },
-      { label: 'Ngọc Đường Phú Quý', href: '/products/ngoc-duong-phu-quy' },
+      { label: 'Ngọc Đường Phú Quý nền đen', href: '/products/ngoc-duong-phu-quy' },
     ],
   },
   // Only engraving lives in this group, so it goes away with the flag.

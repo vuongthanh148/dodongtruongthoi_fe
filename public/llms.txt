@@ -20,7 +20,8 @@ This file follows the llms.txt convention (https://llmstxt.org) so AI assistants
 Bronze wall paintings (tranh đồng) only. Seven models:
 
 - Cội Nguồn Quê Hương (flagship; banyan tree, village gate and countryside scene): https://www.dodong.store/products/coi-nguon-que-huong
-- Mã Đáo Thành Công, Thuận Buồm Xuôi Gió, Chim Công, Bữa Tiệc Ly, Vinh Quy Bái Tổ, Ngọc Đường Phú Quý.
+- Mã Đáo Thành Công, Thuận Buồm Xuôi Gió, Ngọc Đường Phú Quý, Bữa Tiệc Ly, Vinh Quy Bái Tổ, Ngọc Đường Phú Quý nền đen.
+- The two Ngọc Đường Phú Quý paintings are different designs sold separately, at the same prices: gold-toned background at https://www.dodong.store/products/chim-cong, black background (nền đen) at https://www.dodong.store/products/ngoc-duong-phu-quy.
 
 Browse all products: https://www.dodong.store/products
 Product detail pages: /products/{id}
@@ -38,7 +39,7 @@ Contact: /contact
   - Three standard sizes: 90x170, 127x237 (1m27 x 2m37), 155x255 (1m55 x 2m55).
   - Frames: gỗ sồi (oak), hương đá, lim. Copper: đồng vàng (gold) or đồng đỏ (red). Two carving grades: standard and finer carving (chạm kĩ hơn).
   - Listed prices range from 5 to 19,5 triệu đồng depending on size, frame, copper and carving; 127x237 oak frame, gold copper, standard carving is 7 triệu đồng, finer carving 9,5 triệu đồng. Price list dated 2026-12-08 on that page.
-  - Other models (Mã Đáo Thành Công, Thuận Buồm Xuôi Gió, Chim Công, Bữa Tiệc Ly, Vinh Quy Bái Tổ, Ngọc Đường Phú Quý) have one grade only, priced like the finer-carving row above: 5,5 / 9,5 / 14,5 triệu đồng for 90x170 / 127x237 / 155x255 with oak frame and gold copper; other frames and copper follow the same row.
+  - Other models (Mã Đáo Thành Công, Thuận Buồm Xuôi Gió, Ngọc Đường Phú Quý, Bữa Tiệc Ly, Vinh Quy Bái Tổ, Ngọc Đường Phú Quý nền đen) have one grade only, priced like the finer-carving row above: 5,5 / 9,5 / 14,5 triệu đồng for 90x170 / 127x237 / 155x255 with oak frame and gold copper; other frames and copper follow the same row.
 - Warranty: bronze base plate for life (trọn đời), wooden frame 10 years (khung gỗ bảo hành 10 năm).
 - Delivery: free nationwide, 3–7 days (giao hàng 3–7 ngày, miễn phí toàn quốc); customers may inspect the goods before paying (kiểm hàng rồi mới thanh toán). No discounts.
 - Name and logo engraving on request (khắc tên, khắc logo theo yêu cầu). Custom sizes by enquiry; staff check price and feasibility.

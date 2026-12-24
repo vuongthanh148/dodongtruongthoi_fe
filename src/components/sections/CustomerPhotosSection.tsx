@@ -29,7 +29,7 @@ const LIB = 'https://res.cloudinary.com/dodongtruongthoi/image/upload/'
 const SHOP_PHOTOS: Array<Pick<CustomerPhoto, 'id' | 'imageUrl' | 'caption'> & { pos: string; slug?: string }> = [
   { id: 'shop-thuan-buom', slug: 'thuan-buom-xuoi-gio', imageUrl: `${LIB}v1797128085/library/yzhfdjwcsvyio4orqc5b.jpg`, caption: 'Thuận Buồm Xuôi Gió', pos: '50% 58%' },
   { id: 'shop-ma-dao', slug: 'ma-dao-thanh-cong', imageUrl: `${LIB}v1785686232/library/ghebbfu6xwvsjdt8g6nf.png`, caption: 'Mã Đáo Thành Công', pos: '50% 47%' },
-  { id: 'shop-chim-cong', slug: 'chim-cong', imageUrl: `${LIB}v1797128120/library/haszqcujjxouskyxqhwj.jpg`, caption: 'Chim Công', pos: '50% 72%' },
+  { id: 'shop-chim-cong', slug: 'chim-cong', imageUrl: `${LIB}v1797128120/library/haszqcujjxouskyxqhwj.jpg`, caption: 'Ngọc Đường Phú Quý', pos: '50% 72%' },
 ]
 
 export function CustomerPhotosSection({ photos: all, products }: { photos: CustomerPhoto[]; products: Product[] }) {

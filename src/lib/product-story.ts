@@ -95,7 +95,7 @@ export const PRODUCT_STORY: Record<string, ProductStory> = {
     short: 'Chim công xòe đuôi, biểu tượng của vẻ đẹp và sự sung túc.',
     lead: [
       'Chim công được xem là loài chim đẹp và quý phái. Trong tranh, bộ đuôi là phần được chạm nhiều nhất, từng sợi lông nổi rõ trên nền đồng.',
-      'Tranh Chim Công gợi sự sung túc và hòa hợp trong gia đình, nên hay được chọn cho nhà mới.',
+      'Tranh Ngọc Đường Phú Quý gợi sự sung túc và hòa hợp trong gia đình, nên hay được chọn cho nhà mới.',
       'Tranh được chạm nổi bằng tay tại làng Đại Bái, Bắc Ninh.',
     ],
     parts: [

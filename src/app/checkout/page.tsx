@@ -14,6 +14,7 @@ import { Container } from '@/components/layout/Container'
 import { PageHead } from '@/components/layout/PageHead'
 import { BottomActionBar } from '@/components/ui/BottomActionBar'
 import { scrollBehavior } from '@/lib/motion'
+import { lineTitle } from '@/lib/cart-prices'
 import { useCartPrices } from '@/lib/use-cart-prices'
 import { confirmedAmounts, totalChanged } from '@/lib/order-amounts'
 import { needsAddress, orderAddress, type PaymentMethod } from '@/lib/checkout-address'
@@ -119,7 +120,7 @@ export default function CheckoutPage() {
         const line = prices[lineKey(item)]
         return {
           productId: item.productId,
-          productTitle: item.productTitle || item.productId,
+          productTitle: lineTitle(item, line),
           sizeCode: line?.sizeCode ?? item.sizeId,
           sizeLabel: item.sizeLabel || item.sizeId,
           selectedAttrs: item.selectedAttrs,
@@ -165,7 +166,7 @@ export default function CheckoutPage() {
       <OrderConfirmation
         items={items.map((item, i) => {
           const unit = confirmed?.unitPrices?.[i]
-          return { ...item, unitPrice: unit ?? 0, variantImageUrl: prices[lineKey(item)]?.imageUrl ?? item.variantImageUrl }
+          return { ...item, productTitle: lineTitle(item, prices[lineKey(item)]), unitPrice: unit ?? 0, variantImageUrl: prices[lineKey(item)]?.imageUrl ?? item.variantImageUrl }
         })}
         showLineAmounts={confirmed?.unitPrices != null}
         phone={phone}

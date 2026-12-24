@@ -15,7 +15,7 @@ import { LineThumb } from '@/components/checkout/LineThumb'
 import { Amount, Totals } from '@/components/checkout/Totals'
 import { ZaloLink } from '@/components/checkout/ZaloLink'
 import { getCartItems, lineKey, removeCartLine, restoreCartLine, setCartQuantity, updateCartLines } from '@/lib/storage'
-import type { CartLinePrice, PriceStatus } from '@/lib/cart-prices'
+import { lineTitle, type CartLinePrice, type PriceStatus } from '@/lib/cart-prices'
 import { useCartPrices } from '@/lib/use-cart-prices'
 import { useChangeKey, useCart, useMounted } from '@/lib/use-stored'
 import { changeOptionsHref, specRows } from '@/lib/cart-specs'
@@ -54,7 +54,7 @@ interface CartLineProps {
 
 function CartLine({ item, line, status, onRemove, onQuantity }: CartLineProps) {
   const unavailable = status === 'ready' && line?.available === false
-  const name = shortTitle(item.productTitle || item.productId)
+  const name = shortTitle(lineTitle(item, line))
   const specs = specRows(item.sizeLabel, item.selectedAttrs)
   const href = changeOptionsHref(item.productId, item.sizeId, line?.sizeCode, item.selectedAttrs)
 
@@ -150,17 +150,17 @@ export default function CartPage() {
   const [addedAt, setAddedAt] = useState<Record<string, number>>({})
   const closeUndo = useCallback(() => setUndo(null), [])
 
-  // Keep the stored copy in step with the shop (price and image). Writes only on change, never touches quantity.
+  // Keep the stored copy in step with the shop (price, image and name). Writes only on change, never touches quantity.
   useEffect(() => {
     if (status !== 'ready' || items.length === 0) return
-    const updates: Record<string, { unitPrice: number; variantImageUrl?: string }> = {}
+    const updates: Record<string, { unitPrice: number; variantImageUrl?: string; productTitle?: string }> = {}
     const first: Record<string, number> = {}
     for (const item of items) {
       const key = lineKey(item)
       const l = prices[key]
       if (!l || !l.available) continue
       first[key] = item.unitPrice
-      updates[key] = { unitPrice: l.price, variantImageUrl: l.imageUrl ?? undefined }
+      updates[key] = { unitPrice: l.price, variantImageUrl: l.imageUrl ?? undefined, productTitle: l.title ?? undefined }
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setAddedAt((prev) => {
@@ -182,7 +182,7 @@ export default function CartPage() {
     undoId.current += 1
     setUndo({
       id: undoId.current,
-      message: FEEDBACK_COPY.removedLine(shortTitle(item.productTitle || item.productId)),
+      message: FEEDBACK_COPY.removedLine(shortTitle(lineTitle(item, prices[key]))),
       onUndo: () => {
         if (!restoreCartLine(removed.item, removed.index)) reportWrite(false)
       },

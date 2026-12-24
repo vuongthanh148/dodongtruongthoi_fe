@@ -7,7 +7,7 @@ import { SearchResultsDropdown } from '@/components/ui/SearchResultsDropdown'
 export function HeaderSearch({
   id,
   className = '',
-  placeholder = 'Tìm tranh: Mã Đáo, Chim Công…',
+  placeholder = 'Tìm tranh: Mã Đáo, Ngọc Đường…',
 }: {
   id: string
   className?: string

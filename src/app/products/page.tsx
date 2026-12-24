@@ -7,7 +7,7 @@ import { ProductsPageClient } from './ProductsPageClient'
 
 export const metadata: Metadata = {
   title: `Sản phẩm | ${SITE_NAME}`,
-  description: 'Các mẫu tranh đồng thủ công Đại Bái: Cội Nguồn Quê Hương, Mã Đáo Thành Công, Thuận Buồm Xuôi Gió, Chim Công, Bữa Tiệc Ly, Vinh Quy Bái Tổ, Ngọc Đường Phú Quý.',
+  description: 'Các mẫu tranh đồng thủ công Đại Bái: Cội Nguồn Quê Hương, Mã Đáo Thành Công, Thuận Buồm Xuôi Gió, Ngọc Đường Phú Quý, Bữa Tiệc Ly, Vinh Quy Bái Tổ, Ngọc Đường Phú Quý nền đen.',
   alternates: { canonical: `${SITE_URL}/products` },
 }
 

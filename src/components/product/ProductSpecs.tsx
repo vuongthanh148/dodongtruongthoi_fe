@@ -38,6 +38,7 @@ export function buildSpecGroups(input: BuildInput): SpecGroup[] {
     { id: 'size', label: 'Kích thước', value: `${input.sizeText} cm (cao × ngang)` },
     { id: 'material', label: 'Chất liệu', value: input.material ?? 'Tấm đồng' },
     ...(input.frame ? [{ id: 'frame', label: 'Khung', value: input.frame }] : []),
+    { id: 'light', label: 'Đèn', value: 'Có đèn LED' },
     ...(input.grade ? [{ id: 'grade', label: 'Loại hàng', value: input.grade }] : []),
     { id: 'method', label: 'Cách làm', value: 'Chạm nổi bằng tay' },
     { id: 'origin', label: 'Nơi làm', value: 'Làng Đại Bái, Gia Bình, Bắc Ninh' },

@@ -233,7 +233,7 @@ const thumb = (crop: string, path: string) => `${CLD}c_crop,${crop}/c_fill,w_168
 // occasion's meta; Vinh Quy and Ngọc Đường have no clean crop yet, so Cội Nguồn stands in.
 const THUMB_COI_NGUON = thumb('x_350,y_1140,w_330,h_248', 'v1797127545/library/fezuy1fwqjhjidagouog.jpg')
 export const OCCASION_THUMBS: Record<string, string> = {
-  'housewarming': thumb('x_907,y_2197,w_1007,h_756', 'v1797128120/library/haszqcujjxouskyxqhwj.jpg'), // Chim Công
+  'housewarming': thumb('x_907,y_2197,w_1007,h_756', 'v1797128120/library/haszqcujjxouskyxqhwj.jpg'), // Ngọc Đường Phú Quý (id chim-cong)
   'altar-room': THUMB_COI_NGUON,
   'longevity': THUMB_COI_NGUON,
   'grand-opening': thumb('x_90,y_300,w_250,h_188', 'v1785686232/library/ghebbfu6xwvsjdt8g6nf.png'), // Mã Đáo Thành Công
