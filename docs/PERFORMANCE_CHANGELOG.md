@@ -36,6 +36,14 @@ Same simulated phone on the live site (390×844 at 3x, 10 Mbps, 60 ms delay), me
 
 ## Log
 
+### 24 Dec 2026: API moved from Render to its own server (backend PR #4, `1dc4c70`)
+
+- **What:** the Go API runs on a Lightsail server in Singapore at `https://api.dodong.store`. It never sleeps, sits next to the database, and keeps public shop data in memory for a minute. Orders and admin data are never kept.
+- **Why:** Render's free server was slow on every call and slower still after a quiet period.
+- **Numbers:** product list fetched from test points in Vietnam: Render 1.2 to 2.3 s, new server about 0.1 to 0.5 s. Page speed on a simulated phone did not change (home LCP 0.6 s, listing 1.2 s, painting 1.1 s), because pages were already cached. The gain is in cart, checkout, order lookup, admin, and page renewals.
+- **Undo:** set `NEXT_PUBLIC_API_URL` in Vercel to `https://dodongtruongthoi-api.onrender.com` and redeploy, or roll back to deployment `dodongtruongthoi-qpohpu8jg`. Render stays on until at least 7 Jan 2027, and must not be turned off before TikTok is moved.
+- **How to run it:** `deploy/lightsail/README.md` in the backend repository.
+
 ### 23 Dec 2026: painting pages cached (PR #9, `a5f4e31`)
 
 - **Problem:** a painting page asked the API on every visit.
