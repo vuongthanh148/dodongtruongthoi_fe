@@ -80,6 +80,7 @@ export function ProductGallery({ title, images, attrs, cameraHref }: ProductGall
     <div className="min-w-0">
       <div
         ref={trackRef}
+        data-gallery-track=""
         className="noscroll relative flex gap-2 overflow-x-auto md:gap-0"
         style={{ scrollSnapType: 'x mandatory' }}
         tabIndex={0}

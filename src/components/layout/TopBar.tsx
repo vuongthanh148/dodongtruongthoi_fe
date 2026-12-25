@@ -11,6 +11,7 @@ import { MenuDrawer } from '@/components/layout/MenuDrawer'
 import { HOTLINE, HOTLINE_TEL } from '@/lib/constants'
 import { DESK_NAV_LINKS } from '@/lib/desktop-nav'
 import { formatPhone } from '@/lib/format'
+import { Roll } from '@/components/ui/Roll'
 import { useCart, useChangeKey, useMounted, useSaved } from '@/lib/use-stored'
 
 interface TopBarProps {
@@ -25,15 +26,14 @@ interface TopBarProps {
 
 const ICON_BTN = 'press grid h-11 w-11 shrink-0 place-items-center'
 
-function CountBadge({ count, bump = 0 }: { count: number; bump?: number }) {
+function CountBadge({ count, bump = 0, ready = true, roll = false }: { count: number; bump?: number; ready?: boolean; roll?: boolean }) {
   return (
     <span
-      key={bump}
-      data-bump={bump > 0 ? '' : undefined}
+      data-bump={bump > 0 ? (bump % 2 ? 'odd' : 'even') : undefined}
       suppressHydrationWarning
       className="absolute top-[3px] right-[1px] grid h-4 min-w-4 place-items-center rounded-full bg-[var(--accent)] px-1 text-[12px] leading-none font-bold text-white"
     >
-      {count}
+      {roll ? <Roll value={count} ready={ready} /> : count}
     </span>
   )
 }
@@ -44,8 +44,10 @@ export function TopBar({ savedCount, onMenu, onOpenSaved }: TopBarProps) {
   const [ownMenuOpen, setOwnMenuOpen] = useState(false)
   const storedSavedCount = useSaved().length
   const cartCount = useCart().reduce((s, i) => s + i.quantity, 0)
-  const cartBump = useChangeKey(cartCount, useMounted())
+  const mounted = useMounted()
+  const cartBump = useChangeKey(cartCount, mounted)
   const displayedSavedCount = typeof savedCount === 'number' ? savedCount : storedSavedCount
+  const savedBump = useChangeKey(displayedSavedCount, mounted)
 
   return (
     // display:contents lets the sticky header stick against the page container.
@@ -81,11 +83,11 @@ export function TopBar({ savedCount, onMenu, onOpenSaved }: TopBarProps) {
               className={`${ICON_BTN} relative hidden md:grid`}
             >
               <IconHeart size={22} />
-              {displayedSavedCount > 0 && <CountBadge count={displayedSavedCount} />}
+              {displayedSavedCount > 0 && <CountBadge count={displayedSavedCount} bump={savedBump} />}
             </Link>
-            <Link href="/cart" aria-label="Giỏ hàng" className={`${ICON_BTN} relative`}>
+            <Link href="/cart" aria-label="Giỏ hàng" data-cart-target="" className={`${ICON_BTN} relative`}>
               <IconCart size={22} />
-              {cartCount > 0 && <CountBadge count={cartCount} bump={cartBump} />}
+              {cartCount > 0 && <CountBadge count={cartCount} bump={cartBump} ready={mounted} roll />}
             </Link>
           </div>
         </div>

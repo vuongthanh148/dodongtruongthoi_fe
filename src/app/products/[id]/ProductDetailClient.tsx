@@ -23,6 +23,7 @@ import { SOCIAL_LINKS } from '@/lib/constants'
 import { DEFAULT_PLACE_LABELS, DEFAULT_SPEC_LABELS } from '@/lib/data'
 import { PDP_COPY } from '@/lib/content-data'
 import { useSaved } from '@/lib/use-stored'
+import { flyToCart } from '@/lib/fly-to-cart'
 import { pickVariantImage } from '@/lib/image'
 import { OPTION_KEY, frameSpec } from '@/lib/pdp-options'
 import { pdpFaq } from '@/lib/pdp-faq'
@@ -144,16 +145,15 @@ function ProductDetailPageInner({
   // Failed writes in a row (0 = none). A new failure scrolls the alert into view again.
   const [storageFails, setStorageFails] = useState(0)
   const reportWrite = (ok: boolean) => setStorageFails((n) => (ok ? 0 : n + 1))
-  // Counts the times the customer saved this painting, to restart the heart pop (not on load, not on un-save).
-  const [savePop, setSavePop] = useState(0)
+  // Counts the customer's successful toggles (save and un-save) to restart the heart motion. Not on load.
+  const [saveToggles, setSaveToggles] = useState(0)
 
   function toggleSave() {
     if (!product) return
-    const wasSaved = isSaved
     // A failed write leaves the stored list, and so the heart, unchanged.
     const written = toggleSavedProduct(product.id, resolvedAttrs, selectedSize?.id)
     reportWrite(written)
-    if (written && !wasSaved) setSavePop((n) => n + 1)
+    if (written) setSaveToggles((n) => n + 1)
   }
 
   // "Đã thêm" and the double-tap lock belong to the exact line that was added (size + options). Choosing
@@ -319,12 +319,14 @@ function ProductDetailPageInner({
               campaign={campaign}
               share={{ path: sharePath, image: activeImage?.url ?? product.images[0]?.url ?? null, summary: recap }}
               isSaved={isSaved}
-              savePop={savePop}
+              saveToggles={saveToggles}
               storageFailures={storageFails}
               onToggleSave={toggleSave}
               cartState={cartState}
               buying={buying}
-              onAddToCart={addToCart}
+              onAddToCart={(button) => {
+                if (addToCart()) flyToCart(button)
+              }}
               onBuyNow={buyNow}
             />
           </div>
@@ -358,7 +360,7 @@ function ProductDetailPageInner({
             href={SOCIAL_LINKS.zalo}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex h-12 shrink-0 items-center justify-center rounded-[6px] bg-[var(--brand-zalo)] px-4 font-body text-[16px] font-semibold text-white no-underline"
+            className="press press-wide flex h-12 shrink-0 items-center justify-center rounded-[6px] bg-[var(--brand-zalo)] px-4 font-body text-[16px] font-semibold text-white no-underline"
           >
             Zalo
           </a>

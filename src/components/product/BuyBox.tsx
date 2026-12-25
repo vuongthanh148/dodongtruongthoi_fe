@@ -5,6 +5,7 @@ import { IconHeart, IconStar } from '@/components/icons'
 import { OptionGroup, SwatchGroup } from '@/components/product/OptionGroup'
 import type { OptionGroupModel } from '@/components/product/product-options'
 import { StorageAlert } from '@/components/ui/StorageAlert'
+import { Roll } from '@/components/ui/Roll'
 import { ShareSheet } from '@/components/ui/ShareSheet'
 import { campaignEndLine, type CampaignRule } from '@/lib/campaign-price'
 import { SOCIAL_LINKS } from '@/lib/constants'
@@ -28,14 +29,15 @@ interface BuyBoxProps {
   campaign: CampaignRule | null
   share: { path: string; image: string | null; summary: string }
   isSaved: boolean
-  /** Number of times the customer saved this painting; the heart pops when it changes. */
-  savePop: number
+  /** Successful toggles by the customer (save and un-save, 0 on load): restarts the heart motion, never on load. */
+  saveToggles: number
   /** Failed writes in a row (0 = none): the browser refused to store the cart or saved list. */
   storageFailures: number
   onToggleSave: () => void
   cartState: CartState
   buying: boolean
-  onAddToCart: () => void
+  /** Gets the clicked button, so the add-to-cart flight can start from it. */
+  onAddToCart: (button: HTMLElement) => void
   onBuyNow: () => void
 }
 
@@ -56,7 +58,7 @@ export function BuyBox({
   campaign,
   share,
   isSaved,
-  savePop,
+  saveToggles,
   storageFailures,
   onToggleSave,
   cartState,
@@ -86,8 +88,15 @@ export function BuyBox({
               aria-label={isSaved ? PDP_COPY.unsaveLabel : PDP_COPY.saveLabel}
               className={`${ICON_BTN} ${isSaved ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-[var(--border)] text-[var(--text-primary)]'}`}
             >
-              <span key={savePop} data-pop={savePop > 0 && isSaved ? '' : undefined} className="grid place-items-center">
-                <IconHeart size={20} color="currentColor" filled={isSaved} />
+              <span
+                key={saveToggles}
+                data-heart={saveToggles > 0 ? (isSaved ? 'on' : 'off') : undefined}
+                className="relative grid place-items-center"
+              >
+                <IconHeart size={20} color="currentColor" />
+                <span data-on={isSaved ? '' : undefined} className="heart-fill absolute inset-0 grid place-items-center">
+                  <IconHeart size={20} color="currentColor" filled />
+                </span>
               </span>
             </button>
             <div className="relative h-11 w-11 shrink-0">
@@ -162,11 +171,15 @@ export function BuyBox({
       <div className="grid grid-cols-2 gap-2">
         <button
           type="button"
-          onClick={onAddToCart}
-          disabled={!available || cartState !== 'idle'}
+          onClick={(e) => onAddToCart(e.currentTarget)}
+          disabled={!available}
+          aria-disabled={cartState !== 'idle' ? true : undefined}
           className="dd-btn bg-[var(--bg-card)]"
         >
-          {cartState === 'added' ? FEEDBACK_COPY.added : PDP_COPY.addToCart}
+          <Roll
+            value={cartState === 'added' ? FEEDBACK_COPY.added : PDP_COPY.addToCart}
+            dir={cartState === 'added' ? 1 : -1}
+          />
         </button>
         <a href={SOCIAL_LINKS.zalo} target="_blank" rel="noopener noreferrer" className="dd-btn no-underline">
           Nhắn Zalo

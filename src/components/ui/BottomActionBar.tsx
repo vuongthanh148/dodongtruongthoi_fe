@@ -25,9 +25,9 @@ interface BottomActionBarProps {
 }
 
 const CTA_CLASS =
-  'flex h-[46px] shrink-0 items-center justify-center whitespace-nowrap rounded-[6px] bg-[var(--accent)] px-[18px] font-body text-[15px] font-semibold text-white no-underline'
+  'press press-wide flex h-[46px] shrink-0 items-center justify-center whitespace-nowrap rounded-[6px] bg-[var(--accent)] px-[18px] font-body text-[15px] font-semibold text-white no-underline'
 const CTA_CLASS_LARGE =
-  'flex h-12 shrink-0 items-center justify-center whitespace-nowrap rounded-[6px] bg-[var(--accent)] px-4 font-body text-[16px] font-semibold text-white no-underline'
+  'press press-wide flex h-12 shrink-0 items-center justify-center whitespace-nowrap rounded-[6px] bg-[var(--accent)] px-4 font-body text-[16px] font-semibold text-white no-underline'
 
 /**
  * Sticky order bar for mobile (sm only; md and up put the CTA in the buy box or
