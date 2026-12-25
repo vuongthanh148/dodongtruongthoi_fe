@@ -12,6 +12,7 @@ import { InfoBar } from '@/components/layout/InfoBar'
 import { HOTLINE, HOTLINE_TEL } from '@/lib/constants'
 import { formatPhone } from '@/lib/format'
 import { DESK_NAV_LINKS } from '@/lib/desktop-nav'
+import { Roll } from '@/components/ui/Roll'
 import { useCart, useChangeKey, useMounted, useSaved } from '@/lib/use-stored'
 
 function IconBtnLink({
@@ -20,29 +21,35 @@ function IconBtnLink({
   count,
   label,
   bump = 0,
+  ready = true,
+  roll = false,
 }: {
   href: string
   Icon: typeof IconHeart
   count?: number
   label: string
-  /** Changes when the count changes after load, to restart the badge bump. */
+  /** Changes when the count changes after load: its parity restarts the badge bump (the badge is not remounted, so a rolling number keeps its old digit). */
   bump?: number
+  /** True once the stored count was read (not during hydration): the first number then does not roll. */
+  ready?: boolean
+  /** Roll the digits when the count changes (cart badge). */
+  roll?: boolean
 }) {
   return (
     <Link
       href={href}
       aria-label={label}
+      data-cart-target={href === '/cart' ? '' : undefined}
       className="press relative grid h-11 w-11 place-items-center text-[var(--text-primary)]"
     >
       <Icon size={22} />
       {typeof count === 'number' && count > 0 && (
         <span
-          key={bump}
-          data-bump={bump > 0 ? '' : undefined}
+          data-bump={bump > 0 ? (bump % 2 ? 'odd' : 'even') : undefined}
           suppressHydrationWarning
           className="absolute top-[3px] right-[1px] grid h-4 min-w-4 place-items-center rounded-full bg-[var(--accent)] px-1 text-[12px] font-bold leading-none text-white"
         >
-          {count}
+          {roll ? <Roll value={count} ready={ready} /> : count}
         </span>
       )}
     </Link>
@@ -54,7 +61,9 @@ export function DeskHeader() {
   const [megaOpen, setMegaOpen] = useState(false)
   const savedCount = useSaved().length
   const cartCount = useCart().reduce((s, i) => s + i.quantity, 0)
-  const cartBump = useChangeKey(cartCount, useMounted())
+  const mounted = useMounted()
+  const cartBump = useChangeKey(cartCount, mounted)
+  const savedBump = useChangeKey(savedCount, mounted)
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const headerRef = useRef<HTMLElement>(null)
@@ -112,8 +121,8 @@ export function DeskHeader() {
             </span>
           </a>
           <div className="flex">
-            <IconBtnLink href="/saved" Icon={IconHeart} count={savedCount} label="Sản phẩm đã lưu" />
-            <IconBtnLink href="/cart" Icon={IconCart} count={cartCount} label="Giỏ hàng" bump={cartBump} />
+            <IconBtnLink href="/saved" Icon={IconHeart} count={savedCount} label="Sản phẩm đã lưu" bump={savedBump} />
+            <IconBtnLink href="/cart" Icon={IconCart} count={cartCount} label="Giỏ hàng" bump={cartBump} ready={mounted} roll />
           </div>
         </Container>
 

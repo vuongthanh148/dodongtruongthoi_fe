@@ -14,12 +14,14 @@ import { TopBar } from '@/components/layout/TopBar'
 import { SavedSync } from '@/components/saved/SavedSync'
 import { Container } from '@/components/layout/Container'
 import { PRODUCT_GRID, ProductCard } from '@/components/ui/ProductCard'
+import { Roll } from '@/components/ui/Roll'
 import { StorageAlert } from '@/components/ui/StorageAlert'
 import { UndoBar, type UndoState } from '@/components/ui/UndoBar'
 import { FEEDBACK_COPY, SAVED_COPY } from '@/lib/content-data'
 import { SHOW_SAVED_SYNC } from '@/lib/features'
 import { shortTitle } from '@/lib/short-title'
 import { useMounted, useSaved } from '@/lib/use-stored'
+import { useListMotion } from '@/lib/use-list-motion'
 import { variantSale } from '@/lib/campaign-price'
 import { productPath } from '@/lib/product-links'
 import { variantPrice } from '@/lib/sku'
@@ -113,8 +115,10 @@ export default function SavedPage() {
 
   function removeSaved(product: Product) {
     setSkippedNote(false)
+    const dropCapture = capture()
     const removed = removeSavedProduct(product.id)
     if (!removed) {
+      dropCapture()
       // Only a painting that is still saved means the write failed.
       if (getSavedProducts().some((v) => v.productId === product.id)) reportWrite(false)
       return
@@ -125,13 +129,18 @@ export default function SavedPage() {
       id: undoId.current,
       message: FEEDBACK_COPY.unsaved(shortTitle(product.title)),
       onUndo: () => {
-        if (!restoreSavedProduct(removed.variant, removed.index)) reportWrite(false)
+        const dropRestore = capture()
+        if (!restoreSavedProduct(removed.variant, removed.index)) {
+          dropRestore()
+          reportWrite(false)
+        }
       },
     })
   }
 
   const count = entries.length
   const showEmpty = loaded && !productsLoading && count === 0 && savedVariants.length === 0
+  const { scope, capture } = useListMotion(`${showEmpty ? 'empty:' : ''}${entries.map((e) => e.product.id).join('|')}`)
 
   return (
     <div className="paper dd-page flex min-h-screen flex-col" style={{ backgroundColor: 'var(--bg-page)' }}>
@@ -159,7 +168,7 @@ export default function SavedPage() {
         {count > 0 && (
           <div className="mb-4 flex items-center gap-3">
             <button type="button" onClick={addAllToCart} className="dd-btn dd-btn-solid shrink-0">
-              {addedLabel ?? SAVED_COPY.addAll}
+              <Roll value={addedLabel ?? SAVED_COPY.addAll} dir={addedLabel ? 1 : -1} />
             </button>
             <span role="status" className="min-w-0 text-[16px] leading-6 text-[var(--text-secondary)]">
               {skippedNote ? FEEDBACK_COPY.someNotSold : ''}
@@ -167,36 +176,41 @@ export default function SavedPage() {
           </div>
         )}
 
-        {!loaded || productsLoading ? (
-          <CardSkeletonGrid />
-        ) : showEmpty ? (
-          <StatePanel title="Chưa có sản phẩm đã lưu" text="Bấm hình trái tim để lưu sản phẩm.">
-            <div className={PANEL_ACTIONS}>
-              <Link href="/products" className="dd-btn dd-btn-solid">
-                Xem tranh
-              </Link>
+        <div ref={scope} className="contents">
+          {!loaded || productsLoading ? (
+            <CardSkeletonGrid />
+          ) : showEmpty ? (
+            <div data-flip="empty" data-flip-item="">
+              <StatePanel title="Chưa có sản phẩm đã lưu" text="Bấm hình trái tim để lưu sản phẩm.">
+                <div className={PANEL_ACTIONS}>
+                  <Link href="/products" className="dd-btn dd-btn-solid">
+                    Xem tranh
+                  </Link>
+                </div>
+              </StatePanel>
             </div>
-          </StatePanel>
-        ) : (
-          <div className={PRODUCT_GRID}>
-            {entries.map(({ product, variant }) => (
-              <div key={product.id} className="relative">
-                <ProductCard
-                  product={{ ...product, defaultVariant: { ...product.defaultVariant, ...(variant.attrs ?? {}) } }}
-                  onOpen={() => router.push(productPath(product.id, { sizeId: variant.sizeId, attrs: variant.attrs }))}
-                />
-                <button
-                  type="button"
-                  onClick={() => removeSaved(product)}
-                  aria-label={`${SAVED_COPY.remove} ${product.title}`}
-                  className="press absolute top-2 right-2 z-10 grid h-11 w-11 place-items-center rounded-full border border-[var(--border-control)] bg-[var(--bg-card)] text-[var(--accent)]"
-                >
-                  <IconHeart size={16} color="currentColor" filled />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
+          ) : (
+            <div className={PRODUCT_GRID}>
+              {entries.map(({ product, variant }) => (
+                <div key={product.id} data-flip={product.id} data-flip-item="" className="relative">
+                  <ProductCard
+                    product={{ ...product, defaultVariant: { ...product.defaultVariant, ...(variant.attrs ?? {}) } }}
+                    onOpen={() => router.push(productPath(product.id, { sizeId: variant.sizeId, attrs: variant.attrs }))}
+                  />
+                  <button
+                    type="button"
+                    data-remove=""
+                    onClick={() => removeSaved(product)}
+                    aria-label={`${SAVED_COPY.remove} ${product.title}`}
+                    className="press absolute top-2 right-2 z-10 grid h-11 w-11 place-items-center rounded-full border border-[var(--border-control)] bg-[var(--bg-card)] text-[var(--accent)]"
+                  >
+                    <IconHeart size={16} color="currentColor" filled />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </Container>
 
       <Footer />

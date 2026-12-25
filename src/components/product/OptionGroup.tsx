@@ -30,7 +30,7 @@ export function OptionGroup({ label, hint, items }: { label: string; hint?: stri
             aria-pressed={item.on}
             disabled={item.disabled}
             onClick={item.onSelect}
-            className={`min-h-12 min-w-0 cursor-pointer rounded-[6px] p-1 font-body text-[16px] font-semibold leading-[18px] text-[var(--text-primary)] ${
+            className={`press press-wide min-h-12 min-w-0 cursor-pointer rounded-[6px] p-1 font-body text-[16px] font-semibold leading-[18px] text-[var(--text-primary)] ${
               item.on
                 ? 'border-2 border-[var(--accent)] bg-[var(--accent-subtle)]'
                 : 'border border-[var(--border-control)] bg-[var(--bg-card)]'
@@ -68,7 +68,7 @@ export function SwatchGroup({ label, hint, items }: { label: string; hint?: stri
             aria-label={`${label}: ${item.label}`}
             aria-pressed={item.on}
             onClick={item.onSelect}
-            className="grid h-11 w-11 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0"
+            className="press grid h-11 w-11 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0"
           >
             <VariantSwatch tone={item.id} size={30} active={item.on} />
           </button>

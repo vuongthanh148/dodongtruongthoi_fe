@@ -10,6 +10,7 @@ import { PageHead } from '@/components/layout/PageHead'
 import { TopBar } from '@/components/layout/TopBar'
 import { BottomActionBar } from '@/components/ui/BottomActionBar'
 import { StorageAlert } from '@/components/ui/StorageAlert'
+import { Roll } from '@/components/ui/Roll'
 import { UndoBar, type UndoState } from '@/components/ui/UndoBar'
 import { LineThumb } from '@/components/checkout/LineThumb'
 import { Amount, Totals } from '@/components/checkout/Totals'
@@ -17,7 +18,8 @@ import { ZaloLink } from '@/components/checkout/ZaloLink'
 import { getCartItems, lineKey, removeCartLine, restoreCartLine, setCartQuantity, updateCartLines } from '@/lib/storage'
 import { lineTitle, type CartLinePrice, type PriceStatus } from '@/lib/cart-prices'
 import { useCartPrices } from '@/lib/use-cart-prices'
-import { useChangeKey, useCart, useMounted } from '@/lib/use-stored'
+import { useCart, useMounted } from '@/lib/use-stored'
+import { useListMotion } from '@/lib/use-list-motion'
 import { changeOptionsHref, specRows } from '@/lib/cart-specs'
 import { TRUST_TICKS } from '@/lib/delivery'
 import { CART_COPY, FEEDBACK_COPY } from '@/lib/content-data'
@@ -27,15 +29,13 @@ import type { CartItem } from '@/lib/types'
 
 function QtyStepper({ name, value, onChange }: { name: string; value: number; onChange: (next: number) => void }) {
   const btn = 'press h-11 w-11 text-[18px] hover:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-40'
-  // Restarts the small tick animation only when the number really changes, never on first render.
-  const tick = useChangeKey(value)
   return (
     <div role="group" aria-label={CART_COPY.qtyGroup(name)} className="flex w-fit items-center overflow-hidden rounded-[8px] border border-[var(--border-control)] bg-[var(--bg-card)]">
       <button type="button" className={btn} onClick={() => onChange(value - 1)} disabled={value <= 1} aria-label={CART_COPY.decrease}>
         −
       </button>
-      <span key={tick} className={`w-11 text-center text-[18px] font-semibold tabular-nums ${tick > 0 ? 'qty-tick' : ''}`} aria-live="polite">
-        {value}
+      <span className="w-11 text-center text-[18px] font-semibold tabular-nums" aria-live="polite">
+        <Roll value={value} />
       </span>
       <button type="button" className={btn} onClick={() => onChange(value + 1)} aria-label={CART_COPY.increase}>
         +
@@ -90,10 +90,10 @@ function CartLine({ item, line, status, onRemove, onQuantity }: CartLineProps) {
   )
   const links = (
     <div className="flex gap-6">
-      <Link href={href} className="inline-flex min-h-11 min-w-11 items-center text-[16px] underline">
+      <Link href={href} className="press press-wide inline-flex min-h-11 min-w-11 items-center text-[16px] underline">
         {CART_COPY.changeOptions}
       </Link>
-      <button type="button" onClick={onRemove} aria-label={CART_COPY.removeAria(name)} className="inline-flex min-h-11 min-w-11 items-center text-[16px] text-[var(--text-muted-strong)] underline">
+      <button type="button" data-remove="" onClick={onRemove} aria-label={CART_COPY.removeAria(name)} className="press press-wide inline-flex min-h-11 min-w-11 items-center text-[16px] text-[var(--text-muted-strong)] underline">
         {CART_COPY.remove}
       </button>
     </div>
@@ -101,7 +101,7 @@ function CartLine({ item, line, status, onRemove, onQuantity }: CartLineProps) {
   const stepper = <QtyStepper name={name} value={item.quantity} onChange={onQuantity} />
 
   return (
-    <li className="dd-card p-4 md:p-6">
+    <li data-flip={lineKey(item)} data-flip-item="" className="dd-card p-4 md:p-6">
       <div className="grid gap-4 md:grid-cols-[220px_minmax(0,1fr)_auto] md:gap-5 lg:grid-cols-[260px_minmax(0,1fr)_auto] lg:gap-7">
         <div className="aspect-[2/1] md:aspect-[3/2]">
           <LineThumb item={item} src={line?.imageUrl ?? item.variantImageUrl} alt={name} />
@@ -149,6 +149,7 @@ export default function CartPage() {
   // Price each line had when it was added (stored), kept for this visit so the "price changed" notice stays.
   const [addedAt, setAddedAt] = useState<Record<string, number>>({})
   const closeUndo = useCallback(() => setUndo(null), [])
+  const { scope, capture } = useListMotion(items.length === 0 ? 'empty' : items.map(lineKey).join('|'))
 
   // Keep the stored copy in step with the shop (price, image and name). Writes only on change, never touches quantity.
   useEffect(() => {
@@ -172,8 +173,10 @@ export default function CartPage() {
 
   const handleRemove = (item: CartItem) => {
     const key = lineKey(item)
+    const dropCapture = capture()
     const removed = removeCartLine(key)
     if (!removed) {
+      dropCapture()
       // Only a line that is still stored means the write failed.
       if (getCartItems().some((entry) => lineKey(entry) === key)) reportWrite(false)
       return
@@ -184,7 +187,11 @@ export default function CartPage() {
       id: undoId.current,
       message: FEEDBACK_COPY.removedLine(shortTitle(lineTitle(item, prices[key]))),
       onUndo: () => {
-        if (!restoreCartLine(removed.item, removed.index)) reportWrite(false)
+        const dropRestore = capture()
+        if (!restoreCartLine(removed.item, removed.index)) {
+          dropRestore()
+          reportWrite(false)
+        }
       },
     })
   }
@@ -220,12 +227,12 @@ export default function CartPage() {
       <PageHead title={CART_COPY.title} />
       <Container>
         {!loaded ? null : (
-          <>
+          <div ref={scope} className="contents">
             <StorageAlert failures={storageFails} className="mb-3" />
             {priceChanged && notice(CART_COPY.priceChanged)}
             {promoOn && notice(CART_COPY.promoOn)}
             {items.length === 0 ? (
-              <div className="dd-card flex flex-col items-center gap-3 px-4 py-8">
+              <div data-flip="empty" data-flip-item="" className="dd-card flex flex-col items-center gap-3 px-4 py-8">
                 <h2 className="m-0 font-body text-[18px] font-semibold leading-[26px]">{CART_COPY.emptyTitle}</h2>
                 <Link href="/products" className="dd-btn dd-btn-solid h-12 px-6">
                   {CART_COPY.emptyCta}
@@ -246,12 +253,12 @@ export default function CartPage() {
                       />
                     ))}
                   </ul>
-                  <Link href="/products" className="inline-flex min-h-11 items-center self-start text-[16px] font-semibold text-[var(--accent)] underline">
+                  <Link href="/products" data-flip="continue" className="inline-flex min-h-11 items-center self-start text-[16px] font-semibold text-[var(--accent)] underline">
                     {CART_COPY.continueShopping}
                   </Link>
                 </div>
 
-                <aside className="dd-card grid items-start gap-6 p-4 md:grid-cols-2 md:gap-10 md:p-6 lg:sticky lg:top-[113px] lg:grid-cols-1 lg:gap-6">
+                <aside data-flip="summary" className="dd-card grid items-start gap-6 p-4 md:grid-cols-2 md:gap-10 md:p-6 lg:sticky lg:top-[113px] lg:grid-cols-1 lg:gap-6">
                   <div className="grid gap-4">
                     <h2 className="m-0 font-body text-[20px] font-semibold leading-[26px]">{CART_COPY.summaryTitle}</h2>
                     <Totals total={subtotal} status={status} />
@@ -291,7 +298,7 @@ export default function CartPage() {
                 </aside>
               </div>
             )}
-          </>
+          </div>
         )}
       </Container>
 

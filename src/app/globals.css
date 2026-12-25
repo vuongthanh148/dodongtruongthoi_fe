@@ -1125,80 +1125,222 @@ select.dd-select-plain {
 }
 
 /* ── Light motion ─────────────────────────────────────────────────────────────
-   Instant-feedback motion. Everything is inside "no-preference", uses only scale / translate (compositor, no
-   layout), never animates opacity of server-rendered content, and never runs on page load. */
+   Instant-feedback motion. Movement is inside "no-preference" and uses scale / translate (plus opacity only on
+   things that enter, leave or are decorative). It never runs on page load. The state is already stored when it
+   plays: motion only decorates a change that happened. */
+:root {
+  /* One small overshoot, then settled. */
+  --spring: linear(0, 0.31 12%, 0.72 25%, 0.98 38%, 1.07 50%, 1.06 60%, 1.01 76%, 1);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Press colour feedback for everyone (also with reduced motion): instant, no transition. */
+.dd-btn:not(:disabled):not([aria-disabled='true']):active,
+.press:not(:disabled):not([aria-disabled='true']):active {
+  filter: brightness(0.94);
+}
+
+/* Heart: the outline is the anchor, the fill sits on top. At rest it shows only when saved. */
+.heart-fill {
+  scale: 0;
+}
+.heart-fill[data-on] {
+  scale: 1;
+}
+
+/* Rolling label / number (Roll.tsx): both layers share one grid cell; padding keeps accents and descenders. */
+.roll {
+  display: inline-grid;
+  justify-items: center;
+  overflow: clip;
+  padding-block: 0.2em;
+  margin-block: -0.2em;
+}
+.roll > * {
+  grid-area: 1 / 1;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  /* Press: buttons, icon buttons and product cards sink slightly while pressed. */
+  /* Press: quick down, springy release. */
   .dd-btn,
   .press,
   .dd-pcard {
-    transition: scale 120ms ease;
+    transition: scale 320ms var(--spring);
   }
-  .dd-btn:not(:disabled):active,
-  .press:not(:disabled):active {
+  .dd-btn:not(:disabled):not([aria-disabled='true']):active,
+  .press:not(:disabled):not([aria-disabled='true']):active,
+  .dd-pcard:active {
+    transition: scale 80ms ease-out;
+  }
+  .dd-btn:not(:disabled):not([aria-disabled='true']):active {
+    scale: 0.97;
+  }
+  .press:not(:disabled):not([aria-disabled='true']):active {
+    scale: 0.92;
+  }
+  .press.press-wide:not(:disabled):not([aria-disabled='true']):active {
     scale: 0.97;
   }
   .dd-pcard:active {
     scale: 0.985;
   }
 
-  /* Heart: one pop when the customer saves (the element is only marked then). */
-  @keyframes heartPop {
+  /* Rolling label / number: the old text leaves, the new one arrives from the same side. */
+  @keyframes rollIn {
+    from {
+      translate: 0 calc(var(--roll-dir, 1) * 100%);
+    }
+    to {
+      translate: 0 0;
+    }
+  }
+  @keyframes rollOut {
+    from {
+      translate: 0 0;
+      opacity: 1;
+    }
+    to {
+      translate: 0 calc(var(--roll-dir, 1) * -100%);
+      opacity: 0;
+    }
+  }
+  .roll-new {
+    animation: rollIn 280ms var(--spring) both;
+  }
+  .roll-old {
+    animation: rollOut 280ms var(--ease-out) both;
+  }
+
+  /* Heart: save grows the fill inside the outline; un-save shrinks it. Only marked after a customer's toggle. */
+  @keyframes heartSave {
     0% {
       scale: 1;
     }
+    20% {
+      scale: 0.8;
+    }
     50% {
-      scale: 1.25;
+      scale: 1.22;
+    }
+    75% {
+      scale: 0.96;
     }
     100% {
       scale: 1;
     }
   }
-  [data-pop] {
-    animation: heartPop 260ms ease;
+  @keyframes heartFillIn {
+    0%,
+    15% {
+      scale: 0;
+    }
+    50%,
+    100% {
+      scale: 1;
+    }
+  }
+  @keyframes heartOff {
+    0%,
+    100% {
+      scale: 1;
+    }
+    50% {
+      scale: 0.85;
+    }
+  }
+  @keyframes heartFillOut {
+    from {
+      scale: 1;
+    }
+    to {
+      scale: 0;
+    }
+  }
+  [data-heart='on'] {
+    animation: heartSave 380ms ease-out;
+  }
+  [data-heart='on'] .heart-fill {
+    animation: heartFillIn 380ms ease-out;
+  }
+  [data-heart='off'] {
+    animation: heartOff 240ms ease-in-out;
+  }
+  [data-heart='off'] .heart-fill {
+    animation: heartFillOut 160ms ease-out;
   }
 
-  /* Cart badge: small bump when the count changes after load (marked only then). */
+  /* Count badge: small bump when the count changes after load (marked only then). */
   @keyframes badgeBump {
     0% {
       scale: 1;
     }
-    50% {
+    40% {
       scale: 1.3;
+    }
+    70% {
+      scale: 0.94;
     }
     100% {
       scale: 1;
     }
   }
-  [data-bump] {
-    animation: badgeBump 220ms ease;
+  @keyframes badgeBumpB {
+    0% {
+      scale: 1;
+    }
+    40% {
+      scale: 1.3;
+    }
+    70% {
+      scale: 0.94;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+  [data-bump='odd'] {
+    animation: badgeBump 320ms ease-out;
+  }
+  [data-bump='even'] {
+    animation: badgeBumpB 320ms ease-out;
   }
 
-  /* Quantity number: 5px tick when it changes. */
-  @keyframes qtyTick {
-    from {
-      translate: 0 5px;
-    }
-    to {
-      translate: none;
-    }
-  }
-  .qty-tick {
-    display: inline-block;
-    animation: qtyTick 140ms ease-out;
-  }
-
-  /* Undo bar slides in. */
+  /* Undo bar: rises into place, leaves quickly. Client-only, so opacity is safe. */
   @keyframes undoIn {
     from {
-      translate: 0 12px;
+      translate: 0 24px;
+      scale: 0.96;
     }
     to {
-      translate: none;
+      translate: 0 0;
+      scale: 1;
+    }
+  }
+  @keyframes undoFadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes undoOut {
+    from {
+      translate: 0 0;
+      opacity: 1;
+    }
+    to {
+      translate: 0 12px;
+      opacity: 0;
     }
   }
   .undo-in {
-    animation: undoIn 180ms ease-out;
+    animation:
+      undoIn 320ms var(--spring) both,
+      undoFadeIn 107ms ease-out both;
+  }
+  .undo-out {
+    animation: undoOut 160ms var(--ease-out) forwards;
   }
 
   /* Home page only: product cards rise a little as they scroll into view. Position only, no opacity. */
@@ -1237,6 +1379,9 @@ select.dd-select-plain {
     transform: none;
   }
   /* Bottom sheet, slider dots and hover zoom set their motion inline or with utilities, so they carry these hooks. */
+  .roll-old {
+    display: none;
+  }
   .rm-still {
     transition: none !important;
   }
