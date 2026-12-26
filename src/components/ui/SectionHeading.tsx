@@ -47,7 +47,7 @@ export function SectionHeading({ eyebrow, title, action, onActionClick }: Sectio
               border: 'none',
               padding: 0,
               color: 'var(--accent)',
-              fontFamily: 'var(--font-body)',
+              fontFamily: 'var(--font-body-italic)',
               fontStyle: 'italic',
               fontSize: 13,
               cursor: 'pointer',

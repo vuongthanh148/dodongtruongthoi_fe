@@ -112,6 +112,8 @@
   --font-heading: var(--font-noto-serif-vi), var(--font-noto-serif-latin), 'Noto Serif', serif;
   --font-body: var(--font-noto-sans-vi), var(--font-noto-sans-latin), 'Noto Sans', sans-serif;
   --font-accent: var(--font-noto-serif-vi), var(--font-noto-serif-latin), 'Noto Serif', serif;
+  --font-body-italic: var(--font-noto-sans-vi-italic), var(--font-noto-sans-latin-italic), var(--font-body);
+  --font-accent-italic: var(--font-noto-serif-vi-italic), var(--font-noto-serif-latin-italic), var(--font-accent);
 
   /* Admin (CMS) */
   --admin-sidebar-bg: #111827;
@@ -239,6 +241,14 @@
   --color-print-ink-2: var(--print-ink-2);
   --color-print-muted: var(--print-muted);
   --color-print-line: var(--print-line);
+}
+
+/* Real italic letters; the files load only on pages that use them (layout.tsx). */
+.italic {
+  font-family: var(--font-body-italic);
+}
+.font-accent.italic {
+  font-family: var(--font-accent-italic);
 }
 
 /* Body text of the shop pages: 16px from 768px, 15px on phones so more fits on a screen.

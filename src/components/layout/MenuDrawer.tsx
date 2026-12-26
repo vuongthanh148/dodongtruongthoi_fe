@@ -142,7 +142,7 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
               </div>
               <div
                 style={{
-                  fontFamily: 'var(--font-accent)',
+                  fontFamily: 'var(--font-accent-italic)',
                   fontStyle: 'italic',
                   fontSize: 12,
                   color: 'var(--gold)',
