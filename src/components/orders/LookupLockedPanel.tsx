@@ -33,8 +33,8 @@ export function LookupLockedPanel({ lockedUntil, onExpired }: { lockedUntil: num
 
   return (
     <section className="dd-card flex flex-col gap-4 border-[var(--accent)] p-4 md:p-6">
-      <h2 className="m-0 font-body text-[18px] font-semibold leading-[26px]">{ORDER_LOOKUP_COPY.lockTitle}</h2>
-      <p className="m-0 text-[16px] leading-[1.6] text-[var(--text-secondary)]">
+      <h2 className="m-0 font-body text-[16px] md:text-[18px] font-semibold leading-[26px]">{ORDER_LOOKUP_COPY.lockTitle}</h2>
+      <p className="m-0 text-body leading-[1.6] text-[var(--text-secondary)]">
         {counting ? (
           <>
             {text.before}

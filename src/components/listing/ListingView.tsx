@@ -27,10 +27,10 @@ import type { Category, Product } from '@/lib/types'
 
 const PAGE_SIZE = 11
 const SEARCH_SUGGESTIONS = ['Cội Nguồn', 'Mã Đáo', 'Ngọc Đường', 'Thuận Buồm', 'Vinh Quy']
-const GAP_TOP = 'mt-10 md:mt-12 lg:mt-8'
+const GAP_TOP = 'mt-7 md:mt-12 lg:mt-8'
 
 function chipClass(on: boolean) {
-  return `inline-flex min-h-11 h-11 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border px-4 text-[16px] font-semibold ${
+  return `inline-flex min-h-11 h-11 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border px-4 text-body font-semibold ${
     on
       ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent,#fffdf7)]'
       : 'border-[var(--border-control)] bg-[var(--bg-card)] text-[var(--text-primary)]'
@@ -53,7 +53,7 @@ function SelectBox({
       <select
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-12 w-full min-w-0 cursor-pointer appearance-none truncate rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-card)] pr-10 pl-3.5 text-[16px] text-[var(--text-primary)]"
+        className="h-11 w-full min-w-0 md:h-12 cursor-pointer appearance-none truncate rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-card)] pr-10 pl-3.5 text-body text-[var(--text-primary)]"
       >
         {children}
       </select>
@@ -174,7 +174,7 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
   const guide = !searching ? OCCASIONS[occasion].guide : undefined
 
   const countLabel = (
-    <b aria-live="polite" className="text-[16px] lg:ml-auto">
+    <b aria-live="polite" className="text-body lg:ml-auto">
       {filtered.length} mẫu
     </b>
   )
@@ -246,10 +246,10 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
         <>
           <Container>
             {/* phone: two labelled selects side by side, then the count */}
-            <div className="mb-4 md:hidden">
+            <div className="mb-3 md:hidden">
               <div className={`grid gap-3 ${searching ? 'grid-cols-1' : 'grid-cols-2'}`}>
                 {!searching && (
-                  <label className="grid gap-1 text-[16px] text-[var(--text-muted-strong)]">
+                  <label className="grid gap-0.5 text-[14px] leading-5 text-[var(--text-muted-strong)]">
                     Dịp tặng
                     <SelectBox value={occasion} onChange={(v) => choose({ occasion: v })}>
                       {OCCASIONS.map((o, i) => (
@@ -260,14 +260,14 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
                     </SelectBox>
                   </label>
                 )}
-                <label className="grid gap-1 text-[16px] text-[var(--text-muted-strong)]">
+                <label className="grid gap-0.5 text-[14px] leading-5 text-[var(--text-muted-strong)]">
                   Kích thước
                   <SelectBox value={size ?? -1} onChange={(v) => choose({ size: v < 0 ? null : v })}>
                     {sizeOptions}
                   </SelectBox>
                 </label>
               </div>
-              <b aria-live="polite" className="mt-4 block text-[16px]">
+              <b aria-live="polite" className="mt-2.5 block text-[14px] leading-5">
                 {filtered.length} mẫu
               </b>
             </div>
@@ -290,7 +290,7 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
               )}
               <div className="flex flex-1 shrink-0 items-center justify-between gap-4">
                 {countLabel}
-                <label className="flex items-center gap-2 whitespace-nowrap text-[16px] text-[var(--text-muted-strong)]">
+                <label className="flex items-center gap-2 whitespace-nowrap text-body text-[var(--text-muted-strong)]">
                   Kích thước
                   <SelectBox value={size ?? -1} onChange={(v) => choose({ size: v < 0 ? null : v })}>
                     {sizeOptions}
@@ -300,7 +300,7 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
             </div>
 
             {guide ? (
-              <p className="m-0 mb-2 text-[16px] text-[var(--text-secondary)]">
+              <p className="m-0 mb-2 text-body text-[var(--text-secondary)]">
                 Đọc thêm:{' '}
                 <Link href={guide.href} className="dd-link font-semibold text-[var(--accent)] underline">
                   {guide.title}
@@ -331,7 +331,7 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
                 </StatePanel>
               ) : (
                 <div className="dd-card flex flex-wrap items-center justify-between gap-3 p-4">
-                  <span className="text-[16px]">Chưa có mẫu cho dịp này.</span>
+                  <span className="text-body">Chưa có mẫu cho dịp này.</span>
                   <button type="button" onClick={() => choose({ occasion: 0 })} className="dd-btn">
                     Xem tất cả tranh
                   </button>
@@ -358,7 +358,7 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
               </>
             )}
             {sizeNote && filtered.length > 0 ? (
-              <p className="m-0 mt-2 text-[16px] leading-5 text-[var(--text-muted-strong)]">{sizeNote}</p>
+              <p className="m-0 mt-2 text-body leading-5 text-[var(--text-muted-strong)]">{sizeNote}</p>
             ) : null}
           </Container>
 
@@ -374,7 +374,7 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
               <Container className={GAP_TOP}>
                 <Link
                   href="/#size-picker"
-                  className="dd-card flex min-h-16 items-center justify-between gap-3 border-[var(--border-gold)] px-3 py-3 text-[16px] leading-6 md:px-5"
+                  className="dd-card flex min-h-12 items-center md:min-h-16 justify-between gap-3 border-[var(--border-gold)] px-3 py-2 text-body md:py-3 leading-6 md:px-5"
                 >
                   <b>Chọn kích thước theo tường</b>
                   <span className="whitespace-nowrap font-semibold text-[var(--accent)] underline">Xem gợi ý →</span>

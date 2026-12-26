@@ -54,7 +54,7 @@ export function TopBar({ savedCount, onMenu, onOpenSaved }: TopBarProps) {
     <div className="contents lg:hidden">
       <InfoBar />
       <header className="dd-tophead sticky top-0 z-50 bg-[var(--bg-page)] ">
-        <div className="flex h-[52px] items-center gap-1 px-4 md:h-[60px] md:gap-6 md:px-6">
+        <div className="flex h-12 items-center gap-1 px-4 md:h-[60px] md:gap-6 md:px-6">
           <button
             type="button"
             onClick={onMenu ?? (() => setOwnMenuOpen(true))}
@@ -91,9 +91,6 @@ export function TopBar({ savedCount, onMenu, onOpenSaved }: TopBarProps) {
             </Link>
           </div>
         </div>
-        <div className="dd-searchrow flex h-14 items-center px-4 md:hidden">
-          <HeaderSearch id="mobile-search" className="flex-1" placeholder="Tìm tranh: Mã Đáo…" />
-        </div>
         <nav className="dd-navrow hidden h-11 items-stretch gap-6 border-y border-[var(--border)] px-6 md:flex">
           {DESK_NAV_LINKS.map((link) => (
             <Link
@@ -109,6 +106,10 @@ export function TopBar({ savedCount, onMenu, onOpenSaved }: TopBarProps) {
           ))}
         </nav>
       </header>
+      {/* Phone: the search row scrolls away; only the logo row above stays, so more of the page shows. */}
+      <div className="dd-searchrow relative z-40 flex h-[52px] items-center bg-[var(--bg-page)] px-4 pb-1.5 md:hidden">
+        <HeaderSearch id="mobile-search" className="flex-1" placeholder="Tìm tranh: Mã Đáo…" />
+      </div>
       {!onMenu && <MenuDrawer open={ownMenuOpen} onClose={() => setOwnMenuOpen(false)} />}
     </div>
   )

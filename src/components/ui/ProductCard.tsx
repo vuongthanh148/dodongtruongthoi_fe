@@ -34,7 +34,7 @@ function priceText(product: Product): string {
 }
 
 // Grid for every list of ProductCards: gap 24 x 12 phone, 32 x 16 tablet, 16 desktop.
-export const PRODUCT_GRID = 'grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-4 md:gap-y-8 lg:grid-cols-4 lg:gap-4'
+export const PRODUCT_GRID = 'grid grid-cols-2 gap-x-3 gap-y-4 md:grid-cols-3 md:gap-x-4 md:gap-y-8 lg:grid-cols-4 lg:gap-4'
 
 // Phone and tablet photo box is 19:10, the shape of the painting photos, so no empty bands show above and below.
 // One card for every listing. Below lg it is borderless (photo, name, price); lg and up it is a bordered card. A live campaign adds −n%, the struck list price and the end date.
@@ -93,14 +93,14 @@ export function ProductCard({ product, onOpen, sizeIndex = null, row = false }: 
         ) : null}
       </Link>
       <span className="hidden lg:block"><GoldLine /></span>
-      <div className={`flex min-w-0 flex-1 flex-col pt-2 lg:px-3 lg:pb-3 ${row ? 'max-md:pt-0 max-md:pr-10' : ''}`}>
-        <h3 className={`m-0 font-body font-semibold leading-[22px] md:text-[16px] ${row ? 'line-clamp-3 text-[16px] md:line-clamp-2' : 'line-clamp-2 text-[14px]'}`}>
+      <div className={`flex min-w-0 flex-1 flex-col pt-1.5 md:pt-2 lg:px-3 lg:pb-3 ${row ? 'max-md:pt-0 max-md:pr-10' : ''}`}>
+        <h3 className={`m-0 font-body font-semibold leading-5 md:text-[16px] md:leading-[22px] ${row ? 'line-clamp-3 text-[15px] md:line-clamp-2' : 'line-clamp-2 text-[14px]'}`}>
           {/* ::after covers the whole card, so the price is tappable too */}
           <Link href={href} onClick={handleClick} className="after:absolute after:inset-0">
             {shortTitle(product.title)}
           </Link>
         </h3>
-        <div className="mt-1">
+        <div className="mt-0.5 md:mt-1">
           <div className="flex flex-wrap items-baseline gap-x-2">
             <span className="price-num text-[16px] leading-[22px] md:text-[18px]">{shown !== null ? formatVnd(shown) : text}</span>
             {struck !== null ? <s className="text-[12px] text-[var(--text-muted-strong)] tabular-nums">{formatVnd(struck)}</s> : null}

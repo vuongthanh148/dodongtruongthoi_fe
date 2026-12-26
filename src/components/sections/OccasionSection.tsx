@@ -33,17 +33,18 @@ export function OccasionSection({ variant, products }: { variant: 'tiles' | 'lis
   }
   return (
     <Container className="lg:hidden">
-      <section className="mt-10 md:mt-12">
+      <section className="mt-7 md:mt-12">
         <SectionTitle title="Tranh theo dịp" />
-        <nav aria-label="Tranh theo dịp" className="grid grid-cols-1 md:grid-cols-2 md:gap-x-8">
-          {occasions.map((o, i) => (
+        <nav aria-label="Tranh theo dịp" className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
+          {occasions.map((o) => (
             <Link
               key={o.id}
               href={`/products?occasion=${o.id}`}
-              className={`flex min-h-[52px] items-center justify-between text-[16px] ${i >= 2 ? 'border-t border-[var(--border)]' : i === 1 ? 'border-t border-[var(--border)] md:border-t-0' : ''}`}
+              className="dd-card flex min-h-14 min-w-0 items-center gap-2 p-1.5 text-[14px] font-semibold leading-[18px]"
             >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={OCCASION_THUMBS[o.id]} alt="" aria-hidden="true" width={56} height={42} loading="lazy" decoding="async" className="h-[42px] w-[50px] shrink-0 rounded-[6px] object-cover" />
               {o.label}
-              <span aria-hidden="true" className="text-[var(--accent)]">→</span>
             </Link>
           ))}
         </nav>

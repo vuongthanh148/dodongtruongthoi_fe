@@ -155,10 +155,11 @@ export default function SavedPage() {
 
       <PageHead
         title={SAVED_COPY.title}
-        intro={loaded ? `${savedVariants.length} ${SAVED_COPY.countSuffix} · ${SAVED_COPY.deviceNote}` : undefined}
+        intro={loaded ? `${savedVariants.length} ${SAVED_COPY.countSuffix} · ${SAVED_COPY.deviceNote}` : '\u00a0'}
       />
 
-      <Container className="flex flex-1 flex-col">
+      {/* phone: keeps the footer still while the list (or the empty panel) loads */}
+      <Container className="flex flex-1 flex-col max-md:min-h-[260px]">
         {SHOW_SAVED_SYNC && (
           <div className="mb-4">
             <SavedSync localVariants={savedVariants} onMerged={(list) => {
@@ -227,7 +228,7 @@ export default function SavedPage() {
             <button type="button" onClick={addAllToCart} className="dd-btn dd-btn-solid shrink-0 max-md:min-h-12">
               <Roll value={addedLabel ?? (count === 1 ? SAVED_COPY.addOne : SAVED_COPY.addAll)} dir={addedLabel ? 1 : -1} />
             </button>
-            <span role="status" className="min-w-0 text-[16px] leading-6 text-[var(--text-secondary)]">
+            <span role="status" className="min-w-0 text-body leading-6 text-[var(--text-secondary)]">
               {skippedNote ? FEEDBACK_COPY.someNotSold : ''}
             </span>
           </div>

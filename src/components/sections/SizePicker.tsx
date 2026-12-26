@@ -40,7 +40,7 @@ const CamIcon = () => (
   </svg>
 )
 
-const ROW = 'flex items-center justify-between gap-3 text-[17px] leading-[26px]'
+const ROW = 'flex items-center justify-between gap-3 text-body leading-6 md:text-[17px] md:leading-[26px]'
 
 interface Option {
   product: Product
@@ -102,11 +102,11 @@ export function SizePicker({ products }: { products: Product[] }) {
     }
   }
 
-  const cta = 'dd-btn !min-h-12 !text-[17px]'
+  const cta = 'dd-btn !min-h-11 md:!min-h-12 md:!text-[17px]'
 
   return (
     <Container>
-      <section id="size-picker" className="mt-10 scroll-mt-[72px] md:mt-12 lg:mt-8 lg:scroll-mt-[128px]">
+      <section id="size-picker" className="mt-7 scroll-mt-[72px] md:mt-12 lg:mt-8 lg:scroll-mt-[128px]">
         <SectionTitle title="Chọn kích thước tranh" />
         <div className="grid grid-cols-1 items-center overflow-hidden rounded-lg border border-[var(--border-gold)] bg-[var(--bg-card)] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <div className="min-w-0 self-stretch">
@@ -122,7 +122,7 @@ export function SizePicker({ products }: { products: Product[] }) {
               fill
             />
           </div>
-          <div className="flex min-w-0 flex-col gap-2 px-3 pb-3 pt-1 md:p-6">
+          <div className="flex min-w-0 flex-col gap-1 px-3 md:gap-2 pb-3 pt-1 md:p-6">
             <div className={`${ROW} border-b border-[var(--border)]`}>
               <label htmlFor={`${uid}m`} className="flex-none whitespace-nowrap">
                 Mẫu tranh
@@ -133,7 +133,7 @@ export function SizePicker({ products }: { products: Product[] }) {
                     id={`${uid}m`}
                     value={product.id}
                     onChange={(e) => setPickedId(e.target.value)}
-                    className="dd-select-plain h-12 max-w-full cursor-pointer text-right text-[17px] font-semibold text-[var(--accent)]"
+                    className="dd-select-plain h-12 max-w-full cursor-pointer text-right text-[16px] md:text-[17px] font-semibold text-[var(--accent)]"
                     style={{ fontFamily: 'inherit', textAlignLast: 'right' }}
                   >
                     {options.map((o) => (
@@ -155,7 +155,7 @@ export function SizePicker({ products }: { products: Product[] }) {
             <div>
               <div className={`${ROW} mt-1`}>
                 <label htmlFor={`${uid}w`}>Chiều ngang tường</label>
-                <output htmlFor={`${uid}w`} className="price-num text-[20px] font-bold leading-[28px] text-[var(--accent)]">
+                <output htmlFor={`${uid}w`} className="price-num text-[18px] md:text-[20px] font-bold leading-[28px] text-[var(--accent)]">
                   {wallText}
                 </output>
               </div>
@@ -174,7 +174,7 @@ export function SizePicker({ products }: { products: Product[] }) {
             <div>
               <div className={`${ROW} mb-1.5`}>
                 <span id={`${uid}k`}>Kích thước tranh (cm)</span>
-                <span aria-live="polite" className="price-num whitespace-nowrap text-[17px] font-bold text-[var(--accent)]">
+                <span aria-live="polite" className="price-num whitespace-nowrap text-[16px] md:text-[17px] font-bold text-[var(--accent)]">
                   {price !== null ? `Từ ${trieu(price)}` : ''}
                 </span>
               </div>
@@ -199,7 +199,7 @@ export function SizePicker({ products }: { products: Product[] }) {
                       disabled={!ok}
                       onClick={() => pick(i)}
                       onKeyDown={(e) => onKey(e, i)}
-                      className={`min-h-[52px] border-solid border-[var(--border-control)] px-0 py-1 ${
+                      className={`min-h-[48px] border-solid md:min-h-[52px] border-[var(--border-control)] px-0 py-1 ${
                         on
                           ? 'cursor-pointer bg-[var(--accent)] text-[var(--on-accent,var(--primitive-ivory-50))]'
                           : ok
@@ -208,7 +208,7 @@ export function SizePicker({ products }: { products: Product[] }) {
                       }`}
                       style={{ fontFamily: 'inherit', borderWidth: 0, borderLeftWidth: i ? 1 : 0 }}
                     >
-                      <span className="block text-[16px] font-semibold leading-[22px]">{s.label}</span>
+                      <span className="block text-body font-semibold leading-[22px]">{s.label}</span>
                       {(i === suggested || !ok) && <span className="block text-[14px] leading-[18px]">{ok ? 'Phù hợp' : 'Quá rộng'}</span>}
                     </button>
                   )

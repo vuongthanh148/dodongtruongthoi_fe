@@ -21,7 +21,7 @@ const SUPPORT_LINKS = [
 ] as const
 
 const INPUT =
-  'brand-focus min-h-12 w-full rounded-md border border-[var(--border-control)] bg-[var(--bg-card)] px-3.5 text-[16px] text-[var(--text-primary)] outline-none'
+  'brand-focus min-h-12 w-full rounded-md border border-[var(--border-control)] bg-[var(--bg-card)] px-3.5 text-body text-[var(--text-primary)] outline-none'
 
 function Field({
   label,
@@ -40,7 +40,7 @@ function Field({
   const note = error ?? hint
   return (
     <div className={`flex min-w-0 flex-col gap-1 ${className}`}>
-      <label htmlFor={id} className="text-[16px] font-medium text-[var(--text-secondary)]">
+      <label htmlFor={id} className="text-body font-medium text-[var(--text-secondary)]">
         {label}
       </label>
       {children({ id, describedBy: note ? `${id}n` : undefined })}
@@ -106,7 +106,7 @@ export default function ContactPage() {
       <Container className="w-full pb-8 md:pb-10">
         {/* Phones: the two big buttons replace the first two cards. */}
         <div className="mb-2 grid grid-cols-2 gap-2 md:hidden">
-          <a href={HOTLINE_TEL} className="dd-btn dd-btn-solid !min-h-16 flex-col !gap-0">
+          <a href={HOTLINE_TEL} className="dd-btn dd-btn-solid !min-h-14 flex-col !gap-0">
             Gọi ngay
             <span className="font-normal">{hotline}</span>
           </a>
@@ -114,7 +114,7 @@ export default function ContactPage() {
             href={SOCIAL_LINKS.zalo}
             target="_blank"
             rel="noreferrer"
-            className="dd-btn !min-h-16 flex-col !gap-0 !border-[var(--brand-zalo)] !bg-[var(--brand-zalo)] !text-white"
+            className="dd-btn !min-h-14 flex-col !gap-0 !border-[var(--brand-zalo)] !bg-[var(--brand-zalo)] !text-white"
           >
             Nhắn Zalo
             <span className="font-normal">Gửi ảnh tường</span>
@@ -128,9 +128,9 @@ export default function ContactPage() {
               className={`dd-card flex h-full items-center justify-between gap-3 px-3 py-2 md:flex-col md:items-start md:justify-between md:gap-1 md:p-3.5 ${c.phoneHidden ? 'max-md:hidden' : ''}`}
             >
               <span className="min-w-0">
-                <span className="block text-[16px] text-[var(--text-muted-strong)]">{c.k}</span>
-                <span className="block text-[16px] font-bold leading-6 md:text-[18px]">{c.v}</span>
-                {c.d ? <span className="block text-[16px] leading-5 text-[var(--text-secondary)]">{c.d}</span> : null}
+                <span className="block text-[14px] leading-5 text-[var(--text-muted-strong)] md:text-[16px] md:leading-6">{c.k}</span>
+                <span className="block text-[15px] font-bold leading-6 md:text-[18px]">{c.v}</span>
+                {c.d ? <span className="block text-body leading-5 text-[var(--text-secondary)]">{c.d}</span> : null}
               </span>
               <a
                 href={c.href}
@@ -145,23 +145,23 @@ export default function ContactPage() {
 
         <div className="mt-3 grid grid-cols-1 items-stretch gap-3 md:mt-4 md:gap-6 lg:grid-cols-[minmax(0,1fr)_520px]">
           {/* The embed pin and "Chỉ đường" both point at Cơ sở 2 (Thượng Vũ). */}
-          <div className="h-[200px] md:h-[240px] lg:h-auto lg:min-h-[320px]">
+          <div className="h-[160px] md:h-[240px] lg:h-auto lg:min-h-[320px]">
             <MapEmbed src={store.mapEmbedUrl} title={CONTACT_COPY.mapTitle()} height="100%" radius={8} />
           </div>
 
           <div className="dd-card p-3 md:p-6">
             {sent ? (
               <div className="lk-in py-6 text-center" role="status">
-                <h2 className="m-0 font-body text-[18px] font-semibold">{CONTACT_COPY.successTitle}</h2>
-                <p className="m-0 mt-2 text-[16px] text-[var(--text-secondary)]">{CONTACT_COPY.successBody}</p>
+                <h2 className="m-0 font-body text-[16px] md:text-[18px] font-semibold">{CONTACT_COPY.successTitle}</h2>
+                <p className="m-0 mt-2 text-body text-[var(--text-secondary)]">{CONTACT_COPY.successBody}</p>
                 <button type="button" onClick={() => setSent(false)} className="dd-btn mt-4">
                   {CONTACT_COPY.sendAnother}
                 </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate>
-                <h2 className="m-0 font-body text-[18px] font-semibold leading-snug">{CONTACT_COPY.formTitle}</h2>
-                <p className="m-0 mb-3 mt-0.5 text-[16px] text-[var(--text-secondary)]">
+                <h2 className="m-0 font-body text-[16px] md:text-[18px] font-semibold leading-snug">{CONTACT_COPY.formTitle}</h2>
+                <p className="m-0 mb-3 mt-0.5 text-body text-[var(--text-secondary)]">
                   Cần trả lời nhanh thì gọi hoặc{' '}
                   <a href={SOCIAL_LINKS.zalo} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-[var(--accent)] underline">
                     nhắn Zalo
@@ -217,7 +217,7 @@ export default function ContactPage() {
                   </Field>
                 </div>
                 {submitError ? (
-                  <div role="alert" className="mt-3 text-[16px] text-[var(--color-error)]">
+                  <div role="alert" className="mt-3 text-body text-[var(--color-error)]">
                     {submitError}
                   </div>
                 ) : null}
@@ -231,7 +231,7 @@ export default function ContactPage() {
 
         <nav aria-label="Hỗ trợ" className="mt-3 grid grid-cols-1 gap-2 md:mt-4 md:grid-cols-3 md:gap-3">
           {SUPPORT_LINKS.map(([title, href]) => (
-            <Link key={href} href={href} className="dd-card flex min-h-12 items-center justify-between px-3 text-[16px] font-semibold">
+            <Link key={href} href={href} className="dd-card flex min-h-12 items-center justify-between px-3 text-body font-semibold">
               {title}
               <span aria-hidden="true" className="text-[var(--accent)]">→</span>
             </Link>

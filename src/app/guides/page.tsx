@@ -37,7 +37,7 @@ export default function BlogListPage() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setTag(t)}
-                className={`min-h-11 shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-4 text-[16px] font-medium ${
+                className={`min-h-11 shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-4 text-body font-medium ${
                   active
                     ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent,#fffdf7)]'
                     : 'border-[var(--border-control)] bg-[var(--bg-card)] text-[var(--text-primary)]'

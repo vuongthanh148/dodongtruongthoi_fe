@@ -21,7 +21,7 @@ const COLS: Record<number, string> = {
 export function OptionGroup({ label, hint, items }: { label: string; hint?: string | null; items: OptionItem[] }) {
   return (
     <div role="group" aria-label={label}>
-      <div className="mb-1 text-[16px] leading-[24px] text-[var(--text-muted-strong)]">{label}</div>
+      <div className="mb-1 text-[14px] leading-5 md:text-[16px] md:leading-[24px] text-[var(--text-muted-strong)]">{label}</div>
       <div className={`grid gap-2 ${COLS[items.length] ?? 'grid-cols-3'}`}>
         {items.map((item) => (
           <button
@@ -30,7 +30,7 @@ export function OptionGroup({ label, hint, items }: { label: string; hint?: stri
             aria-pressed={item.on}
             disabled={item.disabled}
             onClick={item.onSelect}
-            className={`press press-wide min-h-12 min-w-0 cursor-pointer rounded-[6px] p-1 font-body text-[16px] font-semibold leading-[18px] text-[var(--text-primary)] ${
+            className={`press press-wide min-h-11 min-w-0 md:min-h-12 cursor-pointer rounded-[6px] p-1 font-body text-body font-semibold leading-[18px] text-[var(--text-primary)] ${
               item.on
                 ? 'border-2 border-[var(--accent)] bg-[var(--accent-subtle)]'
                 : 'border border-[var(--border-control)] bg-[var(--bg-card)]'
@@ -38,7 +38,7 @@ export function OptionGroup({ label, hint, items }: { label: string; hint?: stri
           >
             {item.label}
             {item.sub ? (
-              <span className="block text-[14px] font-normal leading-[16px] text-[var(--text-secondary)]">{item.sub}</span>
+              <span className="block text-[13px] font-normal leading-[16px] md:text-[14px] text-[var(--text-secondary)]">{item.sub}</span>
             ) : null}
           </button>
         ))}
@@ -59,7 +59,7 @@ export interface SwatchItem {
 export function SwatchGroup({ label, hint, items }: { label: string; hint?: string | null; items: SwatchItem[] }) {
   return (
     <div role="group" aria-label={label}>
-      <div className="mb-1 text-[16px] leading-[24px] text-[var(--text-muted-strong)]">{label}</div>
+      <div className="mb-1 text-[14px] leading-5 md:text-[16px] md:leading-[24px] text-[var(--text-muted-strong)]">{label}</div>
       <div className="flex flex-wrap gap-2">
         {items.map((item) => (
           <button

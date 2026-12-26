@@ -28,7 +28,7 @@ export default function PrivacyPolicyPage() {
       <Container className="w-full pb-8 md:pb-10">
         <ReadColumn>
           <h1
-            className="text-[22px] md:text-[28px]"
+            className="text-[20px] md:text-[28px]"
             style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, lineHeight: 1.15, margin: 0, color: 'var(--text-primary)', textWrap: 'balance' }}
           >
             {PRIVACY_TITLE}
@@ -40,7 +40,7 @@ export default function PrivacyPolicyPage() {
           {PRIVACY_SECTIONS.map((section) => (
             <section key={section.heading} className="mt-6">
               <h2
-                className="m-0 text-[19px] md:text-[22px]"
+                className="m-0 text-[17px] md:text-[22px]"
                 style={{ fontFamily: 'var(--font-body)', fontWeight: 600, lineHeight: 1.3, color: 'var(--text-primary)' }}
               >
                 {section.heading}

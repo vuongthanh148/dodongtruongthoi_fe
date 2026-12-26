@@ -45,7 +45,7 @@ export function CategoryTilesSection({ categories }: CategoryTilesSectionProps) 
                 />
                 <div className="absolute bottom-3 left-3.5 right-3.5 md:bottom-5 md:left-5 md:right-5">
                   <div
-                    className={`font-semibold leading-[1.1] ${isLarge ? 'text-[22px] md:text-[26px] lg:text-[28px] xl:text-[30px]' : 'text-[18px] md:text-[20px]'}`}
+                    className={`font-semibold leading-[1.1] ${isLarge ? 'text-[20px] md:text-[26px] lg:text-[28px] xl:text-[30px]' : 'text-[16px] md:text-[20px]'}`}
                     style={{ fontFamily: 'var(--font-body)' }}
                   >
                     {category.name}

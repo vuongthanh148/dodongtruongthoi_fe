@@ -13,15 +13,15 @@ export function ProductReviews({ product, reviews }: { product: Product; reviews
         <>
           <SectionTitle title="Đánh giá" />
           {product.reviewCount > 0 && product.rating > 0 && (
-            <p className="m-0 mb-2 text-[16px] text-[var(--text-muted-strong)]">
-              <strong className="text-[22px] text-[var(--accent)] tabular-nums">{product.rating.toFixed(1)}</strong> · {product.reviewCount} đánh giá
+            <p className="m-0 mb-2 text-body text-[var(--text-muted-strong)]">
+              <strong className="text-[20px] md:text-[22px] text-[var(--accent)] tabular-nums">{product.rating.toFixed(1)}</strong> · {product.reviewCount} đánh giá
             </p>
           )}
           <div className="flex flex-col">
             {reviews.map((review) => (
               <article key={review.id} className="border-b border-[var(--border-soft)] py-3">
                 <div className="flex items-baseline justify-between gap-3">
-                  <strong className="text-[16px] text-[var(--text-primary)]">{review.reviewerName}</strong>
+                  <strong className="text-body text-[var(--text-primary)]">{review.reviewerName}</strong>
                   <span className="text-[14px] text-[var(--text-muted-strong)]">{review.date}</span>
                 </div>
                 <div className="my-1 flex gap-0.5 text-[var(--gold)]" role="img" aria-label={`${review.rating} sao`}>
@@ -29,7 +29,7 @@ export function ProductReviews({ product, reviews }: { product: Product; reviews
                     <IconStar key={index} size={14} color="currentColor" />
                   ))}
                 </div>
-                <p className="m-0 text-[16px] leading-[1.6] text-[var(--text-secondary)]">{review.body}</p>
+                <p className="m-0 text-body leading-[1.6] text-[var(--text-secondary)]">{review.body}</p>
               </article>
             ))}
           </div>

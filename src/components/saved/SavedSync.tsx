@@ -89,7 +89,7 @@ function OtpInputBox({ value, onChange, disabled }: { value: string; onChange: (
           onChange={(e) => handleChange(i, e.target.value)}
           onKeyDown={(e) => handleKeyDown(i, e)}
           autoComplete="one-time-code"
-          className="h-12 w-11 rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-card)] text-center text-[20px] font-semibold text-[var(--text-primary)]"
+          className="h-12 w-11 rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-card)] text-center text-[18px] md:text-[20px] font-semibold text-[var(--text-primary)]"
         />
       ))}
     </div>
@@ -266,7 +266,7 @@ export function SavedSync({ localVariants, onMerged }: SavedSyncProps) {
   const noticeBox = notice && (
     <p
       role={notice.tone === 'error' ? 'alert' : 'status'}
-      className={`m-0 rounded-[6px] px-3 py-2.5 text-[16px] leading-[1.5] ${
+      className={`m-0 rounded-[6px] px-3 py-2.5 text-body leading-[1.5] ${
         notice.tone === 'error'
           ? 'bg-[var(--accent-subtle)] font-medium text-[var(--accent)]'
           : 'border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-secondary)]'
@@ -283,10 +283,10 @@ export function SavedSync({ localVariants, onMerged }: SavedSyncProps) {
         className="dd-card flex flex-col gap-4 bg-[var(--bg-surface-alt)] p-4 md:p-5 md:flex-row md:items-center md:justify-between"
       >
         <div className="flex min-w-0 flex-col gap-1.5">
-          <h2 className="m-0 text-[18px] font-semibold leading-[26px] text-[var(--text-primary)]">
+          <h2 className="m-0 text-[16px] md:text-[18px] font-semibold leading-[26px] text-[var(--text-primary)]">
             ✓ Đã bật đồng bộ
           </h2>
-          <p className="m-0 text-[16px] leading-[1.6] text-[var(--text-secondary)]">Nhập cùng số điện thoại trên máy khác để xem danh sách ({phoneMasked}).</p>
+          <p className="m-0 text-body leading-[1.6] text-[var(--text-secondary)]">Nhập cùng số điện thoại trên máy khác để xem danh sách ({phoneMasked}).</p>
           {noticeBox}
         </div>
         <button
@@ -306,8 +306,8 @@ export function SavedSync({ localVariants, onMerged }: SavedSyncProps) {
     return (
       <section aria-label={SAVED_SYNC_COPY.eyebrow} className="dd-card flex flex-col gap-4 bg-[var(--bg-surface-alt)] p-4 md:p-5">
         <div className="flex flex-col gap-1.5">
-          <h2 className="m-0 text-[18px] font-semibold leading-[26px] text-[var(--text-primary)]">{SAVED_SYNC_COPY.otpTitle}</h2>
-          <p className="m-0 text-[16px] leading-[1.6] text-[var(--text-secondary)]">
+          <h2 className="m-0 text-[16px] md:text-[18px] font-semibold leading-[26px] text-[var(--text-primary)]">{SAVED_SYNC_COPY.otpTitle}</h2>
+          <p className="m-0 text-body leading-[1.6] text-[var(--text-secondary)]">
             {SAVED_SYNC_COPY.otpBody(masked)}{' '}
             <button type="button" onClick={changePhone} className="inline-flex min-h-11 items-center font-semibold text-[var(--accent)] underline">
               {SAVED_SYNC_COPY.changePhone}
@@ -324,7 +324,7 @@ export function SavedSync({ localVariants, onMerged }: SavedSyncProps) {
             {verifying ? SAVED_SYNC_COPY.verifying : SAVED_SYNC_COPY.verify}
           </button>
         </form>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[16px] text-[var(--text-muted-strong)]">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body text-[var(--text-muted-strong)]">
           {cooldown > 0 ? (
             <span>
               {SAVED_SYNC_COPY.resendIn(formatCountdown(cooldown))} · {SAVED_SYNC_COPY.limitNote}
@@ -353,8 +353,8 @@ export function SavedSync({ localVariants, onMerged }: SavedSyncProps) {
   return (
     <section aria-label={SAVED_SYNC_COPY.eyebrow} className="dd-card flex flex-col gap-4 bg-[var(--bg-surface-alt)] p-4 md:p-5">
       <div className="flex flex-col gap-1.5">
-        <h2 className="m-0 text-[18px] font-semibold leading-[26px] text-[var(--text-primary)]">{SAVED_SYNC_COPY.title}</h2>
-        <p className="m-0 text-[16px] leading-[1.6] text-[var(--text-secondary)]">Shop gửi mã OTP để xác minh số của bạn.</p>
+        <h2 className="m-0 text-[16px] md:text-[18px] font-semibold leading-[26px] text-[var(--text-primary)]">{SAVED_SYNC_COPY.title}</h2>
+        <p className="m-0 text-body leading-[1.6] text-[var(--text-secondary)]">Shop gửi mã OTP để xác minh số của bạn.</p>
       </div>
       <form onSubmit={submitPhone} noValidate className="flex flex-col gap-3">
         <div className="flex flex-col gap-3 md:flex-row">
@@ -378,7 +378,7 @@ export function SavedSync({ localVariants, onMerged }: SavedSyncProps) {
               }
             }}
             aria-invalid={phoneInput.trim() !== '' && normalized === null}
-            className="h-12 w-full rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-card)] px-3.5 text-[16px] text-[var(--text-primary)] md:w-[260px]"
+            className="h-12 w-full rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-card)] px-3.5 text-body text-[var(--text-primary)] md:w-[260px]"
           />
           <button
             type="submit"
@@ -388,7 +388,7 @@ export function SavedSync({ localVariants, onMerged }: SavedSyncProps) {
             {sending ? SAVED_SYNC_COPY.sending : SAVED_SYNC_COPY.sendOtp}
           </button>
         </div>
-        <label className="flex cursor-pointer items-start gap-2.5 text-[16px] leading-[1.5] text-[var(--text-secondary)]">
+        <label className="flex cursor-pointer items-start gap-2.5 text-body leading-[1.5] text-[var(--text-secondary)]">
           <input
             type="checkbox"
             checked={consent}

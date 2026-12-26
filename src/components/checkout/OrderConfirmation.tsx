@@ -49,21 +49,21 @@ export function OrderConfirmation({ items, showLineAmounts, phone, lookupCode, p
               <section className="dd-card flex flex-col gap-4 border-[var(--border-gold,var(--border))] p-4 md:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <div className="text-[16px]">{CONFIRM_COPY.codeLabel}</div>
+                    <div className="text-body">{CONFIRM_COPY.codeLabel}</div>
                     <div className="text-[34px] font-bold leading-[1.3] tracking-[0.12em] tabular-nums text-[var(--accent)] md:text-[40px]">
                       {lookupCode}
                     </div>
                   </div>
                   <CopyButton text={lookupCode} aria={CONFIRM_COPY.codeLabel} label={CONFIRM_COPY.copy} doneLabel={CONFIRM_COPY.bank.copied} tall />
                 </div>
-                <p className="m-0 text-[16px] font-semibold leading-[1.6]">{CONFIRM_COPY.reminder(hotline)}</p>
+                <p className="m-0 text-body font-semibold leading-[1.6]">{CONFIRM_COPY.reminder(hotline)}</p>
               </section>
             )}
             <section className="dd-card flex flex-col gap-4 p-4 md:p-5">
-              <h2 className="m-0 font-body text-[18px] font-semibold leading-[26px]">{CONFIRM_COPY.nextTitle}</h2>
+              <h2 className="m-0 font-body text-[16px] md:text-[18px] font-semibold leading-[26px]">{CONFIRM_COPY.nextTitle}</h2>
               <ol className="m-0 flex list-none flex-col gap-3 p-0">
                 {steps.map((t, i) => (
-                  <li key={t} className="flex items-center gap-3 text-[16px] leading-6">
+                  <li key={t} className="flex items-center gap-3 text-body leading-6">
                     <b className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[var(--accent)] text-[var(--on-accent,var(--primitive-ivory-50))]">{i + 1}</b>
                     {t}
                   </li>
@@ -75,18 +75,18 @@ export function OrderConfirmation({ items, showLineAmounts, phone, lookupCode, p
 
           <div className="flex min-w-0 flex-col gap-3">
             <section className="dd-card flex flex-col gap-2 p-4 md:p-5">
-              <h2 className="m-0 font-body text-[18px] font-semibold leading-[26px]">{CONFIRM_COPY.itemsTitle}</h2>
+              <h2 className="m-0 font-body text-[16px] md:text-[18px] font-semibold leading-[26px]">{CONFIRM_COPY.itemsTitle}</h2>
               <OrderLines items={items} amounts={showLineAmounts ? { kind: 'server' } : { kind: 'hidden' }} ruled />
               {total !== null ? (
                 <div className="flex items-baseline justify-between gap-3 border-t border-[var(--border)] pt-2">
-                  <b className="text-[16px]">{CART_COPY.total}</b>
-                  <span className="price-num text-[22px]">{formatVnd(total)}</span>
+                  <b className="text-body">{CART_COPY.total}</b>
+                  <span className="price-num text-[20px] md:text-[22px]">{formatVnd(total)}</span>
                 </div>
               ) : (
-                <p className="m-0 border-t border-[var(--border)] pt-2 text-[16px] font-semibold leading-6">{FEEDBACK_COPY.totalUnknown}</p>
+                <p className="m-0 border-t border-[var(--border)] pt-2 text-body font-semibold leading-6">{FEEDBACK_COPY.totalUnknown}</p>
               )}
               {totalChanged && (
-                <p role="status" className="m-0 text-[16px] leading-6 text-[var(--text-secondary)]">
+                <p role="status" className="m-0 text-body leading-6 text-[var(--text-secondary)]">
                   {FEEDBACK_COPY.totalUpdated}
                 </p>
               )}

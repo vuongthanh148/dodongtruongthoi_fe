@@ -51,7 +51,7 @@ function Bar({ undo, onClose }: { undo: UndoState; onClose: () => void }) {
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className={`${leaving ? 'undo-out pointer-events-none' : 'undo-in pointer-events-auto'} flex w-full max-w-[28rem] items-center justify-between gap-3 rounded-[8px] border border-[var(--border)] bg-[var(--bg-card)] py-1 pl-4 pr-1 text-[16px] text-[var(--text-primary)] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.35)]`}
+      className={`${leaving ? 'undo-out pointer-events-none' : 'undo-in pointer-events-auto'} flex w-full max-w-[28rem] items-center justify-between gap-3 rounded-[8px] border border-[var(--border)] bg-[var(--bg-card)] py-1 pl-4 pr-1 text-body text-[var(--text-primary)] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.35)]`}
     >
       <span className="min-w-0 py-2 leading-6">{undo.message}</span>
       <button

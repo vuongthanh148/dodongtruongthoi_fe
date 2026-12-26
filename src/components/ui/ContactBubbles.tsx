@@ -19,9 +19,9 @@ export function ContactBubbles({ bar = true }: { bar?: boolean }) {
       </div>
       {bar && (
         <>
-          <div className="h-16 lg:hidden" aria-hidden="true" />
-          <div className="dd-callbar fixed inset-x-0 bottom-0 z-[60] grid grid-cols-2 gap-2 border-t border-[var(--border)] bg-[var(--bg-card)] px-4 pt-2 pb-[calc(8px+env(safe-area-inset-bottom,0px))] lg:hidden">
-            <a href={HOTLINE_TEL} className="dd-btn dd-btn-solid min-h-12 gap-1.5 whitespace-nowrap px-1 text-[13px] min-[370px]:text-[14px] min-[390px]:text-[15px] md:text-[16px]">
+          <div className="h-[57px] md:h-16 lg:hidden" aria-hidden="true" />
+          <div className="dd-callbar fixed inset-x-0 bottom-0 z-[60] grid grid-cols-2 gap-2 border-t border-[var(--border)] bg-[var(--bg-card)] px-4 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom,0px))] md:pt-2 md:pb-[calc(8px+env(safe-area-inset-bottom,0px))] lg:hidden">
+            <a href={HOTLINE_TEL} className="dd-btn dd-btn-solid min-h-11 md:min-h-12 gap-1.5 whitespace-nowrap px-1 text-[13px] min-[370px]:text-[14px] min-[390px]:text-[15px] md:text-[16px]">
               <span className="shrink-0 max-[359px]:hidden">
                 <IconPhone size={18} />
               </span>
@@ -34,7 +34,7 @@ export function ContactBubbles({ bar = true }: { bar?: boolean }) {
               href={SOCIAL_LINKS.zalo}
               target="_blank"
               rel="noreferrer"
-              className="dd-btn min-h-12 border-[var(--brand-zalo)] bg-[var(--brand-zalo)] text-white"
+              className="dd-btn min-h-11 md:min-h-12 border-[var(--brand-zalo)] bg-[var(--brand-zalo)] text-white"
             >
               Nhắn Zalo
             </a>

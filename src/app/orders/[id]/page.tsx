@@ -162,8 +162,8 @@ export default function OrderDetailPage() {
 
   const crumbs = [{ label: ORDER_LOOKUP_COPY.title, href: '/orders' }, { label: ORDER_DETAIL_COPY.orderPrefix }]
   const title = ORDER_LOOKUP_COPY.title
-  const BODY = 'm-0 text-[16px] leading-[1.6] text-[var(--text-secondary)]'
-  const BACK = 'inline-flex min-h-11 items-center self-start text-[16px] font-semibold text-[var(--accent)] underline'
+  const BODY = 'm-0 text-body leading-[1.6] text-[var(--text-secondary)]'
+  const BACK = 'inline-flex min-h-11 items-center self-start text-body font-semibold text-[var(--accent)] underline'
   const back = (
     <Link href="/orders" className={BACK}>
       {ORDER_LOOKUP_COPY.otherOrder}
@@ -173,7 +173,7 @@ export default function OrderDetailPage() {
   if (phase === 'loading') {
     return (
       <OrderPageShell title={title} crumbs={crumbs}>
-        <div role="status" className="py-16 text-center text-[16px] text-[var(--text-secondary)]">
+        <div role="status" className="py-16 text-center text-body text-[var(--text-secondary)]">
           {ORDER_DETAIL_COPY.loading}
         </div>
       </OrderPageShell>
@@ -185,7 +185,7 @@ export default function OrderDetailPage() {
       <OrderPageShell title={title} crumbs={crumbs}>
         <div key="verify" className="lk-in flex max-w-[560px] flex-col gap-3">
           {notice ? (
-            <div role="status" className="dd-card px-4 py-3 text-[16px]">
+            <div role="status" className="dd-card px-4 py-3 text-body">
               {notice}
             </div>
           ) : null}
@@ -246,7 +246,7 @@ export default function OrderDetailPage() {
     return (
       <OrderPageShell title={title} crumbs={crumbs}>
         <div className="dd-card flex max-w-[560px] flex-col items-start gap-3 p-4 md:p-6">
-          <h2 className="m-0 text-[22px] font-semibold leading-[1.35]">{ORDER_DETAIL_COPY.notFound}</h2>
+          <h2 className="m-0 text-[20px] md:text-[22px] font-semibold leading-[1.35]">{ORDER_DETAIL_COPY.notFound}</h2>
           <p className={BODY}>{ORDER_LOOKUP_COPY.detailError}</p>
           <Link href="/orders" className="dd-btn dd-btn-solid h-12">
             {ORDER_DETAIL_COPY.lookupAgain}

@@ -20,7 +20,7 @@ export function Amount({
 }) {
   if (status === 'ready' && value !== null) return <span className={className}>{formatVnd(value)}</span>
   if (status === 'failed') {
-    return <span className="text-[16px] font-semibold leading-6 text-[var(--accent)]">{FEEDBACK_COPY.pricesFailed}</span>
+    return <span className="text-body font-semibold leading-6 text-[var(--accent)]">{FEEDBACK_COPY.pricesFailed}</span>
   }
   return <span aria-busy="true" className={`skel-s block rounded-[6px] ${skeleton}`} />
 }
@@ -28,7 +28,7 @@ export function Amount({
 // Tạm tính / Phí giao hàng / Tổng cộng, shared by the cart summary and the checkout summary.
 // total is null until the shop's prices are known.
 export function Totals({ total, status = 'ready' }: { total: number | null; status?: PriceStatus }) {
-  const row = 'flex justify-between gap-3 text-[16px] leading-6'
+  const row = 'flex justify-between gap-3 text-body leading-6'
   return (
     <div className="grid gap-3">
       <div className={row}>
@@ -40,8 +40,8 @@ export function Totals({ total, status = 'ready' }: { total: number | null; stat
         <span>{CART_COPY.shippingValue}</span>
       </div>
       <div className={`${row} mt-1 flex-wrap items-baseline border-t border-[var(--border)] pt-4 font-semibold`}>
-        <span className="text-[18px]">{CART_COPY.total}</span>
-        <Amount value={total} status={status} className="price-num text-[26px] leading-8" skeleton="h-8 w-32" />
+        <span className="text-[16px] md:text-[18px]">{CART_COPY.total}</span>
+        <Amount value={total} status={status} className="price-num text-[22px] md:text-[26px] leading-8" skeleton="h-8 w-32 self-center" />
       </div>
     </div>
   )

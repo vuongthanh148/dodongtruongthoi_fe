@@ -35,7 +35,7 @@ export function PostLeadCard({ post }: { post: BlogPost }) {
       </div>
       <span className="block px-3 py-2.5 md:px-4 md:py-3">
         <span className={TAG}>{post.tag}</span>
-        <span className="block font-heading text-[18px] font-semibold leading-[1.3] md:text-[22px]">{post.title}</span>
+        <span className="block font-heading text-[16px] font-semibold leading-[1.3] md:text-[22px]">{post.title}</span>
       </span>
     </Link>
   )
@@ -48,7 +48,7 @@ export function PostRowCard({ post, className = '' }: { post: BlogPost; classNam
       href={`/guides/${post.id}`}
       className={`dd-card mm-tile grid min-w-0 grid-cols-[88px_minmax(0,1fr)] items-center gap-3 p-2 md:grid-cols-[160px_minmax(0,1fr)] ${className}`}
     >
-      <CoverImage post={post} className="h-20 w-full rounded-md md:h-[110px]" />
+      <CoverImage post={post} className="h-[66px] w-full rounded-md md:h-[110px]" />
       <span className="min-w-0">
         <span className={TAG}>{post.tag}</span>
         <span className="block text-[14px] font-semibold leading-[1.4] md:text-[18px]">{post.title}</span>

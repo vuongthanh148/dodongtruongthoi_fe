@@ -45,9 +45,9 @@ export function LookupVerifyPanel({ title, askPhone, knownPhone, busy, feedback,
             if (canSubmit) onSubmit(phoneDigits, code)
           }}
         >
-          {askPhone ? <p className="m-0 text-[16px] font-semibold">{title}</p> : null}
+          {askPhone ? <p className="m-0 text-body font-semibold">{title}</p> : null}
           {askPhone ? (
-            <label className="flex flex-col gap-1 text-[16px] font-semibold">
+            <label className="flex flex-col gap-1 text-body font-semibold">
               {ORDER_LOOKUP_COPY.phoneLabel}
               <input
                 type="tel"
@@ -56,11 +56,11 @@ export function LookupVerifyPanel({ title, askPhone, knownPhone, busy, feedback,
                 value={phoneInput}
                 onChange={(e) => setPhoneInput(e.target.value)}
                 placeholder={ORDER_LOOKUP_COPY.phonePlaceholder}
-                className={`${INPUT} h-12 text-[16px] font-normal`}
+                className={`${INPUT} h-12 text-body font-normal`}
               />
             </label>
           ) : null}
-          <label className="flex flex-col gap-2 text-[18px] font-semibold">
+          <label className="flex flex-col gap-2 text-[16px] md:text-[18px] font-semibold">
             {ORDER_LOOKUP_COPY.codeLabel}
             <input
               autoFocus
@@ -74,10 +74,10 @@ export function LookupVerifyPanel({ title, askPhone, knownPhone, busy, feedback,
               placeholder={ORDER_LOOKUP_COPY.codePlaceholder}
               aria-describedby={feedback ? 'lookup-code-hint lookup-code-error' : 'lookup-code-hint'}
               aria-invalid={!!feedback}
-              className={`${INPUT} h-[60px] text-center text-[24px] font-bold uppercase tracking-[0.2em]`}
+              className={`${INPUT} h-[60px] text-center text-[22px] md:text-[24px] font-bold uppercase tracking-[0.2em]`}
             />
           </label>
-          <p id="lookup-code-hint" className="m-0 text-[16px] leading-[1.6] text-[var(--text-secondary)]">
+          <p id="lookup-code-hint" className="m-0 text-body leading-[1.6] text-[var(--text-secondary)]">
             {ORDER_LOOKUP_COPY.codeHint}
           </p>
 
@@ -86,7 +86,7 @@ export function LookupVerifyPanel({ title, askPhone, knownPhone, busy, feedback,
               id="lookup-code-error"
               key={feedback.key}
               role="alert"
-              className="lk-shake rounded-[6px] bg-[var(--accent-subtle)] px-3.5 py-2.5 text-[16px] text-[var(--accent)]"
+              className="lk-shake rounded-[6px] bg-[var(--accent-subtle)] px-3.5 py-2.5 text-body text-[var(--accent)]"
             >
               {feedback.message}
               {feedback.remaining !== null ? ` ${ORDER_LOOKUP_COPY.remaining(feedback.remaining)}` : null}

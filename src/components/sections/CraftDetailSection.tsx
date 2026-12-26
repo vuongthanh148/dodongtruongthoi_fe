@@ -8,13 +8,13 @@ import { CRAFT_DETAIL_HOTSPOTS } from '@/lib/content-data'
 export function CraftDetailSection() {
   return (
     <Container>
-      <section className="mt-10 md:mt-12 lg:mt-8">
+      <section className="mt-7 md:mt-12 lg:mt-8">
         <SectionTitle title="Quy trình chế tác" action={{ label: 'Xem thêm', href: '/craft-village' }} />
-        <div className="grid grid-cols-2 gap-x-3 gap-y-4 md:gap-x-4 md:gap-y-5 lg:grid-cols-4 lg:gap-3">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-3 md:gap-x-4 md:gap-y-5 lg:grid-cols-4 lg:gap-3">
           {CRAFT_DETAIL_HOTSPOTS.map((h) => (
             <figure key={h.n} className="m-0 min-w-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={h.image} alt={h.imageAlt} loading="lazy" decoding="async" className="block h-[110px] w-full rounded-lg bg-[var(--bg-surface-alt)] object-cover md:h-[150px]" />
+              <img src={h.image} alt={h.imageAlt} loading="lazy" decoding="async" className="block h-[96px] w-full rounded-lg bg-[var(--bg-surface-alt)] object-cover md:h-[150px]" />
               <figcaption className="mt-1 text-[14px]">{h.title}</figcaption>
             </figure>
           ))}

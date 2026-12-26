@@ -1,0 +1,90 @@
+# UI change log
+
+What changed in the look and layout of the storefront (dodong.store), why, and how to undo it. Newest first.
+Speed work has its own log: `PERFORMANCE_CHANGELOG.md`.
+
+## Phone density (26 Dec 2026) - branch `feat/phone-density`, approved by the owner
+
+**Why:** the owner found the text too big and too little information per screen. Most customers are on phones.
+
+**Reviewed by:** two separate reviews of every customer page on the live site at 390 x 680 (design-taste-frontend and
+ui-ux-pro-max), merged. A second full review followed the changes.
+
+**Cause:** text size was part of it. Fixed bars took about 30% of the first screen, the footer was longer than a screen,
+and gaps between sections were 40px.
+
+### Phone type scale (below 768px; from 768px everything keeps its old size)
+
+| Role | Before | Now |
+|---|---|---|
+| Page title | 22 | 20 (article title 24 to 22) |
+| Section title | 22 | 18 |
+| Shop text, buttons, specs | 16 | 15 (`text-body`, token `--text-body` in `globals.css`) |
+| Long articles | 17, line 29 | 16, line 26 |
+| Product price | 28 | 24 |
+| Card name / card price | 14 / 16 | unchanged |
+| Form fields | 16 | unchanged: iOS zooms in on anything smaller |
+
+Use `text-body` for normal shop text, not `text-[16px]`.
+The ui-ux-pro-max review advised 16px for all body text; 15px was chosen for short text because of the owner's feedback.
+To go back, set `--text-body` to 16px in the phone media query.
+
+### Layout
+
+- **Header:** only the logo row stays on scroll; the search row scrolls away. Info bar, header and call bar are slimmer.
+- **Breadcrumbs:** two-level paths are hidden on phones (they repeat the title). Structured data stays.
+- **Footer:** tighter; directions and effects toggle share a row.
+- **Home:** 28px between sections (was 40). "Tranh theo dịp" is a 2 x 2 grid with pictures (four in a row on tablets).
+- **Lists:** smaller row gap.
+- **Painting page:** photo box fits the painting, camera link and counter on one row, zoom label is an icon at the corner.
+- **Cart:** small photo beside the name and options; price, quantity and links below.
+- **Guides, policies, how to buy, contact, checkout:** tighter padding; call and Zalo buttons side by side (from 375px).
+
+### Fixed on the way
+
+- Contact form placeholder text was too pale; it now uses the site's placeholder colour (also on desktop).
+- Link lists in articles were 23px high; now 44px on phones.
+- `/saved`: the footer jumped when the list loaded.
+
+### Page length in screens (390 x 680)
+
+| Page | Before | Now |
+|---|---|---|
+| Home | 7.0 | 6.1 |
+| All paintings | 3.5 | 3.0 |
+| Painting, Cội Nguồn | 8.7 | 7.5 |
+| Painting, Ngọc Đường | 7.4 | 6.4 |
+| Cart, one painting | 3.0 | 2.3 |
+| Checkout | 2.4 | 2.3 |
+| Guide list | 3.7 | 3.1 |
+| Longest guide | 18.9 | 16.4 |
+| Hanging guide | 9.9 | 8.5 |
+| Craft village | 11.5 | 9.8 |
+| How to buy | 3.0 | 2.4 |
+| FAQ | 2.8 | 2.4 |
+| Contact | 3.6 | 3.2 |
+
+First screen of `/products`: 4 prices visible, was 2.
+
+### Checked
+
+- Types, lint (0 errors), 163 unit tests, production build.
+- No sideways scrolling at 320, 360, 390, 768 and 1440. All four themes viewed on phone.
+- Desktop (1440) and tablet (768) compared pixel by pixel with the live site on 15 pages: only the contact placeholder
+  colour and the tablet "Tranh theo dịp" row differ.
+- Menu, share sheet, photo zoom, search, checkout errors, order lookup, empty cart and 404 viewed on phone.
+- Cart browser test (add, double tap, quantity, remove, undo, saved) passes on phone and desktop. It needs an idle
+  computer: on a busy one its timing checks fail, on the live site too.
+- Speed before release (simulated phone, time to main picture): home 0.64 s, list 1.14 s, painting 1.12 s.
+
+**Not checked:** a real iPhone or Android phone; the order-success screen, bank-transfer panel and a real order's detail
+page (they need a real order).
+
+**Undo:** revert the merge commit. Before this change `main` was b8dc449.
+
+## Phone home and saved pages (26 Dec 2026) - PR #15, live
+
+- Banner photo fills the full width, arrows at its edges, title and button in one row. No lantern or branch on phones.
+- Four promises in two columns. Card photo box 19:10 below desktop width.
+- Saved page: one row per painting, heart off the artwork, full-width button after the list.
+- Undo: revert b8dc449. Before it `main` was 9dc237e.

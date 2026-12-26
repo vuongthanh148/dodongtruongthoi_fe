@@ -28,13 +28,13 @@ import { shortTitle } from '@/lib/short-title'
 import type { CartItem } from '@/lib/types'
 
 function QtyStepper({ name, value, onChange }: { name: string; value: number; onChange: (next: number) => void }) {
-  const btn = 'press h-11 w-11 text-[18px] hover:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-40'
+  const btn = 'press h-11 w-11 text-[16px] md:text-[18px] hover:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-40'
   return (
     <div role="group" aria-label={CART_COPY.qtyGroup(name)} className="flex w-fit items-center overflow-hidden rounded-[8px] border border-[var(--border-control)] bg-[var(--bg-card)]">
       <button type="button" className={btn} onClick={() => onChange(value - 1)} disabled={value <= 1} aria-label={CART_COPY.decrease}>
         −
       </button>
-      <span className="w-11 text-center text-[18px] font-semibold tabular-nums" aria-live="polite">
+      <span className="w-11 text-center text-[16px] md:text-[18px] font-semibold tabular-nums" aria-live="polite">
         <Roll value={value} />
       </span>
       <button type="button" className={btn} onClick={() => onChange(value + 1)} aria-label={CART_COPY.increase}>
@@ -62,14 +62,14 @@ function CartLine({ item, line, status, onRemove, onQuantity }: CartLineProps) {
   const price = (
     <div className="md:text-right" aria-busy={status === 'loading'}>
       {unavailable ? (
-        <div className="text-[20px] font-semibold leading-[30px] text-[var(--accent)]">{CART_COPY.unavailableLine}</div>
+        <div className="text-[18px] md:text-[20px] font-semibold leading-[30px] text-[var(--accent)]">{CART_COPY.unavailableLine}</div>
       ) : (
         <>
           <div className="min-h-[30px]">
             <Amount
               value={line ? line.price * item.quantity : null}
               status={status}
-              className="price-num whitespace-nowrap text-[20px] leading-[30px] md:text-[22px]"
+              className="price-num whitespace-nowrap text-[18px] leading-[30px] md:text-[22px]"
               skeleton="h-[30px] w-32 md:ml-auto"
             />
           </div>
@@ -90,10 +90,10 @@ function CartLine({ item, line, status, onRemove, onQuantity }: CartLineProps) {
   )
   const links = (
     <div className="flex gap-6">
-      <Link href={href} className="press press-wide inline-flex min-h-11 min-w-11 items-center text-[16px] underline">
+      <Link href={href} className="press press-wide inline-flex min-h-11 min-w-11 items-center text-body underline">
         {CART_COPY.changeOptions}
       </Link>
-      <button type="button" data-remove="" onClick={onRemove} aria-label={CART_COPY.removeAria(name)} className="press press-wide inline-flex min-h-11 min-w-11 items-center text-[16px] text-[var(--text-muted-strong)] underline">
+      <button type="button" data-remove="" onClick={onRemove} aria-label={CART_COPY.removeAria(name)} className="press press-wide inline-flex min-h-11 min-w-11 items-center text-body text-[var(--text-muted-strong)] underline">
         {CART_COPY.remove}
       </button>
     </div>
@@ -101,36 +101,39 @@ function CartLine({ item, line, status, onRemove, onQuantity }: CartLineProps) {
   const stepper = <QtyStepper name={name} value={item.quantity} onChange={onQuantity} />
 
   return (
-    <li data-flip={lineKey(item)} data-flip-item="" className="dd-card p-4 md:p-6">
-      <div className="grid gap-4 md:grid-cols-[220px_minmax(0,1fr)_auto] md:gap-5 lg:grid-cols-[260px_minmax(0,1fr)_auto] lg:gap-7">
-        <div className="aspect-[2/1] md:aspect-[3/2]">
+    <li data-flip={lineKey(item)} data-flip-item="" className="dd-card p-3 md:p-6">
+      <div className="grid grid-cols-[88px_minmax(0,1fr)] min-[375px]:grid-cols-[120px_minmax(0,1fr)] gap-x-3 gap-y-2 md:grid-cols-[220px_minmax(0,1fr)_auto] md:gap-5 lg:grid-cols-[260px_minmax(0,1fr)_auto] lg:gap-7">
+        <div className="aspect-[19/10] md:aspect-[3/2]">
           <LineThumb item={item} src={line?.imageUrl ?? item.variantImageUrl} alt={name} />
         </div>
-        <div className="flex min-w-0 flex-col gap-4 md:gap-3">
-          <h2 className="m-0 text-[20px] font-semibold leading-[1.35] md:text-[22px]">{name}</h2>
-          <dl className="m-0 grid gap-1.5 text-[16px] leading-6">
+        <div className="flex min-w-0 flex-col gap-1 md:gap-3">
+          <h2 className="m-0 text-[18px] font-semibold leading-[1.3] md:text-[22px] md:leading-[1.35]">{name}</h2>
+          <dl className="m-0 grid text-[14px] leading-5 md:gap-1.5 md:text-[16px] md:leading-6">
             {specs.map((row) => (
-              <div key={row.label} className="grid grid-cols-[104px_minmax(0,1fr)] gap-3">
+              <div key={row.label} className="grid grid-cols-[72px_minmax(0,1fr)] gap-2 md:grid-cols-[104px_minmax(0,1fr)] md:gap-3">
                 <dt className="text-[var(--text-muted-strong)]">{row.label}</dt>
                 <dd className="m-0">{row.value}</dd>
               </div>
             ))}
           </dl>
           {unavailable && (
-            <p role="alert" className="m-0 text-[16px] font-semibold text-[var(--accent)]">
+            <p role="alert" className="m-0 text-body font-semibold text-[var(--accent)]">
               {CART_COPY.unavailableNotice}
             </p>
           )}
-          <div className="flex items-center justify-between gap-3 md:hidden">
-            {price}
-            {stepper}
-          </div>
-          <div className="md:hidden">{links}</div>
           <div className="hidden md:block">{links}</div>
         </div>
         <div className="hidden flex-col items-end justify-between gap-4 md:flex">
           {price}
           {stepper}
+        </div>
+        {/* phone: price and quantity, then the links, under the photo and the specs */}
+        <div className="col-span-2 md:hidden">
+          <div className="flex items-center justify-between gap-3">
+            {price}
+            {stepper}
+          </div>
+          <div className="-mb-2">{links}</div>
         </div>
       </div>
     </li>
@@ -214,7 +217,7 @@ export default function CartPage() {
       return !!l && l.available && !l.campaign && (addedAt[lineKey(it)] ?? it.unitPrice) < l.listPrice
     })
   const notice = (text: { lead: string; rest: string }) => (
-    <p role="status" className="dd-card m-0 mb-3 px-4 py-3 text-[16px]">
+    <p role="status" className="dd-card m-0 mb-3 px-4 py-3 text-body">
       <b>{text.lead}</b> {text.rest}
     </p>
   )
@@ -233,7 +236,7 @@ export default function CartPage() {
             {promoOn && notice(CART_COPY.promoOn)}
             {items.length === 0 ? (
               <div data-flip="empty" data-flip-item="" className="dd-card flex flex-col items-center gap-3 px-4 py-8">
-                <h2 className="m-0 font-body text-[18px] font-semibold leading-[26px]">{CART_COPY.emptyTitle}</h2>
+                <h2 className="m-0 font-body text-[16px] md:text-[18px] font-semibold leading-[26px]">{CART_COPY.emptyTitle}</h2>
                 <Link href="/products" className="dd-btn dd-btn-solid h-12 px-6">
                   {CART_COPY.emptyCta}
                 </Link>
@@ -253,18 +256,18 @@ export default function CartPage() {
                       />
                     ))}
                   </ul>
-                  <Link href="/products" data-flip="continue" className="inline-flex min-h-11 items-center self-start text-[16px] font-semibold text-[var(--accent)] underline">
+                  <Link href="/products" data-flip="continue" className="inline-flex min-h-11 items-center self-start text-body font-semibold text-[var(--accent)] underline">
                     {CART_COPY.continueShopping}
                   </Link>
                 </div>
 
-                <aside data-flip="summary" className="dd-card grid items-start gap-6 p-4 md:grid-cols-2 md:gap-10 md:p-6 lg:sticky lg:top-[113px] lg:grid-cols-1 lg:gap-6">
-                  <div className="grid gap-4">
-                    <h2 className="m-0 font-body text-[20px] font-semibold leading-[26px]">{CART_COPY.summaryTitle}</h2>
+                <aside data-flip="summary" className="dd-card grid items-start gap-3 p-3 md:grid-cols-2 md:gap-10 md:p-6 lg:sticky lg:top-[113px] lg:grid-cols-1 lg:gap-6">
+                  <div className="grid gap-3 md:gap-4">
+                    <h2 className="m-0 font-body text-[18px] md:text-[20px] font-semibold leading-[26px]">{CART_COPY.summaryTitle}</h2>
                     <Totals total={subtotal} status={status} />
                     {status === 'failed' && (
                       <div className="grid gap-3">
-                        <p role="alert" className="m-0 text-[16px] font-semibold text-[var(--accent)]">
+                        <p role="alert" className="m-0 text-body font-semibold text-[var(--accent)]">
                           {FEEDBACK_COPY.pricesFailedLong}
                         </p>
                         <button type="button" onClick={retry} className="dd-btn">
@@ -273,21 +276,21 @@ export default function CartPage() {
                       </div>
                     )}
                     {hasUnavailable && (
-                      <p role="alert" className="m-0 text-[16px] font-semibold text-[var(--accent)]">
+                      <p role="alert" className="m-0 text-body font-semibold text-[var(--accent)]">
                         {CART_COPY.unavailableCart}
                       </p>
                     )}
                     {hasUnavailable ? (
-                      <button type="button" disabled className="dd-btn dd-btn-solid hidden h-14 cursor-not-allowed text-[18px] opacity-50 lg:flex">
+                      <button type="button" disabled className="dd-btn dd-btn-solid hidden h-14 cursor-not-allowed text-[16px] md:text-[18px] opacity-50 lg:flex">
                         {CART_COPY.checkout}
                       </button>
                     ) : (
-                      <Link href="/checkout" className="dd-btn dd-btn-solid hidden h-14 text-[18px] lg:flex">
+                      <Link href="/checkout" className="dd-btn dd-btn-solid hidden h-14 text-[16px] md:text-[18px] lg:flex">
                         {CART_COPY.checkout}
                       </Link>
                     )}
                   </div>
-                  <ul className="m-0 grid list-none gap-2.5 border-t border-[var(--border-soft)] p-0 pt-5 text-[16px] leading-6 md:border-t-0 md:pt-[42px] lg:border-t lg:pt-5">
+                  <ul className="m-0 grid list-none gap-1 border-t border-[var(--border-soft)] p-0 pt-3 text-body leading-6 md:gap-2.5 md:border-t-0 md:pt-[42px] lg:border-t lg:pt-5">
                     {TRUST_TICKS.map((t) => (
                       <li key={t} className="flex gap-2.5">
                         <span aria-hidden="true" className="font-bold text-[var(--accent)]">✓</span>

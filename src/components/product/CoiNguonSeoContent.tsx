@@ -3,7 +3,7 @@ import { SOCIAL_LINKS } from '@/lib/constants'
 import { COI_NGUON_SEO } from '@/lib/coi-nguon-seo'
 
 const bodyCls = 'm-0 max-w-[640px] text-[15px] leading-[1.75] text-[var(--text-primary)] md:text-[16px]'
-const h2Cls = 'm-0 text-[19px] md:text-[22px]'
+const h2Cls = 'm-0 text-[17px] md:text-[22px]'
 const h2Style = { fontFamily: 'var(--font-body)', fontWeight: 600, lineHeight: 1.3, color: 'var(--text-primary)' } as const
 const linkStyle = { color: 'var(--accent)', textDecoration: 'underline' } as const
 const cell = { padding: '8px 10px', borderBottom: '1px solid var(--border, #e6dccb)', textAlign: 'left', fontSize: 14 } as const

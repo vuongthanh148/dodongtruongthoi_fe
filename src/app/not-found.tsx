@@ -16,9 +16,9 @@ export default function NotFoundPage() {
   return (
     <ContentPageShell topTitle="Không tìm thấy trang" crumbs={[]}>
       <Container className="pt-6 text-center md:pt-8">
-        <div className="text-[16px] font-bold text-[var(--accent)]">Lỗi 404</div>
-        <h1 className="my-2 text-[22px] font-semibold leading-[1.35] md:text-[34px]">Không tìm thấy trang</h1>
-        <p className="mx-auto mt-0 mb-4 max-w-[520px] text-[16px] leading-[1.6] text-[var(--text-secondary)]">
+        <div className="text-body font-bold text-[var(--accent)]">Lỗi 404</div>
+        <h1 className="my-2 text-[20px] font-semibold leading-[1.35] md:text-[34px]">Không tìm thấy trang</h1>
+        <p className="mx-auto mt-0 mb-4 max-w-[520px] text-body leading-[1.6] text-[var(--text-secondary)]">
           Đường dẫn có thể đã đổi hoặc gõ sai. Tìm tên tranh, hoặc chọn một lối đi bên dưới.
         </p>
         <form role="search" action="/products" className="mx-auto flex max-w-[520px] gap-2">
@@ -27,7 +27,7 @@ export default function NotFoundPage() {
             name="q"
             aria-label="Tìm tranh"
             placeholder="Tên tranh, ví dụ: Mã Đáo"
-            className="h-12 min-w-0 flex-1 rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-card)] px-3 text-[16px]"
+            className="h-12 min-w-0 flex-1 rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-card)] px-3 text-body"
           />
           <button type="submit" className="dd-btn dd-btn-solid min-h-12">
             Tìm
@@ -57,8 +57,8 @@ export default function NotFoundPage() {
               href={`/products?occasion=${o.id}`}
               className="dd-card block min-h-16 p-3"
             >
-              <span className="block text-[16px] font-semibold">{o.label}</span>
-              <span className="text-[16px] text-[var(--text-muted-strong)]">{metaList(o)}</span>
+              <span className="block text-body font-semibold">{o.label}</span>
+              <span className="text-body text-[var(--text-muted-strong)]">{metaList(o)}</span>
             </Link>
           ))}
         </div>

@@ -84,7 +84,7 @@ export default function CategoriesPageClient({ initialCategories }: { initialCat
                     style={cat.imageUrl ? { backgroundImage: `url(${cat.imageUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="text-[17px] font-semibold leading-[1.25]" style={{ color: 'var(--text-primary)' }}>
+                    <div className="text-[16px] md:text-[17px] font-semibold leading-[1.25]" style={{ color: 'var(--text-primary)' }}>
                       {cat.name}
                     </div>
                     {(cat.productCount ?? 0) > 0 ? (
@@ -116,7 +116,7 @@ export default function CategoriesPageClient({ initialCategories }: { initialCat
                   <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3 md:bottom-5 md:left-5 md:right-5">
                     <div className="min-w-0">
                       <div
-                        className={`font-semibold leading-[1.1] ${index < 2 ? 'text-[24px] xl:text-[28px]' : 'text-[20px]'}`}
+                        className={`font-semibold leading-[1.1] ${index < 2 ? 'text-[22px] md:text-[24px] xl:text-[28px]' : 'text-[18px] md:text-[20px]'}`}
                         style={{ fontFamily: 'var(--font-body)' }}
                       >
                         {cat.name}
@@ -164,7 +164,7 @@ function StateBox({
           <path d="M12 16v-4M12 8h.01" />
         </svg>
       </span>
-      <h2 className="font-heading m-0 text-[22px] font-medium md:text-[26px]" style={{ color: 'var(--text-primary)' }}>
+      <h2 className="font-heading m-0 text-[20px] font-medium md:text-[26px]" style={{ color: 'var(--text-primary)' }}>
         {title}
       </h2>
       <p className="m-0 max-w-[520px] text-[15px] leading-[1.6]" style={{ color: 'var(--text-muted-strong)' }}>

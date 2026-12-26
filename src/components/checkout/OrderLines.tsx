@@ -41,16 +41,16 @@ export function OrderLines({
         const name = shortTitle(lineTitle(item, line))
         let price: React.ReactNode = null
         if (amounts.kind === 'server') {
-          price = <Amount value={item.unitPrice * item.quantity} className="price-num text-[16px]" />
+          price = <Amount value={item.unitPrice * item.quantity} className="price-num text-body" />
         } else if (amounts.kind === 'live') {
           if (amounts.status === 'ready' && line?.available === false) {
-            price = <span className="price-num text-[16px]">{CART_COPY.unavailableLine}</span>
+            price = <span className="price-num text-body">{CART_COPY.unavailableLine}</span>
           } else {
             price = (
               <Amount
                 value={line ? line.price * item.quantity : null}
                 status={amounts.status}
-                className="price-num text-[16px]"
+                className="price-num text-body"
                 skeleton="h-6 w-20"
               />
             )
@@ -64,7 +64,7 @@ export function OrderLines({
             <div className="h-[54px] md:h-[42px]">
               <LineThumb item={item} src={line?.imageUrl ?? item.variantImageUrl} alt="" />
             </div>
-            <span className="min-w-0 text-[16px] font-semibold leading-[1.3]">
+            <span className="min-w-0 text-body font-semibold leading-[1.3]">
               {name}
               <span className="block text-[14px] font-normal leading-5 text-[var(--text-muted-strong)]">
                 {lineMeta(item.sizeLabel, item.selectedAttrs, item.quantity)}

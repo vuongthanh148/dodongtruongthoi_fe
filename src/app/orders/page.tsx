@@ -25,8 +25,8 @@ import { shortTitle } from '@/lib/short-title'
 type Step = 'phone' | 'list' | 'verify' | 'locked' | 'detail'
 
 const HOTLINE_DISPLAY = formatPhone(HOTLINE)
-const BODY = 'm-0 text-[16px] leading-[1.6] text-[var(--text-secondary)]'
-const BACK = 'inline-flex min-h-11 items-center self-start text-[16px] font-semibold text-[var(--accent)] underline'
+const BODY = 'm-0 text-body leading-[1.6] text-[var(--text-secondary)]'
+const BACK = 'inline-flex min-h-11 items-center self-start text-body font-semibold text-[var(--accent)] underline'
 
 function HotlineLine({ lead }: { lead: string }) {
   return (
@@ -201,7 +201,7 @@ export default function OrdersPage() {
           <div className="flex max-w-[560px] flex-col gap-3">
             <section className="dd-card p-4 md:p-6">
               <form onSubmit={handlePhoneSubmit} noValidate className="flex flex-col gap-4">
-                <label className="flex flex-col gap-1 text-[16px] font-semibold">
+                <label className="flex flex-col gap-1 text-body font-semibold">
                   {ORDER_LOOKUP_COPY.phoneLabel}
                   <input
                     type="tel"
@@ -216,11 +216,11 @@ export default function OrdersPage() {
                     autoFocus
                     aria-invalid={!!phoneError}
                     aria-describedby={phoneError ? 'orders-phone-error' : undefined}
-                    className="h-12 w-full rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-card)] px-3 text-[16px] font-normal text-[var(--text-primary)] outline-none focus-visible:border-[var(--accent)] focus-visible:shadow-[0_0_0_3px_var(--accent-subtle)]"
+                    className="h-12 w-full rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-card)] px-3 text-body font-normal text-[var(--text-primary)] outline-none focus-visible:border-[var(--accent)] focus-visible:shadow-[0_0_0_3px_var(--accent-subtle)]"
                   />
                 </label>
                 {phoneError ? (
-                  <div id="orders-phone-error" role="alert" className="rounded-[6px] bg-[var(--accent-subtle)] px-3.5 py-2.5 text-[16px] text-[var(--accent)]">
+                  <div id="orders-phone-error" role="alert" className="rounded-[6px] bg-[var(--accent-subtle)] px-3.5 py-2.5 text-body text-[var(--accent)]">
                     {phoneError}
                   </div>
                 ) : null}
@@ -242,7 +242,7 @@ export default function OrdersPage() {
 
             {orders.length === 0 ? (
               <section className="dd-card flex flex-col items-center gap-3 px-4 py-8 text-center">
-                <h2 className="m-0 text-[22px] font-semibold leading-[1.35]">{ORDER_LOOKUP_COPY.emptyTitle}</h2>
+                <h2 className="m-0 text-[20px] md:text-[22px] font-semibold leading-[1.35]">{ORDER_LOOKUP_COPY.emptyTitle}</h2>
                 <p className={BODY}>{ORDER_LOOKUP_COPY.emptyBody}</p>
                 <a href={HOTLINE_TEL} className="price-num inline-flex min-h-11 items-center">
                   {HOTLINE_DISPLAY}
@@ -255,10 +255,10 @@ export default function OrdersPage() {
                 return (
                   <section key={order.id} className="dd-card flex flex-col gap-4 p-4 md:p-5">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <span className="text-[16px]">{ORDER_LOOKUP_COPY.placedOn(dateLabel)}</span>
+                      <span className="text-body">{ORDER_LOOKUP_COPY.placedOn(dateLabel)}</span>
                       <OrderStatusBadge status={order.status} />
                     </div>
-                    <b className="text-[16px] leading-6">{names}</b>
+                    <b className="text-body leading-6">{names}</b>
                     <button type="button" onClick={() => openVerify(order)} className="dd-btn dd-btn-solid h-12">
                       {ORDER_LOOKUP_COPY.viewDetail}
                     </button>
@@ -275,7 +275,7 @@ export default function OrdersPage() {
         {step === 'verify' && selected && (
           <div className="flex max-w-[560px] flex-col gap-3">
             {verifyNotice ? (
-              <div role="status" className="dd-card px-4 py-3 text-[16px]">
+              <div role="status" className="dd-card px-4 py-3 text-body">
                 {verifyNotice}
               </div>
             ) : null}

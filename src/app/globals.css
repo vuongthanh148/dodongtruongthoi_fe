@@ -241,6 +241,20 @@
   --color-print-line: var(--print-line);
 }
 
+/* Body text of the shop pages: 16px from 768px, 15px on phones so more fits on a screen.
+   Long articles stay at 16px and form fields at 16px (iOS zooms in on anything smaller). Tap areas keep 44px. */
+@theme {
+  --text-body: 16px;
+}
+@media (max-width: 767.98px) {
+  :root {
+    --text-body: 15px;
+  }
+  :is(input, textarea):not(.adm *) {
+    font-size: 16px;
+  }
+}
+
 /* Room for the ?theme= preview bar (set by the head script before first paint). */
 html[data-preview] body {
   padding-top: 40px;
@@ -643,8 +657,9 @@ footer :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
-.paper input::placeholder,
-.paper textarea::placeholder {
+/* .dd-page too: the content pages (contact form) have no .paper */
+:is(.paper, .dd-page) input::placeholder,
+:is(.paper, .dd-page) textarea::placeholder {
   color: var(--text-muted);
   opacity: 1;
 }
@@ -662,7 +677,7 @@ footer :focus-visible {
     border: 1px solid var(--accent);
     background: transparent;
     color: var(--accent);
-    font-size: 16px;
+    font-size: var(--text-body);
     font-weight: 600;
     line-height: 1.25;
     text-align: center;
@@ -698,10 +713,10 @@ footer :focus-visible {
 /* Guides: a plain text list below lg; from lg three bordered cards (gold border and a 3px accent edge in the seasonal themes). */
 .dd-guide {
   display: block;
-  padding: 14px 0;
+  padding: 11px 0;
   border-top: 1px solid var(--border);
-  font-size: 16px;
-  line-height: 24px;
+  font-size: var(--text-body);
+  line-height: 22px;
 }
 .dd-guide:first-child {
   border-top: 0;

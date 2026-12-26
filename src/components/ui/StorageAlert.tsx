@@ -15,7 +15,7 @@ export function StorageAlert({ failures, className = '' }: { failures: number; c
   }, [failures])
   if (failures === 0) return null
   return (
-    <p ref={ref} role="alert" className={`m-0 text-[16px] font-semibold text-[var(--accent)] ${className}`}>
+    <p ref={ref} role="alert" className={`m-0 text-body font-semibold text-[var(--accent)] ${className}`}>
       {FEEDBACK_COPY.storageBlocked}
     </p>
   )

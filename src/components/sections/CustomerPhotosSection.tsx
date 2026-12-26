@@ -55,7 +55,7 @@ export function CustomerPhotosSection({ photos: all, products }: { photos: Custo
         <GutterOrnaments anchored />
       </div>
       <Container>
-      <section className="mt-10 md:mt-12 lg:mt-8">
+      <section className="mt-7 md:mt-12 lg:mt-8">
         {/* "Ảnh khách hàng" only when every photo is a customer's: shop photos must not be passed off as theirs. */}
         <SectionTitle title={filler.length === 0 ? 'Ảnh khách hàng' : 'Ảnh thực tế'} action={{ label: 'Gửi ảnh', href: SOCIAL_LINKS.zalo }} />
         {/* Phone: 2 columns, 5 photos. Tablet: 3 columns, 4 photos. lg: 7 photos, the first one large (2 rows).
