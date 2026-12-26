@@ -470,6 +470,7 @@ export const SAVED_COPY = {
   deviceNote: 'đang lưu trên trình duyệt này',
   syncedNote: (phone: string) => `đồng bộ với ${phone}`,
   addAll: 'Thêm tất cả vào giỏ',
+  addOne: 'Thêm vào giỏ',
   emptyTitle: 'Chưa có sản phẩm yêu thích',
   emptyBody: 'Bấm vào biểu tượng trái tim ở trang sản phẩm để lưu tác phẩm.',
   emptyCta: 'Khám phá sản phẩm',

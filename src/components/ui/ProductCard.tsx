@@ -23,6 +23,8 @@ interface ProductCardProps {
   onOpen?: (bgTone?: string) => void
   /** Index in ROOM_SIZES. The card shows the default variant's price at that size and links with ?size=. */
   sizeIndex?: number | null
+  /** Phone only: photo on the left, name and price beside it (saved page). From md it is the normal card. */
+  row?: boolean
 }
 
 // Design: "5,5–14,5 triệu" across the sizes of the default variant (see listing-price.ts).
@@ -34,8 +36,9 @@ function priceText(product: Product): string {
 // Grid for every list of ProductCards: gap 24 x 12 phone, 32 x 16 tablet, 16 desktop.
 export const PRODUCT_GRID = 'grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-4 md:gap-y-8 lg:grid-cols-4 lg:gap-4'
 
+// Phone and tablet photo box is 19:10, the shape of the painting photos, so no empty bands show above and below.
 // One card for every listing. Below lg it is borderless (photo, name, price); lg and up it is a bordered card. A live campaign adds −n%, the struck list price and the end date.
-export function ProductCard({ product, onOpen, sizeIndex = null }: ProductCardProps) {
+export function ProductCard({ product, onOpen, sizeIndex = null, row = false }: ProductCardProps) {
   const [opening, startOpening] = useTransition()
   const { data: campaigns = [] } = useCampaigns()
   const sale = useMemo(() => resolveProductSale(product, campaigns), [product, campaigns])
@@ -75,10 +78,10 @@ export function ProductCard({ product, onOpen, sizeIndex = null }: ProductCardPr
   return (
     <article
       aria-busy={opening}
-      className="dd-pcard relative flex min-w-0 flex-col"
+      className={`dd-pcard relative flex min-w-0 flex-col ${row ? 'max-md:flex-row max-md:items-center max-md:gap-3' : ''}`}
       style={{ opacity: opening ? 0.55 : 1 }}
     >
-      <Link href={href} onClick={handleClick} aria-label={product.title} className="relative block aspect-[3/2] overflow-hidden rounded-lg bg-[var(--bg-surface-alt)] lg:aspect-[16/10] lg:rounded-none">
+      <Link href={href} onClick={handleClick} aria-label={product.title} className={`relative block aspect-[19/10] overflow-hidden rounded-lg bg-[var(--bg-surface-alt)] lg:aspect-[16/10] lg:rounded-none ${row ? 'max-md:w-[42%] max-md:shrink-0' : ''}`}>
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={imgUrl(image, { w: 800 })} alt={product.title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain" />
@@ -90,8 +93,8 @@ export function ProductCard({ product, onOpen, sizeIndex = null }: ProductCardPr
         ) : null}
       </Link>
       <span className="hidden lg:block"><GoldLine /></span>
-      <div className="flex flex-1 flex-col pt-2 lg:px-3 lg:pb-3">
-        <h3 className="m-0 line-clamp-2 font-body text-[14px] font-semibold leading-[22px] md:text-[16px]">
+      <div className={`flex min-w-0 flex-1 flex-col pt-2 lg:px-3 lg:pb-3 ${row ? 'max-md:pt-0 max-md:pr-10' : ''}`}>
+        <h3 className={`m-0 font-body font-semibold leading-[22px] md:text-[16px] ${row ? 'line-clamp-3 text-[16px] md:line-clamp-2' : 'line-clamp-2 text-[14px]'}`}>
           {/* ::after covers the whole card, so the price is tappable too */}
           <Link href={href} onClick={handleClick} className="after:absolute after:inset-0">
             {shortTitle(product.title)}
@@ -114,7 +117,7 @@ export function ProductCard({ product, onOpen, sizeIndex = null }: ProductCardPr
 export function ProductCardSkeleton({ compact = false }: { compact?: boolean }) {
   return (
     <div className="dd-pcard">
-      <Skeleton className="aspect-[3/2] rounded-lg lg:rounded-none" />
+      <Skeleton className="aspect-[19/10] rounded-lg lg:aspect-[16/10] lg:rounded-none" />
       <div className="flex flex-col gap-2 pt-2 lg:px-3 lg:pb-3">
         <Skeleton style={{ height: 16, width: '75%' }} />
         {!compact && <Skeleton style={{ height: 13, width: '55%' }} />}

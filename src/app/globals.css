@@ -899,18 +899,16 @@ html[data-preview] .dd-gutter-page {
 }
 /* CMS banner on a clean seasonal background; the CMS photo stays out of the right-hand zone (--hr) where the branch sits */
 .dd-hero-season {
-  --hr: var(--hr-sm);
   background-image: var(--hero-m);
   background-size: cover;
   background-position: center;
-  outline: 1px solid var(--inlay);
-  outline-offset: -4px;
 }
 @media (min-width: 768px) {
   .dd-hero-season {
     --ht: var(--ht-md, 0px);
     --hr: var(--hr-md);
     background-image: var(--hero-d);
+    outline: 1px solid var(--inlay);
     outline-offset: -6px;
   }
 }
@@ -921,30 +919,29 @@ html[data-preview] .dd-gutter-page {
   }
 }
 /* Seasonal banner layout. Tablet/desktop: text left, framed CMS photo in the middle, branch in the reserved zone (--hr).
-   Phone: framed photo on top, title + button below. --hs-* are tuned per breakpoint; --ht is the Christmas light string. */
+   Phone: the photo fills the full banner width, title + button in one row on the red ground below; no ornaments over it.
+   --hs-* are tuned per breakpoint; --ht is the Christmas light string. */
 .dd-hero-season {
-  --hs-h: 132px;
+  --hs-h: calc((100vw - 32px) / 1.9);
   --hs-gr: 12px;
+}
+@media (max-width: 767.98px) {
+  .dd-hero-season {
+    height: calc(var(--hs-h) + 76px);
+  }
 }
 .dd-hs {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: 14px 16px 0 16px;
-  padding-right: var(--hr);
-  gap: 8px;
 }
 .dd-hs-frame {
   position: relative;
   flex: none;
   height: var(--hs-h);
-  aspect-ratio: 1.6 / 1;
-  border-radius: 4px;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(40, 8, 4, 0.28);
 }
 .dd-hs-frame::after {
-  content: '';
+  content: none;
   position: absolute;
   inset: 6px;
   border: 1px solid rgba(255, 253, 247, 0.35);
@@ -958,26 +955,29 @@ html[data-preview] .dd-gutter-page {
   background-position: 50% 86%;
   background-repeat: no-repeat;
 }
-/* Portrait shop photo (e.g. 1206x1608): show the painting band (about x 8-81%, y 60-94%) so the burned-in caption (44-57% down) stays out */
+/* Portrait shop photo (e.g. 1206x1608): show the whole painting and the person beside it (about x 7-91%, y 58-92%) so the
+   burned-in caption (44-57% down) stays out */
 .dd-hs-img-portrait {
-  background-size: 137% auto;
-  background-position: 29.6% 91%;
+  background-size: 118% auto;
+  background-position: 44% 88%;
 }
 .dd-hs-copy {
-  align-self: stretch;
+  flex: 1;
+  padding: 0 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
 }
 .dd-hs-title {
   min-width: 0;
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.25;
+  text-wrap: balance;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   overflow: hidden;
 }
 .dd-hs-sub {
@@ -990,15 +990,19 @@ html[data-preview] .dd-gutter-page {
   position: absolute;
   z-index: 10;
   display: flex;
-  left: calc(16px + (100% - 16px - var(--hr)) / 2);
-  transform: translateX(-50%);
-  top: calc(14px + var(--hs-h) - 40px);
+  justify-content: space-between;
+  inset-inline: 0;
+  top: calc(var(--hs-h) / 2 - 22px);
+  pointer-events: none; /* phone: the row spans the photo; only the two buttons take taps */
+}
+.dd-hs-arrows > button {
+  pointer-events: auto;
 }
 .dd-hs-arrow-dot {
   display: grid;
   place-items: center;
-  height: 24px;
-  width: 24px;
+  height: 28px;
+  width: 28px;
   border-radius: 9999px;
   background: rgba(20, 14, 9, 0.55);
 }
@@ -1016,10 +1020,21 @@ html[data-preview] .dd-gutter-page {
   .dd-hs-frame {
     order: 2;
     margin-left: auto;
+    aspect-ratio: 1.6 / 1;
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(40, 8, 4, 0.28);
+  }
+  .dd-hs-frame::after {
+    content: '';
+  }
+  .dd-hs-img-portrait {
+    background-size: 137% auto;
+    background-position: 29.6% 91%;
   }
   .dd-hs-copy {
     order: 1;
     flex: 1 1 0;
+    padding: 0;
     max-width: 300px;
     flex-direction: column;
     align-items: flex-start;
@@ -1030,13 +1045,19 @@ html[data-preview] .dd-gutter-page {
   .dd-hs-title {
     font-size: 24px;
     line-height: 1.2;
+    text-wrap: wrap;
     -webkit-line-clamp: 3;
   }
   .dd-hs-sub {
     display: -webkit-box;
   }
+  .dd-hs-arrow-dot {
+    height: 24px;
+    width: 24px;
+  }
   .dd-hs-arrows {
-    left: 50%;
+    inset-inline: 50% auto;
+    transform: translateX(-50%);
     top: auto;
     bottom: calc((100% - var(--ht, 0px) - var(--hs-h)) / 4 - 22px);
   }

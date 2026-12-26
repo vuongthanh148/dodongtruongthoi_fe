@@ -36,9 +36,9 @@ export interface SeasonalArt {
   dir: string
   /** Clean banner backgrounds behind the CMS banner photo (desktop, mobile). */
   hero: { desktop: string; mobile: string }
-  /** Width reserved on the banner's right for the branch (lg, md, sm). The CMS photo stays clear of it. */
-  heroReserve: { lg: number; md: number; sm: number }
-  heroBranch: { lg: OrnItem; md: OrnItem; sm: OrnItem }
+  /** Width reserved on the banner's right for the branch (lg, md; phones have no branch). The CMS photo stays clear of it. */
+  heroReserve: { lg: number; md: number }
+  heroBranch: { lg: OrnItem; md: OrnItem }
   heroLights?: { lg: LightsSpec; md: LightsSpec }
   /** Side tile "Khắc tên, khắc logo" decor (hidden on phones). */
   sideDecor: string
@@ -72,11 +72,10 @@ export const SEASONAL: Record<SeasonalId, SeasonalArt> = {
     glyph: 'blossom',
     dir: T,
     hero: { desktop: T + 'hero-d.webp', mobile: T + 'hero-m.webp' },
-    heroReserve: { lg: 180, md: 130, sm: 54 },
+    heroReserve: { lg: 180, md: 130 },
     heroBranch: {
       lg: { src: T + 'dao-hero.webp', h: 258, right: 0, bottom: -4 },
       md: { src: T + 'dao-hero.webp', h: 188, right: 0, bottom: -4 },
-      sm: { src: T + 'dao-hero-m.webp', h: 84, right: -3, top: 62 },
     },
     sideDecor: T + 'li-xi-quat.webp',
     gutter: [
@@ -131,11 +130,10 @@ export const SEASONAL: Record<SeasonalId, SeasonalArt> = {
     glyph: 'holly',
     dir: C,
     hero: { desktop: C + 'hero-d.webp', mobile: C + 'hero-m.webp' },
-    heroReserve: { lg: 180, md: 136, sm: 54 },
+    heroReserve: { lg: 180, md: 136 },
     heroBranch: {
       lg: { src: C + 'thong-hero.webp', h: 160, right: 10, bottom: 8 },
       md: { src: C + 'thong-hero.webp', h: 124, right: 6, bottom: 6 },
-      sm: { src: C + 'thong-hero-m.webp', h: 74, right: -2, top: 70 },
     },
     heroLights: {
       lg: { top: 7, left: 7, right: 7, height: 22 },

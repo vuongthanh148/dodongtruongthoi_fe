@@ -20,7 +20,7 @@ export function FeaturedProductsSection({ products, loading }: { products: Produ
   // the end of the 4-column grid.
   const e4 = emptyCells(products.length, 4)
   return (
-    <Container className="mt-8 lg:mt-3">
+    <Container className="mt-5 md:mt-8 lg:mt-3">
       <section>
         <SectionTitle title="Tranh đồng" action={{ label: 'Xem tất cả', href: '/products' }} actionClassName="max-lg:hidden" />
         <div className={PRODUCT_GRID}>

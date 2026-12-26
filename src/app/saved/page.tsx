@@ -15,6 +15,7 @@ import { SavedSync } from '@/components/saved/SavedSync'
 import { Container } from '@/components/layout/Container'
 import { PRODUCT_GRID, ProductCard } from '@/components/ui/ProductCard'
 import { Roll } from '@/components/ui/Roll'
+import { Skeleton } from '@/components/ui/Skeleton'
 import { StorageAlert } from '@/components/ui/StorageAlert'
 import { UndoBar, type UndoState } from '@/components/ui/UndoBar'
 import { FEEDBACK_COPY, SAVED_COPY } from '@/lib/content-data'
@@ -147,14 +148,17 @@ export default function SavedPage() {
       <DeskHeader />
       <TopBar title={SAVED_COPY.title} onMenu={() => setIsMenuOpen(true)} />
       <MenuDrawer open={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
-      <Breadcrumbs items={[{ label: 'Trang chủ', href: '/' }, { label: SAVED_COPY.title }]} />
+      {/* Phone: the path would only repeat the title right below it. The JSON-LD stays. */}
+      <div className="max-md:h-3 max-md:overflow-hidden max-md:[&_nav]:hidden">
+        <Breadcrumbs items={[{ label: 'Trang chủ', href: '/' }, { label: SAVED_COPY.title }]} />
+      </div>
 
       <PageHead
         title={SAVED_COPY.title}
         intro={loaded ? `${savedVariants.length} ${SAVED_COPY.countSuffix} · ${SAVED_COPY.deviceNote}` : undefined}
       />
 
-      <Container className="flex-1">
+      <Container className="flex flex-1 flex-col">
         {SHOW_SAVED_SYNC && (
           <div className="mb-4">
             <SavedSync localVariants={savedVariants} onMerged={(list) => {
@@ -165,20 +169,24 @@ export default function SavedPage() {
 
         <StorageAlert failures={storageFails} className="mb-4" />
 
-        {count > 0 && (
-          <div className="mb-4 flex items-center gap-3">
-            <button type="button" onClick={addAllToCart} className="dd-btn dd-btn-solid shrink-0">
-              <Roll value={addedLabel ?? SAVED_COPY.addAll} dir={addedLabel ? 1 : -1} />
-            </button>
-            <span role="status" className="min-w-0 text-[16px] leading-6 text-[var(--text-secondary)]">
-              {skippedNote ? FEEDBACK_COPY.someNotSold : ''}
-            </span>
-          </div>
-        )}
-
         <div ref={scope} className="contents">
           {!loaded || productsLoading ? (
-            <CardSkeletonGrid />
+            <>
+              <div aria-busy="true" aria-label="Đang tải" className="md:hidden">
+                {(savedVariants.length > 0 ? savedVariants : [null]).map((v, i) => (
+                  <div key={v?.productId ?? i} className="flex items-center gap-3 py-3">
+                    <Skeleton className="aspect-[19/10] w-[42%] shrink-0 rounded-lg" />
+                    <div className="flex flex-1 flex-col gap-2">
+                      <Skeleton style={{ height: 16, width: '80%' }} />
+                      <Skeleton style={{ height: 16, width: '50%' }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="max-md:hidden">
+                <CardSkeletonGrid />
+              </div>
+            </>
           ) : showEmpty ? (
             <div data-flip="empty" data-flip-item="">
               <StatePanel title="Chưa có sản phẩm đã lưu" text="Bấm hình trái tim để lưu sản phẩm.">
@@ -190,10 +198,11 @@ export default function SavedPage() {
               </StatePanel>
             </div>
           ) : (
-            <div className={PRODUCT_GRID}>
+            <div className={`${PRODUCT_GRID} max-md:grid-cols-1 max-md:gap-0 max-md:divide-y max-md:divide-[var(--border)]`}>
               {entries.map(({ product, variant }) => (
-                <div key={product.id} data-flip={product.id} data-flip-item="" className="relative">
+                <div key={product.id} data-flip={product.id} data-flip-item="" className="relative max-md:py-3">
                   <ProductCard
+                    row
                     product={{ ...product, defaultVariant: { ...product.defaultVariant, ...(variant.attrs ?? {}) } }}
                     onOpen={() => router.push(productPath(product.id, { sizeId: variant.sizeId, attrs: variant.attrs }))}
                   />
@@ -202,15 +211,27 @@ export default function SavedPage() {
                     data-remove=""
                     onClick={() => removeSaved(product)}
                     aria-label={`${SAVED_COPY.remove} ${product.title}`}
-                    className="press absolute top-2 right-2 z-10 grid h-11 w-11 place-items-center rounded-full border border-[var(--border-control)] bg-[var(--bg-card)] text-[var(--accent)]"
+                    className="press absolute top-1/2 -right-2 z-10 -mt-[22px] grid h-11 w-11 place-items-center rounded-full text-[var(--accent)] md:top-2 md:right-2 md:[&_svg]:size-4 md:mt-0 md:border md:border-[var(--border-control)] md:bg-[var(--bg-card)]"
                   >
-                    <IconHeart size={16} color="currentColor" filled />
+                    <IconHeart size={20} color="currentColor" filled />
                   </button>
                 </div>
               ))}
             </div>
           )}
         </div>
+
+        {/* Phone: after the list, full width. md and up: above the list. */}
+        {count > 0 && (
+          <div className="mt-4 flex flex-col gap-2 md:order-first md:mt-0 md:mb-4 md:flex-row md:items-center md:gap-3">
+            <button type="button" onClick={addAllToCart} className="dd-btn dd-btn-solid shrink-0 max-md:min-h-12">
+              <Roll value={addedLabel ?? (count === 1 ? SAVED_COPY.addOne : SAVED_COPY.addAll)} dir={addedLabel ? 1 : -1} />
+            </button>
+            <span role="status" className="min-w-0 text-[16px] leading-6 text-[var(--text-secondary)]">
+              {skippedNote ? FEEDBACK_COPY.someNotSold : ''}
+            </span>
+          </div>
+        )}
       </Container>
 
       <Footer />

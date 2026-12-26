@@ -16,6 +16,9 @@ import type { Banner } from '@/lib/storefront-api'
 
 const HEIGHT = 'h-[216px] md:h-[260px] lg:h-[320px]'
 
+// A line never starts with the dash of "A - B": the dash stays with the word before it.
+const keepDash = (title: string) => title.replace(/ ([-–—]) /g, '\u00a0$1 ')
+
 function goldButton() {
   return 'dd-btn border-[var(--gold)] bg-[var(--gold)] text-[var(--primitive-ink-900)]'
 }
@@ -64,7 +67,6 @@ function BannerSlides({ banners }: { banners: Banner[] }) {
               '--hero-m': `url(${art.hero.mobile})`,
               '--hr-lg': `${art.heroReserve.lg}px`,
               '--hr-md': `${art.heroReserve.md}px`,
-              '--hr-sm': `${art.heroReserve.sm}px`,
               ...(art.heroLights ? { '--ht-lg': `${art.heroLights.lg.top + art.heroLights.lg.height + 2}px`, '--ht-md': `${art.heroLights.md.top + art.heroLights.md.height + 2}px` } : null),
             } as React.CSSProperties)
           : undefined
@@ -91,7 +93,7 @@ function BannerSlides({ banners }: { banners: Banner[] }) {
                   </div>
                 ) : null}
                 <div className="dd-hs-copy">
-                  {banner.title && <div className="dd-hs-title font-heading font-semibold">{banner.title}</div>}
+                  {banner.title && <div className="dd-hs-title font-heading font-semibold">{keepDash(banner.title)}</div>}
                   {banner.subtitle && <p className="dd-hs-sub m-0 line-clamp-3 text-[14px] leading-normal">{banner.subtitle}</p>}
                   {link && (
                     <Link href={link} className={`${goldButton()} dd-hs-cta`}>
