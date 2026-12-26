@@ -88,18 +88,18 @@ export function ProductSpecs({ groups }: { groups: SpecGroup[] }) {
     <section>
       <SectionTitle title="Thông số" />
       {groups.map((group, n) => (
-        <div key={group.id} className={n ? 'mt-6' : ''}>
-          <h3 className="m-0 border-b border-[var(--border-gold)] pb-2 text-[17px] font-semibold leading-[24px] text-[var(--accent)]">
+        <div key={group.id} className={n ? 'mt-4 md:mt-6' : ''}>
+          <h3 className="m-0 border-b border-[var(--border-gold)] pb-1.5 md:pb-2 text-[16px] md:text-[17px] font-semibold leading-[24px] text-[var(--accent)]">
             {group.title}
           </h3>
-          <table className="w-full border-collapse text-[16px] leading-[24px]">
+          <table className="w-full border-collapse text-body leading-[22px] md:leading-[24px]">
             <tbody>
               {group.rows.map((row, i) => (
                 <tr key={row.id} className={i ? 'border-t border-[var(--border-soft)]' : ''}>
-                  <th scope="row" className="w-[116px] py-[11px] pr-3 text-left align-top font-normal text-[var(--text-muted-strong)] md:w-[190px]">
+                  <th scope="row" className="w-[108px] py-[7px] md:py-[11px] pr-3 text-left align-top font-normal text-[var(--text-muted-strong)] md:w-[190px]">
                     {row.label}
                   </th>
-                  <td className="py-[11px] align-top">{row.value}</td>
+                  <td className="py-[7px] md:py-[11px] align-top">{row.value}</td>
                 </tr>
               ))}
             </tbody>

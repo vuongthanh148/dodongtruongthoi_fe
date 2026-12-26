@@ -32,7 +32,7 @@ export function VisitBlock() {
         <div className="flex min-w-0 flex-col gap-3.5">
           <div>
             <div className="eyebrow">Showroom & xưởng</div>
-            <h2 className="mt-1.5 font-heading text-[22px] leading-[1.2] font-semibold md:text-[24px] xl:text-[26px]">
+            <h2 className="mt-1.5 font-heading text-[20px] leading-[1.2] font-semibold md:text-[24px] xl:text-[26px]">
               {store.name}
             </h2>
           </div>
@@ -47,7 +47,7 @@ export function VisitBlock() {
               </span>
             </InfoRow>
             <InfoRow icon={<IconPhone size={18} color="var(--bronze)" />}>
-              <span className="font-body text-[19px] font-bold whitespace-nowrap tabular-nums text-[var(--accent)]">
+              <span className="font-body text-[17px] md:text-[19px] font-bold whitespace-nowrap tabular-nums text-[var(--accent)]">
                 {hotline}
               </span>
             </InfoRow>

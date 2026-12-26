@@ -23,10 +23,10 @@ export function GiftServiceSection() {
           </div>
           <div className="flex flex-col gap-5 md:gap-6">
             <span className="eyebrow">{GIFT_SERVICE_COPY.eyebrow}</span>
-            <h2 className="font-heading text-[30px] font-medium leading-[1.08] md:text-[36px] lg:text-[40px] xl:text-[46px]" style={{ textWrap: 'balance', color: 'var(--text-primary)' }}>
+            <h2 className="font-heading text-[24px] font-medium leading-[1.08] md:text-[36px] lg:text-[40px] xl:text-[46px]" style={{ textWrap: 'balance', color: 'var(--text-primary)' }}>
               {GIFT_SERVICE_COPY.title}
             </h2>
-            <p className="m-0 text-[17px] leading-[1.6] md:text-[18px]" style={{ color: 'var(--text-secondary)' }}>
+            <p className="m-0 text-[16px] leading-[1.6] md:text-[18px]" style={{ color: 'var(--text-secondary)' }}>
               {GIFT_SERVICE_COPY.body}
             </p>
             <div className="flex flex-col gap-2.5 sm:flex-row">

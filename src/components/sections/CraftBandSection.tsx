@@ -17,12 +17,12 @@ export function CraftBandSection() {
               {CRAFT_BAND_COPY.eyebrow}
             </span>
             <h2
-              className="font-heading text-[30px] font-medium leading-[1.08] md:text-[36px] lg:text-[40px] xl:text-[48px]"
+              className="font-heading text-[24px] font-medium leading-[1.08] md:text-[36px] lg:text-[40px] xl:text-[48px]"
               style={{ textWrap: 'balance' }}
             >
               {CRAFT_BAND_COPY.title}
             </h2>
-            <p className="m-0 max-w-[520px] text-[16px] leading-[1.7] md:text-[17px]" style={{ color: 'var(--text-on-dark-muted)' }}>
+            <p className="m-0 max-w-[520px] text-[15px] leading-[1.7] md:text-[17px]" style={{ color: 'var(--text-on-dark-muted)' }}>
               {CRAFT_BAND_COPY.body}
             </p>
             <Link

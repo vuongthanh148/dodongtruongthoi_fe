@@ -44,7 +44,7 @@ function CampaignCard({ campaign, now, variant }: { campaign: CampaignRule; now:
           {eyebrow}
         </div>
         <div
-          className={isBand ? 'mb-2 text-[22px] font-semibold leading-[1.2] md:text-[26px] lg:text-[30px]' : 'mb-2 text-[20px] font-semibold leading-[1.2]'}
+          className={isBand ? 'mb-2 text-[20px] font-semibold leading-[1.2] md:text-[26px] lg:text-[30px]' : 'mb-2 text-[18px] md:text-[20px] font-semibold leading-[1.2]'}
           style={{ fontFamily: 'var(--font-body)' }}
         >
           {campaign.name}

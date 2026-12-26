@@ -13,18 +13,18 @@ export default function BuyGuidePage() {
       <PageHead title={GUIDE_COPY.title} />
       <Container className="w-full pb-8 md:pb-10">
         <div className={TWO_COLUMNS}>
-          <ol className="dd-card m-0 list-none px-4 py-1">
+          <ol className="dd-card m-0 list-none px-3 py-1 md:px-4">
             {GUIDE_STEPS.map((step, i) => (
-              <li key={step.title} className={`grid grid-cols-[32px_minmax(0,1fr)] gap-3 py-3 ${i ? 'border-t border-[var(--border-soft)]' : ''}`}>
+              <li key={step.title} className={`grid grid-cols-[32px_minmax(0,1fr)] gap-3 py-2 md:py-3 ${i ? 'border-t border-[var(--border-soft)]' : ''}`}>
                 <b
                   aria-hidden="true"
-                  className="grid h-8 w-8 place-items-center rounded-full bg-[var(--accent)] text-[16px] text-[var(--on-accent,#fffdf7)]"
+                  className="grid h-8 w-8 place-items-center rounded-full bg-[var(--accent)] text-body text-[var(--on-accent,#fffdf7)]"
                 >
                   {i + 1}
                 </b>
                 <span>
-                  <h2 className="m-0 font-body text-[16px] font-semibold leading-snug">{step.title}</h2>
-                  <p className="m-0 text-[16px] leading-[1.6] text-[var(--text-secondary)]">{step.body}</p>
+                  <h2 className="m-0 font-body text-body font-semibold leading-snug">{step.title}</h2>
+                  <p className="m-0 text-body leading-[1.6] text-[var(--text-secondary)]">{step.body}</p>
                 </span>
               </li>
             ))}

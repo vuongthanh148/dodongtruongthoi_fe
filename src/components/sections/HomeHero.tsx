@@ -112,7 +112,7 @@ function BannerSlides({ banners }: { banners: Banner[] }) {
               <div className="absolute inset-0 bg-gradient-to-r from-[rgba(20,14,9,0.86)] via-[rgba(20,14,9,0.45)] to-transparent" />
               <div className="relative flex h-full max-w-[420px] flex-col items-start justify-center gap-2 px-4 md:gap-3 md:px-7">
                 {banner.title && (
-                  <div className="font-heading text-[19px] font-semibold leading-tight md:text-[28px] lg:text-[34px]">{banner.title}</div>
+                  <div className="font-heading text-[17px] font-semibold leading-tight md:text-[28px] lg:text-[34px]">{banner.title}</div>
                 )}
                 {banner.subtitle && <p className="m-0 line-clamp-3 text-[13px] leading-normal md:text-[14px]">{banner.subtitle}</p>}
                 {link && (
@@ -159,7 +159,7 @@ function SideTile({ title, body, cta, href, decor }: { title: string; body: stri
     <a href={href} className={`flex min-h-[80px] flex-col justify-center gap-1 rounded-[var(--r-md)] border border-[var(--border-gold)] bg-[var(--bg-card)] px-3 py-2.5 lg:gap-2 lg:px-5 ${decor ? 'relative overflow-hidden md:pr-[84px] lg:pr-[128px]' : ''}`}>
       {/* seasonal gift art, bottom-right; none on phones (the tile is too narrow) */}
       {decor && <Orn src={decor} w={104} h={104} right={10} bottom={10} className="max-md:hidden max-lg:!h-16 max-lg:!w-16 max-lg:!bottom-2 max-lg:!right-2" style={{ objectPosition: 'right bottom' }} />}
-      <span className="font-heading text-[16px] font-semibold leading-tight text-[var(--accent)] lg:text-[22px]">{title}</span>
+      <span className="font-heading text-[15px] font-semibold leading-tight text-[var(--accent)] lg:text-[22px]">{title}</span>
       <span className="hidden text-[13px] leading-snug text-[var(--text-secondary)] lg:block">{body}</span>
       <span className="text-[14px] font-semibold text-[var(--accent)] underline">{cta} →</span>
     </a>

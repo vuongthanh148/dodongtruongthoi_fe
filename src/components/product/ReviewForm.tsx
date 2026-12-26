@@ -7,7 +7,7 @@ import { submitReview } from '@/lib/storefront-api'
 type ReviewFormErrors = { name?: string; rating?: string; body?: string }
 
 const fieldClass =
-  'box-border w-full rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-card)] px-3 py-2.5 font-body text-[16px] text-[var(--text-primary)]'
+  'box-border w-full rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-card)] px-3 py-2.5 font-body text-body text-[var(--text-primary)]'
 const errorClass = 'm-0 text-[14px] text-[var(--accent)]'
 
 // Collapsed by default under the reviews, titled with the existing form title.
@@ -48,7 +48,7 @@ export function ReviewForm({ productId }: { productId: string }) {
 
   return (
     <details className="dd-card mt-4">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 text-[16px] font-semibold [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 text-body font-semibold [&::-webkit-details-marker]:hidden">
         {PDP_COPY.reviewFormTitle}
         <span aria-hidden="true" className="text-[var(--accent)]">
           +
@@ -56,7 +56,7 @@ export function ReviewForm({ productId }: { productId: string }) {
       </summary>
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4 px-3 pt-2 pb-4">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${idPrefix}-name`} className="text-[16px] text-[var(--text-secondary)]">
+          <label htmlFor={`${idPrefix}-name`} className="text-body text-[var(--text-secondary)]">
             Tên của bạn
           </label>
           <input
@@ -79,7 +79,7 @@ export function ReviewForm({ productId }: { productId: string }) {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <span id={`${idPrefix}-rating-label`} className="text-[16px] text-[var(--text-secondary)]">
+          <span id={`${idPrefix}-rating-label`} className="text-body text-[var(--text-secondary)]">
             Số sao
           </span>
           <div
@@ -98,7 +98,7 @@ export function ReviewForm({ productId }: { productId: string }) {
                   setRating(star)
                   setErrors((prev) => ({ ...prev, rating: undefined }))
                 }}
-                className="h-11 w-11 cursor-pointer border-0 bg-transparent p-0 text-[26px] leading-none"
+                className="h-11 w-11 cursor-pointer border-0 bg-transparent p-0 text-[22px] md:text-[26px] leading-none"
                 style={{ color: star <= rating ? 'var(--gold)' : 'var(--border)' }}
               >
                 ★
@@ -113,7 +113,7 @@ export function ReviewForm({ productId }: { productId: string }) {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${idPrefix}-body`} className="text-[16px] text-[var(--text-secondary)]">
+          <label htmlFor={`${idPrefix}-body`} className="text-body text-[var(--text-secondary)]">
             Nội dung đánh giá
           </label>
           <textarea
@@ -136,7 +136,7 @@ export function ReviewForm({ productId }: { productId: string }) {
         </div>
 
         {status === 'success' && (
-          <p role="status" className="m-0 text-[16px] text-[var(--text-secondary)]">
+          <p role="status" className="m-0 text-body text-[var(--text-secondary)]">
             Cảm ơn bạn! Đánh giá sẽ hiển thị sau khi được duyệt.
           </p>
         )}

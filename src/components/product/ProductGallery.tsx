@@ -33,7 +33,7 @@ interface ProductGalleryProps {
 }
 
 const CAMERA_LINK =
-  'inline-flex min-h-11 items-center gap-2 font-body text-[16px] font-semibold text-[var(--accent)] no-underline'
+  'inline-flex min-h-11 items-center gap-2 font-body text-body font-semibold text-[var(--accent)] no-underline'
 
 // Main photo (zoom, swipe, arrow keys), thumbnails from md up, snap slider with a counter on the phone.
 export function ProductGallery({ title, images, attrs, cameraHref }: ProductGalleryProps) {
@@ -100,7 +100,7 @@ export function ProductGallery({ title, images, attrs, cameraHref }: ProductGall
           images.map((image, index) => (
             <div
               key={image.id}
-              className="aspect-[295/222] flex-[0_0_295px] snap-start overflow-hidden rounded-[8px] bg-[var(--bg-surface-sunk)] [scroll-snap-stop:always] md:aspect-[16/9.5] md:flex-[0_0_100%]"
+              className="aspect-[295/175] flex-[0_0_295px] snap-start overflow-hidden rounded-[8px] bg-[var(--bg-surface-sunk)] [scroll-snap-stop:always] md:aspect-[16/9.5] md:flex-[0_0_100%]"
             >
               <ZoomImage src={image.url} alt={productImageAlt(title, index, images.length)}>
                 <Image
@@ -124,10 +124,10 @@ export function ProductGallery({ title, images, attrs, cameraHref }: ProductGall
         )}
       </div>
 
-      {/* Phone: counter, then the camera link as text. */}
-      <div className="md:hidden">
+      {/* Phone: the camera link and the counter on one row. */}
+      <div className="flex min-h-11 items-center justify-between md:hidden">
         {count > 1 && (
-          <p className="m-0 mt-2 text-center text-[16px] text-[var(--text-muted-strong)]">
+          <p className="order-2 m-0 text-[14px] text-[var(--text-muted-strong)]">
             Ảnh {active + 1}/{count}
           </p>
         )}
@@ -162,7 +162,7 @@ export function ProductGallery({ title, images, attrs, cameraHref }: ProductGall
                     <Image src={image.url} alt="" fill sizes="150px" loader={cloudinaryLoader} className="object-cover" />
                   </span>
                   <span
-                    className={`mt-1 block text-[16px] leading-[17px] ${on ? 'font-bold text-[var(--accent)]' : 'text-[var(--text-primary)]'}`}
+                    className={`mt-1 block text-body leading-[17px] ${on ? 'font-bold text-[var(--accent)]' : 'text-[var(--text-primary)]'}`}
                   >
                     {on ? '✓ ' : ''}Ảnh {index + 1}
                   </span>

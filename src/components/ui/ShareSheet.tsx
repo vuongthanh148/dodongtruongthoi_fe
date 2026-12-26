@@ -178,7 +178,7 @@ export function ShareSheet({ title, path, image, bg = 'gold', frame = 'bronze', 
             <span className="mx-auto h-1 w-10 rounded-full bg-[var(--border)] md:hidden" />
 
             <div className="flex items-center justify-between gap-3">
-              <span className="font-body text-[17px] font-semibold text-[var(--text-primary)]">{SHARE_COPY.title}</span>
+              <span className="font-body text-[16px] md:text-[17px] font-semibold text-[var(--text-primary)]">{SHARE_COPY.title}</span>
               <button
                 type="button"
                 onClick={closeSheet}

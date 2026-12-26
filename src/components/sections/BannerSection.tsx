@@ -122,7 +122,7 @@ export function BannerSection({ banners }: BannerSectionProps) {
                       </div>
                       {banner.title ? (
                         <div
-                          className="text-[26px] md:text-[38px] lg:text-[46px]"
+                          className="text-[22px] md:text-[38px] lg:text-[46px]"
                           style={{
                             fontFamily: 'var(--font-heading)',
                             fontWeight: 500,

@@ -17,12 +17,12 @@ function ErrorBody({ onRetry }: { onRetry?: () => void }) {
     <div role="alert" className="dd-card flex flex-col items-center gap-3 !border-[var(--accent)] px-4 py-8 text-center">
       <span
         aria-hidden="true"
-        className="grid h-11 w-11 place-items-center rounded-full bg-[var(--accent-subtle)] text-[22px] font-bold text-[var(--accent)]"
+        className="grid h-11 w-11 place-items-center rounded-full bg-[var(--accent-subtle)] text-[20px] md:text-[22px] font-bold text-[var(--accent)]"
       >
         !
       </span>
-      <h2 className="m-0 text-[22px] font-semibold leading-[1.35]">{CONTENT_STATE_COPY.errorTitle}</h2>
-      <p className="m-0 max-w-[480px] text-[16px] leading-[1.6] text-[var(--text-secondary)]">{CONTENT_STATE_COPY.errorBody}</p>
+      <h2 className="m-0 text-[20px] md:text-[22px] font-semibold leading-[1.35]">{CONTENT_STATE_COPY.errorTitle}</h2>
+      <p className="m-0 max-w-[480px] text-body leading-[1.6] text-[var(--text-secondary)]">{CONTENT_STATE_COPY.errorBody}</p>
       <button type="button" onClick={onRetry} className="dd-btn">
         {CONTENT_STATE_COPY.retry}
       </button>

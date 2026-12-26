@@ -10,8 +10,8 @@ import Link from 'next/link'
 
 // Body of "Cách treo tranh đồng": cover (the living room, 127×237 on a 3 m wall), callout, tools, wall table,
 // height with the diagram, wall types, six numbered steps, rooms, after hanging, support. Text: lib/blog-how-to-hang.ts.
-const P = 'm-0 text-[17px] leading-[1.7] text-[var(--text-secondary)] md:text-[18px]'
-const H2 = 'm-0 mb-2 font-body text-[20px] leading-[1.4] font-semibold md:text-[22px]'
+const P = 'm-0 text-[16px] leading-[26px] text-[var(--text-secondary)] md:text-[18px] md:leading-[1.7]'
+const H2 = 'm-0 mb-2 font-body text-[18px] leading-[1.4] font-semibold md:text-[22px]'
 
 export function HangArticleBody() {
   const size = ROOM_SIZES[HANG_COVER.sizeIndex]
@@ -35,7 +35,7 @@ export function HangArticleBody() {
       <p className={P}>
         <InlineText text={A.intro} />
       </p>
-      <p className="m-0 rounded-lg bg-[var(--accent-subtle)] px-4 py-3.5 text-[17px] leading-[1.7] text-[var(--text-secondary)]">
+      <p className="m-0 rounded-lg bg-[var(--accent-subtle)] px-4 py-3.5 text-[16px] md:text-[17px] leading-[1.7] text-[var(--text-secondary)]">
         <b className="text-[var(--text-primary)]">{A.callout.lead}</b> {A.callout.text}
       </p>
 
@@ -48,7 +48,7 @@ export function HangArticleBody() {
         <h2 className={H2}>{A.wall.heading}</h2>
         <p className={P}>{A.wall.before}</p>
         <div className="my-3 overflow-x-auto">
-          <table className="w-full min-w-[320px] border-collapse text-[17px] leading-[26px]">
+          <table className="w-full min-w-[320px] border-collapse text-[16px] md:text-[17px] leading-[26px]">
             <thead>
               <tr className="border-b border-[var(--border-gold)] text-[var(--accent)]">
                 {A.wall.head.map((h) => (
@@ -83,8 +83,8 @@ export function HangArticleBody() {
         <h2 className={H2}>{A.walls.heading}</h2>
         <dl className="m-0">
           {A.walls.items.map(([k, v], i) => (
-            <div key={k} className={`py-3.5 ${i ? 'border-t border-[var(--border-soft)]' : ''}`}>
-              <dt className="text-[18px] font-semibold">{k}</dt>
+            <div key={k} className={`py-2.5 md:py-3.5 ${i ? 'border-t border-[var(--border-soft)]' : ''}`}>
+              <dt className="text-[16px] md:text-[18px] font-semibold">{k}</dt>
               <dd className={`${P} mt-0.5`}>{v}</dd>
             </div>
           ))}
@@ -93,17 +93,17 @@ export function HangArticleBody() {
 
       <section>
         <h2 className={H2}>{A.steps.heading}</h2>
-        <ol className="m-0 grid list-none gap-5 p-0">
+        <ol className="m-0 grid list-none gap-3.5 p-0 md:gap-5">
           {A.steps.items.map(([k, v], i) => (
-            <li key={k} className="grid grid-cols-[40px_minmax(0,1fr)] gap-3.5">
+            <li key={k} className="grid grid-cols-[32px_minmax(0,1fr)] gap-3 md:grid-cols-[40px_minmax(0,1fr)] md:gap-3.5">
               <span
                 aria-hidden="true"
-                className="grid h-10 w-10 place-items-center rounded-full bg-[var(--accent)] text-[18px] font-bold text-[var(--on-accent,#fffdf7)]"
+                className="grid h-8 w-8 md:h-10 md:w-10 place-items-center rounded-full bg-[var(--accent)] text-[16px] md:text-[18px] font-bold text-[var(--on-accent,#fffdf7)]"
               >
                 {i + 1}
               </span>
               <div className="min-w-0">
-                <h3 className="m-0 mb-0.5 mt-1.5 font-body text-[18px] font-semibold leading-7">{k}</h3>
+                <h3 className="m-0 mb-0.5 mt-0.5 font-body md:mt-1.5 text-[16px] md:text-[18px] font-semibold leading-7">{k}</h3>
                 <p className={P}>{v}</p>
               </div>
             </li>

@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, TextareaHTMLAttributes } from 'react'
 
 const BASE =
-  'w-full rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-card)] px-3 text-[16px] font-normal text-[var(--text-primary)] outline-none focus-visible:border-[var(--accent)] focus-visible:shadow-[0_0_0_3px_var(--accent-subtle)]'
+  'w-full rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-card)] px-3 text-body font-normal text-[var(--text-primary)] outline-none focus-visible:border-[var(--accent)] focus-visible:shadow-[0_0_0_3px_var(--accent-subtle)]'
 const ERROR = 'border-[var(--accent)] shadow-[0_0_0_3px_var(--accent-subtle)]'
 
 type Common = { id: string; label: string; hint?: string; error?: string; span?: boolean }
@@ -16,7 +16,7 @@ export function Field(props: FieldProps) {
   const common = { id, 'aria-describedby': describedBy, 'aria-invalid': !!error }
   return (
     <div className={`flex min-w-0 flex-col gap-1 ${span ? 'md:col-span-2' : ''}`}>
-      <label htmlFor={id} className="text-[16px] font-semibold">
+      <label htmlFor={id} className="text-body font-semibold">
         {label}
       </label>
       {area ? (

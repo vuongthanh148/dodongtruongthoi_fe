@@ -29,7 +29,7 @@ export function OrderStepper({ status }: { status: string }) {
             )}
             <span
               aria-hidden="true"
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[16px] font-bold"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-body font-bold"
               style={{
                 background: reached ? 'var(--accent)' : 'var(--bg-card)',
                 color: reached ? 'var(--on-accent, var(--primitive-ivory-50))' : 'var(--text-secondary)',
@@ -39,7 +39,7 @@ export function OrderStepper({ status }: { status: string }) {
             >
               {done ? '✓' : i + 1}
             </span>
-            <span className={`text-[16px] leading-[22px] ${now ? 'font-bold text-[var(--accent)]' : ''}`}>{step.label}</span>
+            <span className={`text-body leading-[22px] ${now ? 'font-bold text-[var(--accent)]' : ''}`}>{step.label}</span>
           </li>
         )
       })}

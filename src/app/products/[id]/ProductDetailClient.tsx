@@ -203,7 +203,7 @@ function ProductDetailPageInner({
   if (!product) {
     return (
       <div className="paper dd-page flex min-h-screen items-center justify-center" style={{ backgroundColor: 'var(--bg-page)' }}>
-        <div className="text-[16px] text-[var(--text-muted-strong)]">Không tìm thấy sản phẩm</div>
+        <div className="text-body text-[var(--text-muted-strong)]">Không tìm thấy sản phẩm</div>
       </div>
     )
   }
@@ -336,7 +336,7 @@ function ProductDetailPageInner({
           </div>
         </div>
 
-        <div className="mt-8 grid gap-8 md:mt-10 md:gap-10 lg:mt-12 lg:gap-12">
+        <div className="mt-6 grid gap-6 md:mt-10 md:gap-10 lg:mt-12 lg:gap-12">
           <ProductFaq items={pdpFaq(hasGrade)} />
           <ProductCustomerPhotos photos={customerPhotos} productId={productId} />
           <RelatedProducts products={relatedProducts} loading={relatedLoading} />
@@ -360,7 +360,7 @@ function ProductDetailPageInner({
             href={SOCIAL_LINKS.zalo}
             target="_blank"
             rel="noopener noreferrer"
-            className="press press-wide flex h-12 shrink-0 items-center justify-center rounded-[6px] bg-[var(--brand-zalo)] px-4 font-body text-[16px] font-semibold text-white no-underline"
+            className="press press-wide flex h-12 shrink-0 items-center justify-center rounded-[6px] bg-[var(--brand-zalo)] px-4 font-body text-body font-semibold text-white no-underline"
           >
             Zalo
           </a>

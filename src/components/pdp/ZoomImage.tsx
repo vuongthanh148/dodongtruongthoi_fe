@@ -95,7 +95,7 @@ export function ZoomImage({ src, alt, children }: { src?: string | null; alt: st
           />
         )}
       </div>
-      <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-2 rounded-full bg-[rgba(20,14,9,0.72)] px-3 py-1.5 text-[14px] font-semibold text-[#fffdf7]">
+      <span className="pointer-events-none absolute right-2 bottom-2 inline-flex items-center gap-2 rounded-full bg-[rgba(20,14,9,0.72)] p-1.5 [@media(hover:hover)]:top-3 [@media(hover:hover)]:right-3 [@media(hover:hover)]:bottom-auto [@media(hover:hover)]:px-3 text-[14px] font-semibold text-[#fffdf7]">
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
           <circle cx="10.5" cy="10.5" r="6.5" />
           <path d="M15.500 15.500L21 21M10.500 7.500v6M7.500 10.500h6" />
@@ -103,7 +103,7 @@ export function ZoomImage({ src, alt, children }: { src?: string | null; alt: st
         <span className="hidden [@media(hover:hover)]:inline">
           {scale > 1 ? `${times(scale)} · bấm để đổi mức` : 'Rê chuột để phóng to'}
         </span>
-        <span className="[@media(hover:hover)]:hidden">Chạm để phóng to</span>
+        <span className="sr-only [@media(hover:hover)]:hidden">Chạm để phóng to</span>
       </span>
       {open && (
         <ZoomViewer alt={alt} onClose={() => setOpen(false)}>

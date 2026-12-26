@@ -20,16 +20,16 @@ export default function PolicyIndexPage() {
       <Container className="pb-8 md:pb-10">
         <div className="grid grid-cols-1 gap-2 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
           {POLICY_CARDS.map((item) => (
-            <Link key={item.href} href={item.href} className="dd-card flex min-h-[72px] items-center justify-between gap-3 p-4">
+            <Link key={item.href} href={item.href} className="dd-card flex min-h-[60px] items-center justify-between gap-3 px-3 py-2.5 md:min-h-[72px] md:p-4">
               <span>
-                <span className="block font-body text-[18px] font-semibold leading-snug">{item.title}</span>
-                <span className="block text-[16px] leading-[1.5] text-[var(--text-secondary)]">{item.summary}</span>
+                <span className="block font-body text-[16px] md:text-[18px] font-semibold leading-snug">{item.title}</span>
+                <span className="block text-body leading-[1.5] text-[var(--text-secondary)]">{item.summary}</span>
               </span>
               <span aria-hidden="true" className="text-[var(--accent)]">→</span>
             </Link>
           ))}
           <div className="dd-card flex flex-col justify-center gap-2 p-4">
-            <h2 className="m-0 font-body text-[18px] font-semibold">Hỗ trợ</h2>
+            <h2 className="m-0 font-body text-[16px] md:text-[18px] font-semibold">Hỗ trợ</h2>
             <PolicyContact prefix="Gọi" />
           </div>
         </div>

@@ -26,9 +26,11 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <Container>
+      {/* phones: a 2-level path only repeats the logo link and the page title, so it is dropped (JSON-LD stays) */}
+      {items.length <= 2 ? <div aria-hidden="true" className="h-3 md:hidden" /> : null}
+      <Container className={items.length <= 2 ? 'max-md:hidden' : undefined}>
         <nav aria-label="Đường dẫn">
-          <ol className="flex min-h-11 flex-wrap items-center gap-x-2 text-[16px] text-[var(--text-muted-strong)]">
+          <ol className="flex min-h-11 flex-wrap items-center gap-x-2 text-[14px] md:text-[16px] text-[var(--text-muted-strong)]">
             {items.map((item, i) => {
               const isLast = i === items.length - 1
               return (

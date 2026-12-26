@@ -36,7 +36,7 @@ export default async function PolicyPage({ params }: Props) {
     >
       <PageHead title={policy.title} />
       <Container className="pb-8 md:pb-10">
-        <nav aria-label="Các chính sách" className="mb-4 flex flex-wrap gap-2">
+        <nav aria-label="Các chính sách" className="mb-3 flex flex-wrap gap-2 md:mb-4">
           {POLICY_CARDS.map((l) => {
             const current = l.href === policyPath(policy.id)
             return (
@@ -44,7 +44,7 @@ export default async function PolicyPage({ params }: Props) {
                 key={l.href}
                 href={l.href}
                 aria-current={current ? 'page' : undefined}
-                className={`inline-flex min-h-11 items-center rounded-full border px-4 text-[14px] font-semibold ${
+                className={`inline-flex min-h-11 items-center rounded-full border px-3 text-[14px] md:px-4 font-semibold ${
                   current
                     ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent,#fffdf7)]'
                     : 'border-[var(--border-control)] bg-[var(--bg-card)]'
@@ -57,11 +57,11 @@ export default async function PolicyPage({ params }: Props) {
           })}
         </nav>
         <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-6">
-          <section className="dd-card flex min-w-0 flex-col gap-3 p-4 md:p-5">
+          <section className="dd-card flex min-w-0 flex-col gap-2.5 p-3 md:gap-3 md:p-5">
             {policy.blocks.map((b, i) => (
               <div key={b.title} className={i ? 'border-t border-[var(--border-soft)] pt-3' : ''}>
-                <h2 className="m-0 mb-1 font-body text-[18px] font-semibold leading-snug">{b.title}</h2>
-                <p className="m-0 text-[16px] leading-[1.6] text-[var(--text-secondary)]">{b.body}</p>
+                <h2 className="m-0 mb-1 font-body text-[16px] md:text-[18px] font-semibold leading-snug">{b.title}</h2>
+                <p className="m-0 text-body leading-[1.6] text-[var(--text-secondary)]">{b.body}</p>
               </div>
             ))}
           </section>

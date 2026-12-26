@@ -11,8 +11,8 @@ import { ContactActions } from './ContactActions'
 import { OrderStepper } from './OrderStepper'
 
 const PANEL = 'dd-card flex flex-col gap-4 p-4 md:p-5'
-const H2 = 'm-0 font-body text-[18px] font-semibold leading-[26px]'
-const BODY = 'm-0 text-[16px] leading-[1.6] text-[var(--text-secondary)]'
+const H2 = 'm-0 font-body text-[16px] md:text-[18px] font-semibold leading-[26px]'
+const BODY = 'm-0 text-body leading-[1.6] text-[var(--text-secondary)]'
 
 // Shown after a successful verify (both the lookup flow and /orders/[id]). Address and phone stay
 // partly masked; the token gates access, the masking is presentation only.
@@ -65,13 +65,13 @@ export function OrderDetailView({
         <section className={`${PANEL} gap-5 md:p-6 ${cancelled ? 'border-[var(--accent)]' : ''}`}>
           {cancelled ? (
             <div>
-              <h2 className="m-0 font-body text-[22px] font-bold leading-[1.35] text-[var(--accent)] md:text-[26px]">{ORDER_DETAIL_COPY.cancelledTitle}</h2>
+              <h2 className="m-0 font-body text-[20px] font-bold leading-[1.35] text-[var(--accent)] md:text-[26px]">{ORDER_DETAIL_COPY.cancelledTitle}</h2>
               <p className={`${BODY} mt-1`}>{ORDER_DETAIL_COPY.cancelledBody}</p>
             </div>
           ) : (
             <>
               <div>
-                <h2 className="m-0 font-body text-[22px] font-bold leading-[1.35] text-[var(--accent)] md:text-[26px]">
+                <h2 className="m-0 font-body text-[20px] font-bold leading-[1.35] text-[var(--accent)] md:text-[26px]">
                   {ORDER_LOOKUP_COPY.statusTitle[order.status] ?? order.status}
                 </h2>
                 <p className={`${BODY} mt-1`}>{ORDER_LOOKUP_COPY.statusSay[order.status]}</p>
@@ -90,8 +90,8 @@ export function OrderDetailView({
             <OrderLines items={order.items} amounts={{ kind: 'server' }} ruled />
           </div>
           <div className="flex items-baseline justify-between gap-3 border-t border-[var(--border)] pt-2">
-            <b className="text-[16px]">{ORDER_LOOKUP_COPY.total}</b>
-            <span className="price-num text-[22px]">{formatVnd(order.totalAmount)}</span>
+            <b className="text-body">{ORDER_LOOKUP_COPY.total}</b>
+            <span className="price-num text-[20px] md:text-[22px]">{formatVnd(order.totalAmount)}</span>
           </div>
         </section>
       </div>
@@ -149,7 +149,7 @@ export function OrderDetailView({
         ) : null}
 
         {cancelError ? (
-          <div role="alert" className="text-[16px] text-[var(--accent)]">
+          <div role="alert" className="text-body text-[var(--accent)]">
             {cancelError}
           </div>
         ) : null}

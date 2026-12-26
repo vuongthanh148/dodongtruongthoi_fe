@@ -178,10 +178,10 @@ export default function CheckoutPage() {
     )
   }
 
-  const card = 'dd-card p-4 md:p-6'
-  const h2 = 'm-0 mb-4 font-body text-[18px] font-semibold leading-[26px]'
+  const card = 'dd-card p-3 md:p-6'
+  const h2 = 'm-0 mb-2 md:mb-4 font-body text-[16px] md:text-[18px] font-semibold leading-[26px]'
   const editCart = (
-    <Link href="/cart" className="inline-flex min-h-11 items-center text-[16px] text-[var(--accent)] underline">
+    <Link href="/cart" className="inline-flex min-h-11 items-center text-body text-[var(--accent)] underline">
       {CHECKOUT_COPY.editCart}
     </Link>
   )
@@ -219,18 +219,18 @@ export default function CheckoutPage() {
       <PageHead title={CHECKOUT_COPY.title} />
       <Container>
         {items.length > 0 && (
-          <div className="dd-card mb-4 px-4 py-1 lg:hidden">
+          <div className="dd-card mb-3 px-3 py-0 md:mb-4 md:px-4 md:py-1 lg:hidden">
             <button
               type="button"
               aria-expanded={summaryOpen}
               aria-controls="checkout-summary"
               onClick={() => setSummaryOpen((v) => !v)}
-              className="flex min-h-12 w-full items-center justify-between gap-2 text-[16px] font-semibold"
+              className="flex min-h-12 w-full items-center justify-between gap-2 text-body font-semibold"
             >
               <span>
                 {CHECKOUT_COPY.orderToggle(pieces)} <span aria-hidden="true">{summaryOpen ? '▴' : '▾'}</span>
               </span>
-              <Amount value={subtotal} status={status} className="price-num text-[16px]" skeleton="h-6 w-24" />
+              <Amount value={subtotal} status={status} className="price-num text-body" skeleton="h-6 w-24" />
             </button>
             {summaryOpen && (
               <div id="checkout-summary" className="border-t border-[var(--border-soft)] pb-3 pt-2">
@@ -248,10 +248,10 @@ export default function CheckoutPage() {
           onSubmit={handleSubmit}
           className="grid items-start gap-3 md:gap-6 lg:grid-cols-[minmax(0,1fr)_440px]"
         >
-          <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex min-w-0 flex-col gap-3 md:gap-4">
             <section className={card}>
               <h2 className={h2}>{pickup ? CHECKOUT_COPY.pickupTitle : CHECKOUT_COPY.recipientTitle}</h2>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
                 <Field
                   id="checkout-name"
                   label={CHECKOUT_COPY.nameLabel}
@@ -323,7 +323,7 @@ export default function CheckoutPage() {
                   <button
                     type="button"
                     onClick={() => setNoteOpen(true)}
-                    className="inline-flex min-h-11 items-center justify-self-start px-0 text-[16px] font-semibold text-[var(--accent)] underline md:col-span-2"
+                    className="inline-flex min-h-11 items-center justify-self-start px-0 text-body font-semibold text-[var(--accent)] underline md:col-span-2"
                   >
                     {CHECKOUT_COPY.addNote}
                   </button>
@@ -340,7 +340,7 @@ export default function CheckoutPage() {
                   return (
                     <label
                       key={id}
-                      className={`flex min-h-16 cursor-pointer items-center gap-3 rounded-[6px] px-4 py-2.5 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--accent)] ${
+                      className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-[6px] px-3 py-2 md:min-h-16 md:px-4 md:py-2.5 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--accent)] ${
                         selected ? 'border-2 border-[var(--accent)]' : 'border border-[var(--border-control)]'
                       }`}
                     >
@@ -352,7 +352,7 @@ export default function CheckoutPage() {
                         onChange={() => setPaymentMethod(id)}
                         className="h-[18px] w-[18px] accent-[var(--accent)]"
                       />
-                      <span className="text-[16px] font-semibold leading-[19px]">
+                      <span className="text-body font-semibold leading-[19px]">
                         {option.label}
                         <span className="block text-[14px] font-normal text-[var(--text-muted-strong)]">{option.desc}</span>
                       </span>
@@ -363,8 +363,8 @@ export default function CheckoutPage() {
             </section>
 
             <section aria-label={CHECKOUT_COPY.processAria} className={card}>
-              <h2 className="m-0 mb-2 font-body text-[18px] font-semibold leading-[26px]">{CHECKOUT_COPY.processTitle}</h2>
-              <ol className="m-0 grid list-none gap-2 p-0 text-[16px] leading-5 md:grid-cols-3 md:gap-4">
+              <h2 className="m-0 mb-2 font-body text-[16px] md:text-[18px] font-semibold leading-[26px]">{CHECKOUT_COPY.processTitle}</h2>
+              <ol className="m-0 grid list-none gap-1 p-0 text-body md:gap-2 leading-5 md:grid-cols-3 md:gap-4">
                 {CHECKOUT_COPY.steps[paymentMethod].map((t, i) => (
                   <li key={t} className="flex gap-2">
                     <b className="text-[var(--accent)]">{i + 1}</b>
@@ -375,7 +375,7 @@ export default function CheckoutPage() {
             </section>
 
             {cartLoaded && items.length > 0 && status === 'failed' && (
-              <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[var(--accent)] bg-[var(--accent-subtle)] px-4 py-3 text-[16px] text-[var(--accent)]">
+              <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[var(--accent)] bg-[var(--accent-subtle)] px-4 py-3 text-body text-[var(--accent)]">
                 <span>{FEEDBACK_COPY.pricesFailedLong}</span>
                 <button type="button" onClick={retry} className="dd-btn">
                   {FEEDBACK_COPY.retry}
@@ -383,7 +383,7 @@ export default function CheckoutPage() {
               </div>
             )}
             {error && (
-              <div role="alert" className="rounded-[8px] border border-[var(--accent)] bg-[var(--accent-subtle)] px-4 py-3 text-[16px] text-[var(--accent)]">
+              <div role="alert" className="rounded-[8px] border border-[var(--accent)] bg-[var(--accent-subtle)] px-4 py-3 text-body text-[var(--accent)]">
                 {error}
               </div>
             )}
@@ -392,7 +392,7 @@ export default function CheckoutPage() {
 
           <aside className="dd-card hidden flex-col gap-3 p-6 lg:sticky lg:top-[113px] lg:flex">
             <div className="flex items-baseline justify-between">
-              <h2 className="m-0 font-body text-[18px] font-semibold leading-[26px]">{CHECKOUT_COPY.orderTitle}</h2>
+              <h2 className="m-0 font-body text-[16px] md:text-[18px] font-semibold leading-[26px]">{CHECKOUT_COPY.orderTitle}</h2>
               {editCart}
             </div>
             <OrderLines items={items} amounts={lineAmounts} />

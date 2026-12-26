@@ -76,10 +76,10 @@ export function BuyBox({
     return () => watcher.disconnect()
   }, [])
   return (
-    <div ref={boxRef} className="dd-card-md flex min-w-0 flex-col gap-[18px] md:p-6 lg:sticky lg:top-[min(113px,calc(100vh-var(--box-h,960px)-16px))] lg:self-start">
+    <div ref={boxRef} className="dd-card-md flex min-w-0 flex-col gap-3 md:gap-[18px] md:p-6 lg:sticky lg:top-[min(113px,calc(100vh-var(--box-h,960px)-16px))] lg:self-start">
       <div>
         <div className="relative min-h-11 pr-[104px]">
-          <h1 className="m-0 text-[22px] font-semibold leading-[28px]">{product.title}</h1>
+          <h1 className="m-0 text-[20px] font-semibold leading-[26px] md:text-[22px] md:leading-[28px]">{product.title}</h1>
           <div className="absolute top-0 right-0 flex gap-2">
             <button
               type="button"
@@ -105,7 +105,7 @@ export function BuyBox({
           </div>
         </div>
 
-        {shortLine ? <p className="m-0 mt-0.5 text-[16px] leading-[24px] text-[var(--text-secondary)]">{shortLine}</p> : null}
+        {shortLine ? <p className="m-0 mt-0.5 text-body leading-[22px] text-[var(--text-secondary)] md:leading-[24px]">{shortLine}</p> : null}
 
         {product.reviewCount > 0 && (
           <div className="mt-1 flex items-center gap-2 text-[14px] text-[var(--text-muted-strong)]">
@@ -121,17 +121,17 @@ export function BuyBox({
         )}
 
         {/* Price; with a campaign: struck list price, −n% and the end date */}
-        <div aria-live="polite" className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div aria-live="polite" className="mt-1.5 flex flex-wrap md:mt-3 items-center gap-x-3 gap-y-2">
           {available ? (
-            <span className="price-num text-[28px] leading-[36px]">{formatVnd(currentPrice)}</span>
+            <span className="price-num text-[24px] md:text-[28px] leading-[30px] md:leading-[36px]">{formatVnd(currentPrice)}</span>
           ) : (
-            <span role="status" className="text-[16px] font-semibold leading-[24px] text-[var(--accent)]">
+            <span role="status" className="text-body font-semibold leading-[24px] text-[var(--accent)]">
               Tổ hợp này hiện không có. Vui lòng chọn kích thước hoặc tùy chọn khác.
             </span>
           )}
           {campaign && percent ? (
             <>
-              <s className="text-[16px] text-[var(--text-muted-strong)] tabular-nums">{formatVnd(basePrice)}</s>
+              <s className="text-body text-[var(--text-muted-strong)] tabular-nums">{formatVnd(basePrice)}</s>
               <span className="promo-badge inline-flex h-7 items-center rounded-[4px] px-2 font-body text-[14px] font-bold tabular-nums">
                 −{percent}%
               </span>
@@ -148,7 +148,7 @@ export function BuyBox({
             </span>
           </div>
         )}
-        {config ? <div className="mt-0.5 text-[16px] leading-[24px] text-[var(--text-muted-strong)]">{config}</div> : null}
+        {config ? <div className="mt-0.5 text-body leading-[24px] text-[var(--text-muted-strong)]">{config}</div> : null}
       </div>
 
       {groups.map((group) =>
@@ -188,7 +188,7 @@ export function BuyBox({
 
       <StorageAlert failures={storageFailures} className="leading-6" />
 
-      <ul className="m-0 grid list-none gap-2 p-0 text-[16px] leading-[24px]">
+      <ul className="m-0 grid list-none gap-0.5 p-0 text-body leading-[24px] md:gap-2">
         {TRUST_TICKS.map((line) => (
           <li key={line}>
             <span aria-hidden="true" className="mr-1.5 text-[var(--accent)]">

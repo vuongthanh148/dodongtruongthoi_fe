@@ -33,7 +33,7 @@ export function CheckoutHeader() {
 export function CheckoutFooter() {
   const link = 'inline-flex min-h-11 items-center'
   return (
-    <footer className="dd-bar-foot mt-6 bg-[var(--bg-dark)] text-[16px] text-[var(--text-on-dark)] md:mt-8">
+    <footer className="dd-bar-foot mt-6 bg-[var(--bg-dark)] text-body text-[var(--text-on-dark)] md:mt-8">
       <Container className="flex flex-wrap items-center justify-between gap-x-6 py-2">
         <span>{CHECKOUT_COPY.footerAddress}</span>
         <span className="flex flex-wrap gap-x-6">

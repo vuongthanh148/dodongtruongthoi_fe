@@ -9,7 +9,7 @@ const SPAN: Record<number, string> = { 1: 'lg:col-span-1', 2: 'lg:col-span-2', 3
 export function QuickPickTile({ products, span = 1, className = '' }: { products: Product[]; span?: number; className?: string }) {
   return (
     <div className={`hidden min-w-0 flex-col justify-between gap-3 rounded-lg border-[1.5px] border-dashed border-[var(--accent)] p-4 lg:flex ${SPAN[span] ?? SPAN[1]} ${className}`}>
-      <span className="font-heading text-[22px] font-semibold leading-[1.3]">Tranh theo dịp</span>
+      <span className="font-heading text-[20px] md:text-[22px] font-semibold leading-[1.3]">Tranh theo dịp</span>
       <ul className="m-0 list-none p-0">
         {giftOccasions(products).slice(0, 3).map((o) => (
           <li key={o.id} className="border-t border-[var(--border-soft)] py-1.5 text-[14px] leading-[1.4]">

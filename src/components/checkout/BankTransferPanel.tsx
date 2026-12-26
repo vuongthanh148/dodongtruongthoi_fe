@@ -79,11 +79,11 @@ export function BankTransferPanel({ amount, memo }: BankTransferPanelProps) {
   const shell = 'dd-card flex flex-col gap-4 p-4 md:p-5'
   const head = (label: string | null, tone: string) => (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h2 className="m-0 font-body text-[18px] font-semibold leading-[26px]">{bank.title}</h2>
+      <h2 className="m-0 font-body text-[16px] md:text-[18px] font-semibold leading-[26px]">{bank.title}</h2>
       {label && <span className={cn('rounded-full px-3 py-1 text-[14px] font-bold', tone)}>{label}</span>}
     </div>
   )
-  const body = 'm-0 text-[16px] leading-[1.6] text-[var(--text-secondary)]'
+  const body = 'm-0 text-body leading-[1.6] text-[var(--text-secondary)]'
 
   if (error) {
     return (
@@ -129,11 +129,11 @@ export function BankTransferPanel({ amount, memo }: BankTransferPanelProps) {
         {head(pill.label, pill.tone)}
         <p className={body}>{BANK_COPY.pending}</p>
         <div className="flex min-h-11 items-center justify-between gap-3 border-t border-[var(--border-soft)]">
-          <span className="text-[16px] text-[var(--text-muted-strong)]">{bank.amount}</span>
+          <span className="text-body text-[var(--text-muted-strong)]">{bank.amount}</span>
           {amount !== null ? (
-            <span className="price-num text-[18px]">{formatVnd(amount)}</span>
+            <span className="price-num text-[16px] md:text-[18px]">{formatVnd(amount)}</span>
           ) : (
-            <span className="text-right text-[16px] font-semibold">{FEEDBACK_COPY.totalUnknown}</span>
+            <span className="text-right text-body font-semibold">{FEEDBACK_COPY.totalUnknown}</span>
           )}
         </div>
       </section>
@@ -156,8 +156,8 @@ export function BankTransferPanel({ amount, memo }: BankTransferPanelProps) {
       <dl className="m-0">
         {rows.map((row) => (
           <div key={row.label} className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-[var(--border-soft)] py-0.5">
-            <dt className="text-[16px] text-[var(--text-muted-strong)]">{row.label}</dt>
-            <dd className="m-0 flex min-w-0 items-center gap-2 text-right text-[16px] font-semibold tabular-nums">
+            <dt className="text-body text-[var(--text-muted-strong)]">{row.label}</dt>
+            <dd className="m-0 flex min-w-0 items-center gap-2 text-right text-body font-semibold tabular-nums">
               <span className="min-w-0 break-words">{row.value}</span>
               {row.copy && <CopyButton text={row.copy} aria={row.label} />}
             </dd>
@@ -166,7 +166,7 @@ export function BankTransferPanel({ amount, memo }: BankTransferPanelProps) {
       </dl>
       {paid ? (
         <div role="status" className="rounded-[8px] bg-[var(--color-success-subtle)] p-3.5">
-          <p className="m-0 text-[16px] font-semibold text-[var(--color-success)]">{BANK_COPY.paidTitle}</p>
+          <p className="m-0 text-body font-semibold text-[var(--color-success)]">{BANK_COPY.paidTitle}</p>
           <p className="m-0 mt-1 text-[14px] leading-[1.5] text-[var(--text-secondary)]">{BANK_COPY.paidBody}</p>
         </div>
       ) : (
