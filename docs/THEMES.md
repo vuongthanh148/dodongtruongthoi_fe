@@ -52,8 +52,8 @@ Trust strip: lg and up = one box of four cells with a 1px gold gutter, a blossom
 
 ## 3. Assets (`public/themes/v3/`, WebP with alpha, q85)
 
-Tết (`tet/`): `den-long`, `cau-doi-trai`, `cau-doi-phai`, `lan`, `banh-chung`, `li-xi-quat`, `dao-hero`, `dao-hero-m`, `dao-chan`, `dao-chan-m`, `dao-dai-vang` (footer watermark), `phao-dai`, `phao-ngan`, `hero-d`, `hero-m`.
-Giáng sinh (`christmas/`): `chau-treo`, `thong-hero`, `thong-hero-m`, `thong-chan`, `thong-chan-m`, `cay-thong`, `chuong`, `qua`, `vong`, `thong-vang` (tree-silhouette watermark), `hero-d`, `hero-m`.
+Tết (`tet/`): `den-long`, `cau-doi-trai`, `cau-doi-phai`, `lan`, `banh-chung`, `li-xi-quat`, `dao-hero`, `dao-hero-m` (not used now), `dao-chan`, `dao-chan-m`, `dao-dai-vang` (footer watermark), `phao-dai`, `phao-ngan`, `hero-d`, `hero-m`.
+Giáng sinh (`christmas/`): `chau-treo`, `thong-hero`, `thong-hero-m` (not used now), `thong-chan`, `thong-chan-m`, `cay-thong`, `chuong`, `qua`, `vong`, `thong-vang` (tree-silhouette watermark), `hero-d`, `hero-m`.
 Sources are the approved design PNGs (`assets/theme/tet-page`, `assets/theme/noel-page`). To replace an image, overwrite the file of the same name; sizes are set in `src/lib/seasonal.ts`.
 
 ## 4. Turning ornaments off
