@@ -36,6 +36,17 @@ Same simulated phone on the live site (390×844 at 3x, 10 Mbps, 60 ms delay), me
 
 ## Log
 
+### 27 Dec 2026: italic fonts load only when needed (branch `perf/italic-fonts`)
+
+- **Why:** after the phone density release (PR #16) the main picture came about 0.07 s later on two pages. Four italic font
+  files (about 120 KB) were also loaded first on every page, though only a few notes use italics.
+- **What:** the italics are separate font families without preload (`src/app/layout.tsx`). `.italic` and
+  `--font-accent-italic` in `globals.css` use them. The letters look the same.
+- **Result** (same computer, live version against this one, two rounds of 7): first text 0.40 to 0.29 s on home, 0.37 to
+  0.28 s on the list, 0.44 to 0.30 s on a painting page; main picture 1.23 to 1.07 s on the list, 0.82 to 0.78 s on a
+  painting page, home unchanged. 55 KB less per page.
+- **Undo:** revert the commit.
+
 ### 24 Dec 2026: API moved from Render to its own server (backend PR #4, `1dc4c70`)
 
 - **What:** the Go API runs on a Lightsail server in Singapore at `https://api.dodong.store`. It never sleeps, sits next to the database, and keeps public shop data in memory for a minute. Orders and admin data are never kept.

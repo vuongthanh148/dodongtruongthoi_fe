@@ -3,7 +3,7 @@
 What changed in the look and layout of the storefront (dodong.store), why, and how to undo it. Newest first.
 Speed work has its own log: `PERFORMANCE_CHANGELOG.md`.
 
-## Phone density (26 Dec 2026) - branch `feat/phone-density`, approved by the owner
+## Phone density (26 Dec 2026) - PR #16, live
 
 **Why:** the owner found the text too big and too little information per screen. Most customers are on phones.
 
@@ -76,6 +76,8 @@ First screen of `/products`: 4 prices visible, was 2.
 - Cart browser test (add, double tap, quantity, remove, undo, saved) passes on phone and desktop. It needs an idle
   computer: on a busy one its timing checks fail, on the live site too.
 - Speed before release (simulated phone, time to main picture): home 0.64 s, list 1.14 s, painting 1.12 s.
+  After: 0.64, 1.21 and 1.20 s. Shorter pages bring one more photo (about 90 KB) close enough to load early.
+- Live after release: 31 pages answer 200, 144 of 144 prices right, cart and checkout totals right, no order placed.
 
 **Not checked:** a real iPhone or Android phone; the order-success screen, bank-transfer panel and a real order's detail
 page (they need a real order).
