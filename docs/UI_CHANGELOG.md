@@ -3,7 +3,7 @@
 What changed in the look and layout of the storefront (dodong.store), why, and how to undo it. Newest first.
 Speed work has its own log: `PERFORMANCE_CHANGELOG.md`.
 
-## Two painting articles, engraving removed (28 Dec 2026) - PR #22, approved by the owner
+## Two painting articles, engraving removed (28 Dec 2026) - PR #22, live
 
 **Why:** the owner approved the search texts for Mã Đáo Thành Công and Ngọc Đường Phú Quý, and the shop does not offer
 engraving.
@@ -15,6 +15,8 @@ engraving.
 - The set with couplets and LED light (7,5 / 12,5 / 18 triệu) is text only. It is ordered on Zalo, not in the cart.
 - Engraving: the hidden texts and their switch `SHOW_ENGRAVE` are deleted, with the texts still visible in the choosing
   guide (one paragraph, one answer) and `llms.txt` (two lines). `lib/no-engraving.test.ts` keeps it out.
+- Shop settings (admin, Giao diện theo mùa): the Christmas banner description lost the same offer; it is now
+  "Tranh đồng chạm tay." The 404 page is built once per release, so it needs a release after such a change.
 - The sitemap date of a painting follows its text (`updated`) when that is newer.
 
 **Undo:** revert the merge.
