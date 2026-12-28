@@ -10,7 +10,8 @@ Speed work has its own log: `PERFORMANCE_CHANGELOG.md`.
 - Below 768px, all themes: a 140px cream card (`components/sections/PhoneBanner.tsx`, colours `.phone-banner` in
   `globals.css`). Headline and an underlined "Xem ngay" on the left, the CMS photo on the right with a soft shadow, one
   thin mark per banner. No arrows. `dong-dem` uses its own card colour.
-- The four trust points moved from under the banner to under the four paintings (`PhoneTrust`).
+- The four trust points moved from under the banner to directly under the first two paintings (`PhoneTrust`). They were
+  under all four for a few hours; the owner corrected it.
 - At 390 x 680 the first painting photo starts at 318px and the first row's prices end at 479px, above the call bar at 630.
 - Speed on a simulated phone (3x slower processor, 9 Mbit/s): banner photo at 1.7 s with #25, 1.4 s with #26.
 - Portrait shop photos keep the framing that hides the printed caption, also before the photo's shape is known.
