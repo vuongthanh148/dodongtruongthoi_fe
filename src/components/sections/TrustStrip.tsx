@@ -16,23 +16,35 @@ const ITEMS = [
 // Below lg: plain short text. The first item differs from the prototype on purpose ("Miễn phí giao hàng").
 const ITEMS_SM = ['Miễn phí giao hàng', 'Được kiểm tra hàng', 'Bảo hành lâu dài', 'Làm tại Đại Bái']
 
+function TrustItems({ className }: { className: string }) {
+  const art = useSeasonal()
+  return (
+    <ul className={`m-0 list-none p-0 text-[var(--text-primary)] ${className}`}>
+      {ITEMS_SM.map((t) => (
+        <li key={t} className="flex items-center gap-1.5 whitespace-nowrap">
+          <span className="flex max-[359px]:hidden">
+            {art ? <SeasonGlyph bloom={13} holly={8} /> : <span aria-hidden="true" className="text-[var(--accent)]">✓</span>}
+          </span>
+          {t}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** Phones only: two by two on the columns of the painting grid above it. */
+export function PhoneTrust() {
+  return <TrustItems className="mt-3.5 grid grid-cols-2 gap-x-3 text-[14px] leading-[22px] min-[390px]:text-[15px] md:hidden" />
+}
+
 export function TrustStrip() {
   const art = useSeasonal()
   const line = art ? 'var(--border-gold)' : 'var(--border)'
   return (
     <>
-      {/* Phone: two by two, left-aligned on the same columns as the painting grid below. Tablet: one centred line. */}
-      <Container className="mt-3 md:mt-5 lg:hidden">
-        <ul className="m-0 grid list-none grid-cols-2 gap-x-3 gap-y-1 p-0 text-[14px] leading-6 text-[var(--text-primary)] min-[390px]:text-[15px] md:flex md:justify-center md:gap-x-8">
-          {ITEMS_SM.map((t) => (
-            <li key={t} className="flex items-center gap-1.5 whitespace-nowrap">
-              <span className="flex max-[359px]:hidden">
-                {art ? <SeasonGlyph bloom={13} holly={8} /> : <span aria-hidden="true" className="text-[var(--accent)]">✓</span>}
-              </span>
-              {t}
-            </li>
-          ))}
-        </ul>
+      {/* Tablet: one centred line. Phones show the same four points under the paintings (PhoneTrust). */}
+      <Container className="mt-5 hidden md:block lg:hidden">
+        <TrustItems className="flex justify-center gap-x-8 gap-y-1 text-[15px] leading-6" />
       </Container>
       <Container className="mt-2 max-lg:hidden">
         <ul

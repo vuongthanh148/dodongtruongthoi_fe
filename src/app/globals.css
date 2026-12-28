@@ -932,7 +932,6 @@ html[data-preview] .dd-gutter-page {
 }
 /* CMS banner on a clean seasonal background; the CMS photo stays out of the right-hand zone (--hr) where the branch sits */
 .dd-hero-season {
-  background-image: var(--hero-m);
   background-size: cover;
   background-position: center;
 }
@@ -951,17 +950,52 @@ html[data-preview] .dd-gutter-page {
     --hr: var(--hr-lg);
   }
 }
+/* Phone home banner (components/sections/PhoneBanner.tsx), all themes. */
+.phone-banner {
+  --pb-mark: rgba(107, 30, 20, 0.22);
+  background: linear-gradient(100deg, #fffaf0 0%, #fdf3e0 45%, #f3e0bd 100%);
+}
+[data-theme='dong-dem'] .phone-banner {
+  --pb-mark: rgba(241, 230, 210, 0.4);
+  background: var(--bg-card);
+}
+.phone-banner-cols {
+  display: grid;
+  grid-template-columns: 126px minmax(0, 1fr);
+  column-gap: 12px;
+  padding: 0 12px 0 14px;
+}
+.phone-banner-title {
+  font-size: 16px;
+  text-wrap: balance;
+}
+@media (max-width: 359.98px) {
+  .phone-banner-cols {
+    grid-template-columns: 122px minmax(0, 1fr);
+    column-gap: 8px;
+  }
+  .phone-banner-title {
+    font-size: 15px;
+  }
+}
+/* Before the shape of the photo is known it shows its lower edge: a portrait shop photo then never flashes its caption. */
+.phone-banner-photo {
+  aspect-ratio: 1.89;
+  border-radius: 2px;
+  background: no-repeat 50% 100% / cover;
+  box-shadow: 0 1px 2px rgba(60, 30, 10, 0.35), 0 8px 14px -4px rgba(60, 30, 10, 0.4);
+}
+.phone-banner-photo-portrait {
+  background-size: 118% auto;
+  background-position: 44% 88%;
+}
+
 /* Seasonal banner layout. Tablet/desktop: text left, framed CMS photo in the middle, branch in the reserved zone (--hr).
-   Phone: the photo fills the full banner width, title + button in one row on the red ground below; no ornaments over it.
+   Phones show .phone-banner instead.
    --hs-* are tuned per breakpoint; --ht is the Christmas light string. */
 .dd-hero-season {
   --hs-h: calc((100vw - 32px) / 1.9);
   --hs-gr: 12px;
-}
-@media (max-width: 767.98px) {
-  .dd-hero-season {
-    height: calc(var(--hs-h) + 76px);
-  }
 }
 .dd-hs {
   display: flex;

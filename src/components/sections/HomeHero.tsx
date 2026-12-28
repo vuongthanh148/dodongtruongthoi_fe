@@ -1,19 +1,21 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { IconChevron } from '@/components/icons'
 import { Container } from '@/components/layout/Container'
+import { PhoneBanner } from '@/components/sections/PhoneBanner'
 import { HeroOrnaments } from '@/components/theme/seasonal/HeroOrnaments'
 import { Orn } from '@/components/theme/seasonal/Orn'
 import { useSeasonal } from '@/components/theme/seasonal/useSeasonal'
 import { Carousel } from '@/components/ui/Carousel'
 import { HOTLINE_TEL } from '@/lib/constants'
 import { INSTALL_TILE_BODY, INSTALL_TILE_TITLE } from '@/lib/delivery'
+import { bannerLink, usePortrait } from '@/lib/banner'
 import { imgUrl } from '@/lib/image'
 import type { Banner } from '@/lib/storefront-api'
 
-const HEIGHT = 'h-[216px] md:h-[260px] lg:h-[320px]'
+const HEIGHT = 'h-[260px] lg:h-[320px]'
 
 // A line never starts with the dash of "A - B": the dash stays with the word before it.
 const keepDash = (title: string) => title.replace(/ ([-–—]) /g, '\u00a0$1 ')
@@ -28,27 +30,17 @@ function goldButton() {
 // In the seasonal themes the photo sits in a framed box instead (.dd-hs-img): landscape = cover, portrait = the
 // painting's band (below the burned-in caption), no fade.
 function BannerPhoto({ url, framed }: { url: string; framed?: boolean }) {
-  const [portrait, setPortrait] = useState(false)
-  useEffect(() => {
-    let alive = true
-    const img = new window.Image()
-    img.onload = () => {
-      if (alive) setPortrait(img.naturalHeight > img.naturalWidth * 1.1)
-    }
-    img.src = url
-    return () => {
-      alive = false
-    }
-  }, [url])
+  const portrait = usePortrait(url)
   return (
     <div
       aria-hidden="true"
       className={framed ? (portrait ? 'dd-hs-img dd-hs-img-portrait' : 'dd-hs-img') : portrait ? 'banner-photo banner-photo-portrait' : 'banner-photo'}
-      style={{ backgroundImage: `url(${url})` }}
+      style={{ backgroundImage: `url(${imgUrl(url, { w: 1400 })})` }}
     />
   )
 }
 
+// Tablet and up. Phones have their own card (PhoneBanner).
 function BannerSlides({ banners }: { banners: Banner[] }) {
   const art = useSeasonal()
   const [index, setIndex] = useState(0)
@@ -63,7 +55,6 @@ function BannerSlides({ banners }: { banners: Banner[] }) {
         art
           ? ({
               '--hero-d': `url(${art.hero.desktop})`,
-              '--hero-m': `url(${art.hero.mobile})`,
               '--hr-lg': `${art.heroReserve.lg}px`,
               '--hr-md': `${art.heroReserve.md}px`,
               ...(art.heroLights ? { '--ht-lg': `${art.heroLights.lg.top + art.heroLights.lg.height + 2}px`, '--ht-md': `${art.heroLights.md.top + art.heroLights.md.height + 2}px` } : null),
@@ -81,14 +72,13 @@ function BannerSlides({ banners }: { banners: Banner[] }) {
         containerStyle={{ position: 'relative', height: '100%' }}
         scrollContainerStyle={{ height: '100%', touchAction: 'pan-y' }}
         renderItem={(banner) => {
-          const href = banner.linkUrl?.trim()
-          const link = href && href !== 'null' && href !== 'undefined' ? href : null
+          const link = bannerLink(banner)
           if (art) {
             return (
               <div className="dd-hs relative h-full w-full overflow-hidden text-[var(--text-on-dark)]">
                 {banner.imageUrl ? (
                   <div className="dd-hs-frame" aria-hidden="true">
-                    <BannerPhoto url={imgUrl(banner.imageUrl, { w: 1400 })} framed />
+                    <BannerPhoto url={banner.imageUrl} framed />
                   </div>
                 ) : null}
                 <div className="dd-hs-copy">
@@ -107,7 +97,7 @@ function BannerSlides({ banners }: { banners: Banner[] }) {
             <div
               className="relative h-full w-full overflow-hidden text-[var(--text-on-dark)]"
             >
-              {banner.imageUrl ? <BannerPhoto url={imgUrl(banner.imageUrl, { w: 1400 })} /> : null}
+              {banner.imageUrl ? <BannerPhoto url={banner.imageUrl} /> : null}
               <div className="absolute inset-0 bg-gradient-to-r from-[rgba(20,14,9,0.86)] via-[rgba(20,14,9,0.45)] to-transparent" />
               <div className="relative flex h-full max-w-[420px] flex-col items-start justify-center gap-2 px-4 md:gap-3 md:px-7">
                 {banner.title && (
@@ -179,11 +169,14 @@ export function HomeSideTiles({ className = '' }: { className?: string }) {
 export function HomeHero({ banners }: { banners: Banner[] }) {
   if (banners.length === 0) return null
   return (
-    <Container className="mt-2 md:mt-3">
+    <Container className="mt-1.5 md:mt-3">
       <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-[minmax(0,1fr)_344px] lg:gap-4">
         <div className="min-w-0">
           <h1 className="sr-only">Tranh đồng Đại Bái · Đồ Đồng Trường Thơi</h1>
-          <BannerSlides banners={banners} />
+          <PhoneBanner banners={banners} className="md:hidden" />
+          <div className="max-md:hidden">
+            <BannerSlides banners={banners} />
+          </div>
         </div>
         <HomeSideTiles className="hidden lg:grid lg:grid-cols-1 lg:grid-rows-2 lg:gap-4" />
       </div>

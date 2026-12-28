@@ -57,6 +57,8 @@ export function Carousel<T>({
   )
 
   function handlePointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    // A finger also sends touch events, handled below: counting both skipped a slide on every swipe.
+    if (event.pointerType === 'touch') return
     event.currentTarget.setPointerCapture(event.pointerId)
     dragStartXRef.current = event.clientX
     isDraggingRef.current = true
