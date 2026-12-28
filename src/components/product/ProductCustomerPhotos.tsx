@@ -15,14 +15,17 @@ export function ProductCustomerPhotos({ photos, productId }: { photos: CustomerP
   return (
     <section>
       <SectionTitle title="Ảnh khách hàng" action={{ label: 'Gửi ảnh', href: SOCIAL_LINKS.zalo }} />
+      {/* Phone, two per row: with an odd number the first photo takes a whole row, so no half row stays empty. */}
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
-        {real.map((photo) => (
+        {real.map((photo, i) => (
           <img
             key={photo.id}
             src={imgUrl(photo.imageUrl, { w: 640 })}
             alt={photo.caption ? `Tranh đồng, ${photo.caption}` : 'Tranh đồng tại nhà khách hàng'}
             loading="lazy"
-            className="block h-[100px] w-full rounded-[8px] bg-[var(--bg-surface-alt)] object-cover md:h-[190px]"
+            className={`block w-full rounded-[8px] bg-[var(--bg-surface-alt)] object-cover md:h-[190px] ${
+              i === 0 && real.length % 2 === 1 ? 'max-md:col-span-2 max-md:aspect-[16/9]' : 'max-md:h-[100px]'
+            }`}
           />
         ))}
       </div>
