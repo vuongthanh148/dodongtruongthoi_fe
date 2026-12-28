@@ -4,3 +4,8 @@ export function shortTitle(title: string): string {
   const rest = title.replace(/^\s*tranh\s+đồng\s+/i, '').trim()
   return rest || title.trim()
 }
+
+/** For display only: the last two words stay on one line, so a wrapped name never ends in a single word. */
+export function keepLastWords(title: string): string {
+  return title.replace(/ (?=[^ ]+$)/, '\u00a0')
+}

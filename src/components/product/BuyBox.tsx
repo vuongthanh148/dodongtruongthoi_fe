@@ -1,5 +1,6 @@
 'use client'
 
+import { keepLastWords } from '@/lib/short-title'
 import { useEffect, useRef } from 'react'
 import { IconHeart, IconStar } from '@/components/icons'
 import { OptionGroup, SwatchGroup } from '@/components/product/OptionGroup'
@@ -79,7 +80,7 @@ export function BuyBox({
     <div ref={boxRef} className="dd-card-md flex min-w-0 flex-col gap-3 md:gap-[18px] md:p-6 lg:sticky lg:top-[min(113px,calc(100vh-var(--box-h,960px)-16px))] lg:self-start">
       <div>
         <div className="relative min-h-11 pr-[104px]">
-          <h1 className="m-0 text-[20px] font-semibold leading-[26px] md:text-[22px] md:leading-[28px]">{product.title}</h1>
+          <h1 className="m-0 text-[20px] font-semibold leading-[26px] md:text-[22px] md:leading-[28px]">{keepLastWords(product.title)}</h1>
           <div className="absolute top-0 right-0 flex gap-2">
             <button
               type="button"

@@ -11,8 +11,9 @@ import { cloudinaryWidth } from '@/lib/image'
 import { scrollBehavior } from '@/lib/motion'
 import type { ProductImage } from '@/lib/types'
 
-// Phone slide is 295px; from md the slide is the column (container minus 24px padding each side); from lg minus the 440px buy box and 40px gap (container max 1344px, 32px padding each side).
+// Phone slide is 295px so the next photo peeks in; a single photo takes the full width (see SINGLE_SIZES). From md the slide is the column (container minus 24px padding each side); from lg minus the 440px buy box and 40px gap (container max 1344px, 32px padding each side).
 const MAIN_SIZES = '(min-width: 1024px) min(calc(100vw - 544px), 800px), (min-width: 768px) calc(100vw - 48px), 295px'
+const SINGLE_SIZES = MAIN_SIZES.replace('295px', 'calc(100vw - 32px)')
 
 const cloudinaryLoader = ({ src, width }: { src: string; width: number }) => cloudinaryWidth(src, width)
 
@@ -100,7 +101,7 @@ export function ProductGallery({ title, images, attrs, cameraHref }: ProductGall
           images.map((image, index) => (
             <div
               key={image.id}
-              className="aspect-[295/175] flex-[0_0_295px] snap-start overflow-hidden rounded-[8px] bg-[var(--bg-surface-sunk)] [scroll-snap-stop:always] md:aspect-[16/9.5] md:flex-[0_0_100%]"
+              className={`${images.length > 1 ? 'aspect-[295/175] flex-[0_0_295px]' : 'aspect-[19/10] flex-[0_0_100%]'} snap-start overflow-hidden rounded-[8px] bg-[var(--bg-surface-sunk)] [scroll-snap-stop:always] md:aspect-[16/9.5] md:flex-[0_0_100%]`}
             >
               <ZoomImage src={image.url} alt={productImageAlt(title, index, images.length)}>
                 <Image
@@ -109,7 +110,7 @@ export function ProductGallery({ title, images, attrs, cameraHref }: ProductGall
                   width={1200}
                   height={722}
                   loader={cloudinaryLoader}
-                  sizes={MAIN_SIZES}
+                  sizes={images.length > 1 ? MAIN_SIZES : SINGLE_SIZES}
                   priority={index === 0}
                   loading={index === 0 ? 'eager' : 'lazy'}
                   className="h-full w-full object-contain"
