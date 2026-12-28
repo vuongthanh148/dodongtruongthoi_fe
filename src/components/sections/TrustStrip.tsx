@@ -32,9 +32,9 @@ function TrustItems({ className }: { className: string }) {
   )
 }
 
-/** Phones only: two by two on the columns of the painting grid above it. */
+/** Phones only: a full row of the painting grid, right under the first two paintings, on the same two columns. */
 export function PhoneTrust() {
-  return <TrustItems className="mt-3.5 grid grid-cols-2 gap-x-3 text-[14px] leading-[22px] min-[390px]:text-[15px] md:hidden" />
+  return <TrustItems className="col-span-2 grid grid-cols-2 gap-x-3 text-[14px] leading-[22px] min-[390px]:text-[15px] md:hidden" />
 }
 
 export function TrustStrip() {
@@ -42,7 +42,7 @@ export function TrustStrip() {
   const line = art ? 'var(--border-gold)' : 'var(--border)'
   return (
     <>
-      {/* Tablet: one centred line. Phones show the same four points under the paintings (PhoneTrust). */}
+      {/* Tablet: one centred line. Phones show the same four points under the first two paintings (PhoneTrust). */}
       <Container className="mt-5 hidden md:block lg:hidden">
         <TrustItems className="flex justify-center gap-x-8 gap-y-1 text-[15px] leading-6" />
       </Container>

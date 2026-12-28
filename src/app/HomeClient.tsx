@@ -42,7 +42,7 @@ interface HomeClientProps {
 // Home order. lg and up: hero + side tiles, trust box, occasion tiles, campaigns (only when live), paintings, size
 // picker (phase 3), customer photos, craft process, guides. Tablet: hero, trust line, campaigns, paintings, occasion
 // list, size picker, customer photos, craft, guides. Phone: the same, with the trust points
-// under the paintings (inside FeaturedProductsSection). The occasions render in both spots and CSS shows one.
+// under the first two paintings (inside FeaturedProductsSection). The occasions render in both spots and CSS shows one.
 export default function HomeClient({
   initialProducts,
   initialBanners,
