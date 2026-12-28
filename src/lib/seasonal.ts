@@ -34,12 +34,12 @@ export interface SeasonalArt {
   id: SeasonalId
   glyph: Glyph
   dir: string
-  /** Clean banner backgrounds behind the CMS banner photo (desktop, mobile). */
+  /** Clean backgrounds. desktop: behind the tablet home banner and the strip above the footer. */
   hero: { desktop: string; mobile: string }
-  /** Width reserved on the banner's right for the branch (lg, md; phones have no branch). The CMS photo stays clear of it. */
-  heroReserve: { lg: number; md: number }
-  heroBranch: { lg: OrnItem; md: OrnItem }
-  heroLights?: { lg: LightsSpec; md: LightsSpec }
+  /** Width reserved on the tablet banner's right for the branch. The CMS photo stays clear of it. */
+  heroReserve: number
+  heroBranch: OrnItem
+  heroLights?: LightsSpec
   /** First side tile decor (hidden on phones). */
   sideDecor: string
   /** Page gutter (desktop >= 1424px). side = which gutter; top = px from page top. */
@@ -72,11 +72,8 @@ export const SEASONAL: Record<SeasonalId, SeasonalArt> = {
     glyph: 'blossom',
     dir: T,
     hero: { desktop: T + 'hero-d.webp', mobile: T + 'hero-m.webp' },
-    heroReserve: { lg: 180, md: 130 },
-    heroBranch: {
-      lg: { src: T + 'dao-hero.webp', h: 258, right: 0, bottom: -4 },
-      md: { src: T + 'dao-hero.webp', h: 188, right: 0, bottom: -4 },
-    },
+    heroReserve: 130,
+    heroBranch: { src: T + 'dao-hero.webp', h: 188, right: 0, bottom: -4 },
     sideDecor: T + 'li-xi-quat.webp',
     gutter: [
       { src: T + 'den-long.webp', h: 92, top: 44, side: 'left' },
@@ -130,15 +127,9 @@ export const SEASONAL: Record<SeasonalId, SeasonalArt> = {
     glyph: 'holly',
     dir: C,
     hero: { desktop: C + 'hero-d.webp', mobile: C + 'hero-m.webp' },
-    heroReserve: { lg: 180, md: 136 },
-    heroBranch: {
-      lg: { src: C + 'thong-hero.webp', h: 160, right: 10, bottom: 8 },
-      md: { src: C + 'thong-hero.webp', h: 124, right: 6, bottom: 6 },
-    },
-    heroLights: {
-      lg: { top: 7, left: 7, right: 7, height: 22 },
-      md: { top: 6, left: 6, right: 6, height: 18 },
-    },
+    heroReserve: 136,
+    heroBranch: { src: C + 'thong-hero.webp', h: 124, right: 6, bottom: 6 },
+    heroLights: { top: 6, left: 6, right: 6, height: 18 },
     sideDecor: C + 'qua.webp',
     gutter: [
       { src: C + 'chau-treo.webp', h: 252, top: 44, side: 'left' },

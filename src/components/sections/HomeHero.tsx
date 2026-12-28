@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { IconChevron } from '@/components/icons'
 import { Container } from '@/components/layout/Container'
+import { DeskBanner } from '@/components/sections/DeskBanner'
 import { PhoneBanner } from '@/components/sections/PhoneBanner'
 import { HeroOrnaments } from '@/components/theme/seasonal/HeroOrnaments'
 import { Orn } from '@/components/theme/seasonal/Orn'
@@ -15,7 +16,7 @@ import { bannerLink, usePortrait } from '@/lib/banner'
 import { imgUrl } from '@/lib/image'
 import type { Banner } from '@/lib/storefront-api'
 
-const HEIGHT = 'h-[260px] lg:h-[320px]'
+const HEIGHT = 'h-[260px]'
 
 // A line never starts with the dash of "A - B": the dash stays with the word before it.
 const keepDash = (title: string) => title.replace(/ ([-–—]) /g, '\u00a0$1 ')
@@ -40,7 +41,7 @@ function BannerPhoto({ url, framed }: { url: string; framed?: boolean }) {
   )
 }
 
-// Tablet and up. Phones have their own card (PhoneBanner).
+// Tablets only (768 to 1023px). Phones and desktops have their own cards (PhoneBanner, DeskBanner).
 function BannerSlides({ banners }: { banners: Banner[] }) {
   const art = useSeasonal()
   const [index, setIndex] = useState(0)
@@ -55,9 +56,8 @@ function BannerSlides({ banners }: { banners: Banner[] }) {
         art
           ? ({
               '--hero-d': `url(${art.hero.desktop})`,
-              '--hr-lg': `${art.heroReserve.lg}px`,
-              '--hr-md': `${art.heroReserve.md}px`,
-              ...(art.heroLights ? { '--ht-lg': `${art.heroLights.lg.top + art.heroLights.lg.height + 2}px`, '--ht-md': `${art.heroLights.md.top + art.heroLights.md.height + 2}px` } : null),
+              '--hr': `${art.heroReserve}px`,
+              ...(art.heroLights ? { '--ht': `${art.heroLights.top + art.heroLights.height + 2}px` } : null),
             } as React.CSSProperties)
           : undefined
       }
@@ -101,7 +101,7 @@ function BannerSlides({ banners }: { banners: Banner[] }) {
               <div className="absolute inset-0 bg-gradient-to-r from-[rgba(20,14,9,0.86)] via-[rgba(20,14,9,0.45)] to-transparent" />
               <div className="relative flex h-full max-w-[420px] flex-col items-start justify-center gap-2 px-4 md:gap-3 md:px-7">
                 {banner.title && (
-                  <div className="font-heading text-[17px] font-semibold leading-tight md:text-[28px] lg:text-[34px]">{banner.title}</div>
+                  <div className="font-heading text-[28px] font-semibold leading-tight">{banner.title}</div>
                 )}
                 {banner.subtitle && <p className="m-0 line-clamp-3 text-[13px] leading-normal md:text-[14px]">{banner.subtitle}</p>}
                 {link && (
@@ -174,9 +174,10 @@ export function HomeHero({ banners }: { banners: Banner[] }) {
         <div className="min-w-0">
           <h1 className="sr-only">Tranh đồng Đại Bái · Đồ Đồng Trường Thơi</h1>
           <PhoneBanner banners={banners} className="md:hidden" />
-          <div className="max-md:hidden">
+          <div className="hidden md:block lg:hidden">
             <BannerSlides banners={banners} />
           </div>
+          <DeskBanner banners={banners} className="max-lg:hidden" />
         </div>
         <HomeSideTiles className="hidden lg:grid lg:grid-cols-1 lg:grid-rows-2 lg:gap-4" />
       </div>

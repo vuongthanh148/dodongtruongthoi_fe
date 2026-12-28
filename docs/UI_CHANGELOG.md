@@ -3,6 +3,20 @@
 What changed in the look and layout of the storefront (dodong.store), why, and how to undo it. Newest first.
 Speed work has its own log: `PERFORMANCE_CHANGELOG.md`.
 
+## Desktop home banner, direction G (28 Dec 2026) - approved by the owner
+
+- From 1024px, all themes: a 320px cream card (`components/sections/DeskBanner.tsx`, `.desk-banner` in `globals.css`), values
+  copied from the design file `banner-desk.jsx`, direction G. Dark-red headline, subtitle, solid "Xem ngay" button, thin
+  marks with two small arrows; the CMS photo on the right with a soft shadow; at Tết, the gold peach blossom at
+  20% behind.
+- Side tiles, trust box and occasion tiles: unchanged. Phones: unchanged. Tablets keep the red banner.
+- "Xem ngay" did nothing when clicked with a mouse, on tablet and desktop: the carousel took the click. Fixed.
+- The old desktop settings of the red banner (branch, lights, sizes) are removed; its branch now loads on tablets only.
+- Not as in the design file: its sample photo is a cut-out of the frame. The CMS photo is a portrait shop photo with a
+  person beside the painting and a printed caption above it, so it keeps the framing used on phones.
+
+**Undo:** revert the merge (this also brings the click fault back).
+
 ## Phone home banner, direction D (28 Dec 2026) - PR #25 and #26, live
 
 **Why:** the red banner filled most of the first phone screen, so the first prices sat below it.
