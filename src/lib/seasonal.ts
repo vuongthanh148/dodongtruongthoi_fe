@@ -40,7 +40,7 @@ export interface SeasonalArt {
   heroReserve: { lg: number; md: number }
   heroBranch: { lg: OrnItem; md: OrnItem }
   heroLights?: { lg: LightsSpec; md: LightsSpec }
-  /** Side tile "Khắc tên, khắc logo" decor (hidden on phones). */
+  /** First side tile decor (hidden on phones). */
   sideDecor: string
   /** Page gutter (desktop >= 1424px). side = which gutter; top = px from page top. */
   gutter: Array<{ src: string; h: number; top: number; side: 'left' | 'right' }>

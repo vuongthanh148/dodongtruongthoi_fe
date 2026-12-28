@@ -8,8 +8,6 @@ Done on 22/12/2026 in `dodongtruongthoi_be`, branch `feat/cms-fields`: `customer
 
 - **Suggested size per wall width.** The limits (2.6 m, 3.4 m) are fixed and tested in `lib/room-fit.ts`.
 - **Workshop video.** There is no video yet, and the home page has no block for it.
-- **"Khắc tên, khắc logo" for the whole site.** This is `SHOW_ENGRAVE` in `lib/features.ts`, read by static texts and
-  SEO data at build time. Changing it takes a deploy.
 
 ## Settings key added by the frontend
 

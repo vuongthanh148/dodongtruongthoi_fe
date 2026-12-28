@@ -10,16 +10,18 @@ interface ProductStoryProps {
   description: string
   meaning: string
   places: string[]
-  /** 'Đọc bài' link (Cội Nguồn only). */
+  /** 'Đọc bài' link, for paintings with a related guide. */
   articleHref?: string
-  /** Long server-rendered text (Cội Nguồn only), folded under the description. */
+  /** Long server-rendered text (lib/product-seo.ts), folded under the description. */
   seoContent?: React.ReactNode
+  /** Painting name in the fold label. */
+  seoName?: string
 }
 
 const LEAD = 'm-0 text-[16px] md:text-[17px] leading-[26px] md:leading-[29px] text-[var(--text-primary)]'
 
 // "Mô tả sản phẩm": the lead, then the meaning of each image. Only data, so it renders on the server.
-export function ProductStoryBlock({ title, story, description, meaning, places, articleHref, seoContent }: ProductStoryProps) {
+export function ProductStoryBlock({ title, story, description, meaning, places, articleHref, seoContent, seoName }: ProductStoryProps) {
   const pictures = story ? story.parts.every((p) => p.picture) : false
   return (
     <section>
@@ -78,7 +80,7 @@ export function ProductStoryBlock({ title, story, description, meaning, places, 
       {seoContent ? (
         <details className="mt-6 rounded-[8px] border border-[var(--border)] bg-[var(--bg-card)]">
           <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 px-3 text-body font-semibold text-[var(--accent)]">
-            Xem thêm về tranh Cội Nguồn
+            Xem thêm về tranh {seoName}
             <span aria-hidden="true">+</span>
           </summary>
           <div className="px-3 pt-1 pb-4">{seoContent}</div>

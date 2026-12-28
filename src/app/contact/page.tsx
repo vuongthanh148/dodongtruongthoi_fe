@@ -8,7 +8,6 @@ import { ContentPageShell } from '@/components/content/ContentPageShell'
 import { MapEmbed } from '@/components/ui/MapEmbed'
 import { CONTACT_COPY, CONTENT_PAGE_META } from '@/lib/content-data'
 import { HOTLINE, HOTLINE_TEL, LEGAL_ENTITY, SHOP_EMAIL, SOCIAL_LINKS, STORES } from '@/lib/constants'
-import { SHOW_ENGRAVE } from '@/lib/features'
 import { formatPhone } from '@/lib/format'
 import { submitContactMessage } from '@/lib/storefront-api'
 
@@ -67,7 +66,7 @@ export default function ContactPage() {
   // Phone, Zalo, showroom, Cơ sở 2 (the design). On phones the first two are the big buttons above, so the list starts at the showroom.
   const cards = [
     { k: 'Gọi điện', v: hotline, d: '', cta: 'Gọi ngay', href: HOTLINE_TEL, phoneHidden: true },
-    { k: 'Zalo', v: hotline, d: SHOW_ENGRAVE ? 'Hoặc chữ cần khắc.' : 'Gửi ảnh tường để được tư vấn.', cta: 'Nhắn Zalo', href: SOCIAL_LINKS.zalo, phoneHidden: true },
+    { k: 'Zalo', v: hotline, d: 'Gửi ảnh tường để được tư vấn.', cta: 'Nhắn Zalo', href: SOCIAL_LINKS.zalo, phoneHidden: true },
     { k: 'Showroom', v: 'Làng Đại Bái', d: 'Gia Bình, Bắc Ninh. Mở 24/24.', cta: 'Gọi showroom', href: HOTLINE_TEL, phoneHidden: false },
     { k: 'Cơ sở 2', v: 'Thượng Vũ', d: 'An Bình, Thuận Thành, Bắc Ninh.', cta: 'Chỉ đường', href: store.mapUrl, phoneHidden: false },
   ]

@@ -113,8 +113,7 @@ export const CHOOSE_COI_NGUON_POST: BlogPost = {
           "Chỉ hỏi giá mà không hỏi khổ và khung. Cùng một mẫu, khổ 90x170 và khổ 127x237 giá đã khác nhau nhiều. Báo giá không kèm kích thước và loại khung thì không so được.",
           "Chọn khổ quá lớn so với tường. Tranh đẹp mà treo chật thì mất hết vẻ đẹp. Đo tường trước, chọn khổ sau.",
           "Quên hỏi bảo hành và cách giao hàng. Tranh đồng nặng, khung gỗ dễ trầy xước khi vận chuyển. Nên chọn nơi giao tận nhà, cho kiểm tra trước khi thanh toán, và có bảo hành rõ ràng cho khung và tấm đồng.",
-          "Mua tặng bố mẹ mà không nghĩ đến việc treo. Người già ở quê thường không tự khoan tường treo tranh nặng được. Nếu mua tặng, anh chị nên hỏi trước nhà mình treo ở mảng tường nào, có ai treo giúp không, hoặc nhờ bên bán hướng dẫn cách treo an toàn.",
-          "Không hỏi chuyện khắc tên. Nhiều khách đặt tranh tặng tân gia, tặng bố mẹ, muốn khắc tên hoặc lời chúc lên tranh cho riêng. Việc này làm được, nhưng cần dặn trước khi tranh hoàn thiện. Tại Đồ Đồng Trường Thơi, bên em nhận khắc tên và logo theo yêu cầu."
+          "Mua tặng bố mẹ mà không nghĩ đến việc treo. Người già ở quê thường không tự khoan tường treo tranh nặng được. Nếu mua tặng, anh chị nên hỏi trước nhà mình treo ở mảng tường nào, có ai treo giúp không, hoặc nhờ bên bán hướng dẫn cách treo an toàn."
         ],
         "links": [
           {
@@ -142,6 +141,10 @@ export const CHOOSE_COI_NGUON_POST: BlogPost = {
         "heading": "Xem tranh và được tư vấn kích thước",
         "paragraphs": [
           "Anh chị xem mẫu, giá từng khổ và đặt tranh tại trang [Tranh Đồng Cội Nguồn Quê Hương](/products/coi-nguon-que-huong) của Đồ Đồng Trường Thơi. Chưa chắc khổ nào hợp với tường nhà mình, anh chị chụp ảnh mảng tường gửi qua Zalo 0912.015.596, bên em nhìn giúp và báo giá cụ thể theo kích thước, màu đồng và loại khung anh chị chọn."
+        ],
+        "links": [
+          { "href": "/products/ma-dao-thanh-cong", "label": "Tranh đồng Mã Đáo Thành Công" },
+          { "href": "/products/chim-cong", "label": "Tranh đồng Ngọc Đường Phú Quý" }
         ]
       }
     ],
@@ -169,7 +172,7 @@ export const CHOOSE_COI_NGUON_POST: BlogPost = {
     },
     {
       "q": "Mua tặng bố mẹ ở quê, giao hàng thế nào?",
-      "a": "Giao miễn phí toàn quốc 3 đến 7 ngày, bố mẹ nhận tranh được kiểm tra trước khi thanh toán. Anh chị ở xa có thể khắc tên con cháu lên tranh, bên em làm theo nội dung anh chị gửi."
+      "a": "Giao miễn phí toàn quốc 3 đến 7 ngày, bố mẹ nhận tranh được kiểm tra trước khi thanh toán."
     },
     {
       "q": "Tranh treo lâu có bị xỉn màu không?",

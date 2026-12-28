@@ -4,14 +4,13 @@ import { Container } from '@/components/layout/Container'
 import { SeasonGlyph } from '@/components/theme/seasonal/Glyphs'
 import { useSeasonal } from '@/components/theme/seasonal/useSeasonal'
 import { DELIVERY_FREE_SHORT } from '@/lib/delivery'
-import { SHOW_ENGRAVE } from '@/lib/features'
 
 // lg and up: one box of four cells.
 const ITEMS = [
   DELIVERY_FREE_SHORT,
   'Kiểm tra hàng trước khi thanh toán',
   'Bảo hành khung 10 năm, đồng trọn đời',
-  SHOW_ENGRAVE ? 'Khắc tên, khắc logo theo yêu cầu' : 'Chạm thủ công tại Đại Bái',
+  'Chạm thủ công tại Đại Bái',
 ]
 
 // Below lg: plain short text. The first item differs from the prototype on purpose ("Miễn phí giao hàng").

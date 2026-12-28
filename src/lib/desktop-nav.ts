@@ -1,5 +1,3 @@
-import { SHOW_ENGRAVE } from './features.ts'
-
 export interface DeskNavLink {
   id: string
   name: string
@@ -44,16 +42,4 @@ export const MEGA_MENU_GROUPS: MegaMenuGroup[] = [
       { label: 'Ngọc Đường Phú Quý nền đen', href: '/products/ngoc-duong-phu-quy' },
     ],
   },
-  // Only engraving lives in this group, so it goes away with the flag.
-  ...(SHOW_ENGRAVE
-    ? [
-      {
-        title: 'Quà tặng',
-        allLabel: 'Nhờ tư vấn quà tặng',
-        allHref: '/contact',
-        items: [{ label: 'Khắc tên, khắc logo theo yêu cầu', href: '/contact' }],
-        note: 'Quà tân gia, quà biếu bố mẹ, quà doanh nghiệp',
-      },
-      ]
-    : []),
 ]

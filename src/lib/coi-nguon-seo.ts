@@ -1,8 +1,10 @@
 // Generated verbatim from the approved SEO text. Do not reword.
-// The engraving paragraph and FAQ stay below; SHOW_ENGRAVE (lib/features.ts) filters them out at export.
-import { SHOW_ENGRAVE } from './features.ts'
+// 28 Dec 2026: the paragraph and question about names and logos on the painting were removed (not offered).
+import type { ProductSeo } from '@/lib/product-seo'
 
-const RAW = {
+export const COI_NGUON_SEO: ProductSeo = {
+  "shortName": "Cội Nguồn",
+  "updated": "2026-12-28",
   "seoTitle": "Tranh Đồng Cội Nguồn Quê Hương Chạm Tay Đại Bái, Giá Từ 5 Triệu | Đồ Đồng Trường Thơi",
   "metaDescription": "Tranh đồng Cội Nguồn Quê Hương chạm tay tại làng nghề Đại Bái, khung gỗ sồi, giá từ 5 triệu. Bảo hành khung gỗ 10 năm, tấm nền đồng trọn đời, giao miễn phí toàn quốc 3 đến 7 ngày, kiểm tra trước khi thanh toán. Tư vấn qua Zalo 0912.015.596.",
   "h1": "Tranh Đồng Cội Nguồn Quê Hương",
@@ -166,10 +168,6 @@ const RAW = {
         {
           "type": "p",
           "text": "Khung sồi là lựa chọn phổ biến, vân gỗ rõ, màu sáng, hợp với đồng vàng. Khung hương đá và khung lim nặng tay hơn, màu trầm, giá cao hơn khung sồi. Cả ba loại khung đều được bảo hành 10 năm."
-        },
-        {
-          "type": "p",
-          "text": "Bên em có nhận khắc tên hoặc logo lên tranh theo yêu cầu, thường khách đặt tặng bố mẹ, tặng tân gia hoặc tặng đối tác hay dùng chi tiết này. Anh chị muốn khắc chữ gì cứ nhắn trước khi bên em làm."
         }
       ]
     },
@@ -218,10 +216,6 @@ const RAW = {
       "a": "Cả hai đều được, tùy nếp nhà mình. Nhiều gia đình treo ở phòng khách để khách đến chơi cùng ngắm, cũng có nhà treo gần bàn thờ gia tiên vì ý nghĩa nhớ về cội nguồn. Anh chị thấy chỗ nào trong nhà ấm cúng nhất thì treo ở đó."
     },
     {
-      "q": "Có khắc tên lên tranh để tặng bố mẹ được không?",
-      "a": "Được. Bên em nhận khắc tên hoặc logo lên tranh. Khách ở xa hay khắc tên con cháu kèm lời chúc rồi gửi về quê tặng bố mẹ. Anh chị nhắn nội dung muốn khắc, bên em làm theo."
-    },
-    {
       "q": "Nhận tranh có được kiểm tra trước khi trả tiền không?",
       "a": "Có. Anh chị kiểm tra tranh tận mắt, đúng mẫu, đúng kích thước, khung gỗ nguyên vẹn rồi mới thanh toán."
     },
@@ -234,19 +228,4 @@ const RAW = {
       "a": "Cả hai đều là tấm đồng chạm tay, cùng chế độ bảo hành trọn đời cho tấm nền. Khác nhau chủ yếu ở màu sắc và giá. Anh chị chọn theo màu nội thất trong nhà là hợp nhất."
     }
   ]
-} as const
-
-const mentionsEngraving = (text: string) => /khắc (tên|logo)|khắc chữ|nhận khắc/i.test(text)
-
-function withoutEngraving(seo: typeof RAW): typeof RAW {
-  return {
-    ...seo,
-    sections: seo.sections.map((section) => ({
-      ...section,
-      blocks: section.blocks.filter((block) => !('text' in block && mentionsEngraving(String(block.text)))),
-    })),
-    faq: seo.faq.filter((item) => !mentionsEngraving(item.q)),
-  } as unknown as typeof RAW
 }
-
-export const COI_NGUON_SEO: typeof RAW = SHOW_ENGRAVE ? RAW : withoutEngraving(RAW)

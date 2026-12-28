@@ -1,8 +1,9 @@
 import Link from 'next/link'
 import { SOCIAL_LINKS } from '@/lib/constants'
-import { COI_NGUON_SEO } from '@/lib/coi-nguon-seo'
+import type { ProductSeoEntry } from '@/lib/product-seo'
 
-const bodyCls = 'm-0 max-w-[640px] text-[15px] leading-[1.75] text-[var(--text-primary)] md:text-[16px]'
+// whitespace-pre-line: a "\n" in the text (poem, price list) is a line break.
+const bodyCls = 'm-0 whitespace-pre-line max-w-[640px] text-[15px] leading-[1.75] text-[var(--text-primary)] md:text-[16px]'
 const h2Cls = 'm-0 text-[17px] md:text-[22px]'
 const h2Style = { fontFamily: 'var(--font-body)', fontWeight: 600, lineHeight: 1.3, color: 'var(--text-primary)' } as const
 const linkStyle = { color: 'var(--accent)', textDecoration: 'underline' } as const
@@ -24,9 +25,9 @@ function withLink(text: string, phrase: string, link: React.ReactNode): React.Re
 const CRAFT = 'làng nghề Đại Bái'
 const ZALO = 'Zalo 0912.015.596'
 
-// Server-rendered SEO copy for the Cội Nguồn Quê Hương product page ("Mô tả" tab).
-export function CoiNguonSeoContent() {
-  const { lead, sections, faq } = COI_NGUON_SEO
+// Server-rendered approved text of one painting (lib/product-seo.ts), folded under its description.
+export function ProductSeoContent({ seo, links }: Pick<ProductSeoEntry, 'seo' | 'links'>) {
+  const { lead, sections, faq } = seo
   const craftIndex = lead.findIndex((para) => para.includes(CRAFT))
   return (
     <div className="flex flex-col gap-4">
@@ -78,9 +79,9 @@ export function CoiNguonSeoContent() {
         ))}
       </section>
       <ul className="m-0 flex flex-col gap-2 p-0 pl-5 text-[15px] md:text-[16px]">
-        <li><Link href="/guides/how-to-choose-coi-nguon" style={{ ...linkStyle, fontWeight: 600 }}>cách chọn tranh đồng Cội Nguồn Quê Hương</Link></li>
-        <li><Link href="/products/vinh-quy-bai-to" style={{ ...linkStyle, fontWeight: 600 }}>Vinh Quy Bái Tổ</Link></li>
-        <li><Link href="/products/ngoc-duong-phu-quy" style={{ ...linkStyle, fontWeight: 600 }}>Ngọc Đường Phú Quý nền đen</Link></li>
+        {links.map((link) => (
+          <li key={link.href}><Link href={link.href} style={{ ...linkStyle, fontWeight: 600 }}>{link.label}</Link></li>
+        ))}
       </ul>
     </div>
   )

@@ -1,16 +1,13 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { SITE_NAME, SITE_URL } from '@/lib/constants'
-import { CoiNguonSeoContent } from '@/components/product/CoiNguonSeoContent'
-import { MEANING_OF_COI_NGUON_POST } from '@/lib/blog-meaning-of-coi-nguon'
-import { COI_NGUON_SEO } from '@/lib/coi-nguon-seo'
+import { ProductSeoContent } from '@/components/product/ProductSeoContent'
 import { OPTION_KEY } from '@/lib/pdp-options'
 import { pdpFaq, uniqueFaq } from '@/lib/pdp-faq'
+import { PRODUCT_SEO } from '@/lib/product-seo'
 import { JsonLd, breadcrumbJsonLd, faqJsonLd } from '@/lib/seo'
 import { fetchProductList, loadProductPage } from '@/lib/product-list'
 import { ProductDetailClient } from './ProductDetailClient'
-
-const COI_NGUON_ID = 'coi-nguon-que-huong'
 
 // Build the known paintings ahead; new ones are made on first visit. An empty list (backend asleep) still builds.
 export async function generateStaticParams() {
@@ -27,14 +24,15 @@ export async function generateMetadata({
   if (!product) return {}
 
   const image = product.images[0]?.url
-  if (id === COI_NGUON_ID) {
+  const seo = PRODUCT_SEO[id]?.seo
+  if (seo) {
     return {
-      title: COI_NGUON_SEO.seoTitle,
-      description: COI_NGUON_SEO.metaDescription,
+      title: seo.seoTitle,
+      description: seo.metaDescription,
       alternates: { canonical: `${SITE_URL}/products/${id}` },
       openGraph: {
-        title: COI_NGUON_SEO.seoTitle,
-        description: COI_NGUON_SEO.metaDescription,
+        title: seo.seoTitle,
+        description: seo.metaDescription,
         images: image ? [{ url: image }] : undefined,
       },
     }
@@ -60,10 +58,11 @@ export default async function ProductDetailPage({
   const product = await loadProductPage(id)
   if (!product) notFound()
 
+  const entry = PRODUCT_SEO[id]
   const price = product.discountPrice ?? product.price
   const faq = uniqueFaq(
     pdpFaq(product.variantOptions.some((o) => o.key === OPTION_KEY.grade)),
-    id === COI_NGUON_ID ? [...COI_NGUON_SEO.faq] : []
+    entry ? [...entry.seo.faq] : []
   )
   const productJsonLd = {
     '@context': 'https://schema.org',
@@ -104,13 +103,14 @@ export default async function ProductDetailPage({
           { name: product.title, path: `/products/${id}` },
         ])}
       />
-      {/* One FAQPage with every question visible on the page: the shared list, plus the ones inside the Cội Nguồn text. */}
+      {/* One FAQPage with every question visible on the page: the shared list, plus the ones inside the painting's long text. */}
       <JsonLd data={faqJsonLd(faq)} />
       <ProductDetailClient
         productId={id}
         initialProduct={product}
-        seoContent={id === COI_NGUON_ID ? <CoiNguonSeoContent /> : undefined}
-        articleHref={id === COI_NGUON_ID ? `/guides/${MEANING_OF_COI_NGUON_POST.id}` : undefined}
+        seoContent={entry ? <ProductSeoContent seo={entry.seo} links={entry.links} /> : undefined}
+        seoName={entry?.seo.shortName}
+        articleHref={entry?.articleHref}
       />
     </>
   )

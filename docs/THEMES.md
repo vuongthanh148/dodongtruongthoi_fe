@@ -42,7 +42,7 @@ The occasion tiles (lg and up, all themes) show a 56x42 thumbnail (`OCCASION_THU
 
 **Checkout exception:** theme colours, info bar and footer only (`.dd-page` glow stays, `<Footer strip={false}>`, no `SiteGutter`).
 
-**Homepage only:** hero ornaments, trust-row glyphs, occasion thumbnails, the "Khắc tên" tile decor, the greeting tile, and the Tết firecrackers beside "Ảnh khách hàng" (`<GutterOrnaments anchored />` inside `CustomerPhotosSection`).
+**Homepage only:** hero ornaments, trust-row glyphs, occasion thumbnails, the first side tile decor, the greeting tile, and the Tết firecrackers beside "Ảnh khách hàng" (`<GutterOrnaments anchored />` inside `CustomerPhotosSection`).
 
 Retired for tet/christmas: `TetEdgeDecor`, the old seasonal `ThemeHero` art (`ThemeHero` still serves other themes with a themed banner), falling petals/snow (`ThemeEffects` returns nothing for them; Đồng đêm embers remain). Old files in `public/themes/*` are kept (CMS records may reference them) but unused by code.
 
