@@ -13,7 +13,7 @@ export function HeroOrnaments() {
   const b = art.heroBranch
   const one = (key: 'lg' | 'md', cls: string) => {
     const o = b[key]
-    return <Orn key={key} src={o.src} h={o.h} right={o.right} top={o.top} bottom={o.bottom} eager className={`z-[2] ${cls}`} style={{ objectPosition: 'right bottom' }} />
+    return <Orn key={key} src={o.src} h={o.h} right={o.right} top={o.top} bottom={o.bottom} eager fetchPriority="low" className={`z-[2] ${cls}`} style={{ objectPosition: 'right bottom' }} />
   }
   return (
     <>

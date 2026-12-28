@@ -15,6 +15,7 @@ export function Orn({
   className = '',
   style,
   eager,
+  fetchPriority,
 }: {
   src: string
   w?: number
@@ -26,6 +27,7 @@ export function Orn({
   className?: string
   style?: CSSProperties
   eager?: boolean
+  fetchPriority?: 'low'
 }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
@@ -36,6 +38,7 @@ export function Orn({
       aria-hidden="true"
       draggable={false}
       loading={eager ? 'eager' : 'lazy'}
+      fetchPriority={fetchPriority}
       decoding="async"
       className={`dd-orn absolute ${className}`}
       style={{ width: w, height: h, objectFit: 'contain', left: px(left), right: px(right), top: px(top), bottom: px(bottom), ...style }}
