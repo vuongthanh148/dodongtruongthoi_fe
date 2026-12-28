@@ -33,6 +33,7 @@ export function PhoneBanner({ banners, className = '' }: { banners: Banner[]; cl
       />
       {banners.length > 1 ? (
         // On the same columns as the slide, so the marks sit under the middle of the photo.
+        // The marks are 22px apart, so each tap area is 22px wide and never overlaps its neighbour; the end ones reach 11px out.
         <div className="phone-banner-cols pointer-events-none absolute inset-x-0 bottom-[-14px]">
           <div role="group" aria-label="Chọn ảnh" className="col-start-2 flex justify-center">
             {banners.map((banner, i) => (
@@ -42,7 +43,7 @@ export function PhoneBanner({ banners, className = '' }: { banners: Banner[]; cl
                 aria-label={banner.title ? `Ảnh ${i + 1}: ${banner.title}` : `Ảnh ${i + 1}`}
                 aria-current={i === index}
                 onClick={() => setIndex(i)}
-                className="pointer-events-auto mx-[-11px] grid h-11 w-11 cursor-pointer place-items-center border-0 bg-transparent p-0"
+                className="pointer-events-auto grid h-11 w-[22px] shrink-0 cursor-pointer place-items-center border-0 bg-transparent p-0 first:w-[33px] first:pl-[11px] last:w-[33px] last:pr-[11px]"
               >
                 <span className={`h-0.5 w-4 rounded-[1px] ${i === index ? 'bg-[var(--accent)]' : 'bg-[var(--pb-mark)]'}`} />
               </button>
