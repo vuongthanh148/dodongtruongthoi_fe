@@ -3,7 +3,7 @@
 What changed in the look and layout of the storefront (dodong.store), why, and how to undo it. Newest first.
 Speed work has its own log: `PERFORMANCE_CHANGELOG.md`.
 
-## Phone home banner, direction D (28 Dec 2026) - approved by the owner
+## Phone home banner, direction D (28 Dec 2026) - PR #25 and #26, live
 
 **Why:** the red banner filled most of the first phone screen, so the first prices sat below it.
 
@@ -15,6 +15,8 @@ Speed work has its own log: `PERFORMANCE_CHANGELOG.md`.
 - Portrait shop photos keep the framing that hides the printed caption, also before the photo's shape is known.
 - Swiping a carousel with a finger moved two slides at a time (touch and pointer events both counted). Now one.
 - Phones no longer load the red background picture, and ask for an 828px photo instead of 1400px.
+- Phones fetch the first banner photo before the painting cards; the branch beside the tablet and desktop banner is fetched
+  last (it was fetched first, on phones too).
 - Tablet and desktop: unchanged.
 
 **Undo:** revert the merge.

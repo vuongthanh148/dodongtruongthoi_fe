@@ -2,15 +2,22 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
+import { preload } from 'react-dom'
 import { Carousel } from '@/components/ui/Carousel'
 import { bannerLink, usePortrait } from '@/lib/banner'
 import { imgUrl } from '@/lib/image'
 import type { Banner } from '@/lib/storefront-api'
 
+// Sharp up to a 430px phone at 3x, with the portrait framing's 118%.
+const photoUrl = (url: string) => imgUrl(url, { w: 828 })
+
 // Home banner below 768px (design direction D, 28/12/2026): a cream card with the headline and link on the left and the
 // CMS photo hung on the right. Fixed height, so nothing moves while the photo loads. Colours: .phone-banner in globals.css.
 export function PhoneBanner({ banners, className = '' }: { banners: Banner[]; className?: string }) {
   const [index, setIndex] = useState(0)
+  // The photo is a CSS background, which browsers find late: on phones, fetch the first one ahead of the painting cards.
+  const first = banners[0]?.imageUrl
+  if (first) preload(photoUrl(first), { as: 'image', fetchPriority: 'high', media: '(max-width: 767.98px)' })
   return (
     <div className={`phone-banner relative h-[140px] overflow-hidden rounded-[10px] border border-[var(--border-gold)] ${className}`}>
       <Carousel
@@ -90,7 +97,7 @@ function Photo({ url }: { url: string }) {
     <div
       aria-hidden="true"
       className={`phone-banner-photo ${portrait ? 'phone-banner-photo-portrait' : ''}`}
-      style={{ backgroundImage: `url(${imgUrl(url, { w: 828 })})` }}
+      style={{ backgroundImage: `url(${photoUrl(url)})` }}
     />
   )
 }
