@@ -12,7 +12,7 @@ import { formatMillions } from '@/lib/pdp-price'
 import { listingCardHref } from '@/lib/listing-params'
 import { ROOM_SIZES } from '@/lib/room-fit'
 import { imgUrl } from '@/lib/image'
-import { shortTitle } from '@/lib/short-title'
+import { keepLastWords, shortTitle } from '@/lib/short-title'
 import { useCampaigns } from '@/lib/use-campaigns'
 import type { Product } from '@/lib/types'
 
@@ -97,7 +97,7 @@ export function ProductCard({ product, onOpen, sizeIndex = null, row = false }: 
         <h3 className={`m-0 font-body font-semibold leading-5 md:text-[16px] md:leading-[22px] ${row ? 'line-clamp-3 text-[15px] md:line-clamp-2' : 'line-clamp-2 text-[14px]'}`}>
           {/* ::after covers the whole card, so the price is tappable too */}
           <Link href={href} onClick={handleClick} className="after:absolute after:inset-0">
-            {shortTitle(product.title)}
+            {keepLastWords(shortTitle(product.title))}
           </Link>
         </h3>
         <div className="mt-0.5 md:mt-1">

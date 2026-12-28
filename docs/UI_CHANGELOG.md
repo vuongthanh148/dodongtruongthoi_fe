@@ -3,6 +3,19 @@
 What changed in the look and layout of the storefront (dodong.store), why, and how to undo it. Newest first.
 Speed work has its own log: `PERFORMANCE_CHANGELOG.md`.
 
+## Single photo fills the phone screen (28 Dec 2026) - branch `fix/single-photo-gallery`, approved by the owner
+
+**Why:** the owner's iPhone showed an empty gap to the right of the photo on Vinh Quy Bái Tổ. Since PR #16 every phone
+photo was 295px wide so the next one peeks in, but six of the seven paintings have only one photo.
+
+- One photo: full width at 19:10 on phones. Several photos: unchanged (295px, the next one peeks in).
+- A wrapped painting name no longer ends in a single word (`keepLastWords` in `lib/short-title.ts`; page title and cards).
+
+**Checked before release:** all seven paintings at 320, 393, 430 and 600px; swipe and zoom; cart test; 163 unit tests.
+Lesson: test the painting page with a one-photo painting too, not only Cội Nguồn.
+
+**Undo:** revert the commit.
+
 ## Hallmark review fixes (28 Dec 2026) - PR #19, approved by the owner
 
 **Why:** the owner asked for a review with the Hallmark skill (its "audit" mode). Two real faults and three small
