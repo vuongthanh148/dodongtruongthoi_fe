@@ -7,6 +7,7 @@ import { ChevronLeft, LogOut, Menu, X } from 'lucide-react'
 import { adminGet } from '@/lib/admin-api'
 import { clearAdminToken } from '@/lib/admin-auth'
 import { ADMIN_COPY } from '@/lib/content-data'
+import { SEO_COPY } from '@/lib/admin-seo'
 import { TIKTOK_LEADS_COPY } from '@/lib/tiktok-leads'
 import { TIKTOK_SYNC_COPY } from '@/lib/tiktok-sync'
 import { DrumMark } from '@/components/icons/DrumMark'
@@ -41,6 +42,7 @@ const navGroups: { label: string | null; items: NavItem[] }[] = [
   {
     label: ADMIN_COPY.navGroups.marketing,
     items: [
+      { href: '/admin/seo', label: SEO_COPY.nav },
       { href: '/admin/home', label: ADMIN_COPY.nav.home },
       { href: '/admin/themes', label: 'Giao diện theo mùa' },
       { href: '/admin/customer-photos', label: ADMIN_COPY.nav.customerPhotos },

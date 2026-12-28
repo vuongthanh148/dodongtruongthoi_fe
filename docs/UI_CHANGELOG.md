@@ -3,6 +3,16 @@
 What changed in the look and layout of the storefront (dodong.store), why, and how to undo it. Newest first.
 Speed work has its own log: `PERFORMANCE_CHANGELOG.md`.
 
+## SEO dashboard in the admin (28 Dec 2026) - design A, approved by the owner
+
+- New admin page `/admin/seo` ("SEO và lượt truy cập", under Tiếp thị): Search Console and GA4 numbers for 7 or 28 days,
+  daily chart, top queries, pages and channels, pages on Google (x of the sitemap's pages) and sitemap status.
+- Until Google access is given, each part shows the steps for the owner instead of numbers.
+- The API reads Google once a day at 06:00; the page never does. Details: `docs/SEO_DASHBOARD.md` in the API repository.
+- Files: `app/admin/seo`, `components/admin/seo`, `lib/admin-seo.ts`. No customer page changed.
+
+**Undo:** revert the merge. The API part can stay; it does nothing without a key.
+
 ## Two painting articles, engraving removed (28 Dec 2026) - PR #22, live
 
 **Why:** the owner approved the search texts for Mã Đáo Thành Công and Ngọc Đường Phú Quý, and the shop does not offer
