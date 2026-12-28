@@ -3,7 +3,16 @@
 What changed in the look and layout of the storefront (dodong.store), why, and how to undo it. Newest first.
 Speed work has its own log: `PERFORMANCE_CHANGELOG.md`.
 
-## Single photo fills the phone screen (28 Dec 2026) - branch `fix/single-photo-gallery`, approved by the owner
+## Customer photo rows on phones (28 Dec 2026) - branch `fix/customer-photo-rows`, approved by the owner
+
+**Why:** the live review after PR #20 found the same kind of gap under "Ảnh khách hàng" on painting pages: two photos per
+row, so one or three photos left half a row empty (Vinh Quy Bái Tổ, Thuận Buồm Xuôi Gió, Ngọc Đường Phú Quý).
+
+- Odd number: the first photo takes a whole row at 16:9. Even number, tablet and desktop: unchanged.
+
+**Undo:** revert the merge.
+
+## Single photo fills the phone screen (28 Dec 2026) - PR #20, live
 
 **Why:** the owner's iPhone showed an empty gap to the right of the photo on Vinh Quy Bái Tổ. Since PR #16 every phone
 photo was 295px wide so the next one peeks in, but six of the seven paintings have only one photo.
