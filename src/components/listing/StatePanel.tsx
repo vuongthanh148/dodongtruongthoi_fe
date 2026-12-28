@@ -2,14 +2,16 @@ import { HOTLINE, HOTLINE_TEL, SOCIAL_LINKS } from '@/lib/constants'
 import { formatPhone } from '@/lib/format'
 import { Skeleton } from '@/components/ui/Skeleton'
 
-// Blank / error panel of the dense design (StatePage, "Blank"): round "?" or "!" mark, title, one line, actions.
+// Blank / error panel of the dense design (StatePage, "Blank"): round "?" or "!" mark (or the given icon), title, one line, actions.
 export function StatePanel({
   tone,
+  icon,
   title,
   text,
   children,
 }: {
   tone?: 'error'
+  icon?: React.ReactNode
   title: string
   text?: string
   children?: React.ReactNode
@@ -23,7 +25,7 @@ export function StatePanel({
         aria-hidden="true"
         className="grid h-11 w-11 place-items-center rounded-full bg-[var(--accent-subtle)] text-[20px] md:text-[22px] font-bold text-[var(--accent)]"
       >
-        {tone === 'error' ? '!' : '?'}
+        {icon ?? (tone === 'error' ? '!' : '?')}
       </span>
       <h2 className="m-0 text-[20px] md:text-[22px] font-semibold leading-[1.35]">{title}</h2>
       {text ? <p className="m-0 max-w-[480px] text-body leading-[1.6] text-[var(--text-secondary)]">{text}</p> : null}

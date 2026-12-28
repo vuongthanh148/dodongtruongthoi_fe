@@ -7,6 +7,7 @@ import { Container } from '@/components/layout/Container'
 import { Footer } from '@/components/layout/Footer'
 import { DeskHeader } from '@/components/layout/Header'
 import { PageHead } from '@/components/layout/PageHead'
+import { PaintingSuggestions } from '@/components/listing/PaintingSuggestions'
 import { TopBar } from '@/components/layout/TopBar'
 import { BottomActionBar } from '@/components/ui/BottomActionBar'
 import { StorageAlert } from '@/components/ui/StorageAlert'
@@ -228,7 +229,8 @@ export default function CartPage() {
       <TopBar />
       <Breadcrumbs items={[{ label: 'Trang chủ', href: '/' }, { label: CART_COPY.title }]} />
       <PageHead title={CART_COPY.title} />
-      <Container>
+      {/* While the stored cart is read, and when it is empty, the footer stays below the first screen so it does not jump. */}
+      <Container className={loaded && items.length > 0 ? '' : 'min-h-[calc(100vh-200px)]'}>
         {!loaded ? null : (
           <div ref={scope} className="contents">
             <StorageAlert failures={storageFails} className="mb-3" />
@@ -303,6 +305,7 @@ export default function CartPage() {
             )}
           </div>
         )}
+        {loaded && items.length === 0 && <PaintingSuggestions />}
       </Container>
 
       <div className="flex-1" />

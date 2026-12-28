@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { IconHeart } from '@/components/icons'
 import { CardSkeletonGrid, PANEL_ACTIONS, StatePanel } from '@/components/listing/StatePanel'
+import { PaintingSuggestions } from '@/components/listing/PaintingSuggestions'
 import { PageHead } from '@/components/layout/PageHead'
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
 import { Footer } from '@/components/layout/Footer'
@@ -190,7 +191,7 @@ export default function SavedPage() {
             </>
           ) : showEmpty ? (
             <div data-flip="empty" data-flip-item="">
-              <StatePanel title="Chưa có sản phẩm đã lưu" text="Bấm hình trái tim để lưu sản phẩm.">
+              <StatePanel icon={<IconHeart size={22} color="currentColor" />} title="Chưa có sản phẩm đã lưu" text="Bấm hình trái tim để lưu sản phẩm.">
                 <div className={PANEL_ACTIONS}>
                   <Link href="/products" className="dd-btn dd-btn-solid">
                     Xem tranh
@@ -221,6 +222,8 @@ export default function SavedPage() {
             </div>
           )}
         </div>
+
+        {showEmpty && <PaintingSuggestions />}
 
         {/* Phone: after the list, full width. md and up: above the list. */}
         {count > 0 && (

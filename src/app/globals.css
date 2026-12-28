@@ -651,19 +651,27 @@ body {
 }
 
 /* Dense storefront: shared states and targets. */
-.paper :focus-visible,
-footer :focus-visible {
-  outline: 3px solid var(--accent);
+/* .dd-page too: the content pages have no .paper. Dark bands (.on-dark) set a gold ring; the accent would vanish there. */
+:is(.paper, .dd-page, footer) :focus-visible {
+  outline: 3px solid var(--focus-ring, var(--accent));
   outline-offset: 2px;
 }
-footer :focus-visible {
-  outline-color: var(--gold);
+.on-dark {
+  --focus-ring: var(--gold);
+}
+/* The banner's scrolling row fills its clipped box: draw the ring inside it. */
+.on-dark .noscroll:focus-visible {
+  outline-offset: -5px;
+}
+/* Floating buttons cross light and dark bands: a light gap inside the ring keeps it visible on both. */
+.focus-float:focus-visible {
+  box-shadow: 0 0 0 2px var(--bg-card);
 }
 /* Search box: the whole field takes the focus ring, not the inner input (its ring was clipped into a bar). */
-.paper .search-field input:focus-visible {
+:is(.paper, .dd-page) .search-field input:focus-visible {
   outline: none;
 }
-.paper .search-field:focus-within {
+:is(.paper, .dd-page) .search-field:focus-within {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
@@ -1161,6 +1169,13 @@ html[data-preview] .dd-gutter-page {
 }
 .dd-range:focus-visible::-moz-range-thumb {
   outline: 3px solid #d6ae63;
+}
+/* On the light shop pages (size picker) the gold ring is too pale; the camera page keeps it. */
+:is(.paper, .dd-page) .dd-range:focus-visible::-webkit-slider-thumb {
+  outline-color: var(--accent);
+}
+:is(.paper, .dd-page) .dd-range:focus-visible::-moz-range-thumb {
+  outline-color: var(--accent);
 }
 /* The picker's painting select draws its own chevron and has no box: override the global select look. */
 select.dd-select-plain {

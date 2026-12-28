@@ -3,6 +3,32 @@
 What changed in the look and layout of the storefront (dodong.store), why, and how to undo it. Newest first.
 Speed work has its own log: `PERFORMANCE_CHANGELOG.md`.
 
+## Hallmark review fixes (28 Dec 2026) - PR #19, approved by the owner
+
+**Why:** the owner asked for a review with the Hallmark skill (its "audit" mode). Two real faults and three small
+improvements came out of it. Its other rules (fewer words per screen, no arrows, bigger gaps) go against the approved
+dense design and were not followed.
+
+| Where | Before | Now |
+|---|---|---|
+| Phone menu | closed, it still held 16 invisible Tab stops; close button without a name | closed = `inert`; open = focus goes in, stays in, Escape closes, focus returns to the menu button |
+| Keyboard outline | dark red on the dark red bar, banner and footer; browser default on content pages | gold on dark bands (`.on-dark`), accent on light, on every shop page |
+| `/craft-village` from 1024px | right 40% empty, two titles of the same size | contents list and the article's painting beside the text; second title is a smaller subtitle. Text unchanged |
+| Empty saved page | "?" mark | heart |
+| Empty cart and saved | one button | also four paintings with the shop's prices (`PaintingSuggestions`) |
+| Empty cart while loading | footer jumped down (0.12 on tablets, 0.14 in a narrow window) | footer stays still (0) |
+| Size slider (home) | pale gold outline on cream | dark red outline |
+
+For a new dark band, add the class `on-dark` so the outline shows.
+
+**Checked before release:** menu on four pages (focus goes in, stays in, Escape and a tap outside close it); outline on
+five pages in all four themes; other main pages the same as the live site at 1440 and 768; no sideways scrolling at 320,
+360 and 390; cart test, 163 unit tests, type check, lint and build pass.
+
+**Not checked:** a real iPhone or Android phone, a screen reader.
+
+**Undo:** revert the merge of PR #19.
+
 ## Phone density (26 Dec 2026) - PR #16, live
 
 **Why:** the owner found the text too big and too little information per screen. Most customers are on phones.

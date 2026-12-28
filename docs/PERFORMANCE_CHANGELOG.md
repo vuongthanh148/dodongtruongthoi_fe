@@ -36,7 +36,7 @@ Same simulated phone on the live site (390×844 at 3x, 10 Mbps, 60 ms delay), me
 
 ## Log
 
-### 27 Dec 2026: italic fonts load only when needed (branch `perf/italic-fonts`)
+### 27 Dec 2026: italic fonts load only when needed (PR #17, live)
 
 - **Why:** after the phone density release (PR #16) the main picture came about 0.07 s later on two pages. Four italic font
   files (about 120 KB) were also loaded first on every page, though only a few notes use italics.
@@ -45,6 +45,8 @@ Same simulated phone on the live site (390×844 at 3x, 10 Mbps, 60 ms delay), me
 - **Result** (same computer, live version against this one, two rounds of 7): first text 0.40 to 0.29 s on home, 0.37 to
   0.28 s on the list, 0.44 to 0.30 s on a painting page; main picture 1.23 to 1.07 s on the list, 0.82 to 0.78 s on a
   painting page, home unchanged. 55 KB less per page.
+- **Live, before and after the release** (medians of 7): first text 0.49 to 0.36 s on home, 0.42 to 0.31 s on the list,
+  0.46 to 0.34 s on a painting page; main picture 0.65 to 0.62, 1.20 to 1.19 and 1.20 to 1.11 s.
 - **Undo:** revert the commit.
 
 ### 24 Dec 2026: API moved from Render to its own server (backend PR #4, `1dc4c70`)
