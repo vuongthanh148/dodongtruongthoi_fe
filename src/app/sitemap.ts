@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 import { SITE_URL } from '@/lib/constants'
 import { BLOG_POSTS } from '@/lib/content-data'
 import { PUBLISHED_POLICIES, policyPath } from '@/lib/policies'
+import { PRODUCT_SEO } from '@/lib/product-seo'
 import { fetchProductList } from '@/lib/product-list'
 import { ddmmyyyyToIso, newestDate } from '@/lib/sitemap-dates'
 import { fetchCategories } from '@/lib/storefront-api'
@@ -42,12 +43,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   })
 
-  const productEntries: MetadataRoute.Sitemap = products.map((product) => ({
-    url: `${SITE_URL}/products/${product.id}`,
-    ...(product.updatedAt ? { lastModified: product.updatedAt } : {}),
-    changeFrequency: 'weekly',
-    priority: 0.8,
-  }))
+  const productEntries: MetadataRoute.Sitemap = products.map((product) => {
+    // The later of the painting's own change and its long text's change.
+    const lastModified = newestDate([product.updatedAt, PRODUCT_SEO[product.id]?.seo.updated])
+    return {
+      url: `${SITE_URL}/products/${product.id}`,
+      ...(lastModified ? { lastModified } : {}),
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    }
+  })
 
   const categoryEntries: MetadataRoute.Sitemap = categories.map((category) => {
     const lastModified = newestDate([

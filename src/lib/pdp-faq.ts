@@ -1,6 +1,5 @@
 import { INSTALL_FAQ_A, INSTALL_FAQ_Q } from '@/lib/delivery'
 import { BUY_FAQ } from '@/lib/faq-common'
-import { SHOW_ENGRAVE } from '@/lib/features'
 
 // "Hỏi đáp" on the product page. Answers copied from the approved design.
 export type PdpFaqKey = 'grades' | 'installation' | 'customSize' | 'realCopper' | 'care'
@@ -55,10 +54,9 @@ const SITE_FAQ = {
     q: 'Hàng bị lỗi khi nhận thì sao?',
     a: 'Xem kỹ trước khi thanh toán. Có vấn đề thì gọi 0912.015.596 hoặc nhắn Zalo, shop hỗ trợ.',
   },
-  engraving: { q: 'Có khắc tên, khắc logo được không?', a: 'Được. Nhắn Zalo nội dung cần khắc trước khi xưởng làm.' },
 } satisfies Record<string, FaqItem>
 
-/** Every question on /faq (FAQ_ALL in the design), in order. Engraving only while SHOW_ENGRAVE is on. */
+/** Every question on /faq (FAQ_ALL in the design), in order. */
 export function siteFaq(): FaqItem[] {
   return [
     ...BUY_FAQ, // delivery, installation, payment, warranty
@@ -67,6 +65,5 @@ export function siteFaq(): FaqItem[] {
     PDP_FAQ.customSize,
     PDP_FAQ.realCopper,
     PDP_FAQ.care,
-    ...(SHOW_ENGRAVE ? [SITE_FAQ.engraving] : []),
   ]
 }

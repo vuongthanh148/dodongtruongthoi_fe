@@ -3,7 +3,23 @@
 What changed in the look and layout of the storefront (dodong.store), why, and how to undo it. Newest first.
 Speed work has its own log: `PERFORMANCE_CHANGELOG.md`.
 
-## Customer photo rows on phones (28 Dec 2026) - branch `fix/customer-photo-rows`, approved by the owner
+## Two painting articles, engraving removed (28 Dec 2026) - PR #22, approved by the owner
+
+**Why:** the owner approved the search texts for Mã Đáo Thành Công and Ngọc Đường Phú Quý, and the shop does not offer
+engraving.
+
+- `/products/ma-dao-thanh-cong` and `/products/chim-cong`: search title, description, article and questions, word for
+  word, folded under "Mô tả sản phẩm" like Cội Nguồn. Data: `lib/ma-dao-seo.ts`, `lib/ngoc-duong-seo.ts`; list of
+  paintings with a text and their links: `lib/product-seo.ts`. `CoiNguonSeoContent` became `ProductSeoContent`.
+- Links both ways: the two pages link to the housewarming and hanging guides; the choosing guide links to three paintings.
+- The set with couplets and LED light (7,5 / 12,5 / 18 triệu) is text only. It is ordered on Zalo, not in the cart.
+- Engraving: the hidden texts and their switch `SHOW_ENGRAVE` are deleted, with the texts still visible in the choosing
+  guide (one paragraph, one answer) and `llms.txt` (two lines). `lib/no-engraving.test.ts` keeps it out.
+- The sitemap date of a painting follows its text (`updated`) when that is newer.
+
+**Undo:** revert the merge.
+
+## Customer photo rows on phones (28 Dec 2026) - PR #21, live
 
 **Why:** the live review after PR #20 found the same kind of gap under "Ảnh khách hàng" on painting pages: two photos per
 row, so one or three photos left half a row empty (Vinh Quy Bái Tổ, Thuận Buồm Xuôi Gió, Ngọc Đường Phú Quý).

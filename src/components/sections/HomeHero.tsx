@@ -8,8 +8,7 @@ import { HeroOrnaments } from '@/components/theme/seasonal/HeroOrnaments'
 import { Orn } from '@/components/theme/seasonal/Orn'
 import { useSeasonal } from '@/components/theme/seasonal/useSeasonal'
 import { Carousel } from '@/components/ui/Carousel'
-import { HOTLINE_TEL, SOCIAL_LINKS } from '@/lib/constants'
-import { SHOW_ENGRAVE } from '@/lib/features'
+import { HOTLINE_TEL } from '@/lib/constants'
 import { INSTALL_TILE_BODY, INSTALL_TILE_TITLE } from '@/lib/delivery'
 import { imgUrl } from '@/lib/image'
 import type { Banner } from '@/lib/storefront-api'
@@ -170,11 +169,7 @@ export function HomeSideTiles({ className = '' }: { className?: string }) {
   const art = useSeasonal()
   return (
     <div className={className}>
-      {SHOW_ENGRAVE ? (
-        <SideTile decor={art?.sideDecor} title="Khắc tên, khắc logo" body="Muốn ghi tên người tặng hay logo công ty thì nhắn trước khi xưởng làm." cta="Nhắn Zalo" href={SOCIAL_LINKS.zalo} />
-      ) : (
-        <SideTile decor={art?.sideDecor} title="Chọn kích thước tranh" body="Theo chiều ngang tường." cta="Xem gợi ý" href="#size-picker" />
-      )}
+      <SideTile decor={art?.sideDecor} title="Chọn kích thước tranh" body="Theo chiều ngang tường." cta="Xem gợi ý" href="#size-picker" />
       <SideTile title={INSTALL_TILE_TITLE} body={INSTALL_TILE_BODY} cta="Liên hệ" href={HOTLINE_TEL} />
     </div>
   )

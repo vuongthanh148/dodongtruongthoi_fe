@@ -3,7 +3,7 @@
 //
 // Hidden until the owner confirms wording. To restore one: add its blocks and set
 // published: true. Links (footer, menu, index, sitemap) follow this flag.
-//   - returns: period, conditions, who pays return shipping, engraved pieces
+//   - returns: period, conditions, who pays return shipping
 //   - terms: cancellation, liability, disputes
 //   - delivery: what counts as "nearby", fee for far installation, transit damage
 //   - payment: official bank account, invoices

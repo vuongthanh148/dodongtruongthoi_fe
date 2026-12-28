@@ -325,15 +325,6 @@ export const CRAFT_BAND_COPY = {
   imageUrl: 'https://images.unsplash.com/photo-1787422929310-a1b3d31d6b56?w=1200&h=1400&fit=crop&q=80',
 }
 
-export const GIFT_SERVICE_COPY = {
-  eyebrow: 'Quà biếu',
-  title: 'Quà biếu có khắc tên, khắc logo',
-  body: 'Khắc tên, khắc logo theo yêu cầu — món quà mang dấu ấn riêng của người tặng, phù hợp quà tân gia, quà biếu bố mẹ và quà doanh nghiệp.',
-  photoAlt: 'Tranh đồng Cội Nguồn Quê Hương treo trong phòng khách',
-  primaryCta: 'Tư vấn quà biếu',
-  imageUrl: '/lang-nghe/coi-nguon-phong-khach.jpg',
-}
-
 export const CATEGORY_INDEX_COPY = {
   title: 'Danh mục sản phẩm',
 }

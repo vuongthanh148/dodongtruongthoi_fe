@@ -61,11 +61,13 @@ function ProductDetailPageInner({
   productId,
   initialProduct,
   seoContent,
+  seoName,
   articleHref,
 }: {
   productId: string
   initialProduct: Product
   seoContent?: React.ReactNode
+  seoName?: string
   articleHref?: string
 }) {
   const router = useRouter()
@@ -268,6 +270,7 @@ function ProductDetailPageInner({
       places={product.purpose.place.map((p) => placeLabels[p] ?? p)}
       articleHref={articleHref}
       seoContent={seoContent}
+      seoName={seoName}
     />
   )
   const specs = specGroups ? (
@@ -376,14 +379,16 @@ export function ProductDetailClient({
   productId,
   initialProduct,
   seoContent,
+  seoName,
   articleHref,
 }: {
   productId: string
   initialProduct: Product
   seoContent?: React.ReactNode
+  seoName?: string
   articleHref?: string
 }) {
   return (
-    <ProductDetailPageInner productId={productId} initialProduct={initialProduct} seoContent={seoContent} articleHref={articleHref} />
+    <ProductDetailPageInner productId={productId} initialProduct={initialProduct} seoContent={seoContent} seoName={seoName} articleHref={articleHref} />
   )
 }
