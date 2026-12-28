@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { preload } from 'react-dom'
 import { Carousel } from '@/components/ui/Carousel'
+import { HeadlineText, ThinChevron } from '@/components/sections/banner-parts'
 import { bannerLink, usePortrait } from '@/lib/banner'
 import { imgUrl } from '@/lib/image'
 import type { Banner } from '@/lib/storefront-api'
@@ -63,9 +64,7 @@ function Slide({ banner, current }: { banner: Banner; current: boolean }) {
         {link ? (
           <Link href={link} className="inline-flex min-h-11 min-w-11 items-center gap-[7px] whitespace-nowrap text-[15px] font-semibold text-[var(--accent)] no-underline">
             <span className="border-b border-[var(--gold)] leading-[22px]">Xem ngay</span>
-            <svg aria-hidden="true" width="7" height="12" viewBox="0 0 7 12">
-              <path d="M1 1l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <ThinChevron />
           </Link>
         ) : null}
       </div>
@@ -74,19 +73,10 @@ function Slide({ banner, current }: { banner: Banner; current: boolean }) {
   )
 }
 
-// "A - B": the dash stays with A, and B stays on one line when it fits.
 function Headline({ text }: { text: string }) {
-  const [, before, dash, after] = text.match(/^(.*?) ([-–—]) (.*)$/) ?? []
   return (
     <div className="phone-banner-title m-0 line-clamp-3 min-w-0 font-heading font-semibold leading-[22px] text-[var(--accent-hover)]">
-      {after ? (
-        <>
-          {`${before}\u00a0${dash} `}
-          <span className="inline-block">{after}</span>
-        </>
-      ) : (
-        text
-      )}
+      <HeadlineText text={text} />
     </div>
   )
 }
@@ -96,7 +86,7 @@ function Photo({ url }: { url: string }) {
   return (
     <div
       aria-hidden="true"
-      className={`phone-banner-photo ${portrait ? 'phone-banner-photo-portrait' : ''}`}
+      className={`phone-banner-photo ${portrait ? 'banner-frame-portrait' : ''}`}
       style={{ backgroundImage: `url(${photoUrl(url)})` }}
     />
   )

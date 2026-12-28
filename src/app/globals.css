@@ -937,17 +937,9 @@ html[data-preview] .dd-gutter-page {
 }
 @media (min-width: 768px) {
   .dd-hero-season {
-    --ht: var(--ht-md, 0px);
-    --hr: var(--hr-md);
     background-image: var(--hero-d);
     outline: 1px solid var(--inlay);
     outline-offset: -6px;
-  }
-}
-@media (min-width: 1024px) {
-  .dd-hero-season {
-    --ht: var(--ht-lg, 0px);
-    --hr: var(--hr-lg);
   }
 }
 /* Phone home banner (components/sections/PhoneBanner.tsx), all themes. */
@@ -985,13 +977,91 @@ html[data-preview] .dd-gutter-page {
   background: no-repeat 50% 100% / cover;
   box-shadow: 0 1px 2px rgba(60, 30, 10, 0.35), 0 8px 14px -4px rgba(60, 30, 10, 0.4);
 }
-.phone-banner-photo-portrait {
+
+/* Desktop home banner (components/sections/DeskBanner.tsx), all themes. Values from the design, direction G. */
+.desk-banner {
+  --db-mark: rgba(107, 30, 20, 0.25);
+  background: linear-gradient(100deg, #fffaf0 0%, #fdf1da 42%, #f0d9ae 100%);
+}
+[data-theme='dong-dem'] .desk-banner {
+  --db-mark: rgba(241, 230, 210, 0.4);
+  background: var(--bg-card);
+}
+.desk-banner-cols {
+  display: grid;
+  align-items: center;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: 206px minmax(0, 1fr);
+  column-gap: 16px;
+  padding: 0 16px 0 20px;
+}
+.desk-banner-copy {
+  --top: 34px;
+  min-height: 0;
+  padding-bottom: 50px; /* the carousel controls */
+}
+/* The space above the headline. It gives way when a long headline would push the button into the controls. */
+.desk-banner-copy::before {
+  content: '';
+  flex: 0 1 var(--top);
+}
+.desk-banner-copy > * {
+  flex-shrink: 0;
+}
+.desk-banner-title {
+  font-size: 23px;
+  line-height: 1.24;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+.desk-banner-sub {
+  font-size: 14px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.desk-banner-cta {
+  color: #fffaf0;
+}
+[data-theme='dong-dem'] .desk-banner-cta {
+  color: var(--on-accent, #fff);
+}
+.desk-banner-nav {
+  left: 2px; /* the first arrow's drawing lines up with the text */
+}
+.desk-banner-photo {
+  aspect-ratio: 1.89;
+  border-radius: 2px;
+  background: no-repeat 50% 100% / cover;
+  box-shadow: 0 1px 2px rgba(50, 20, 8, 0.4), 0 18px 28px -10px rgba(50, 20, 8, 0.5);
+}
+@media (min-width: 1200px) {
+  .desk-banner-cols {
+    grid-template-columns: 300px minmax(0, 1fr);
+    column-gap: 40px;
+    padding: 0 40px 0 32px;
+  }
+  .desk-banner-copy {
+    --top: 40px;
+  }
+  .desk-banner-title {
+    font-size: 32px;
+  }
+  .desk-banner-sub {
+    font-size: 15px;
+  }
+  .desk-banner-nav {
+    left: 14px;
+  }
+}
+
+/* Portrait shop photo: the whole painting and the person beside it, without the printed caption. Phone and desktop. */
+.banner-frame-portrait {
   background-size: 118% auto;
   background-position: 44% 88%;
 }
 
 /* Seasonal banner layout. Tablet/desktop: text left, framed CMS photo in the middle, branch in the reserved zone (--hr).
-   Phones show .phone-banner instead.
+   Tablets only: phones show .phone-banner, desktops .desk-banner.
    --hs-* are tuned per breakpoint; --ht is the Christmas light string. */
 .dd-hero-season {
   --hs-h: calc((100vw - 32px) / 1.9);
@@ -1127,30 +1197,6 @@ html[data-preview] .dd-gutter-page {
     transform: translateX(-50%);
     top: auto;
     bottom: calc((100% - var(--ht, 0px) - var(--hs-h)) / 4 - 22px);
-  }
-}
-@media (min-width: 1024px) {
-  .dd-hero-season {
-    --hs-h: 120px;
-  }
-  .dd-hs {
-    padding-left: 36px;
-    gap: 16px;
-  }
-  .dd-hs-title {
-    font-size: 20px;
-  }
-}
-@media (min-width: 1280px) {
-  .dd-hero-season {
-    --hs-h: 200px;
-  }
-  .dd-hs {
-    padding-left: 104px;
-    gap: 20px;
-  }
-  .dd-hs-title {
-    font-size: 26px;
   }
 }
 
