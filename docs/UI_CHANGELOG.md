@@ -3,6 +3,22 @@
 What changed in the look and layout of the storefront (dodong.store), why, and how to undo it. Newest first.
 Speed work has its own log: `PERFORMANCE_CHANGELOG.md`.
 
+## Phone home banner, direction D (28 Dec 2026) - approved by the owner
+
+**Why:** the red banner filled most of the first phone screen, so the first prices sat below it.
+
+- Below 768px, all themes: a 140px cream card (`components/sections/PhoneBanner.tsx`, colours `.phone-banner` in
+  `globals.css`). Headline and an underlined "Xem ngay" on the left, the CMS photo on the right with a soft shadow, one
+  thin mark per banner. No arrows. `dong-dem` uses its own card colour.
+- The four trust points moved from under the banner to under the four paintings (`PhoneTrust`).
+- At 390px the first painting photo starts at 318px and the first prices end at 409px.
+- Portrait shop photos keep the framing that hides the printed caption, also before the photo's shape is known.
+- Swiping a carousel with a finger moved two slides at a time (touch and pointer events both counted). Now one.
+- Phones no longer load the red background picture, and ask for an 828px photo instead of 1400px.
+- Tablet and desktop: unchanged.
+
+**Undo:** revert the merge.
+
 ## SEO dashboard in the admin (28 Dec 2026) - design A, approved by the owner
 
 - New admin page `/admin/seo` ("SEO và lượt truy cập", under Tiếp thị): Search Console and GA4 numbers for 7 or 28 days,
