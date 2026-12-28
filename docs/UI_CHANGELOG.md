@@ -3,7 +3,17 @@
 What changed in the look and layout of the storefront (dodong.store), why, and how to undo it. Newest first.
 Speed work has its own log: `PERFORMANCE_CHANGELOG.md`.
 
-## Desktop home banner, direction G (28 Dec 2026) - approved by the owner
+## Phone banner: each mark opens its own banner (29 Dec 2026) - approved by the owner
+
+- The tap areas of the three marks under the photo overlapped: the middle of mark 1 opened banner 2, the middle of mark 2
+  opened banner 3. Each mark now has its own area (`components/sections/PhoneBanner.tsx`). The look is unchanged.
+- The marks sit 22px apart, so an area is 22px wide (33px at the ends) and not the usual 44px. Swiping still works.
+- Test: `tests/phone-banner-marks.spec.ts`.
+- Same day, in the admin (no code): the three banners got three different straight-on painting photos.
+
+**Undo:** revert the merge.
+
+## Desktop home banner, direction G (28 Dec 2026) - PR #29, live
 
 - From 1024px, all themes: a 320px cream card (`components/sections/DeskBanner.tsx`, `.desk-banner` in `globals.css`), values
   copied from the design file `banner-desk.jsx`, direction G. Dark-red headline, subtitle, solid "Xem ngay" button, thin
