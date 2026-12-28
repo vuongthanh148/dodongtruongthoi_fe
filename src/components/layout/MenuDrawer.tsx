@@ -15,7 +15,7 @@ import { useCart, useSaved } from '@/lib/use-stored'
 import { fetchCategories } from '@/lib/storefront-api'
 import type { Category } from '@/lib/types'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { formatPhone } from '@/lib/format'
 
 interface MenuDrawerProps {
@@ -62,6 +62,29 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
     }
   }, [open])
 
+  // Opening moves the focus into the menu; closing (or Escape) gives it back to the button that opened it.
+  const root = useRef<HTMLDivElement>(null)
+  const closeButton = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const opener = document.activeElement as HTMLElement | null
+    closeButton.current?.focus({ preventScroll: true })
+    return () => opener?.focus({ preventScroll: true })
+  }, [open])
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') return onClose()
+    if (e.key !== 'Tab') return
+    const items = root.current?.querySelectorAll<HTMLElement>('a[href], button:not([tabindex="-1"])')
+    if (!items?.length) return
+    const first = items[0]
+    const last = items[items.length - 1]
+    if (e.shiftKey ? document.activeElement === first : document.activeElement === last) {
+      e.preventDefault()
+      ;(e.shiftKey ? last : first).focus()
+    }
+  }
+
   const quickActions = [
     { id: 'home', href: '/', label: 'Trang chủ', Icon: IconHomeInline, badge: 0 },
     { id: 'saved', href: '/saved', label: 'Đã lưu', Icon: IconHeart, badge: savedCount },
@@ -71,6 +94,12 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
 
   return (
     <div
+      ref={root}
+      inert={!open}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu"
+      onKeyDown={handleKeyDown}
       style={{
         position: 'fixed',
         inset: 0,
@@ -95,6 +124,7 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
       >
         {/* Header — dark ink background */}
         <div
+          className="on-dark"
           style={{
             background: 'var(--bg-dark)',
             paddingTop: 'max(20px, env(safe-area-inset-top, 20px))',
@@ -106,7 +136,9 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
           }}
         >
           <button
+            ref={closeButton}
             type="button"
+            aria-label="Đóng menu"
             onClick={onClose}
             style={{
               position: 'absolute',
@@ -413,10 +445,11 @@ export function MenuDrawer({ open, onClose }: MenuDrawerProps) {
         </div>
       </aside>
 
-      {/* Backdrop */}
+      {/* Backdrop: for touch and mouse; keyboard and screen readers have the close button and Escape. */}
       <button
         type="button"
-        aria-label="Close menu"
+        tabIndex={-1}
+        aria-hidden="true"
         onClick={onClose}
         style={{
           flex: 1,

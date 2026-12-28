@@ -30,7 +30,7 @@ export function Footer({ contactBar = true, strip = true }: { contactBar?: boole
   return (
     <>
     {strip && <FooterStrip />}
-    <footer className="dd-bar-foot mt-6 bg-[var(--bg-dark)] text-[var(--text-on-dark)] md:mt-8">
+    <footer className="dd-bar-foot on-dark mt-6 bg-[var(--bg-dark)] text-[var(--text-on-dark)] md:mt-8">
       <FooterOrnaments />
       <Container className="relative grid gap-2 py-4 text-[14px] leading-[1.6] md:gap-6 md:py-6 md:leading-[1.8] md:grid-cols-[1.4fr_1fr_1fr]">
         <div>

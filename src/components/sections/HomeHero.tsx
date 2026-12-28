@@ -59,7 +59,7 @@ function BannerSlides({ banners }: { banners: Banner[] }) {
 
   return (
     <div
-      className={`relative overflow-hidden rounded-[var(--r-lg)] bg-[var(--bg-dark-warm)] ${HEIGHT} ${art ? 'dd-hero-season' : ''}`}
+      className={`on-dark relative overflow-hidden rounded-[var(--r-lg)] bg-[var(--bg-dark-warm)] ${HEIGHT} ${art ? 'dd-hero-season' : ''}`}
       style={
         art
           ? ({
