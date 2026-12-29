@@ -143,9 +143,9 @@ export const GUIDE_STEPS: { title: string; body: string }[] = [
 
 export const CONTACT_COPY = {
   title: 'Liên hệ',
-  sub: 'Ghé showroom tại làng Đại Bái hoặc nhắn cho chúng tôi, shop phản hồi 24/24. Bản đồ bên dưới chỉ đến Cơ sở 2 (Thượng Vũ).',
+  sub: 'Ghé showroom tại làng Đại Bái hoặc nhắn cho chúng tôi, shop phản hồi 24/24. Bản đồ bên dưới chỉ đến Cơ sở 2 (Thường Vũ).',
   mapAction: 'Chỉ đường đến Cơ sở 2 →',
-  mapTitle: () => 'Bản đồ Cơ sở 2 (Thượng Vũ)',
+  mapTitle: () => 'Bản đồ Cơ sở 2 (Thường Vũ)',
   infoTitle: 'Thông tin',
   hotlineLabel: 'Hotline',
   addressLabel: 'Showroom',

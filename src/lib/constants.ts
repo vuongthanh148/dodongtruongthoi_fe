@@ -8,7 +8,7 @@ export const LEGAL_ENTITY = {
   name: 'HỘ KINH DOANH NGUYỄN CÔNG HOÀNG 1995',
   taxCode: '8670345942-001',
   registrationNumber: '21F8014169',
-  registeredAddress: 'Khu phố Thượng Vũ, Phường An Bình, Thị xã Thuận Thành, Tỉnh Bắc Ninh',
+  registeredAddress: 'Khu phố Thường Vũ, Phường An Bình, Thị xã Thuận Thành, Tỉnh Bắc Ninh',
 } as const
 
 export function buildMapDirectionsUrl(destination: string) {
@@ -34,8 +34,8 @@ export const STORES = [
 // Derived from the single STORES entry so the rest of the app doesn't hand-retype these.
 export const HOTLINE = STORES[0].phone
 export const SHOP_ADDRESS = STORES[0].address
-// The map pin and "Chỉ đường" point at Cơ sở 2 (Thượng Vũ), not at the Đại Bái showroom (decision 15/12/2026).
-export const BASE_2 = { label: 'Cơ sở 2', place: 'Thượng Vũ' } as const
+// The map pin and "Chỉ đường" point at Cơ sở 2 (Thường Vũ), not at the Đại Bái showroom (decision 15/12/2026).
+export const BASE_2 = { label: 'Cơ sở 2', place: 'Thường Vũ' } as const
 // International dial format for tel: links (HOTLINE is the local 10-digit form).
 export const HOTLINE_TEL = `tel:+84${HOTLINE.slice(1)}`
 
