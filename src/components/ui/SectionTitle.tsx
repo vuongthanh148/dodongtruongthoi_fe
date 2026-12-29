@@ -49,7 +49,10 @@ export function SectionTitle({ title, action, light = false, actionClassName = '
               className={`dd-link text-[14px] font-semibold ${actionClassName}`}
               style={{ color: light ? 'var(--gold)' : 'var(--accent)' }}
             >
-              {action.label.replace(/\s*→$/, '')} <span aria-hidden="true">→</span>
+              {/* One child: the link is a flex box, which would drop the space before the arrow. */}
+              <span>
+                {action.label.replace(/\s*→$/, '')} <span aria-hidden="true">→</span>
+              </span>
             </Link>
           ) : null}
         </div>

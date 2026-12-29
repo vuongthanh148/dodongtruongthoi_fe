@@ -8,6 +8,7 @@ Speed work has its own log: `PERFORMANCE_CHANGELOG.md`.
 - The button under the paintings (phone, tablet) and the link beside the title (desktop) read "Xem tất cả mẫu tranh". No product
   count, typed or from the catalogue, may appear there. This replaces the "N mẫu tranh" rule of the release below.
 - The arrow behind section links is hidden from screen readers, so the accessible name is the text alone.
+  A second release the same day put back the space before the arrow, which the first one lost.
 - `CategoryTilesSection.tsx` (unused) no longer puts a product count beside "Xem tất cả".
 - **Test:** `tests/homepage-flow.spec.ts` checks the exact text of both variants with 3, 5, 7, 8 and 10 paintings.
 
