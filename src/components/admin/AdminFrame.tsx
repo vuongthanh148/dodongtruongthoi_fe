@@ -7,6 +7,7 @@ import { ChevronLeft, LogOut, Menu, X } from 'lucide-react'
 import { adminGet } from '@/lib/admin-api'
 import { clearAdminToken } from '@/lib/admin-auth'
 import { ADMIN_COPY } from '@/lib/content-data'
+import { BOT_COPY } from '@/lib/admin-bot'
 import { SEO_COPY } from '@/lib/admin-seo'
 import { TIKTOK_LEADS_COPY } from '@/lib/tiktok-leads'
 import { TIKTOK_SYNC_COPY } from '@/lib/tiktok-sync'
@@ -26,6 +27,7 @@ const navGroups: { label: string | null; items: NavItem[] }[] = [
     items: [
       { href: '/admin/orders', label: ADMIN_COPY.nav.orders, countKey: 'orders' },
       { href: '/admin/contact-messages', label: ADMIN_COPY.nav.contactMessages, countKey: 'contactMessages' },
+      { href: '/admin/bot', label: BOT_COPY.nav },
       { href: '/admin/tiktok-leads', label: TIKTOK_LEADS_COPY.nav, countKey: 'tiktokLeads' },
       { href: '/admin/tiktok-sync', label: TIKTOK_SYNC_COPY.nav },
       { href: '/admin/reviews', label: ADMIN_COPY.nav.reviews, countKey: 'reviews' },

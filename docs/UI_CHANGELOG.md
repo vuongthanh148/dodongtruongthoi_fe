@@ -3,6 +3,15 @@
 What changed in the look and layout of the storefront (dodong.store), why, and how to undo it. Newest first.
 Speed work has its own log: `PERFORMANCE_CHANGELOG.md`.
 
+## Admin: on/off switch of the Messenger bot (29 Dec 2026) - ordered by the owner
+
+- New page `/admin/bot` ("Bot Messenger", under Bán hàng): one card per Facebook Page with the current state, who changed it
+  and when, a button with a question before it acts, and the last ten changes. The state always comes from the server.
+- The bot asks the shop API before each message, so a change counts from the next message.
+- Storefront pages: no change.
+
+**Undo:** revert the merge. The bot keeps the last state it read; to have it always on, empty `BOT_SWITCH_URL` on the server.
+
 ## Phone banner: the whole headline always shows (29 Dec 2026) - approved by the owner
 
 - On an iPhone the first headline showed as "Tinh hoa đồng Việt -...": Safari broke it over four lines and the card cut

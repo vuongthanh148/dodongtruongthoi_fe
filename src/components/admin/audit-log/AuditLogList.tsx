@@ -76,6 +76,7 @@ export function AuditLogList() {
       order: copy.typeOrder,
       product: copy.typeProduct,
       campaign: copy.typeCampaign,
+      bot: 'Bot Messenger',
     }
     return labels[type] || type
   }
