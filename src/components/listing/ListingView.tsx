@@ -16,13 +16,16 @@ import { PRODUCT_GRID, ProductCard } from '@/components/ui/ProductCard'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { LISTING_COPY } from '@/lib/content-data'
 import { BUY_FAQ } from '@/lib/faq-common'
+import { resolveProductSale } from '@/lib/campaign-price'
 import { isOakGoldDefault, priceAtSize } from '@/lib/listing-price'
 import { OCCASIONS, inOccasion } from '@/lib/listing-occasions'
 import { listingSearch, parseListingParams } from '@/lib/listing-params'
 import { ROOM_SIZES } from '@/lib/room-fit'
 import { matchesAny, productSearchFields } from '@/lib/search-text'
 import { fetchCategories, loadProducts } from '@/lib/storefront-api'
+import { emptyCells } from '@/lib/seasonal'
 import { SWR_KEYS } from '@/lib/swr-keys'
+import { useCampaigns } from '@/lib/use-campaigns'
 import type { Category, Product } from '@/lib/types'
 
 const PAGE_SIZE = 11
@@ -80,6 +83,41 @@ const sizeOptions = (
     ))}
   </>
 )
+
+// Literal class names so Tailwind sees them. Index = empty cells in the last row: 2 columns, 3 from md, 4 from lg (PRODUCT_GRID).
+const TILE_2 = ['hidden', 'flex']
+const TILE_3 = ['md:hidden', 'md:flex md:col-span-1', 'md:flex md:col-span-2']
+const TILE_4 = ['lg:hidden', 'lg:flex lg:col-span-1', 'lg:flex lg:col-span-2', 'lg:flex lg:col-span-3']
+
+/** Link to the size picker. In the grid it fills the empty cells of the last row; where that row is full the row version shows. */
+function SizeGuideTile({ count }: { count: number }) {
+  return (
+    <Link
+      href="/#size-picker"
+      data-size-guide="tile"
+      className={`dd-card min-w-0 flex-col justify-center gap-3 border-[var(--border-gold)] p-3 md:p-5 ${TILE_2[emptyCells(count, 2)]} ${TILE_3[emptyCells(count, 3)]} ${TILE_4[emptyCells(count, 4)]}`}
+    >
+      <b className="font-heading text-[16px] leading-[1.35] font-semibold md:text-[20px]">Chọn kích thước theo tường</b>
+      <span className="font-semibold whitespace-nowrap text-[var(--accent)] underline">Xem gợi ý →</span>
+    </Link>
+  )
+}
+
+function SizeGuideRow({ count }: { count: number }) {
+  const at = (cols: number, on: string, off: string) => (emptyCells(count, cols) === 0 ? on : off)
+  return (
+    <Container className={`${GAP_TOP} ${at(2, 'block', 'hidden')} ${at(3, 'md:block', 'md:hidden')} ${at(4, 'lg:block', 'lg:hidden')}`}>
+      <Link
+        href="/#size-picker"
+        data-size-guide="row"
+        className="dd-card flex min-h-12 items-center md:min-h-16 justify-between gap-3 border-[var(--border-gold)] px-3 py-2 text-body md:py-3 leading-6 md:px-5"
+      >
+        <b>Chọn kích thước theo tường</b>
+        <span className="whitespace-nowrap font-semibold text-[var(--accent)] underline">Xem gợi ý →</span>
+      </Link>
+    </Container>
+  )
+}
 
 /** Cards of other products: 4 on phone (2 columns), 3 on tablet, 4 on desktop. */
 function MoreGrid({ products }: { products: Product[] }) {
@@ -153,14 +191,19 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
   const count = expanded.key === filterKey ? expanded.count : PAGE_SIZE
   const visible = filtered.slice(0, count)
 
-  // The price note is true only when every card that shows a size price is "khung gỗ sồi, đồng vàng".
-  const sizeNote = useMemo(() => {
-    if (size === null) return null
+  // What the prices on the cards cover. True only when every card that shows such a price is "khung gỗ sồi, đồng vàng".
+  // Without a size the cards show a range; a card on sale shows one price instead, so the line is then left out.
+  const { data: campaigns = [] } = useCampaigns()
+  const priceNote = useMemo(() => {
+    if (size === null)
+      return visible.length > 0 && visible.every((p) => isOakGoldDefault(p.defaultVariant) && !resolveProductSale(p, campaigns))
+        ? 'Giá theo kích thước, khung gỗ sồi, đồng vàng.'
+        : null
     const priced = visible.filter((p) => priceAtSize(p.skus, p.defaultVariant, ROOM_SIZES[size].code) !== null)
     return priced.length > 0 && priced.every((p) => isOakGoldDefault(p.defaultVariant))
       ? `Giá ${ROOM_SIZES[size].label.replace('x', '×')} cm, khung gỗ sồi, đồng vàng.`
       : null
-  }, [visible, size])
+  }, [visible, size, campaigns])
 
   const category = categories.find((c) => c.id === categoryId)
   const title = searching
@@ -299,6 +342,10 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
               </div>
             </div>
 
+            {priceNote ? (
+              <p data-price-note="" className="m-0 -mt-2 mb-2.5 text-[14px] leading-5 text-[var(--text-secondary)] md:-mt-1">{priceNote}</p>
+            ) : null}
+
             {guide ? (
               <p className="m-0 mb-2 text-body text-[var(--text-secondary)]">
                 Đọc thêm:{' '}
@@ -343,6 +390,7 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
                   {visible.map((p) => (
                     <ProductCard key={p.id} product={p} sizeIndex={size} />
                   ))}
+                  {!searching && <SizeGuideTile count={visible.length} />}
                 </div>
                 {visible.length < filtered.length && (
                   <div className="mt-4 flex justify-center">
@@ -357,9 +405,6 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
                 )}
               </>
             )}
-            {sizeNote && filtered.length > 0 ? (
-              <p className="m-0 mt-2 text-body leading-5 text-[var(--text-muted-strong)]">{sizeNote}</p>
-            ) : null}
           </Container>
 
           {searching ? (
@@ -371,15 +416,7 @@ export function ListingView({ initialProducts, initialCategories, categoryId }: 
             )
           ) : (
             <>
-              <Container className={GAP_TOP}>
-                <Link
-                  href="/#size-picker"
-                  className="dd-card flex min-h-12 items-center md:min-h-16 justify-between gap-3 border-[var(--border-gold)] px-3 py-2 text-body md:py-3 leading-6 md:px-5"
-                >
-                  <b>Chọn kích thước theo tường</b>
-                  <span className="whitespace-nowrap font-semibold text-[var(--accent)] underline">Xem gợi ý →</span>
-                </Link>
-              </Container>
+              <SizeGuideRow count={failed ? 0 : visible.length} />
               <Container className={GAP_TOP}>
                 <ProductFaq items={BUY_FAQ} />
               </Container>

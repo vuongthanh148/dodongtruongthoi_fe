@@ -6,10 +6,10 @@ import { useRef, useState } from 'react'
 import { ZoomImage } from '@/components/pdp/ZoomImage'
 import { ArtPiece } from '@/components/ui/ArtPiece'
 import { CameraIcon } from '@/components/product/CameraIcon'
+import { ON_WALL, type GalleryPhoto } from '@/lib/gallery-photos'
 import { productImageAlt } from '@/lib/image-alt'
 import { cloudinaryWidth } from '@/lib/image'
 import { scrollBehavior } from '@/lib/motion'
-import type { ProductImage } from '@/lib/types'
 
 // Phone slide is 295px so the next photo peeks in; a single photo takes the full width (see SINGLE_SIZES). From md the slide is the column (container minus 24px padding each side); from lg minus the 440px buy box and 40px gap (container max 1344px, 32px padding each side).
 const MAIN_SIZES = '(min-width: 1024px) min(calc(100vw - 544px), 800px), (min-width: 768px) calc(100vw - 48px), 295px'
@@ -24,9 +24,12 @@ function pick<T extends string>(list: readonly T[], value: string | undefined, f
   return (list as readonly string[]).includes(value ?? '') ? (value as T) : fallback
 }
 
+// Photos in /public have one size; only Cloudinary photos go through the loader.
+const isLocal = (src: string) => src.startsWith('/')
+
 interface ProductGalleryProps {
   title: string
-  images: ProductImage[]
+  images: GalleryPhoto[]
   /** Chosen options; only used to tint the placeholder of a product with no photo. */
   attrs: Record<string, string>
   /** `/preview?painting=…&size=…`, or null when the chosen size cannot be shown in the room. */
@@ -44,6 +47,9 @@ export function ProductGallery({ title, images, attrs, cameraHref }: ProductGall
   const count = images.length > 0 ? images.length : 1
   const artBg = pick(ART_BGS, attrs['bg_tone'], 'gold')
   const artFrame = pick(ART_FRAMES, attrs['frame'], 'bronze')
+
+  const altOf = (photo: GalleryPhoto, i: number) =>
+    photo.known ? `${title}, ${photo.label.toLocaleLowerCase('vi')}` : productImageAlt(title, i, images.length)
 
   // Distance from one slide to the next (slide width plus the phone gap).
   function step(track: HTMLDivElement): number {
@@ -101,15 +107,16 @@ export function ProductGallery({ title, images, attrs, cameraHref }: ProductGall
           images.map((image, index) => (
             <div
               key={image.id}
-              className={`${images.length > 1 ? 'aspect-[295/175] flex-[0_0_295px]' : 'aspect-[19/10] flex-[0_0_100%]'} snap-start overflow-hidden rounded-[8px] bg-[var(--bg-surface-sunk)] [scroll-snap-stop:always] md:aspect-[16/9.5] md:flex-[0_0_100%]`}
+              className={`aspect-[19/10] ${images.length > 1 ? 'flex-[0_0_295px]' : 'flex-[0_0_100%]'} snap-start overflow-hidden rounded-[8px] bg-[var(--bg-surface-sunk)] [scroll-snap-stop:always] md:flex-[0_0_100%]`}
             >
-              <ZoomImage src={image.url} alt={productImageAlt(title, index, images.length)}>
+              <ZoomImage src={image.url} alt={altOf(image, index)}>
                 <Image
                   src={image.url}
-                  alt={productImageAlt(title, index, images.length)}
+                  alt={altOf(image, index)}
                   width={1200}
-                  height={722}
+                  height={632}
                   loader={cloudinaryLoader}
+                  unoptimized={isLocal(image.url)}
                   sizes={images.length > 1 ? MAIN_SIZES : SINGLE_SIZES}
                   priority={index === 0}
                   loading={index === 0 ? 'eager' : 'lazy'}
@@ -120,7 +127,7 @@ export function ProductGallery({ title, images, attrs, cameraHref }: ProductGall
           ))
         ) : (
           <div className="flex min-w-full items-center justify-center overflow-hidden rounded-[8px] bg-[var(--bg-surface-sunk)]">
-            <ArtPiece bg={artBg} frame={artFrame} label="" pad={12} aspect="16/9.5" />
+            <ArtPiece bg={artBg} frame={artFrame} label="" pad={12} aspect="19/10" />
           </div>
         )}
       </div>
@@ -129,7 +136,8 @@ export function ProductGallery({ title, images, attrs, cameraHref }: ProductGall
       <div className="flex min-h-11 items-center justify-between md:hidden">
         {count > 1 && (
           <p className="order-2 m-0 text-[14px] text-[var(--text-muted-strong)]">
-            Ảnh {active + 1}/{count}
+            {images[active].known ? `${images[active].label} · ` : 'Ảnh '}
+            {active + 1}/{count}
           </p>
         )}
         {cameraHref && (
@@ -152,7 +160,7 @@ export function ProductGallery({ title, images, attrs, cameraHref }: ProductGall
                   type="button"
                   onClick={() => goTo(index)}
                   aria-pressed={on}
-                  aria-label={`Xem ảnh ${index + 1}`}
+                  aria-label={`Xem ảnh: ${image.label}`}
                   className="cursor-pointer border-0 bg-transparent p-0 text-center"
                 >
                   <span
@@ -160,12 +168,12 @@ export function ProductGallery({ title, images, attrs, cameraHref }: ProductGall
                       on ? 'border-[3px] border-[var(--accent)]' : 'border border-[var(--border)]'
                     }`}
                   >
-                    <Image src={image.url} alt="" fill sizes="150px" loader={cloudinaryLoader} className="object-cover" />
+                    <Image src={image.url} alt="" fill sizes="150px" loader={cloudinaryLoader} unoptimized={isLocal(image.url)} className={image.label === ON_WALL ? 'object-contain' : 'object-cover'} />
                   </span>
                   <span
-                    className={`mt-1 block text-body leading-[17px] ${on ? 'font-bold text-[var(--accent)]' : 'text-[var(--text-primary)]'}`}
+                    className={`mt-1 block text-[14px] leading-[18px] ${on ? 'font-bold text-[var(--accent)]' : 'text-[var(--text-primary)]'}`}
                   >
-                    {on ? '✓ ' : ''}Ảnh {index + 1}
+                    {on ? '✓ ' : ''}{image.label}
                   </span>
                 </button>
               )
@@ -175,7 +183,7 @@ export function ProductGallery({ title, images, attrs, cameraHref }: ProductGall
               <span className="grid h-20 place-items-center rounded-[6px] border border-[var(--accent)] bg-[var(--bg-card)] text-[var(--accent)]">
                 <CameraIcon />
               </span>
-              <span className="mt-1 block text-[15px] font-semibold leading-[19px] text-[var(--accent)]">Xem bằng camera</span>
+              <span className="mt-1 block text-[14px] font-semibold leading-[18px] text-[var(--accent)]">Xem bằng camera</span>
             </Link>
           )}
         </div>
