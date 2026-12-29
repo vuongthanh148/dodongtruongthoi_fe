@@ -123,6 +123,9 @@ for (const { width, shown } of WIDTHS) {
       await expect(page.getByRole('link', { name: 'Xem tất cả mẫu tranh', exact: true })).toHaveCount(1)
       const seeAll = await page.locator('[data-home="paintings"] a[href="/products"]').evaluateAll((links) => links.map((a) => `${a.textContent}${a.getAttribute('aria-label') ?? ''}${a.getAttribute('title') ?? ''}`.replace(/\s*→$/, '').trim()))
       expect(seeAll).toEqual(['Xem tất cả mẫu tranh', 'Xem tất cả mẫu tranh'])
+      // What is painted, with the space before the arrow.
+      const painted = await page.locator('[data-home="paintings"] a[href="/products"]').filter({ visible: true }).evaluate((a) => (a as HTMLElement).innerText)
+      expect(painted).toBe(width >= 1024 ? 'Xem tất cả mẫu tranh →' : 'Xem tất cả mẫu tranh')
       await expect(page.locator('[data-painting]:visible')).toHaveCount(Math.min(shown, count))
       expect(await flowProblems(page)).toEqual([])
       // Four columns: the filler tile is there exactly when the last row is not full.
