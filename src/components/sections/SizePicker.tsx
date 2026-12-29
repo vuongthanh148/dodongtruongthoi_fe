@@ -106,7 +106,7 @@ export function SizePicker({ products }: { products: Product[] }) {
 
   return (
     <Container>
-      <section id="size-picker" className="mt-7 scroll-mt-[72px] md:mt-12 lg:mt-8 lg:scroll-mt-[128px]">
+      <section id="size-picker" className="scroll-mt-[72px] lg:scroll-mt-[128px]">
         <SectionTitle title="Chọn kích thước tranh" />
         <div className="grid grid-cols-1 items-center overflow-hidden rounded-lg border border-[var(--border-gold)] bg-[var(--bg-card)] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <div className="min-w-0 self-stretch">

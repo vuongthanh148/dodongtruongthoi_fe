@@ -24,7 +24,7 @@ export function SectionTitle({ title, action, light = false, actionClassName = '
     ? 'grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)]'
     : 'grid-cols-[minmax(0,1fr)_auto]'
   return (
-    <div className={`${action ? 'mb-0.5 min-h-11' : 'mb-3 min-h-0'} grid content-start md:mb-2 md:min-h-11 items-center gap-x-3 ${cols} ${rowClassName}`}>
+    <div className={`dd-sec-row ${action ? 'mb-0.5 min-h-11' : 'mb-3 min-h-0'} grid content-start md:mb-2 md:min-h-11 items-center gap-x-3 ${cols} ${rowClassName}`}>
       <div className="flex min-w-0 items-baseline gap-3">
         <h2
           className="dd-sec-title m-0 min-w-0 text-[18px] font-semibold leading-[24px] md:text-[22px] md:leading-[30px]"

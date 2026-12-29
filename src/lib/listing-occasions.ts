@@ -1,4 +1,4 @@
-// One list of occasions ("dịp"). The home page (tiles on lg, links below lg, the "Tranh theo dịp" quick-pick tile),
+// One list of occasions ("dịp"). The home page ("Tranh theo dịp" cards and the quick-pick tile),
 // the chip row on /products and (later) "Tranh cùng dịp" on a product page all read it. Pure data (no imports) so
 // it can be unit-tested with `node --test`. Source: OCC in the approved design (home-dense.jsx).
 // Which paintings fit an occasion is ticked in the CMS (product.occasions). `ids` and `meta` below are the starting
@@ -65,6 +65,12 @@ export function inOccasion(product: Pick<OccasionProduct, 'id' | 'occasions'>, o
 /** "Tranh Đồng Cội Nguồn Quê Hương" -> "Cội Nguồn". */
 const shortName = (title: string) => title.replace(/^\s*tranh\s+đồng\s+/i, '').trim().split(/\s+/).slice(0, 2).join(' ')
 
+/** The paintings of an occasion: the starting choices first, in their order, then the rest in catalogue order. */
+export function occasionPaintings<T extends OccasionProduct>(products: T[], o: Occasion): T[] {
+  const rank = (id: string) => ((o.ids ?? []).indexOf(id) + 1 || 99)
+  return products.filter((p) => inOccasion(p, o)).sort((a, b) => rank(a.id) - rank(b.id))
+}
+
 /**
  * The occasions to show, each with the names of its first two paintings. An occasion that no painting is ticked for is
  * left out. Without a product list (still loading) the starting choices are used.
@@ -72,8 +78,7 @@ const shortName = (title: string) => title.replace(/^\s*tranh\s+đồng\s+/i, ''
 export function giftOccasions(products: OccasionProduct[]): Occasion[] {
   if (!products.some((p) => p.occasions)) return GIFT_OCCASIONS
   return GIFT_OCCASIONS.flatMap((o) => {
-    const rank = (id: string) => ((o.ids ?? []).indexOf(id) + 1 || 99)
-    const inIt = products.filter((p) => inOccasion(p, o)).sort((a, b) => rank(a.id) - rank(b.id))
+    const inIt = occasionPaintings(products, o)
     return inIt.length > 0 ? [{ ...o, meta: inIt.slice(0, 2).map((p) => shortName(p.title)).join(' · ') }] : []
   })
 }

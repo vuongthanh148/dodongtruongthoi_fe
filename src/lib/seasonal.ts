@@ -1,6 +1,6 @@
 // Seasonal full-page art for the `tet` and `christmas` themes. Pure data (no React, no imports) so it can be unit tested.
 // Every position, size and string comes from the approved design (tet-page.jsx / noel-page.jsx). All sizes are px.
-// Ornaments live only in empty zones: page gutters, the banner's reserved right zone, the empty end of the product grid,
+// Ornaments live only in empty zones: page gutters, the empty end of the product grid,
 // the strip above the footer and the footer watermark. See docs/THEMES.md.
 
 export type SeasonalId = 'tet' | 'christmas'
@@ -34,12 +34,6 @@ export interface SeasonalArt {
   id: SeasonalId
   glyph: Glyph
   dir: string
-  /** Clean backgrounds. desktop: behind the tablet home banner and the strip above the footer. */
-  hero: { desktop: string; mobile: string }
-  /** Width reserved on the tablet banner's right for the branch. The CMS photo stays clear of it. */
-  heroReserve: number
-  heroBranch: OrnItem
-  heroLights?: LightsSpec
   /** First side tile decor (hidden on phones). */
   sideDecor: string
   /** Page gutter (desktop >= 1424px). side = which gutter; top = px from page top. */
@@ -71,9 +65,6 @@ export const SEASONAL: Record<SeasonalId, SeasonalArt> = {
     id: 'tet',
     glyph: 'blossom',
     dir: T,
-    hero: { desktop: T + 'hero-d.webp', mobile: T + 'hero-m.webp' },
-    heroReserve: 130,
-    heroBranch: { src: T + 'dao-hero.webp', h: 188, right: 0, bottom: -4 },
     sideDecor: T + 'li-xi-quat.webp',
     gutter: [
       { src: T + 'den-long.webp', h: 92, top: 44, side: 'left' },
@@ -126,10 +117,6 @@ export const SEASONAL: Record<SeasonalId, SeasonalArt> = {
     id: 'christmas',
     glyph: 'holly',
     dir: C,
-    hero: { desktop: C + 'hero-d.webp', mobile: C + 'hero-m.webp' },
-    heroReserve: 136,
-    heroBranch: { src: C + 'thong-hero.webp', h: 124, right: 6, bottom: 6 },
-    heroLights: { top: 6, left: 6, right: 6, height: 18 },
     sideDecor: C + 'qua.webp',
     gutter: [
       { src: C + 'chau-treo.webp', h: 252, top: 44, side: 'left' },
