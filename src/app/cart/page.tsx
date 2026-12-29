@@ -104,7 +104,7 @@ function CartLine({ item, line, status, onRemove, onQuantity }: CartLineProps) {
   return (
     <li data-flip={lineKey(item)} data-flip-item="" className="dd-card p-3 md:p-6">
       <div className="grid grid-cols-[88px_minmax(0,1fr)] min-[375px]:grid-cols-[120px_minmax(0,1fr)] gap-x-3 gap-y-2 md:grid-cols-[220px_minmax(0,1fr)_auto] md:gap-5 lg:grid-cols-[260px_minmax(0,1fr)_auto] lg:gap-7">
-        <div className="aspect-[19/10] md:aspect-[3/2]">
+        <div className="aspect-[19/10] self-start">
           <LineThumb item={item} src={line?.imageUrl ?? item.variantImageUrl} alt={name} />
         </div>
         <div className="flex min-w-0 flex-col gap-1 md:gap-3">

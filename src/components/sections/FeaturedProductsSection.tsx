@@ -28,7 +28,7 @@ export function FeaturedProductsSection({ products, loading }: { products: Produ
     <Container>
       <section>
         <SectionTitle title="Tranh đồng" action={products.length > 0 ? { label: SEE_ALL, href: '/products' } : undefined} actionClassName="max-lg:hidden" />
-        <div data-paintings="" className={`${PRODUCT_GRID} md:max-lg:!gap-y-6 lg:[&_.dd-pcard>:first-child]:aspect-[19/10]`}>
+        <div data-paintings="" className={`${PRODUCT_GRID} md:max-lg:!gap-y-6`}>
           {loading
             ? [0, 1, 2, 3].map((i) => <ProductCardSkeleton key={i} />)
             : shown.map((p, i) => (

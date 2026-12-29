@@ -77,7 +77,7 @@ export function BuyBox({
     return () => watcher.disconnect()
   }, [])
   return (
-    <div ref={boxRef} className="dd-card-md flex min-w-0 flex-col gap-3 md:gap-[18px] md:p-6 lg:sticky lg:top-[min(113px,calc(100vh-var(--box-h,960px)-16px))] lg:self-start">
+    <div ref={boxRef} className="dd-card-md flex min-w-0 flex-col gap-3 md:p-5 lg:sticky lg:top-[min(113px,calc(100vh-var(--box-h,960px)-16px))] lg:self-start">
       <div>
         <div className="relative min-h-11 pr-[104px]">
           <h1 className="m-0 text-[20px] font-semibold leading-[26px] md:text-[22px] md:leading-[28px]">{keepLastWords(product.title)}</h1>
@@ -122,9 +122,9 @@ export function BuyBox({
         )}
 
         {/* Price; with a campaign: struck list price, −n% and the end date */}
-        <div aria-live="polite" className="mt-1.5 flex flex-wrap md:mt-3 items-center gap-x-3 gap-y-2">
+        <div aria-live="polite" className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-2">
           {available ? (
-            <span className="price-num text-[24px] md:text-[28px] leading-[30px] md:leading-[36px]">{formatVnd(currentPrice)}</span>
+            <span className="price-num text-[24px] md:text-[28px] leading-[30px] md:leading-[32px]">{formatVnd(currentPrice)}</span>
           ) : (
             <span role="status" className="text-body font-semibold leading-[24px] text-[var(--accent)]">
               Tổ hợp này hiện không có. Vui lòng chọn kích thước hoặc tùy chọn khác.
@@ -149,7 +149,7 @@ export function BuyBox({
             </span>
           </div>
         )}
-        {config ? <div className="mt-0.5 text-body leading-[24px] text-[var(--text-muted-strong)]">{config}</div> : null}
+        {config ? <div className={`${campaign ? 'mt-1.5 ' : ''}text-body leading-[22px] text-[var(--text-muted-strong)]`}>{config}</div> : null}
       </div>
 
       {groups.map((group) =>

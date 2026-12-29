@@ -14,7 +14,7 @@ export default function FAQPage() {
       <Container className="w-full pb-8 md:pb-10">
         <div className={TWO_COLUMNS}>
           <FaqAccordion items={FAQ_ITEMS} />
-          <SidePanel title="Hỗ trợ">
+          <SidePanel title="Hỗ trợ" className="md:!gap-2">
             <PolicyContact prefix="Gọi" stack />
             <Link href="/policies" className={TEXT_LINK}>
               Xem chính sách →

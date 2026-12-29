@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ContentPageShell } from '@/components/content/ContentPageShell'
 import { PolicyContact } from '@/components/content/PolicyContact'
-import { SidePanel, TEXT_LINK } from '@/components/content/SidePanel'
+import { LINK_ROW, SidePanel, TEXT_LINK } from '@/components/content/SidePanel'
 import { Container } from '@/components/layout/Container'
 import { PageHead } from '@/components/layout/PageHead'
 import { SITE_NAME } from '@/lib/constants'
@@ -65,14 +65,16 @@ export default async function PolicyPage({ params }: Props) {
               </div>
             ))}
           </section>
-          <SidePanel title="Hỗ trợ">
+          <SidePanel title="Hỗ trợ" className="md:!gap-2">
             <PolicyContact prefix="Gọi" stack />
-            <Link href="/faq" className={TEXT_LINK}>
-              Câu hỏi thường gặp →
-            </Link>
-            <Link href="/orders" className={TEXT_LINK}>
-              Tra cứu đơn hàng →
-            </Link>
+            <div className={LINK_ROW}>
+              <Link href="/faq" className={TEXT_LINK}>
+                Câu hỏi thường gặp →
+              </Link>
+              <Link href="/orders" className={TEXT_LINK}>
+                Tra cứu đơn hàng →
+              </Link>
+            </div>
           </SidePanel>
         </div>
       </Container>

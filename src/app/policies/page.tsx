@@ -13,6 +13,11 @@ export const metadata: Metadata = {
   alternates: { canonical: '/policies' },
 }
 
+// The support card takes every cell the policy cards leave in the last row, or a row of its own when that row is full.
+// Literal class names so Tailwind sees them; index = policy cards in the last row (2 columns from md, 3 from lg).
+const SPAN_2 = ['md:col-span-2', 'md:col-span-1']
+const SPAN_3 = ['lg:col-span-3', 'lg:col-span-2', 'lg:col-span-1']
+
 export default function PolicyIndexPage() {
   return (
     <ContentPageShell topTitle="Chính sách" crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'Chính sách' }]}>
@@ -28,7 +33,7 @@ export default function PolicyIndexPage() {
               <span aria-hidden="true" className="text-[var(--accent)]">→</span>
             </Link>
           ))}
-          <div className="dd-card flex flex-col justify-center gap-2 p-4">
+          <div className={`dd-card flex flex-col flex-wrap justify-center gap-2 p-4 md:flex-row md:items-center md:justify-between ${SPAN_2[POLICY_CARDS.length % 2]} ${SPAN_3[POLICY_CARDS.length % 3]}`}>
             <h2 className="m-0 font-body text-[16px] md:text-[18px] font-semibold">Hỗ trợ</h2>
             <PolicyContact prefix="Gọi" />
           </div>

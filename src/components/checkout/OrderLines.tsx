@@ -24,7 +24,7 @@ export type LineAmounts =
   | { kind: 'server' }
   | { kind: 'hidden' }
 
-// Compact list of the order: photo, name, options and quantity, line total. Used in the checkout summary and on the confirmation.
+// List of the order: photo, name and line total, options and quantity. Used in the checkout summary and on the confirmation.
 export function OrderLines({
   items,
   amounts,
@@ -41,16 +41,16 @@ export function OrderLines({
         const name = shortTitle(lineTitle(item, line))
         let price: React.ReactNode = null
         if (amounts.kind === 'server') {
-          price = <Amount value={item.unitPrice * item.quantity} className="price-num text-body" />
+          price = <Amount value={item.unitPrice * item.quantity} className="price-num whitespace-nowrap text-body" />
         } else if (amounts.kind === 'live') {
           if (amounts.status === 'ready' && line?.available === false) {
-            price = <span className="price-num text-body">{CART_COPY.unavailableLine}</span>
+            price = <span className="price-num whitespace-nowrap text-body">{CART_COPY.unavailableLine}</span>
           } else {
             price = (
               <Amount
                 value={line ? line.price * item.quantity : null}
                 status={amounts.status}
-                className="price-num text-body"
+                className="price-num whitespace-nowrap text-body"
                 skeleton="h-6 w-20"
               />
             )
@@ -59,18 +59,21 @@ export function OrderLines({
         return (
           <li
             key={`${lineKey(item)}-${i}`}
-            className={`grid grid-cols-[72px_minmax(0,1fr)] items-center gap-x-3.5 py-3 md:grid-cols-[56px_minmax(0,1fr)_auto] ${ruled ? 'border-t border-[var(--border-soft)]' : ''}`}
+            className={`grid grid-cols-[96px_minmax(0,1fr)] items-start gap-x-3.5 py-3 md:grid-cols-[120px_minmax(0,1fr)] ${ruled ? 'border-t border-[var(--border-soft)]' : ''}`}
           >
-            <div className="h-[54px] md:h-[42px]">
+            <div className="aspect-[19/10]">
               <LineThumb item={item} src={line?.imageUrl ?? item.variantImageUrl} alt="" />
             </div>
-            <span className="min-w-0 text-body font-semibold leading-[1.3]">
-              {name}
-              <span className="block text-[14px] font-normal leading-5 text-[var(--text-muted-strong)]">
+            <div className="min-w-0">
+              {/* The price shares the name's row and drops below it when both do not fit. */}
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <span className="text-body font-semibold leading-[1.3]">{name}</span>
+                {price}
+              </div>
+              <span className="block text-[14px] leading-5 text-[var(--text-muted-strong)]">
                 {lineMeta(item.sizeLabel, item.selectedAttrs, item.quantity)}
               </span>
-            </span>
-            {price && <span className="col-start-2 mt-1 md:col-start-auto md:mt-0">{price}</span>}
+            </div>
           </li>
         )
       })}

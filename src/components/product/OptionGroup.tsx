@@ -18,10 +18,20 @@ const COLS: Record<number, string> = {
   4: 'grid-cols-4',
 }
 
+/** Label left, hint right on the same row; the hint drops under the label when both do not fit. */
+function GroupHead({ label, hint }: { label: string; hint?: string | null }) {
+  return (
+    <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-3 leading-5">
+      <span className="text-[16px] text-[var(--text-muted-strong)]">{label}</span>
+      {hint ? <span className="text-[14px] text-[var(--text-secondary)]">{hint}</span> : null}
+    </div>
+  )
+}
+
 export function OptionGroup({ label, hint, items }: { label: string; hint?: string | null; items: OptionItem[] }) {
   return (
     <div role="group" aria-label={label}>
-      <div className="mb-1 text-[14px] leading-5 md:text-[16px] md:leading-[24px] text-[var(--text-muted-strong)]">{label}</div>
+      <GroupHead label={label} hint={hint} />
       <div className={`grid gap-2 ${COLS[items.length] ?? 'grid-cols-3'}`}>
         {items.map((item) => (
           <button
@@ -30,7 +40,7 @@ export function OptionGroup({ label, hint, items }: { label: string; hint?: stri
             aria-pressed={item.on}
             disabled={item.disabled}
             onClick={item.onSelect}
-            className={`press press-wide min-h-11 min-w-0 md:min-h-12 cursor-pointer rounded-[6px] p-1 font-body text-body font-semibold leading-[18px] text-[var(--text-primary)] ${
+            className={`press press-wide min-h-11 min-w-0 md:min-h-[46px] cursor-pointer rounded-[6px] p-1 font-body text-body font-semibold leading-[18px] text-[var(--text-primary)] ${
               item.on
                 ? 'border-2 border-[var(--accent)] bg-[var(--accent-subtle)]'
                 : 'border border-[var(--border-control)] bg-[var(--bg-card)]'
@@ -43,7 +53,6 @@ export function OptionGroup({ label, hint, items }: { label: string; hint?: stri
           </button>
         ))}
       </div>
-      {hint ? <div className="mt-1 text-[14px] leading-[20px] text-[var(--text-secondary)]">{hint}</div> : null}
     </div>
   )
 }
@@ -59,7 +68,7 @@ export interface SwatchItem {
 export function SwatchGroup({ label, hint, items }: { label: string; hint?: string | null; items: SwatchItem[] }) {
   return (
     <div role="group" aria-label={label}>
-      <div className="mb-1 text-[14px] leading-5 md:text-[16px] md:leading-[24px] text-[var(--text-muted-strong)]">{label}</div>
+      <GroupHead label={label} hint={hint} />
       <div className="flex flex-wrap gap-2">
         {items.map((item) => (
           <button
@@ -74,7 +83,6 @@ export function SwatchGroup({ label, hint, items }: { label: string; hint?: stri
           </button>
         ))}
       </div>
-      {hint ? <div className="mt-1 text-[14px] leading-[20px] text-[var(--text-secondary)]">{hint}</div> : null}
     </div>
   )
 }

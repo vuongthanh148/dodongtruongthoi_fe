@@ -6,9 +6,10 @@ import { formatPhone } from '@/lib/format'
 
 export function InfoBar() {
   return (
-    <div className="dd-bar on-dark bg-[var(--bg-dark)] text-[12px] text-[var(--text-on-dark)] md:text-[14px]">
+    <div className="dd-bar on-dark bg-[var(--bg-dark)] text-[12px] text-[var(--text-on-dark)] min-[372px]:text-[13px] md:text-[14px]">
       <Container className="flex min-h-7 items-center justify-center gap-3 md:min-h-11 md:justify-between">
-        <span className="md:whitespace-nowrap">Làng nghề Đại Bái, Gia Bình, Bắc Ninh · Mở cửa cả ngày</span>
+        {/* One line at every width: very small phones leave the district out (owner's decision). */}
+        <span className="whitespace-nowrap">Làng nghề Đại Bái, <span className="max-[344px]:hidden">Gia Bình, </span>Bắc Ninh · Mở cửa cả ngày</span>
         <span className="hidden items-center gap-6 whitespace-nowrap md:flex">
           <Link href="/orders" className="dd-link hidden lg:inline-flex">
             Tra cứu đơn

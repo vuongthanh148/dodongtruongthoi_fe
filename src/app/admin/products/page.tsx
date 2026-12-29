@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo } from 'react'
 import Link from 'next/link'
 import { toast } from 'sonner'
+import { AdminThumb } from '@/components/admin/AdminThumb'
 import { AdminLayout } from '@/components/admin/AdminLayout'
 import { AdminGuard } from '@/components/admin/AdminGuard'
 import { adminGet, adminPutResult } from '@/lib/admin-api'
@@ -499,26 +500,12 @@ export default function AdminProductsPage() {
                   borderRadius: 8,
                   padding: 12,
                   display: 'grid',
-                  gridTemplateColumns: '64px minmax(0,1fr) auto',
+                  gridTemplateColumns: 'auto minmax(0,1fr) auto',
                   gap: 12,
                   alignItems: 'center',
                 }}
               >
-                <div
-                  style={{
-                    width: 64,
-                    height: 64,
-                    borderRadius: 6,
-                    overflow: 'hidden',
-                    border: '1px solid var(--admin-border)',
-                    opacity: p.is_active_optimistic ?? p.is_active ? 1 : 0.55,
-                    background: 'var(--admin-border-soft)',
-                  }}
-                >
-                  {p.images?.[0]?.url && (
-                    <img src={p.images[0].url} alt={p.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  )}
-                </div>
+                <AdminThumb src={p.images?.[0]?.url} alt={p.title} dimmed={!(p.is_active_optimistic ?? p.is_active)} />
                 <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
                   <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--admin-ink)' }}>
                     {p.title}
@@ -577,7 +564,7 @@ export default function AdminProductsPage() {
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ background: 'var(--admin-border-soft)', borderBottom: '1px solid var(--admin-border)' }}>
-                  <th style={{ ...tableHeader, minWidth: 56, width: 56 }}>Ảnh</th>
+                  <th style={{ ...tableHeader, width: 124 }}>Ảnh</th>
                   <th style={{ ...tableHeader, textAlign: 'left' }}>Sản phẩm</th>
                   <th style={{ ...tableHeader, textAlign: 'left', width: 140 }}>Danh mục</th>
                   <th style={{ ...tableHeader, textAlign: 'right', width: 130 }}>Giá</th>
@@ -591,21 +578,7 @@ export default function AdminProductsPage() {
                 {paginatedProducts.map((p) => (
                   <tr key={p.id} style={{ borderBottom: '1px solid var(--admin-border-soft)' }}>
                     <td style={tableCell}>
-                      <div
-                        style={{
-                          width: 56,
-                          height: 56,
-                          borderRadius: 6,
-                          overflow: 'hidden',
-                          border: '1px solid var(--admin-border)',
-                          opacity: p.is_active_optimistic ?? p.is_active ? 1 : 0.55,
-                          background: 'var(--admin-border-soft)',
-                        }}
-                      >
-                        {p.images?.[0]?.url && (
-                          <img src={p.images[0].url} alt={p.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                        )}
-                      </div>
+                      <AdminThumb src={p.images?.[0]?.url} alt={p.title} dimmed={!(p.is_active_optimistic ?? p.is_active)} />
                     </td>
                     <td style={tableCell}>
                       <div style={{ fontSize: 14, fontWeight: 600, color: (p.is_active_optimistic ?? p.is_active) ? 'var(--admin-ink)' : 'var(--admin-muted)' }}>

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { CheckoutFooter, CheckoutHeader } from '@/components/checkout/CheckoutChrome'
 import { Field } from '@/components/checkout/Field'
 import { OrderConfirmation } from '@/components/checkout/OrderConfirmation'
+import { TrustTicks } from '@/components/checkout/TrustTicks'
 import { OrderLines } from '@/components/checkout/OrderLines'
 import { Amount, Totals } from '@/components/checkout/Totals'
 import { ZaloLink } from '@/components/checkout/ZaloLink'
@@ -372,6 +373,7 @@ export default function CheckoutPage() {
                   </li>
                 ))}
               </ol>
+              <TrustTicks className="mt-3 border-t border-[var(--border-soft)] pt-3 md:grid-cols-2 lg:hidden" />
             </section>
 
             {cartLoaded && items.length > 0 && status === 'failed' && (
@@ -406,6 +408,7 @@ export default function CheckoutPage() {
               {submitLabel}
             </button>
             {terms}
+            <TrustTicks className="border-t border-[var(--border-soft)] pt-3" />
           </aside>
         </form>
       </Container>

@@ -144,9 +144,13 @@ export default function ContactPage() {
 
         <div className="mt-3 grid grid-cols-1 items-stretch gap-3 md:mt-4 md:gap-6 lg:grid-cols-[minmax(0,1fr)_520px]">
           {/* The embed pin and "Chỉ đường" both point at Cơ sở 2 (Thượng Vũ). */}
-          <div className="h-[160px] md:h-[240px] lg:h-auto lg:min-h-[320px]">
-            <MapEmbed src={store.mapEmbedUrl} title={CONTACT_COPY.mapTitle()} height="100%" radius={8} />
-          </div>
+          {/* The caption is a bar above the map, so it never covers Google's controls or attribution. */}
+          <figure className="m-0 flex h-[192px] flex-col overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--bg-card)] md:h-[272px] lg:h-auto lg:min-h-[352px]">
+            <figcaption className="px-3 py-1.5 text-[14px] leading-5 font-semibold">Cơ sở 2, Thượng Vũ</figcaption>
+            <div className="min-h-0 flex-1">
+              <MapEmbed src={store.mapEmbedUrl} title={CONTACT_COPY.mapTitle()} height="100%" radius={0} className="!border-x-0 !border-b-0" />
+            </div>
+          </figure>
 
           <div className="dd-card p-3 md:p-6">
             {sent ? (

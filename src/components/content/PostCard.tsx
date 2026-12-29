@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { imgUrl } from '@/lib/image'
-import type { BlogPost } from '@/lib/content-data'
+import { BLOG_COPY, type BlogPost } from '@/lib/content-data'
 
 // Picture that fills its box (object-cover). Falls back to the bronze block if there is none or it fails to load.
 function CoverImage({ post, className = '', eager = false }: { post: BlogPost; className?: string; eager?: boolean }) {
@@ -26,7 +26,15 @@ function CoverImage({ post, className = '', eager = false }: { post: BlogPost; c
 
 const TAG = 'block text-[14px] font-semibold leading-snug text-[var(--accent)]'
 
-/** Big card: picture on top (fills the column height from lg), tag and title below. */
+function PostMeta({ post }: { post: BlogPost }) {
+  return (
+    <span data-post-meta="" className="mt-1 block text-[14px] leading-5 text-[var(--text-muted-strong)]">
+      {post.date} · {BLOG_COPY.readTime(post.readMinutes)}
+    </span>
+  )
+}
+
+/** Big card: picture on top (fills the column height from lg), tag, title, two lines of the excerpt and the date below. */
 export function PostLeadCard({ post }: { post: BlogPost }) {
   return (
     <Link href={`/guides/${post.id}`} className="dd-card mm-tile flex min-w-0 flex-col overflow-hidden">
@@ -36,12 +44,14 @@ export function PostLeadCard({ post }: { post: BlogPost }) {
       <span className="block px-3 py-2.5 md:px-4 md:py-3">
         <span className={TAG}>{post.tag}</span>
         <span className="block font-heading text-[16px] font-semibold leading-[1.3] md:text-[22px]">{post.title}</span>
+        <span className="mt-1 line-clamp-2 text-[16px] leading-6 text-[var(--text-secondary)]">{post.excerpt}</span>
+        <PostMeta post={post} />
       </span>
     </Link>
   )
 }
 
-/** Row card: small picture (88px phone, 160px from md) beside tag and title. */
+/** Row card: small picture (88px phone, 160px from md) beside tag, title and date. */
 export function PostRowCard({ post, className = '' }: { post: BlogPost; className?: string }) {
   return (
     <Link
@@ -52,6 +62,7 @@ export function PostRowCard({ post, className = '' }: { post: BlogPost; classNam
       <span className="min-w-0">
         <span className={TAG}>{post.tag}</span>
         <span className="block text-[14px] font-semibold leading-[1.4] md:text-[18px]">{post.title}</span>
+        <PostMeta post={post} />
       </span>
     </Link>
   )

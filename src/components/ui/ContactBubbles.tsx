@@ -1,22 +1,27 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import { IconPhone } from '@/components/icons'
 import { HOTLINE, HOTLINE_TEL, SOCIAL_LINKS } from '@/lib/constants'
 import { formatPhone } from '@/lib/format'
 
-// Desktop: floating Zalo and call buttons. Mobile and tablet: fixed call/Zalo bar.
+// Pages whose own content has the contact buttons: a product page and /contact.
+const OWN_CONTACT = /^\/(products\/[^/]+|contact)\/?$/
+
+// Desktop: floating Zalo and call buttons, except on OWN_CONTACT. Mobile and tablet: fixed call/Zalo bar.
 export function ContactBubbles({ bar = true }: { bar?: boolean }) {
+  const floating = !OWN_CONTACT.test(usePathname() ?? '')
   const round = 'focus-float grid h-12 w-12 place-items-center rounded-full text-[14px] font-bold text-white shadow-[0_6px_18px_rgba(20,14,9,0.3)]'
   return (
     <>
-      <div className="fixed right-2 bottom-6 z-[60] hidden flex-col gap-3 lg:flex">
+      {floating && <div data-contact-float="" className="fixed right-2 bottom-6 z-[60] hidden flex-col gap-3 lg:flex">
         <a href={SOCIAL_LINKS.zalo} target="_blank" rel="noreferrer" aria-label="Nhắn Zalo" className={`${round} bg-[var(--brand-zalo)]`}>
           Zalo
         </a>
         <a href={HOTLINE_TEL} aria-label={`Hotline ${formatPhone(HOTLINE)}`} className={`${round} bg-[var(--accent)]`}>
           <IconPhone size={22} color="white" />
         </a>
-      </div>
+      </div>}
       {bar && (
         <>
           <div className="h-[57px] md:h-16 lg:hidden" aria-hidden="true" />
