@@ -118,8 +118,11 @@ for (const { width, shown } of WIDTHS) {
   for (const count of [3, 5, 7, 8, 10]) {
     test(`home: ${count} paintings in the catalogue, at ${width}px`, async ({ page }) => {
       await openHome(page, width, count)
-      // The number on the button is the catalogue's, not the number of cards shown.
-      await expect(page.getByRole('link', { name: `Xem tất cả ${count} mẫu tranh` })).toHaveCount(1)
+      // Owner's decision: the button never shows a number, whatever the size of the catalogue. Both variants are checked,
+      // the one hidden at this width too. The arrow of the desktop link is decoration.
+      await expect(page.getByRole('link', { name: 'Xem tất cả mẫu tranh', exact: true })).toHaveCount(1)
+      const seeAll = await page.locator('[data-home="paintings"] a[href="/products"]').evaluateAll((links) => links.map((a) => `${a.textContent}${a.getAttribute('aria-label') ?? ''}${a.getAttribute('title') ?? ''}`.replace(/\s*→$/, '').trim()))
+      expect(seeAll).toEqual(['Xem tất cả mẫu tranh', 'Xem tất cả mẫu tranh'])
       await expect(page.locator('[data-painting]:visible')).toHaveCount(Math.min(shown, count))
       expect(await flowProblems(page)).toEqual([])
       // Four columns: the filler tile is there exactly when the last row is not full.

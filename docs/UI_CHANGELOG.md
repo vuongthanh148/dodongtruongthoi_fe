@@ -3,6 +3,16 @@
 What changed in the look and layout of the storefront (dodong.store), why, and how to undo it. Newest first.
 Speed work has its own log: `PERFORMANCE_CHANGELOG.md`.
 
+## Home page: no number on the "see all" button (29 Dec 2026) - ordered by the owner
+
+- The button under the paintings (phone, tablet) and the link beside the title (desktop) read "Xem tất cả mẫu tranh". No product
+  count, typed or from the catalogue, may appear there. This replaces the "N mẫu tranh" rule of the release below.
+- The arrow behind section links is hidden from screen readers, so the accessible name is the text alone.
+- `CategoryTilesSection.tsx` (unused) no longer puts a product count beside "Xem tất cả".
+- **Test:** `tests/homepage-flow.spec.ts` checks the exact text of both variants with 3, 5, 7, 8 and 10 paintings.
+
+**Undo:** revert the merge.
+
 ## Home page: one flow on every screen (29 Dec 2026) - ordered by the owner
 
 Source: `HOMEPAGE.md` in the design handover artifact, changed where the owner's list of the same day differs (marked *).
@@ -11,7 +21,7 @@ Source: `HOMEPAGE.md` in the design handover artifact, changed where the owner's
   articles, footer (`HomeClient.tsx`). Each block carries `data-home`, and one place sets the gaps: 32px on phones, 40px from
   768px; banner to paintings 12 / 20px; paintings to trust 20 / 24px. Section titles 20/28 and 24/32.
 - **Paintings:** 6 below 1024px, 8 from there (`SHOWN_SMALL`, `SHOWN_LARGE`), photo box 19:10, nothing between them.
-- **"Xem tất cả N mẫu tranh"***: N is the size of the catalogue. The handover wanted no number.
+- **"Xem tất cả N mẫu tranh"***: replaced the same day, see above; the button has no number.
 - **Trust:** one strip after the paintings; `PhoneTrust` and the tablet text line are gone.
 - **Occasions:** one set of cards; the thumbnails come from the CMS paintings (the fixed `OCCASION_THUMBS` are gone).
 - **Craft on phones:** icon and name only, two columns. `/craft-village` keeps the descriptions.

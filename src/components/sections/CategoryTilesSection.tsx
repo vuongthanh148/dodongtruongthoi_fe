@@ -50,9 +50,9 @@ export function CategoryTilesSection({ categories }: CategoryTilesSectionProps) 
                   >
                     {category.name}
                   </div>
-                  {category.productCount > 0 ? (
+                  {isLarge && category.productCount > 0 ? (
                     <div className="mt-1 text-[14px] md:text-[15px]" style={{ color: 'var(--text-on-dark-muted)' }}>
-                      {category.productCount} sản phẩm{isLarge ? ' · Xem tất cả →' : ''}
+                      Xem tất cả →
                     </div>
                   ) : null}
                 </div>
