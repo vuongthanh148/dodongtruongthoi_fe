@@ -13,21 +13,21 @@ import type { Product } from '@/lib/types'
 // How many paintings the home page shows; the rest are on /products. Below lg (2 or 3 columns) and from lg (4 columns).
 const SHOWN_SMALL = 6
 const SHOWN_LARGE = 8
+// Owner's decision: this button never shows a number of paintings.
+const SEE_ALL = 'Xem tất cả mẫu tranh'
 
 // The paintings, in one unbroken run: nothing may sit between two paintings, or between them and the "see all" button.
 // CSS alone hides the last ones below lg, so the server HTML is right at every width.
 export function FeaturedProductsSection({ products, loading }: { products: Product[]; loading: boolean }) {
   const art = useSeasonal()
   const shown = products.slice(0, SHOWN_LARGE)
-  // The number always comes from the catalogue. Never type it.
-  const seeAll = `Xem tất cả ${products.length} mẫu tranh`
   // lg only, after the last painting: the greeting tile (seasonal themes) or the quick-pick tile (other themes) fills the
   // cells that the shown paintings leave empty. A full grid has neither.
   const e4 = emptyCells(shown.length, 4)
   return (
     <Container>
       <section>
-        <SectionTitle title="Tranh đồng" action={products.length > 0 ? { label: seeAll, href: '/products' } : undefined} actionClassName="max-lg:hidden" />
+        <SectionTitle title="Tranh đồng" action={products.length > 0 ? { label: SEE_ALL, href: '/products' } : undefined} actionClassName="max-lg:hidden" />
         <div data-paintings="" className={`${PRODUCT_GRID} md:max-lg:!gap-y-6 lg:[&_.dd-pcard>:first-child]:aspect-[19/10]`}>
           {loading
             ? [0, 1, 2, 3].map((i) => <ProductCardSkeleton key={i} />)
@@ -41,7 +41,7 @@ export function FeaturedProductsSection({ products, loading }: { products: Produ
         </div>
         {!loading && products.length > 0 && (
           <Link href="/products" className="dd-btn mt-5 flex !h-12 w-full md:mx-auto md:mt-6 md:w-[320px] lg:hidden">
-            {seeAll}
+            {SEE_ALL}
           </Link>
         )}
       </section>
