@@ -17,6 +17,7 @@ Source: `HOMEPAGE.md` in the design handover artifact, changed where the owner's
 - **Craft on phones:** icon and name only, two columns. `/craft-village` keeps the descriptions.
 - **Photos:** 5 instead of 7.
 - **Banner:** D unchanged. G has smaller gaps in its text column and now also serves tablets, 240px high.
+- **Same day, second release:** on tablets wider than 768px the banner photo grew past the 240px card; it is now capped at 204px.
 - **Campaigns*:** the block between banner and paintings is no longer on the home page, because nothing may sit there. A live
   campaign still shows on the painting cards (badge, sale price, end date). `CampaignsSection.tsx` is kept, unused.
 - **Counts:** "8 công đoạn" in the admin and the sizes in the buying guide now come from the data; unused texts with other
