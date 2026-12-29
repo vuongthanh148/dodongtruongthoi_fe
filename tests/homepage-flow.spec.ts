@@ -127,3 +127,24 @@ for (const { width, shown } of WIDTHS) {
     })
   }
 }
+
+for (const width of [768, 820, 912, 1023, 1024, 1199, 1200, 1440, 1920]) {
+  test(`home: the banner photo and controls stay inside card G at ${width}px`, async ({ page }) => {
+    await openHome(page, width)
+    const rows = await page.locator('.desk-banner').evaluate((card) => {
+      const c = card.getBoundingClientRect()
+      const nav = card.querySelector('.desk-banner-nav')!.getBoundingClientRect()
+      return [...card.querySelectorAll('.desk-banner-cols')].map((slide) => {
+        const photo = slide.querySelector('.desk-banner-photo')!.getBoundingClientRect()
+        const button = slide.querySelector('.desk-banner-cta')!.getBoundingClientRect()
+        return { above: photo.top - c.top, below: c.bottom - photo.bottom, buttonToControls: nav.top - button.bottom }
+      })
+    })
+    expect(rows.length).toBeGreaterThan(0)
+    for (const row of rows) {
+      expect(row.above).toBeGreaterThanOrEqual(12)
+      expect(row.below).toBeGreaterThanOrEqual(12)
+      expect(row.buttonToControls).toBeGreaterThanOrEqual(-1)
+    }
+  })
+}
