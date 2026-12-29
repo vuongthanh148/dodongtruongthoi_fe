@@ -3,6 +3,13 @@
 What changed in the look and layout of the storefront (dodong.store), why, and how to undo it. Newest first.
 Speed work has its own log: `PERFORMANCE_CHANGELOG.md`.
 
+## Pin-only map (30 Dec 2026) - ordered by the owner
+
+- The map on the contact page (and in `VisitBlock`) shows a pin at Cơ sở 2 and no Google place card, because that card misspells
+  "Thường Vũ". The shop name, rating and reviews inside the map are gone with it. "Chỉ đường" is unchanged.
+- The map opens at zoom 16. One step further out, Google labels a nearby temple with the same misspelling; that label is Google's.
+- **Undo:** put the old `MAP_EMBED_SRC` back in `src/lib/constants.ts`. **Test:** `src/lib/place-name.test.ts`.
+
 ## "Thường Vũ" spelled correctly (29 Dec 2026) - ordered by the owner
 
 - The neighbourhood of Cơ sở 2 is written "Thường Vũ" everywhere: contact page, map caption and title, footer, registered address

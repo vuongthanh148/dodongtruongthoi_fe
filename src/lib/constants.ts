@@ -15,10 +15,11 @@ export function buildMapDirectionsUrl(destination: string) {
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`
 }
 
-// Exact pin from the showroom's Google Maps listing (Share → Embed a map).
-const MAP_COORDS = '21.042698987217115,106.11652201174334'
-const MAP_EMBED_SRC =
-  'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3723.7496965895475!2d106.11652201174334!3d21.042698987217115!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31350b2dd8e9a587%3A0x2bbe493048940607!2zxJDhu5IgxJDhu5JORyBN4bu4IE5HSOG7hiBUUsav4bucTkcgVEjGoEkgLSBDxqAgU-G7niAy!5e0!3m2!1sen!2ssg!4v1790614861583!5m2!1sen!2ssg'
+// Exact pin of Cơ sở 2, taken from the shop's Google Maps listing.
+export const MAP_COORDS = '21.042698987217115,106.11652201174334'
+// Pin only (owner's decision, 30/12/2026): naming the listing here makes Google draw its own card, which misspells the neighbourhood.
+// Keep zoom at 16 or more: from 15 out, Google labels a nearby temple with the same misspelling.
+const MAP_EMBED_SRC = `https://www.google.com/maps?q=${MAP_COORDS}&z=16&hl=vi&output=embed`
 
 export const STORES = [
   {
