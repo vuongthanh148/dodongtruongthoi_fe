@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { Check, ChevronLeft, ChevronRight, Copy, Loader2, Phone, Printer } from 'lucide-react'
 import { AdminLayout } from '@/components/admin/AdminLayout'
+import { AdminThumb } from '@/components/admin/AdminThumb'
 import {
   CANCELLABLE_STATUSES,
   NEXT_STATUS,
@@ -243,8 +244,14 @@ export function OrderDetail({ id }: { id: string }) {
                       return (
                         <tr key={`${item.product_id}-${index}`} className="border-b border-admin-border-soft align-top last:border-b-0">
                           <td className="py-3 pr-3">
-                            <div className="text-[14px] font-semibold text-admin-ink">{item.product_title || 'Sản phẩm'}</div>
-                            {variant ? <div className="mt-0.5 text-[12.5px] text-admin-muted">{variant}</div> : null}
+                            {/* An order without a stored photo shows no empty frame. */}
+                            <div className="flex flex-col gap-2 md:flex-row md:gap-3">
+                              {item.variant_image_url ? <AdminThumb src={item.variant_image_url} alt="" /> : null}
+                              <div className="min-w-0">
+                                <div className="text-[14px] font-semibold text-admin-ink">{item.product_title || 'Sản phẩm'}</div>
+                                {variant ? <div className="mt-0.5 text-[12.5px] text-admin-muted">{variant}</div> : null}
+                              </div>
+                            </div>
                           </td>
                           <td className="py-3 text-center text-[14px] tabular-nums">{item.quantity}</td>
                           <td className="hidden py-3 text-right text-[14px] tabular-nums md:table-cell">

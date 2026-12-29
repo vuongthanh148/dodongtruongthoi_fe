@@ -667,7 +667,7 @@ export function OrdersList() {
                       </div>
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-admin-muted">
                         <b className="text-[14px] text-admin-primary tabular-nums">{formatVnd(order.total_amount)}</b>
-                        {payment ? <span>· {payment}</span> : null}
+                        {payment ? <span>{payment}</span> : null}
                         <span className="ml-auto tabular-nums">{orderDateLabel(order.created_at)}</span>
                       </div>
                     </div>

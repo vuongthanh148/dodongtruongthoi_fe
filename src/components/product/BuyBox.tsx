@@ -149,7 +149,7 @@ export function BuyBox({
             </span>
           </div>
         )}
-        {config ? <div className="text-body leading-[22px] text-[var(--text-muted-strong)]">{config}</div> : null}
+        {config ? <div className={`${campaign ? 'mt-1.5 ' : ''}text-body leading-[22px] text-[var(--text-muted-strong)]`}>{config}</div> : null}
       </div>
 
       {groups.map((group) =>

@@ -3,6 +3,27 @@
 What changed in the look and layout of the storefront (dodong.store), why, and how to undo it. Newest first.
 Speed work has its own log: `PERFORMANCE_CHANGELOG.md`.
 
+## Site audit: clear fixes (29 Dec 2026) - ordered by the owner
+
+Source: `AUDIT-FIXES.md` in the design handover artifact. The proposals in `AUDIT.md` are not part of this.
+
+- **Cards:** one 19:10 photo box at every width, the whole painting inset on a matte with its own shadow (`ProductCard.tsx`).
+- **Listing:** one line above the grid says what the prices cover. It is hidden while a visible card is on sale, because that card
+  shows one price. The size guide link fills the empty cells of the last row; when the row is full it keeps its own row.
+- **Product page:** option label and hint share one row and the spacing is tighter: "Mua ngay" ends at 777px at 1440 (was 941px).
+- **Gallery:** photos are named in `src/lib/gallery-photos.ts`, by CMS image id. **A new or replaced photo shows as "Ảnh n" until
+  its id is added there.** The two close-ups belong to Cội Nguồn only.
+- **Floating Zalo and phone buttons:** hidden from 1024px on product pages and `/contact`.
+- **Checkout, confirmation, order lookup:** 120px photos (96px on phones), prices never wrap; checkout repeats `TRUST_TICKS`.
+- **Cart photos** 19:10. **Guides:** date and read time on every card, excerpt on the lead card; article panel in two columns on tablets.
+- **Contact:** the map says "Cơ sở 2, Thượng Vũ", in a bar above it so Google's own controls stay clear.
+- **Policies:** the support card fills the empty cells, whatever the number of policies.
+- **Top bar:** 13px from 372px, 12px below, always one line; below 345px it leaves out "Gia Bình".
+- **Admin:** 19:10 uncropped photos in the product list and on order lines; no leading dot before the payment method.
+- **Test:** `tests/site-audit.spec.ts`, `src/lib/gallery-photos.test.ts`.
+
+**Undo:** revert the merge.
+
 ## Home page: no number on the "see all" button (29 Dec 2026) - ordered by the owner
 
 - The button under the paintings (phone, tablet) and the link beside the title (desktop) read "Xem tất cả mẫu tranh". No product

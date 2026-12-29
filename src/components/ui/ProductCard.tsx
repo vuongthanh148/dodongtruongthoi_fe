@@ -37,7 +37,7 @@ function priceText(product: Product): string {
 export const PRODUCT_GRID = 'grid grid-cols-2 gap-x-3 gap-y-4 md:grid-cols-3 md:gap-x-4 md:gap-y-8 lg:grid-cols-4 lg:gap-4'
 
 // The photo box is 19:10 at every width. The whole painting sits inside it on one matte, never cropped, and its shadow follows the
-// painting (the <img> keeps its own ratio), so photos of different shapes still read as one set.
+// painting (drop-shadow, not box-shadow). The <img> has its space before it loads, so nothing moves.
 // One card for every listing. Below lg it is borderless (photo, name, price); lg and up it is a bordered card. A live campaign adds −n%, the struck list price and the end date.
 export function ProductCard({ product, onOpen, sizeIndex = null, row = false }: ProductCardProps) {
   const [opening, startOpening] = useTransition()
@@ -84,14 +84,14 @@ export function ProductCard({ product, onOpen, sizeIndex = null, row = false }: 
     >
       <Link href={href} onClick={handleClick} aria-label={product.title} className={`relative block aspect-[19/10] overflow-hidden rounded-lg bg-[var(--bg-surface-alt)] lg:rounded-none ${row ? 'max-md:w-[42%] max-md:shrink-0' : ''}`}>
         {image ? (
-          <span className="absolute inset-1.5 flex items-center justify-center md:inset-2.5">
+          <span className="absolute inset-1.5 md:inset-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={imgUrl(image, { w: 800 })}
               alt={product.title}
               loading="lazy"
               decoding="async"
-              className="block max-h-full max-w-full object-contain shadow-[0_1px_2px_rgba(50,20,8,.35),0_4px_8px_-2px_rgba(50,20,8,.35)]"
+              className="block h-full w-full object-contain [filter:drop-shadow(0_1px_1px_rgba(50,20,8,.35))_drop-shadow(0_3px_3px_rgba(50,20,8,.3))]"
             />
           </span>
         ) : (
