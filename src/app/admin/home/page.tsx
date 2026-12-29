@@ -6,6 +6,7 @@ import { AdminGuard } from '@/components/admin/AdminGuard'
 import { AdminLayout } from '@/components/admin/AdminLayout'
 import { CmsCard, CmsSwitchRow } from '@/components/admin/cms'
 import { adminGet, adminPutResult } from '@/lib/admin-api'
+import { CRAFT_STEPS } from '@/lib/content-data'
 import { DEFAULT_HOME_CONFIG, HOME_CONFIG_KEY, parseHomeConfig, type HomeConfig } from '@/lib/home-config'
 
 // Shows or hides the optional blocks of the home page. Saved in the settings key `home_config`.
@@ -45,7 +46,7 @@ export default function AdminHomePage() {
             <CmsCard title="Nội dung">
               <CmsSwitchRow first title="Chọn kích thước tranh" sub="Gợi ý theo chiều ngang tường" on={config.sizePicker} onChange={set('sizePicker')} />
               <CmsSwitchRow title="Ảnh khách hàng" sub="Quản lý ở mục Ảnh khách hàng" on={config.customerPhotos} onChange={set('customerPhotos')} />
-              <CmsSwitchRow title="Quy trình chế tác" sub="8 công đoạn" on={config.craftSteps} onChange={set('craftSteps')} />
+              <CmsSwitchRow title="Quy trình chế tác" sub={`${CRAFT_STEPS.length} công đoạn`} on={config.craftSteps} onChange={set('craftSteps')} />
             </CmsCard>
           ) : null}
         </div>

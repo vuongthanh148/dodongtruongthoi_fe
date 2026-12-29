@@ -37,21 +37,22 @@ export function GreetingTile({ e2, e3, e4 }: { e2: number; e3: number; e4: numbe
   const t = art.tile
   return (
     <a
+      data-filler=""
       href={SOCIAL_LINKS.zalo}
       target="_blank"
       rel="noreferrer"
-      className={`${tileClasses(e2, e3, e4)} relative min-w-0 flex-col items-center justify-center gap-1 overflow-hidden rounded-lg p-2.5 text-center text-[var(--text-on-dark)] outline outline-1 -outline-offset-4 outline-[var(--inlay)] md:gap-2 md:p-4 md:-outline-offset-6`}
+      className={`${tileClasses(e2, e3, e4)} relative min-w-0 flex-col items-center justify-center gap-1 overflow-hidden rounded-lg p-2.5 text-center text-[var(--text-on-dark)] outline outline-1 -outline-offset-4 outline-[var(--inlay)] md:gap-2 md:p-4 md:-outline-offset-6 lg:max-xl:gap-1 lg:max-xl:p-3`}
       style={{ background: 'var(--bg-dark)', backgroundImage: 'var(--bar-pattern, none), var(--surface-sheen, none)' }}
     >
-      <span className="contents max-md:hidden">
+      <span className="contents max-md:hidden lg:max-xl:hidden">
         <Extras items={t.extra.lg} />
       </span>
-      <span className="contents md:hidden">
+      <span className="contents md:max-lg:hidden xl:hidden">
         <Extras items={t.extra.sm} />
       </span>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img data-orn="" src={t.img} alt="" aria-hidden="true" loading="lazy" decoding="async" className="dd-orn relative h-[58px] w-auto md:h-[104px]" />
-      <span className="font-heading text-[15px] font-semibold leading-[1.2] text-[var(--gold)] md:text-[24px]">{t.title}</span>
+      <img data-orn="" src={t.img} alt="" aria-hidden="true" loading="lazy" decoding="async" className="dd-orn relative h-[58px] w-auto md:h-[104px] lg:max-xl:h-[68px]" />
+      <span className="font-heading text-[15px] font-semibold leading-[1.2] text-[var(--gold)] md:text-[24px] lg:max-xl:text-[19px]">{t.title}</span>
       <span className="text-[12px] text-[var(--text-on-dark-muted)] md:text-[14px]">{t.sub}</span>
       <span className="flex items-center text-[14px] font-semibold underline md:min-h-6">
         <span className="md:hidden">{t.ctaSm} →</span>

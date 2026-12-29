@@ -3,6 +3,29 @@
 What changed in the look and layout of the storefront (dodong.store), why, and how to undo it. Newest first.
 Speed work has its own log: `PERFORMANCE_CHANGELOG.md`.
 
+## Home page: one flow on every screen (29 Dec 2026) - ordered by the owner
+
+Source: `HOMEPAGE.md` in the design handover artifact, changed where the owner's list of the same day differs (marked *).
+
+- **Order, the same on phone, tablet and desktop:** banner, paintings, trust, occasions, size picker, craft*, photos*,
+  articles, footer (`HomeClient.tsx`). Each block carries `data-home`, and one place sets the gaps: 32px on phones, 40px from
+  768px; banner to paintings 12 / 20px; paintings to trust 20 / 24px. Section titles 20/28 and 24/32.
+- **Paintings:** 6 below 1024px, 8 from there (`SHOWN_SMALL`, `SHOWN_LARGE`), photo box 19:10, nothing between them.
+- **"Xem tất cả N mẫu tranh"***: N is the size of the catalogue. The handover wanted no number.
+- **Trust:** one strip after the paintings; `PhoneTrust` and the tablet text line are gone.
+- **Occasions:** one set of cards; the thumbnails come from the CMS paintings (the fixed `OCCASION_THUMBS` are gone).
+- **Craft on phones:** icon and name only, two columns. `/craft-village` keeps the descriptions.
+- **Photos:** 5 instead of 7.
+- **Banner:** D unchanged. G has smaller gaps in its text column and now also serves tablets, 240px high.
+- **Campaigns*:** the block between banner and paintings is no longer on the home page, because nothing may sit there. A live
+  campaign still shows on the painting cards (badge, sale price, end date). `CampaignsSection.tsx` is kept, unused.
+- **Counts:** "8 công đoạn" in the admin and the sizes in the buying guide now come from the data; unused texts with other
+  numbers ("20+ bước", "900 năm", "Trên 1000 năm") are deleted.
+- **Test:** `tests/homepage-flow.spec.ts` fails when anything is slipped in between the banner and the last painting, or the
+  order changes. It also runs with 3, 5, 7, 8 and 10 paintings.
+
+**Undo:** revert the merge.
+
 ## Admin: on/off switch of the Messenger bot (29 Dec 2026) - ordered by the owner
 
 - New page `/admin/bot` ("Bot Messenger", under Bán hàng): one card per Facebook Page with the current state, who changed it

@@ -728,6 +728,25 @@ body {
   }
 }
 
+/* Home page: one title size and one title row for every section. */
+.dd-home .dd-sec-title {
+  font-size: 20px;
+  line-height: 28px;
+}
+.dd-home .dd-sec-row {
+  min-height: 44px;
+  margin-bottom: 4px;
+}
+@media (min-width: 768px) {
+  .dd-home .dd-sec-title {
+    font-size: 24px;
+    line-height: 32px;
+  }
+  .dd-home .dd-sec-row {
+    margin-bottom: 8px;
+  }
+}
+
 /* Guides: a plain text list below lg; from lg three bordered cards (gold border and a 3px accent edge in the seasonal themes). */
 .dd-guide {
   display: block;
@@ -930,18 +949,6 @@ svg.dd-orn {
 html[data-preview] .dd-gutter-page {
   top: 40px;
 }
-/* CMS banner on a clean seasonal background; the CMS photo stays out of the right-hand zone (--hr) where the branch sits */
-.dd-hero-season {
-  background-size: cover;
-  background-position: center;
-}
-@media (min-width: 768px) {
-  .dd-hero-season {
-    background-image: var(--hero-d);
-    outline: 1px solid var(--inlay);
-    outline-offset: -6px;
-  }
-}
 /* Phone home banner (components/sections/PhoneBanner.tsx), all themes. */
 .phone-banner {
   --pb-mark: rgba(107, 30, 20, 0.22);
@@ -978,7 +985,7 @@ html[data-preview] .dd-gutter-page {
   box-shadow: 0 1px 2px rgba(60, 30, 10, 0.35), 0 8px 14px -4px rgba(60, 30, 10, 0.4);
 }
 
-/* Desktop home banner (components/sections/DeskBanner.tsx), all themes. Values from the design, direction G. */
+/* Tablet and desktop home banner (components/sections/DeskBanner.tsx), all themes. Values from the design, direction G. */
 .desk-banner {
   --db-mark: rgba(107, 30, 20, 0.25);
   background: linear-gradient(100deg, #fffaf0 0%, #fdf1da 42%, #f0d9ae 100%);
@@ -991,14 +998,14 @@ html[data-preview] .dd-gutter-page {
   display: grid;
   align-items: center;
   grid-template-rows: minmax(0, 1fr);
-  grid-template-columns: 206px minmax(0, 1fr);
-  column-gap: 16px;
-  padding: 0 16px 0 20px;
+  grid-template-columns: 262px minmax(0, 1fr);
+  column-gap: 24px;
+  padding: 0 24px;
 }
 .desk-banner-copy {
-  --top: 34px;
+  --top: 20px;
   min-height: 0;
-  padding-bottom: 50px; /* the carousel controls */
+  padding-bottom: 44px; /* the carousel controls */
 }
 /* The space above the headline. It gives way when a long headline would push the button into the controls. */
 .desk-banner-copy::before {
@@ -1009,7 +1016,7 @@ html[data-preview] .dd-gutter-page {
   flex-shrink: 0;
 }
 .desk-banner-title {
-  font-size: 23px;
+  font-size: 25px;
   line-height: 1.24;
   letter-spacing: -0.005em;
   text-wrap: balance;
@@ -1026,13 +1033,29 @@ html[data-preview] .dd-gutter-page {
   color: var(--on-accent, #fff);
 }
 .desk-banner-nav {
-  left: 2px; /* the first arrow's drawing lines up with the text */
+  left: 6px; /* the first arrow's drawing lines up with the text */
 }
 .desk-banner-photo {
   aspect-ratio: 1.89;
   border-radius: 2px;
   background: no-repeat 50% 100% / cover;
   box-shadow: 0 1px 2px rgba(50, 20, 8, 0.4), 0 18px 28px -10px rgba(50, 20, 8, 0.5);
+}
+@media (min-width: 1024px) {
+  .desk-banner-cols {
+    grid-template-columns: 206px minmax(0, 1fr);
+    column-gap: 16px;
+    padding: 0 16px 0 20px;
+  }
+  .desk-banner-copy {
+    --top: 34px;
+  }
+  .desk-banner-title {
+    font-size: 23px;
+  }
+  .desk-banner-nav {
+    left: 2px;
+  }
 }
 @media (min-width: 1200px) {
   .desk-banner-cols {
@@ -1058,146 +1081,6 @@ html[data-preview] .dd-gutter-page {
 .banner-frame-portrait {
   background-size: 118% auto;
   background-position: 44% 88%;
-}
-
-/* Seasonal banner layout. Tablet/desktop: text left, framed CMS photo in the middle, branch in the reserved zone (--hr).
-   Tablets only: phones show .phone-banner, desktops .desk-banner.
-   --hs-* are tuned per breakpoint; --ht is the Christmas light string. */
-.dd-hero-season {
-  --hs-h: calc((100vw - 32px) / 1.9);
-  --hs-gr: 12px;
-}
-.dd-hs {
-  display: flex;
-  flex-direction: column;
-}
-.dd-hs-frame {
-  position: relative;
-  flex: none;
-  height: var(--hs-h);
-  overflow: hidden;
-}
-.dd-hs-frame::after {
-  content: none;
-  position: absolute;
-  inset: 6px;
-  border: 1px solid rgba(255, 253, 247, 0.35);
-  border-radius: 2px;
-  pointer-events: none;
-}
-.dd-hs-img {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-position: 50% 86%;
-  background-repeat: no-repeat;
-}
-/* Portrait shop photo (e.g. 1206x1608): show the whole painting and the person beside it (about x 7-91%, y 58-92%) so the
-   burned-in caption (44-57% down) stays out */
-.dd-hs-img-portrait {
-  background-size: 118% auto;
-  background-position: 44% 88%;
-}
-.dd-hs-copy {
-  flex: 1;
-  padding: 0 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-width: 0;
-}
-.dd-hs-title {
-  min-width: 0;
-  font-size: 17px;
-  line-height: 1.25;
-  text-wrap: balance;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
-}
-.dd-hs-sub {
-  display: none;
-}
-.dd-hs-cta {
-  flex: none;
-}
-.dd-hs-arrows {
-  position: absolute;
-  z-index: 10;
-  display: flex;
-  justify-content: space-between;
-  inset-inline: 0;
-  top: calc(var(--hs-h) / 2 - 22px);
-  pointer-events: none; /* phone: the row spans the photo; only the two buttons take taps */
-}
-.dd-hs-arrows > button {
-  pointer-events: auto;
-}
-.dd-hs-arrow-dot {
-  display: grid;
-  place-items: center;
-  height: 28px;
-  width: 28px;
-  border-radius: 9999px;
-  background: rgba(20, 14, 9, 0.55);
-}
-@media (min-width: 768px) {
-  .dd-hero-season {
-    --hs-h: 140px;
-  }
-  .dd-hs {
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 20px;
-    padding: var(--ht, 0px) calc(var(--hr) + var(--hs-gr)) 0 72px; /* left: clears the painted lantern / bauble */
-  }
-  .dd-hs-frame {
-    order: 2;
-    margin-left: auto;
-    aspect-ratio: 1.6 / 1;
-    border-radius: 4px;
-    box-shadow: 0 2px 8px rgba(40, 8, 4, 0.28);
-  }
-  .dd-hs-frame::after {
-    content: '';
-  }
-  .dd-hs-img-portrait {
-    background-size: 137% auto;
-    background-position: 29.6% 91%;
-  }
-  .dd-hs-copy {
-    order: 1;
-    flex: 1 1 0;
-    padding: 0;
-    max-width: 300px;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    align-self: center;
-    gap: 12px;
-  }
-  .dd-hs-title {
-    font-size: 24px;
-    line-height: 1.2;
-    text-wrap: wrap;
-    -webkit-line-clamp: 3;
-  }
-  .dd-hs-sub {
-    display: -webkit-box;
-  }
-  .dd-hs-arrow-dot {
-    height: 24px;
-    width: 24px;
-  }
-  .dd-hs-arrows {
-    inset-inline: 50% auto;
-    transform: translateX(-50%);
-    top: auto;
-    bottom: calc((100% - var(--ht, 0px) - var(--hs-h)) / 4 - 22px);
-  }
 }
 
 /* Size picker ("Chọn kích thước tranh"): wall-width slider, 36px thumb, 48px hit height. */

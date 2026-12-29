@@ -7,7 +7,6 @@ import { TopBar } from '@/components/layout/TopBar'
 import { useSeasonal } from '@/components/theme/seasonal/useSeasonal'
 import { ThemeHero } from '@/components/theme/ThemeHero'
 import { useTheme } from '@/components/theme/ThemeProvider'
-import { CampaignsSection } from '@/components/sections/CampaignsSection'
 import { CraftDetailSection } from '@/components/sections/CraftDetailSection'
 import { CustomerPhotosSection } from '@/components/sections/CustomerPhotosSection'
 import { FeaturedProductsSection } from '@/components/sections/FeaturedProductsSection'
@@ -21,32 +20,40 @@ import {
   fetchCustomerPhotos,
   fetchProducts,
   type Banner,
-  type Campaign,
 } from '@/lib/storefront-api'
 import type { HomeConfig } from '@/lib/home-config'
-import { useCampaigns } from '@/lib/use-campaigns'
 import { SWR_KEYS } from '@/lib/swr-keys'
 import type { CustomerPhoto, Product } from '@/lib/types'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import useSWR from 'swr'
 
 interface HomeClientProps {
   initialProducts: Product[]
   initialBanners: Banner[]
-  initialCampaigns: Campaign[]
   initialCustomerPhotos: CustomerPhoto[]
   /** Blocks switched on or off in the CMS (/admin/home). */
   homeConfig: HomeConfig
 }
 
-// Home order. lg and up: hero + side tiles, trust box, occasion tiles, campaigns (only when live), paintings, size
-// picker (phase 3), customer photos, craft process, guides. Tablet: hero, trust line, campaigns, paintings, occasion
-// list, size picker, customer photos, craft, guides. Phone: the same, with the trust points
-// under the first two paintings (inside FeaturedProductsSection). The occasions render in both spots and CSS shows one.
+// One gap between any two sections: 32px on phones, 40px from 768px.
+const GAP = 'mt-8 md:mt-10'
+
+// A block of the home page. `name` is what tests/homepage-flow.spec.ts checks the order by. A block whose content is
+// switched off or empty takes no room.
+function Block({ name, gap = GAP, children }: { name: string; gap?: string; children: ReactNode }) {
+  return (
+    <div data-home={name} className={`${gap} empty:hidden`}>
+      {children}
+    </div>
+  )
+}
+
+// Home order, the same on phone, tablet and desktop (decided 29/12/2026): banner, paintings, trust, occasions, size picker,
+// craft, photos, articles, footer. Nothing may sit between the banner and the last painting, a campaign included: a live
+// campaign shows as the badge, price and end date on the painting cards. tests/homepage-flow.spec.ts fails otherwise.
 export default function HomeClient({
   initialProducts,
   initialBanners,
-  initialCampaigns,
   initialCustomerPhotos,
   homeConfig,
 }: HomeClientProps) {
@@ -65,46 +72,42 @@ export default function HomeClient({
   const { data: banners = [] } = useSWR(SWR_KEYS.banners, fetchBanners, {
     fallbackData: initialBanners,
   })
-  const { data: campaignsData = [] } = useCampaigns({ fallbackData: initialCampaigns })
   const { data: customerPhotos = [] } = useSWR(SWR_KEYS.customerPhotos, fetchCustomerPhotos, {
     fallbackData: initialCustomerPhotos,
   })
 
   return (
-    <div className="paper dd-page home-rise" style={{ backgroundColor: 'var(--bg-page)', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div className="paper dd-page dd-home home-rise" style={{ backgroundColor: 'var(--bg-page)', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <DeskHeader />
       <TopBar onMenu={() => setIsMenuOpen(true)} />
 
-      {seasonal ? (
-        // Seasonal themes keep the CMS banner as the hero; their ornaments sit in its reserved right zone.
-        <HomeHero banners={banners} />
-      ) : themedHero ? (
-        <ThemeHero />
-      ) : (
-        <HomeHero banners={banners} />
-      )}
-
-      <TrustStrip />
-
-      <OccasionSection variant="tiles" products={allProducts} />
-
-      <CampaignsSection campaigns={campaignsData} />
-
-      <FeaturedProductsSection products={allProducts} loading={isLoading} />
-
-      <OccasionSection variant="list" products={allProducts} />
-
-      {homeConfig.sizePicker ? <SizePicker products={allProducts} /> : null}
-
-      {homeConfig.customerPhotos ? <CustomerPhotosSection photos={customerPhotos} products={allProducts} /> : null}
-
-      {homeConfig.craftSteps ? <CraftDetailSection /> : null}
-
-      <CamNangSection />
+      <Block name="banner" gap="">
+        {/* Seasonal themes keep the CMS banner as the hero. */}
+        {themedHero && !seasonal ? <ThemeHero /> : <HomeHero banners={banners} />}
+      </Block>
+      <Block name="paintings" gap="mt-3 md:mt-5">
+        <FeaturedProductsSection products={allProducts} loading={isLoading} />
+      </Block>
+      <Block name="trust" gap="mt-5 md:mt-6">
+        <TrustStrip />
+      </Block>
+      <Block name="occasions">
+        <OccasionSection products={allProducts} />
+      </Block>
+      <Block name="size">{homeConfig.sizePicker ? <SizePicker products={allProducts} /> : null}</Block>
+      <Block name="craft">{homeConfig.craftSteps ? <CraftDetailSection /> : null}</Block>
+      <Block name="photos">
+        {homeConfig.customerPhotos ? <CustomerPhotosSection photos={customerPhotos} products={allProducts} /> : null}
+      </Block>
+      <Block name="articles">
+        <CamNangSection />
+      </Block>
 
       <div style={{ flex: 1 }} />
 
-      <Footer />
+      <Block name="footer" gap="">
+        <Footer />
+      </Block>
 
       <MenuDrawer open={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
     </div>

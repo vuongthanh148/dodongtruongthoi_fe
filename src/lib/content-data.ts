@@ -4,6 +4,7 @@
 // exist. Blog posts have no CMS/API yet, so BLOG_POSTS is the single place that needs
 // to change for articles.
 
+import { ROOM_SIZES } from '@/lib/room-fit'
 import { GIFTS_FOR_PARENTS_POST } from '@/lib/blog-gifts-for-parents'
 import { MEANING_OF_COI_NGUON_POST } from '@/lib/blog-meaning-of-coi-nguon'
 import { HOUSEWARMING_GIFTS_POST } from '@/lib/blog-housewarming-gifts'
@@ -126,8 +127,11 @@ export const GUIDE_COPY = {
   title: 'Hướng dẫn mua hàng',
 }
 
+// "90×170, 127×237 hoặc 155×255"
+const SIZE_LIST = ROOM_SIZES.map((r) => r.label).join(', ').replace(/, (?=[^,]*$)/, ' hoặc ')
+
 export const GUIDE_STEPS: { title: string; body: string }[] = [
-  { title: 'Chọn kích thước', body: 'Đo chỗ treo, rồi chọn 90×170, 127×237 hoặc 155×255 cm.' },
+  { title: 'Chọn kích thước', body: `Đo chỗ treo, rồi chọn ${SIZE_LIST} cm.` },
   { title: 'Chọn chất liệu', body: 'Khung gỗ sồi, hương đá hoặc lim. Đồng vàng hoặc đồng đỏ. Hàng thường hoặc chạm kĩ hơn.' },
   { title: 'Đặt hàng', body: 'Đặt trên web, gọi hoặc nhắn Zalo. Không cần tạo tài khoản.' },
   { title: 'Xác nhận đơn', body: 'Shop gọi lại để xác nhận giá và địa chỉ.' },
@@ -178,30 +182,6 @@ export const CRAFT_PAGE_COPY = {
   visitCta: 'Xem sản phẩm',
 }
 
-export const CRAFT_STORIES: { label: string; title: string; body: string; bg: 'bronze' | 'gold' | 'dark'; frame: 'gold' | 'bronze' | 'carved' }[] = [
-  {
-    label: 'Lịch sử',
-    title: 'Trên 1000 năm nghề đúc đồng',
-    body: 'Đại Bái là một trong những làng nghề đúc đồng lâu đời ở Bắc Ninh. Từ vật dụng thờ cúng đến tác phẩm nghệ thuật trang trí, mỗi sản phẩm đều là kết tinh của kinh nghiệm truyền đời và tinh thần gìn giữ nghề cổ.',
-    bg: 'bronze',
-    frame: 'gold',
-  },
-  {
-    label: 'Nghề thủ công',
-    title: 'Bàn tay nghệ nhân và lửa lò',
-    body: 'Người thợ làm đồng trải qua nhiều công đoạn: tạo mẫu, nấu đồng, đổ khuôn, gò chạm, xử lý bề mặt và hoàn thiện. Mỗi đường nét đều đòi hỏi sự kiên nhẫn và đôi tay chắc nghề.',
-    bg: 'gold',
-    frame: 'bronze',
-  },
-  {
-    label: 'Di sản',
-    title: 'Mang văn hoá Việt vào không gian sống',
-    body: 'Chúng tôi mong muốn mỗi tác phẩm không chỉ đẹp trong không gian sống, mà còn mang theo câu chuyện văn hóa Việt: sự bền bỉ, tinh tế và lòng tự hào với nghề truyền thống.',
-    bg: 'dark',
-    frame: 'carved',
-  },
-]
-
 export const CONTENT_STATE_COPY = {
   errorTitle: 'Không tải được trang',
   errorBody: 'Lỗi kết nối. Vui lòng thử lại.',
@@ -223,21 +203,6 @@ export const BLOG_POSTS: BlogPost[] = [
 ]
 
 // ── Home ─────────────────────────────────────────────────────────────────────
-
-const CLD = 'https://res.cloudinary.com/dodongtruongthoi/image/upload/'
-// Crop first (pixels of the original), then resize to 168x126 (3x of the 56x42 tile thumbnail).
-const thumb = (crop: string, path: string) => `${CLD}c_crop,${crop}/c_fill,w_168,h_126/f_auto,q_auto/${path}`
-
-// Small crops of the shop's own paintings (caption and phone number cropped out) for the occasion tiles on lg and up,
-// keyed by occasion id (lib/listing-occasions.ts). Decorative (alt=""). Each uses the first painting named in the
-// occasion's meta; Vinh Quy and Ngọc Đường have no clean crop yet, so Cội Nguồn stands in.
-const THUMB_COI_NGUON = thumb('x_350,y_1140,w_330,h_248', 'v1797127545/library/fezuy1fwqjhjidagouog.jpg')
-export const OCCASION_THUMBS: Record<string, string> = {
-  'housewarming': thumb('x_907,y_2197,w_1007,h_756', 'v1797128120/library/haszqcujjxouskyxqhwj.jpg'), // Ngọc Đường Phú Quý (id chim-cong)
-  'altar-room': THUMB_COI_NGUON,
-  'longevity': THUMB_COI_NGUON,
-  'grand-opening': thumb('x_90,y_300,w_250,h_188', 'v1785686232/library/ghebbfu6xwvsjdt8g6nf.png'), // Mã Đáo Thành Công
-}
 
 // The 8 steps of making a pressed-relief painting, copied word for word from the approved design (STEPS in
 // home-dense.jsx). Used by CraftSteps on the home page and on /craft-village. `icon` = the shapes of a 24x24 stroke icon.
