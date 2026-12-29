@@ -43,7 +43,7 @@ export const BOT_COPY = {
   notesTitle: 'Khi bot tắt',
   notes: [
     'Có hiệu lực từ tin nhắn tiếp theo. Câu bot đang soạn dở cũng không gửi.',
-    'Bot không gắn hay gỡ nhãn. Nhân viên trả lời khách lúc bot tắt thì gắn tay nhãn "No Auto Reply" nếu không muốn bot trả lời khách đó sau khi bật lại.',
+    'Bot không gắn hay gỡ nhãn. Khách đã được nhân viên trả lời lúc bot tắt thì sau khi bật lại bot vẫn để nhân viên lo, và gắn nhãn "No Auto Reply" khi khách nhắn tiếp.',
     'Lời chào tự động của Trang vẫn gửi như thường.',
   ],
   historyTitle: 'Các lần bật, tắt gần đây',
