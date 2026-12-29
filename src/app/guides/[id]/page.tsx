@@ -142,11 +142,16 @@ export default function BlogArticlePage() {
           </article>
 
           <SidePanel title="Sản phẩm trong bài">
-            <ArticleProductCard />
-            <PolicyContact prefix="Gọi" stack />
-            <Link href="/guides" className={TEXT_LINK}>
-              Xem bài khác →
-            </Link>
+            {/* Tablet only: the card on the left, the contacts on the right. */}
+            <div className="flex flex-col gap-2 md:gap-4 md:max-lg:grid md:max-lg:grid-cols-[280px_minmax(0,1fr)] md:max-lg:items-center md:max-lg:gap-6">
+              <ArticleProductCard />
+              <div className="flex flex-col items-start gap-2 max-md:items-stretch md:gap-4">
+                <PolicyContact prefix="Gọi" stack />
+                <Link href="/guides" className={TEXT_LINK}>
+                  Xem bài khác →
+                </Link>
+              </div>
+            </div>
           </SidePanel>
         </div>
 

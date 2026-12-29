@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ContentPageShell } from '@/components/content/ContentPageShell'
 import { PolicyContact } from '@/components/content/PolicyContact'
-import { SidePanel, TEXT_LINK, TWO_COLUMNS } from '@/components/content/SidePanel'
+import { LINK_ROW, SidePanel, TEXT_LINK, TWO_COLUMNS } from '@/components/content/SidePanel'
 import { Container } from '@/components/layout/Container'
 import { PageHead } from '@/components/layout/PageHead'
 import { CONTENT_PAGE_META, GUIDE_COPY, GUIDE_STEPS } from '@/lib/content-data'
@@ -29,14 +29,16 @@ export default function BuyGuidePage() {
               </li>
             ))}
           </ol>
-          <SidePanel title="Đặt hàng qua điện thoại">
+          <SidePanel title="Đặt hàng qua điện thoại" className="md:!gap-2">
             <PolicyContact prefix="Gọi" stack />
-            <Link href="/products" className={TEXT_LINK}>
-              Xem tranh →
-            </Link>
-            <Link href="/policies/payment" className={TEXT_LINK}>
-              Cách thanh toán →
-            </Link>
+            <div className={LINK_ROW}>
+              <Link href="/products" className={TEXT_LINK}>
+                Xem tranh →
+              </Link>
+              <Link href="/policies/payment" className={TEXT_LINK}>
+                Cách thanh toán →
+              </Link>
+            </div>
           </SidePanel>
         </div>
       </Container>

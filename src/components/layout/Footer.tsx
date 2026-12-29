@@ -82,7 +82,7 @@ export function Footer({ contactBar = true, strip = true }: { contactBar?: boole
       </Container>
 
       <div className="border-t border-[var(--border-on-dark)]">
-        <Container className="relative flex flex-col gap-1.5 py-3 text-[12px] leading-[1.5] md:gap-3 md:py-3.5 md:leading-[1.7] text-[var(--text-on-dark-muted)] md:flex-row md:items-end md:justify-between">
+        <Container className="relative flex flex-col gap-1.5 py-3 text-[13px] leading-[1.5] md:gap-3 md:py-3.5 md:leading-[1.7] text-[var(--text-on-dark-muted)] md:flex-row md:items-end md:justify-between">
           <div className="flex flex-col">
             <span className="font-semibold">{LEGAL_ENTITY.name}</span>
             <span>Đơn vị vận hành website dodong.store dưới thương hiệu {SITE_NAME}.</span>
