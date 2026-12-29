@@ -1,12 +1,18 @@
 // Small pieces shared by the phone banner (design D) and the desktop banner (design G).
 
+/** "A - B" as ["A -", "B"], the dash kept on A's last line. Any other text comes back whole. */
+export function splitHeadline(text: string): string[] {
+  const [, before, dash, after] = text.match(/^(.*?) ([-–—]) (.*)$/) ?? []
+  return after ? [`${before}\u00a0${dash}`, after] : [text]
+}
+
 /** "A - B": the dash stays with A, and B stays on one line when it fits. */
 export function HeadlineText({ text }: { text: string }) {
-  const [, before, dash, after] = text.match(/^(.*?) ([-–—]) (.*)$/) ?? []
+  const [before, after] = splitHeadline(text)
   if (!after) return text
   return (
     <>
-      {`${before}\u00a0${dash} `}
+      {`${before} `}
       <span className="inline-block">{after}</span>
     </>
   )

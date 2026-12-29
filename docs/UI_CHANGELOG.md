@@ -3,6 +3,17 @@
 What changed in the look and layout of the storefront (dodong.store), why, and how to undo it. Newest first.
 Speed work has its own log: `PERFORMANCE_CHANGELOG.md`.
 
+## Phone banner: the whole headline always shows (29 Dec 2026) - approved by the owner
+
+- On an iPhone the first headline showed as "Tinh hoa đồng Việt -...": Safari broke it over four lines and the card cut
+  everything after the third. The cut is gone and the card has room for four lines (`components/sections/PhoneBanner.tsx`).
+- "A - B" headlines always start B on a new line. Font size, card height and photo are unchanged.
+- Focusing a mark with the keyboard no longer shifts the card's content up by 14px.
+- Keep banner headlines to about 40 characters: a fifth line would not fit.
+- Test: `tests/phone-banner-headline.spec.ts`.
+
+**Undo:** revert the merge.
+
 ## Phone banner: each mark opens its own banner (29 Dec 2026) - approved by the owner
 
 - The tap areas of the three marks under the photo overlapped: the middle of mark 1 opened banner 2, the middle of mark 2

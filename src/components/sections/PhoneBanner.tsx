@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { preload } from 'react-dom'
 import { Carousel } from '@/components/ui/Carousel'
-import { HeadlineText, ThinChevron } from '@/components/sections/banner-parts'
+import { splitHeadline, ThinChevron } from '@/components/sections/banner-parts'
 import { bannerLink, usePortrait } from '@/lib/banner'
 import { imgUrl } from '@/lib/image'
 import type { Banner } from '@/lib/storefront-api'
@@ -20,7 +20,8 @@ export function PhoneBanner({ banners, className = '' }: { banners: Banner[]; cl
   const first = banners[0]?.imageUrl
   if (first) preload(photoUrl(first), { as: 'image', fetchPriority: 'high', media: '(max-width: 767.98px)' })
   return (
-    <div className={`phone-banner relative h-[140px] overflow-hidden rounded-[10px] border border-[var(--border-gold)] ${className}`}>
+    // clip, not hidden: focusing a mark, whose tap area reaches below the card, would scroll a hidden box and shift the photo.
+    <div className={`phone-banner relative h-[140px] overflow-hidden supports-[overflow:clip]:overflow-clip rounded-[10px] border border-[var(--border-gold)] ${className}`}>
       <Carousel
         items={banners}
         currentIndex={index}
@@ -63,7 +64,8 @@ function Slide({ banner, current }: { banner: Banner; current: boolean }) {
       <div className="flex min-w-0 flex-col items-start justify-between pt-[15px]">
         {banner.title ? <Headline text={banner.title} /> : <span />}
         {link ? (
-          <Link href={link} className="inline-flex min-h-11 min-w-11 items-center gap-[7px] whitespace-nowrap text-[15px] font-semibold text-[var(--accent)] no-underline">
+          // The 11px of empty tap area above the words may sit under a fourth headline line.
+          <Link href={link} className="-mt-[11px] inline-flex min-h-11 min-w-11 items-center gap-[7px] whitespace-nowrap text-[15px] font-semibold text-[var(--accent)] no-underline">
             <span className="border-b border-[var(--gold)] leading-[22px]">Xem ngay</span>
             <ThinChevron />
           </Link>
@@ -74,10 +76,16 @@ function Slide({ banner, current }: { banner: Banner; current: boolean }) {
   )
 }
 
+// Never cut: Safari breaks these lines differently from Chrome and can need a fourth line, which the card has room for.
+// Each half of "A - B" is its own block, so both browsers start B on a new line.
 function Headline({ text }: { text: string }) {
   return (
-    <div className="phone-banner-title m-0 line-clamp-3 min-w-0 font-heading font-semibold leading-[22px] text-[var(--accent-hover)]">
-      <HeadlineText text={text} />
+    <div className="phone-banner-title m-0 w-full min-w-0 shrink-0 font-heading font-semibold leading-[22px] text-[var(--accent-hover)]">
+      {splitHeadline(text).map((part) => (
+        <span key={part} className="block">
+          {part}
+        </span>
+      ))}
     </div>
   )
 }
