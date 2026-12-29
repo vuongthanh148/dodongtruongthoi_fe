@@ -3,6 +3,12 @@
 What changed in the look and layout of the storefront (dodong.store), why, and how to undo it. Newest first.
 Speed work has its own log: `PERFORMANCE_CHANGELOG.md`.
 
+## "Thường Vũ" spelled correctly (29 Dec 2026) - ordered by the owner
+
+- The neighbourhood of Cơ sở 2 is written "Thường Vũ" everywhere: contact page, map caption and title, footer, registered address
+  (footer, contact, privacy policy) and `llms.txt`. Google's own label inside the map comes from Google Maps, not from this site.
+- **Test:** `src/lib/place-name.test.ts` fails on any other spelling.
+
 ## Site audit: clear fixes (29 Dec 2026) - ordered by the owner
 
 Source: `AUDIT-FIXES.md` in the design handover artifact. The proposals in `AUDIT.md` are not part of this.
@@ -16,7 +22,7 @@ Source: `AUDIT-FIXES.md` in the design handover artifact. The proposals in `AUDI
 - **Floating Zalo and phone buttons:** hidden from 1024px on product pages and `/contact`.
 - **Checkout, confirmation, order lookup:** 120px photos (96px on phones), prices never wrap; checkout repeats `TRUST_TICKS`.
 - **Cart photos** 19:10. **Guides:** date and read time on every card, excerpt on the lead card; article panel in two columns on tablets.
-- **Contact:** the map says "Cơ sở 2, Thượng Vũ", in a bar above it so Google's own controls stay clear.
+- **Contact:** the map says "Cơ sở 2, Thường Vũ", in a bar above it so Google's own controls stay clear.
 - **Policies:** the support card fills the empty cells, whatever the number of policies.
 - **Top bar:** 13px from 372px, 12px below, always one line; below 345px it leaves out "Gia Bình".
 - **Admin:** 19:10 uncropped photos in the product list and on order lines; no leading dot before the payment method.

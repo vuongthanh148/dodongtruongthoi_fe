@@ -68,7 +68,7 @@ export default function ContactPage() {
     { k: 'Gọi điện', v: hotline, d: '', cta: 'Gọi ngay', href: HOTLINE_TEL, phoneHidden: true },
     { k: 'Zalo', v: hotline, d: 'Gửi ảnh tường để được tư vấn.', cta: 'Nhắn Zalo', href: SOCIAL_LINKS.zalo, phoneHidden: true },
     { k: 'Showroom', v: 'Làng Đại Bái', d: 'Gia Bình, Bắc Ninh. Mở 24/24.', cta: 'Gọi showroom', href: HOTLINE_TEL, phoneHidden: false },
-    { k: 'Cơ sở 2', v: 'Thượng Vũ', d: 'An Bình, Thuận Thành, Bắc Ninh.', cta: 'Chỉ đường', href: store.mapUrl, phoneHidden: false },
+    { k: 'Cơ sở 2', v: 'Thường Vũ', d: 'An Bình, Thuận Thành, Bắc Ninh.', cta: 'Chỉ đường', href: store.mapUrl, phoneHidden: false },
   ]
 
   async function handleSubmit(e: React.FormEvent) {
@@ -143,10 +143,10 @@ export default function ContactPage() {
         </ul>
 
         <div className="mt-3 grid grid-cols-1 items-stretch gap-3 md:mt-4 md:gap-6 lg:grid-cols-[minmax(0,1fr)_520px]">
-          {/* The embed pin and "Chỉ đường" both point at Cơ sở 2 (Thượng Vũ). */}
+          {/* The embed pin and "Chỉ đường" both point at Cơ sở 2 (Thường Vũ). */}
           {/* The caption is a bar above the map, so it never covers Google's controls or attribution. */}
           <figure className="m-0 flex h-[192px] flex-col overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--bg-card)] md:h-[272px] lg:h-auto lg:min-h-[352px]">
-            <figcaption className="px-3 py-1.5 text-[14px] leading-5 font-semibold">Cơ sở 2, Thượng Vũ</figcaption>
+            <figcaption className="px-3 py-1.5 text-[14px] leading-5 font-semibold">Cơ sở 2, Thường Vũ</figcaption>
             <div className="min-h-0 flex-1">
               <MapEmbed src={store.mapEmbedUrl} title={CONTACT_COPY.mapTitle()} height="100%" radius={0} className="!border-x-0 !border-b-0" />
             </div>
